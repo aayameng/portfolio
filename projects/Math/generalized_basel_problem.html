@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Generalized Basel Problem — Fourier Derivation &amp; Epicycles</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX for crisp, readable mathematical typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fafaf9;
+      color: #1c1917;
+      line-height: 1.75;
+    }
+    h1, h2, h3, .serif-heading {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .math-card {
+      background-color: #ffffff;
+      border: 1px solid #e7e5e4;
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04);
+    }
+    .step-badge {
+      background-color: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.4rem 0;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Minimalist Sticky Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[#fafaf9]/90 backdrop-blur-md border-b border-stone-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-semibold text-sm shadow-sm">
+          ζ
+        </span>
+        <span class="font-semibold text-stone-800 text-sm sm:text-base tracking-tight">
+          Generalized Basel Problem
+        </span>
+      </div>
+      <a href="/" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-700 bg-white border border-stone-300 hover:bg-stone-100 hover:text-stone-900 transition-colors shadow-sm">
+        <span aria-hidden="true">&larr;</span> Back
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
+
+    <!-- Hero Header -->
+    <section class="space-y-4 border-b border-stone-200 pb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-stone-100 text-stone-700 border border-stone-200">
+        From Scratch • No Prerequisites Beyond Basic Calculus
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-semibold text-stone-900 tracking-tight leading-tight">
+        Solving the Generalized Basel Problem via Fourier Series &amp; Epicycles
+      </h1>
+      <p class="text-base sm:text-lg text-stone-600 max-w-3xl">
+        How do you find the exact sum of $\frac{1}{1^{2k}} + \frac{1}{2^{2k}} + \frac{1}{3^{2k}} + \cdots$ for <em>every</em> even power $2k$? We derive Euler’s famous formula step by step from a single cosine wave, then visualize the solution as rotating circles in the complex plane.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STEP 1: FOURIER SERIES OF COS(ALPHA * T)                  -->
+    <!-- ========================================================= -->
+    <section id="step-1" class="space-y-5 scroll-mt-20">
+      <div class="flex items-center gap-3">
+        <span class="step-badge px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Step 1</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-stone-900">Expand $\cos(\alpha t)$ as a Fourier Series</h2>
+      </div>
+
+      <div class="math-card p-6 sm:p-8 space-y-5 text-stone-700">
+        <p>
+          Pick any constant $\alpha$ that is not an integer, and consider the smooth curve $f(t) = \cos(\alpha t)$ on the interval $[-\pi, \pi]$. Because $\cos(-\alpha t) = \cos(\alpha t)$, it is an <strong>even function</strong>—so its Fourier series uses only cosines (all sine terms are zero):
+        </p>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-stone-900">
+          $$\cos(\alpha t) = \frac{a_0}{2} + \sum_{n=1}^{\infty} a_n \cos(nt)$$
+        </div>
+
+        <!-- Step 1A: Constant Term Integral (Separate Card + Shaded Area Graph) -->
+        <div class="bg-stone-50/70 border border-stone-200 rounded-xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-semibold text-stone-900 text-lg">1A. Step-by-Step Constant Term Integral ($a_0$)</h3>
+            <span class="text-xs font-mono bg-white border border-stone-200 px-2.5 py-1 rounded-md text-indigo-700" id="a0-readout">
+              a₀/2 = 0.2165
+            </span>
+          </div>
+
+          <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-stone-700">
+            <li>
+              <strong>Set up the average-value integral over $[-\pi, \pi]$:</strong>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$a_0 = \frac{1}{\pi} \int_{-\pi}^{\pi} \cos(\alpha t)\,dt$$
+              </div>
+            </li>
+            <li>
+              <strong>Use even symmetry:</strong> Since $\cos(\alpha t)$ is symmetric around $t = 0$, the area on $[-\pi, 0]$ equals the area on $[0, \pi]$:
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$a_0 = \frac{2}{\pi} \int_{0}^{\pi} \cos(\alpha t)\,dt$$
+              </div>
+            </li>
+            <li>
+              <strong>Antiderivative and limits:</strong> Integrate $\cos(\alpha t)$ to get $\frac{\sin(\alpha t)}{\alpha}$ and plug in $t = 0$ to $t = \pi$:
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$a_0 = \frac{2}{\pi} \left[ \frac{\sin(\alpha t)}{\alpha} \right]_{0}^{\pi} = \frac{2}{\pi} \left( \frac{\sin(\pi\alpha)}{\alpha} - \frac{\sin(0)}{\alpha} \right) = \frac{2\sin(\pi\alpha)}{\pi\alpha}$$
+              </div>
+            </li>
+            <li>
+              <strong>Divide by $2$ for the series constant term:</strong>
+              <div class="bg-indigo-50/70 border border-indigo-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\frac{a_0}{2} = \frac{\sin(\pi\alpha)}{\pi\alpha}$$
+              </div>
+            </li>
+          </ol>
+
+          <div class="space-y-2 pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-stone-600">Area Under Curve: $y = \cos(\alpha t)$ on $[-\pi, \pi]$ (linked to $\alpha$ below)</span>
+              <div class="flex items-center gap-4 text-xs text-stone-600">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-indigo-500/25 border border-indigo-500 inline-block"></span> Positive area (+)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500/25 border border-rose-500 inline-block"></span> Negative area (−)</span>
+              </div>
+            </div>
+            <div class="h-52 sm:h-56 w-full bg-white border border-stone-200 rounded-xl p-2">
+              <canvas id="canvas-area-a0"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1B: Harmonic Term Integral (Separate Card + Shaded Area Graph) -->
+        <div class="bg-stone-50/70 border border-stone-200 rounded-xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-semibold text-stone-900 text-lg">1B. Step-by-Step Harmonic Term Integral ($a_n$)</h3>
+            <span class="text-xs font-mono bg-white border border-stone-200 px-2.5 py-1 rounded-md text-emerald-700" id="an-readout">
+              n = 1 | a₁ = 0.8077
+            </span>
+          </div>
+
+          <ol class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-stone-700">
+            <li>
+              <strong>Set up the $n$-th Fourier cosine integral and apply even symmetry:</strong>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$a_n = \frac{1}{\pi} \int_{-\pi}^{\pi} \cos(\alpha t)\cos(nt)\,dt = \frac{2}{\pi} \int_{0}^{\pi} \cos(\alpha t)\cos(nt)\,dt$$
+              </div>
+            </li>
+            <li>
+              <strong>Apply the product-to-sum trig identity:</strong> Use $\cos A \cos B = \frac{1}{2}\big[\cos(A - B) + \cos(A + B)\big]$ to split the product into two simple cosines:
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$a_n = \frac{1}{\pi} \int_{0}^{\pi} \Big[\cos\big((\alpha - n)t\big) + \cos\big((\alpha + n)t\big)\Big]\,dt$$
+              </div>
+            </li>
+            <li>
+              <strong>Integrate term-by-term from $t = 0$ to $t = \pi$:</strong>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$a_n = \frac{1}{\pi} \left[ \frac{\sin\big((\alpha - n)t\big)}{\alpha - n} + \frac{\sin\big((\alpha + n)t\big)}{\alpha + n} \right]_{0}^{\pi} = \frac{1}{\pi} \left( \frac{\sin(\pi\alpha - n\pi)}{\alpha - n} + \frac{\sin(\pi\alpha + n\pi)}{\alpha + n} \right)$$
+              </div>
+            </li>
+            <li>
+              <strong>Simplify $\sin(\pi\alpha \pm n\pi) = (-1)^n \sin(\pi\alpha)$ and combine fractions:</strong>
+              <div class="bg-indigo-50/70 border border-indigo-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$a_n = \frac{(-1)^n \sin(\pi\alpha)}{\pi} \left( \frac{1}{\alpha - n} + \frac{1}{\alpha + n} \right) = \frac{(-1)^n \sin(\pi\alpha)}{\pi} \cdot \frac{2\alpha}{\alpha^2 - n^2}$$
+              </div>
+            </li>
+          </ol>
+
+          <div class="space-y-3 pt-2">
+            <div class="bg-white border border-stone-200 rounded-xl p-3.5">
+              <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+                <div class="flex justify-between">
+                  <span>Inspect Harmonic Index $n$ for Area Graph</span>
+                  <span id="g1-probe-n-val" class="font-mono text-emerald-700">n = 1</span>
+                </div>
+                <input id="g1-probe-n" type="range" min="1" max="10" step="1" value="1" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-stone-600">Area Under Curve: $y = \cos(\alpha t)\cos(nt)$ on $[-\pi, \pi]$</span>
+              <div class="flex items-center gap-4 text-xs text-stone-600">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500/25 border border-emerald-600 inline-block"></span> Positive area (+)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500/25 border border-rose-500 inline-block"></span> Negative area (−)</span>
+              </div>
+            </div>
+            <div class="h-52 sm:h-56 w-full bg-white border border-stone-200 rounded-xl p-2">
+              <canvas id="canvas-area-an"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <p>
+          Putting both coefficients back together gives the exact Fourier series for $\cos(\alpha t)$ on $[-\pi, \pi]$:
+        </p>
+
+        <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl px-4 py-3 text-stone-900">
+          $$\cos(\alpha t) = \frac{\sin(\pi\alpha)}{\pi\alpha} + \frac{2\alpha\sin(\pi\alpha)}{\pi} \sum_{n=1}^{\infty} \frac{(-1)^n}{\alpha^2 - n^2}\cos(nt)$$
+        </div>
+
+        <!-- Interactive Graph 1: Fourier Approximation of cos(alpha t) -->
+        <div class="pt-3 border-t border-stone-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-stone-900 text-lg">Interactive Graph 1: Fourier Approximation of $\cos(\alpha t)$</h3>
+              <p class="text-xs sm:text-sm text-stone-500">Adjust frequency $\alpha$ and number of harmonics $N$ to see the sum converge to $\cos(\alpha t)$.</p>
+            </div>
+            <div class="text-xs font-mono bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-lg text-stone-700" id="g1-readout">
+              α = 1.40 | N = 5 terms
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-xl border border-stone-200">
+            <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <div class="flex justify-between">
+                <span>Parameter $\alpha$ (non-integer)</span>
+                <span id="g1-alpha-val" class="font-mono text-indigo-600">1.40</span>
+              </div>
+              <input id="g1-alpha" type="range" min="0.2" max="3.8" step="0.05" value="1.4" />
+            </label>
+            <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <div class="flex justify-between">
+                <span>Number of Harmonics $N$</span>
+                <span id="g1-n-val" class="font-mono text-indigo-600">5</span>
+              </div>
+              <input id="g1-n" type="range" min="1" max="20" step="1" value="5" />
+            </label>
+          </div>
+
+          <div class="h-64 sm:h-72 w-full bg-white border border-stone-200 rounded-xl p-2">
+            <canvas id="canvas-cos"></canvas>
+          </div>
+          <div class="flex flex-wrap items-center gap-5 text-xs text-stone-600">
+            <span class="inline-flex items-center gap-2"><span class="w-3 h-0.5 bg-stone-800 inline-block"></span> Exact $\cos(\alpha t)$</span>
+            <span class="inline-flex items-center gap-2"><span class="w-3 h-0.5 bg-indigo-600 inline-block"></span> $N$-term Fourier Partial Sum</span>
+            <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Endpoint $t = \pi$ (used in Step 2)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STEP 2: THE COTANGENT IDENTITY                            -->
+    <!-- ========================================================= -->
+    <section id="step-2" class="space-y-5 scroll-mt-20">
+      <div class="flex items-center gap-3">
+        <span class="step-badge px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Step 2</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-stone-900">Evaluate at $t = \pi$ to Get $\cot(\pi\alpha)$</h2>
+      </div>
+
+      <div class="math-card p-6 sm:p-8 space-y-5 text-stone-700">
+        <p>
+          Look at the orange dot at the right edge ($t = \pi$) in the graph above. At $t = \pi$, we have $\cos(n\pi) = (-1)^n$, which multiplies the existing $(-1)^n$ in the numerator to give $(-1)^{2n} = +1$:
+        </p>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-stone-900">
+          $$\cos(\pi\alpha) = \frac{\sin(\pi\alpha)}{\pi\alpha} + \frac{2\alpha\sin(\pi\alpha)}{\pi} \sum_{n=1}^{\infty} \frac{1}{\alpha^2 - n^2}$$
+        </div>
+
+        <p>
+          Now divide both sides by $\sin(\pi\alpha)$, multiply through by $\pi$, and rewrite $\frac{1}{\alpha^2 - n^2} = -\frac{1}{n^2 - \alpha^2}$. Every $\sin(\pi\alpha)$ cancels out, revealing Euler’s partial-fraction expansion for cotangent:
+        </p>
+
+        <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl px-4 py-3 text-stone-900">
+          $$\pi\cot(\pi\alpha) = \frac{1}{\alpha} - 2\alpha \sum_{n=1}^{\infty} \frac{1}{n^2 - \alpha^2}$$
+        </div>
+
+        <!-- Interactive Graph 2: Cotangent Partial Fraction -->
+        <div class="pt-3 border-t border-stone-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-stone-900 text-lg">Interactive Graph 2: $\pi\cot(\pi\alpha)$ vs. Partial Fractions</h3>
+              <p class="text-xs sm:text-sm text-stone-500">Inspect how adding poles at $\alpha = \pm 1, \pm 2, \dots, \pm N$ reproduces $\pi\cot(\pi\alpha)$ across $(-1, 1)$.</p>
+            </div>
+            <div class="text-xs font-mono bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-lg text-stone-700" id="g2-readout">
+              α = 0.35 | Error = 0.0041
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-xl border border-stone-200">
+            <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <div class="flex justify-between">
+                <span>Probe Point $\alpha \in (-0.85, 0.85)$</span>
+                <span id="g2-alpha-val" class="font-mono text-indigo-600">0.35</span>
+              </div>
+              <input id="g2-alpha" type="range" min="-0.85" max="0.85" step="0.01" value="0.35" />
+            </label>
+            <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <div class="flex justify-between">
+                <span>Number of Terms $N$</span>
+                <span id="g2-n-val" class="font-mono text-indigo-600">4</span>
+              </div>
+              <input id="g2-n" type="range" min="1" max="25" step="1" value="4" />
+            </label>
+          </div>
+
+          <div class="h-64 sm:h-72 w-full bg-white border border-stone-200 rounded-xl p-2">
+            <canvas id="canvas-cot"></canvas>
+          </div>
+          <div class="flex flex-wrap items-center gap-5 text-xs text-stone-600">
+            <span class="inline-flex items-center gap-2"><span class="w-3 h-0.5 bg-stone-800 inline-block"></span> Exact $\pi\cot(\pi\alpha)$</span>
+            <span class="inline-flex items-center gap-2"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> $N$-term Partial Fraction Sum</span>
+            <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span> Selected $\alpha$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STEP 3: POWER SERIES EXPANSION                            -->
+    <!-- ========================================================= -->
+    <section id="step-3" class="space-y-5 scroll-mt-20">
+      <div class="flex items-center gap-3">
+        <span class="step-badge px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Step 3</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-stone-900">Expand into a Power Series to Reveal $\zeta(2k)$</h2>
+      </div>
+
+      <div class="math-card p-6 sm:p-8 space-y-5 text-stone-700">
+        <p>
+          In Step 2, we obtained the partial-fraction expansion $\pi\cot(\pi\alpha) = \frac{1}{\alpha} - 2\alpha\sum_{n=1}^{\infty}\frac{1}{n^2 - \alpha^2}$. Here is the step-by-step algebraic bridge that turns those fractions into the Riemann zeta values $\zeta(2k)$:
+        </p>
+
+        <div class="bg-stone-50/80 border border-stone-200 rounded-xl p-5 sm:p-6 space-y-4">
+          <h3 class="font-semibold text-stone-900 text-lg">Step-by-Step Power Series Breakdown</h3>
+
+          <ol class="list-decimal list-inside space-y-3.5 text-sm sm:text-base text-stone-700">
+            <li>
+              <strong>Factor out $n^2$ from the denominator of each fraction:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                We want to isolate a expression of the form $\frac{1}{1 - r}$ so we can use the standard geometric series formula:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\frac{1}{n^2 - \alpha^2} = \frac{1}{n^2 \left(1 - \frac{\alpha^2}{n^2}\right)} = \frac{1}{n^2} \cdot \frac{1}{1 - \left(\frac{\alpha}{n}\right)^2}$$
+              </div>
+            </li>
+
+            <li>
+              <strong>Expand $\frac{1}{1 - r}$ as an infinite geometric series:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Choose $|\alpha| &lt; 1$. Since $n \ge 1$, the ratio $r = \left(\frac{\alpha}{n}\right)^2$ always satisfies $|r| &lt; 1$, so $\frac{1}{1 - r} = 1 + r + r^2 + r^3 + \cdots = \sum_{k=1}^{\infty} r^{k-1}$ converges absolutely:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\frac{1}{1 - \left(\frac{\alpha}{n}\right)^2} = 1 + \frac{\alpha^2}{n^2} + \frac{\alpha^4}{n^4} + \frac{\alpha^6}{n^6} + \cdots = \sum_{k=1}^{\infty} \frac{\alpha^{2k-2}}{n^{2k-2}}$$
+              </div>
+            </li>
+
+            <li>
+              <strong>Multiply back by the outer $\frac{1}{n^2}$ factor:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Distributing $\frac{1}{n^2}$ across every term adds $2$ to the exponent of $n$ in every denominator:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\frac{1}{n^2 - \alpha^2} = \frac{1}{n^2} + \frac{\alpha^2}{n^4} + \frac{\alpha^4}{n^6} + \frac{\alpha^6}{n^8} + \cdots = \sum_{k=1}^{\infty} \frac{\alpha^{2k-2}}{n^{2k}}$$
+              </div>
+            </li>
+
+            <li>
+              <strong>Sum over all $n = 1, 2, 3, \dots$ and group by powers of $\alpha$:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Writing out the rows for $n = 1, 2, 3, \dots$ and adding down each column cleanly isolates every $\zeta(2k)$:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900 text-xs sm:text-sm">
+                $$\begin{aligned}
+                \sum_{n=1}^{\infty} \frac{1}{n^2 - \alpha^2} &= \left(\frac{1}{1^2} + \frac{1}{2^2} + \frac{1}{3^2} + \cdots\right) + \alpha^2\left(\frac{1}{1^4} + \frac{1}{2^4} + \frac{1}{3^4} + \cdots\right) + \alpha^4\left(\frac{1}{1^6} + \frac{1}{2^6} + \frac{1}{3^6} + \cdots\right) + \cdots \\
+                &= \zeta(2) + \zeta(4)\,\alpha^2 + \zeta(6)\,\alpha^4 + \cdots = \sum_{k=1}^{\infty} \zeta(2k)\,\alpha^{2k-2}
+                \end{aligned}$$
+              </div>
+            </li>
+
+            <li>
+              <strong>Plug into $\pi\cot(\pi\alpha) = \frac{1}{\alpha} - 2\alpha \sum_{n=1}^{\infty}\frac{1}{n^2 - \alpha^2}$:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Multiplying the series by $-2\alpha$ raises each $\alpha^{2k-2}$ to $\alpha^{2k-1}$:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\pi\cot(\pi\alpha) = \frac{1}{\alpha} - 2\alpha\Big(\zeta(2) + \zeta(4)\,\alpha^2 + \zeta(6)\,\alpha^4 + \cdots\Big)$$
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <p>
+          That leaves us with the clean Laurent series of $\pi\cot(\pi\alpha)$ whose coefficients are directly the even zeta values:
+        </p>
+
+        <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl px-4 py-3 text-stone-900">
+          $$\pi\cot(\pi\alpha) = \frac{1}{\alpha} - 2\zeta(2)\alpha - 2\zeta(4)\alpha^3 - 2\zeta(6)\alpha^5 - \cdots = \frac{1}{\alpha} - 2\sum_{k=1}^{\infty} \zeta(2k)\,\alpha^{2k-1}$$
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STEP 4: MATCHING COEFFICIENTS & GENERAL RECURRENCE        -->
+    <!-- ========================================================= -->
+    <section id="step-4" class="space-y-5 scroll-mt-20">
+      <div class="flex items-center gap-3">
+        <span class="step-badge px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Step 4</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-stone-900">Match Taylor Coefficients to Solve Every $\zeta(2k)$</h2>
+      </div>
+
+      <div class="math-card p-6 sm:p-8 space-y-5 text-stone-700">
+        <p>
+          Since $\cot(\pi\alpha) = \frac{\cos(\pi\alpha)}{\sin(\pi\alpha)}$, multiplying both sides of Step 3 by $\sin(\pi\alpha)$ gives the polynomial identity:
+        </p>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-stone-900 text-sm sm:text-base">
+          $$\sin(\pi\alpha) \cdot \left(\frac{1}{\alpha} - 2\sum_{j=1}^{\infty} \zeta(2j)\,\alpha^{2j-1}\right) = \pi\cos(\pi\alpha)$$
+        </div>
+
+        <!-- Detailed Step-by-Step Breakdown of Where Every Expression Comes From -->
+        <div class="bg-stone-50/80 border border-stone-200 rounded-xl p-5 sm:p-6 space-y-4">
+          <h3 class="font-semibold text-stone-900 text-lg">Where Every Term in the General Formula Comes From</h3>
+
+          <ol class="list-decimal list-inside space-y-3.5 text-sm sm:text-base text-stone-700">
+            <li>
+              <strong>Write down the general Taylor series for $\sin(\pi\alpha)$ and $\pi\cos(\pi\alpha)$:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Recall the standard Taylor expansions around $0$, substituting $x = \pi\alpha$:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\sin(\pi\alpha) = \sum_{m=0}^{\infty} \frac{(-1)^m \pi^{2m+1}}{(2m+1)!}\alpha^{2m+1} = \pi\alpha - \frac{\pi^3\alpha^3}{3!} + \frac{\pi^5\alpha^5}{5!} - \frac{\pi^7\alpha^7}{7!} + \cdots$$
+                $$\pi\cos(\pi\alpha) = \sum_{k=0}^{\infty} \frac{(-1)^k \pi^{2k+1}}{(2k)!}\alpha^{2k} = \pi - \frac{\pi^3\alpha^2}{2!} + \frac{\pi^5\alpha^4}{4!} - \frac{\pi^7\alpha^6}{6!} + \cdots$$
+              </div>
+              <p class="text-stone-600 text-sm">
+                Notice the <strong>right-hand side</strong> already hands us the target coefficient of $\alpha^{2k}$: it is simply $\dfrac{(-1)^k \pi^{2k+1}}{(2k)!}$.
+              </p>
+            </li>
+
+            <li>
+              <strong>Split the left-hand product into two parts:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Distribute $\sin(\pi\alpha)$ across the two parts inside $\left(\frac{1}{\alpha} - 2\sum_{j=1}^{\infty} \zeta(2j)\,\alpha^{2j-1}\right)$:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\underbrace{\frac{\sin(\pi\alpha)}{\alpha}}_{\text{Part A}} \;-\; \underbrace{2\,\sin(\pi\alpha)\sum_{j=1}^{\infty}\zeta(2j)\,\alpha^{2j-1}}_{\text{Part B}} = \pi\cos(\pi\alpha)$$
+              </div>
+            </li>
+
+            <li>
+              <strong>Find the $\alpha^{2k}$ term in Part A ($\frac{\sin(\pi\alpha)}{\alpha}$):</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Dividing $\sin(\pi\alpha)$ by $\alpha$ shifts every exponent down by $1$, turning $\alpha^{2m+1}$ into $\alpha^{2m}$. To get $\alpha^{2k}$, we simply pick $m = k$:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\text{Coefficient of }\alpha^{2k}\text{ in Part A} = \frac{(-1)^k \pi^{2k+1}}{(2k+1)!}$$
+              </div>
+            </li>
+
+            <li>
+              <strong>Find all pairs in Part B that multiply to $\alpha^{2k}$:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                In Part B, we are multiplying a sine term $\dfrac{(-1)^m \pi^{2m+1}}{(2m+1)!}\alpha^{2m+1}$ by a zeta term $-2\zeta(2j)\,\alpha^{2j-1}$. Their exponents add up to:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$(2m + 1) + (2j - 1) = 2m + 2j$$
+              </div>
+              <p class="text-stone-600 text-sm">
+                For this sum of exponents to equal $2k$, we need $2m + 2j = 2k$, which forces <strong>$m = k - j$</strong>! Since $m \ge 0$ and $j \ge 1$, the index $j$ runs from $1$ up to $k$. Replacing $m$ with $k - j$ gives every single pair:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\text{Coefficient of }\alpha^{2k}\text{ in Part B} = -2\sum_{j=1}^{k} \frac{(-1)^{k-j}\pi^{2(k-j)+1}}{\big(2(k-j)+1\big)!}\,\zeta(2j) = -2\sum_{j=1}^{k} \frac{(-1)^{k-j}\pi^{2k-2j+1}}{(2k-2j+1)!}\,\zeta(2j)$$
+              </div>
+            </li>
+
+            <li>
+              <strong>Combine Part A + Part B = Right-Hand Side and simplify:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Setting the total $\alpha^{2k}$ coefficient on the left equal to $\frac{(-1)^k \pi^{2k+1}}{(2k)!}$ on the right:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$\frac{(-1)^k \pi^{2k+1}}{(2k+1)!} - 2\sum_{j=1}^{k} \frac{(-1)^{k-j}\pi^{2k-2j+1}}{(2k-2j+1)!}\,\zeta(2j) = \frac{(-1)^k \pi^{2k+1}}{(2k)!}$$
+              </div>
+              <p class="text-stone-600 text-sm">
+                Divide every term by $\pi^{2k+1}$ (notice $\frac{\pi^{2k-2j+1}}{\pi^{2k+1}} = \frac{1}{\pi^{2j}}$) and move the sum to one side:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$2\sum_{j=1}^{k} \frac{(-1)^{k-j}}{(2k-2j+1)!}\frac{\zeta(2j)}{\pi^{2j}} = (-1)^k \left(\frac{1}{(2k+1)!} - \frac{1}{(2k)!}\right)$$
+              </div>
+              <p class="text-stone-600 text-sm">
+                Finally, combine the two fractions on the right using $(2k+1)! = (2k+1)(2k)!$:
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900">
+                $$(-1)^k \left(\frac{1 - (2k+1)}{(2k+1)!}\right) = (-1)^k \left(\frac{-2k}{(2k+1)!}\right) = \frac{(-1)^{k-1}\cdot 2k}{(2k+1)!}$$
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <p>
+          That gives our complete general recurrence formula for every positive integer $k$:
+        </p>
+
+        <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl px-4 py-3 text-stone-900">
+          $$2 \sum_{j=1}^{k} \frac{(-1)^{k-j}}{(2k - 2j + 1)!} \frac{\zeta(2j)}{\pi^{2j}} = \frac{(-1)^{k-1} \cdot 2k}{(2k+1)!}$$
+        </div>
+
+        <!-- Interactive Step-by-Step Coefficient Matcher -->
+        <div class="pt-3 border-t border-stone-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-stone-900 text-lg">Interactive Solver: Inspect Any Even Power $2k$</h3>
+              <p class="text-xs sm:text-sm text-stone-500">Select $k$ to see the exact $\alpha^{2k}$ coefficient matching and closed-form solution.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200" id="k-selector">
+              <button data-k="1" class="k-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-600 shadow-sm">k = 1 (ζ(2))</button>
+              <button data-k="2" class="k-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-stone-900">k = 2 (ζ(4))</button>
+              <button data-k="3" class="k-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-stone-900">k = 3 (ζ(6))</button>
+              <button data-k="4" class="k-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-stone-900">k = 4 (ζ(8))</button>
+            </div>
+          </div>
+
+          <div id="solver-box" class="bg-stone-50 border border-stone-200 rounded-xl p-5 space-y-3 text-sm sm:text-base">
+            <!-- Populated dynamically by JS with KaTeX rendering -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STEP 5: EPICYCLE REPRESENTATION IN THE COMPLEX PLANE      -->
+    <!-- ========================================================= -->
+    <section id="step-5" class="space-y-5 scroll-mt-20">
+      <div class="flex items-center gap-3">
+        <span class="step-badge px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Step 5</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-stone-900">Making Sense of Epicycles from Scratch &amp; Solving $\zeta(2k)$</h2>
+      </div>
+
+      <div class="math-card p-6 sm:p-8 space-y-6 text-stone-700">
+        <p>
+          To make complete sense of how rotating circles solve the generalized Basel problem $\zeta(2k) = \sum_{n=1}^{\infty} \frac{1}{n^{2k}}$, we build the geometry from the absolute ground up in <strong>6 small, visual steps</strong>—each with its own interactive graph.
+        </p>
+
+        <!-- Detailed 6-Stage From-Scratch Epicycle Curriculum -->
+        <div class="bg-stone-50/80 border border-stone-200 rounded-xl p-5 sm:p-6 space-y-6">
+          <h3 class="font-semibold text-stone-900 text-lg">Building Epicycles from Zero: 6 Visual Steps</h3>
+
+          <ol class="list-decimal list-inside space-y-7 text-sm sm:text-base text-stone-700">
+            <!-- STAGE 1 -->
+            <li class="space-y-2.5">
+              <strong>Stage 1 — A Complex Number $z = x + iy$ Is Just an Arrow on a 2D Grid:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Before anything spins, picture a flat 2D plane where the horizontal axis is the <strong>Real part ($x$)</strong> and the vertical axis is the <strong>Imaginary part ($y$)</strong>. A complex number $z = x + iy$ is simply a point $(x, y)$—or an arrow drawn from the origin $(0,0)$ to $(x, y)$ of length $R = \sqrt{x^2 + y^2}$ at angle $\theta$.
+              </p>
+
+              <!-- Stage 1 Interactive Graph -->
+              <div class="bg-white border border-stone-200 rounded-xl p-3.5 space-y-3 mt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-indigo-700">Interactive Graph 5.1: Complex Number $z = x + iy$ as a 2D Arrow</span>
+                  <span id="s1-readout" class="text-xs font-mono text-stone-600">z = 0.80 + 0.60i | Length R = 1.00</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3 bg-stone-50 p-3 rounded-lg border border-stone-200 text-xs">
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Real Part $x$ (Horizontal)</span><span id="s1-x-val" class="font-mono text-indigo-600">0.80</span></div>
+                    <input id="s1-x" type="range" min="-1.2" max="1.2" step="0.05" value="0.8" />
+                  </label>
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Imaginary Part $y$ (Vertical)</span><span id="s1-y-val" class="font-mono text-emerald-700">0.60</span></div>
+                    <input id="s1-y" type="range" min="-1.2" max="1.2" step="0.05" value="0.6" />
+                  </label>
+                </div>
+                <div class="h-48 sm:h-52 w-full">
+                  <canvas id="canvas-s1-complex"></canvas>
+                </div>
+              </div>
+            </li>
+
+            <!-- STAGE 2 -->
+            <li class="space-y-2.5">
+              <strong>Stage 2 — Why $R\,e^{i\theta}$ Draws a Circle (Euler’s Formula):</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Euler’s famous formula says $e^{i\theta} = \cos\theta + i\sin\theta$. Because $\cos^2\theta + \sin^2\theta = 1$, multiplying by a radius $R$ gives $z(\theta) = R\cos\theta + i\,R\sin\theta$: a point on a <strong>circle of radius $R$</strong> at angle $\theta$ counter-clockwise from the $+x$ axis.
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900 text-xs sm:text-sm">
+                $$R\,e^{i\theta} = \underbrace{R\cos\theta}_{\text{Horizontal } x} + i\,\underbrace{R\sin\theta}_{\text{Vertical } y}$$
+              </div>
+
+              <!-- Stage 2 Interactive Graph -->
+              <div class="bg-white border border-stone-200 rounded-xl p-3.5 space-y-3 mt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-indigo-700">Interactive Graph 5.2: Sweeping Angle $\theta$ in $R\,e^{i\theta}$ Traces a Circle</span>
+                  <span id="s2-readout" class="text-xs font-mono text-stone-600">θ = 50° | R·cos(θ) = 0.64, R·sin(θ) = 0.77</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3 bg-stone-50 p-3 rounded-lg border border-stone-200 text-xs">
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Circle Radius $R$</span><span id="s2-r-val" class="font-mono text-indigo-600">1.00</span></div>
+                    <input id="s2-r" type="range" min="0.3" max="1.25" step="0.05" value="1.0" />
+                  </label>
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Angle $\theta$ (degrees)</span><span id="s2-deg-val" class="font-mono text-indigo-600">50°</span></div>
+                    <input id="s2-deg" type="range" min="0" max="360" step="1" value="50" />
+                  </label>
+                </div>
+                <div class="h-48 sm:h-52 w-full">
+                  <canvas id="canvas-s2-circle"></canvas>
+                </div>
+              </div>
+            </li>
+
+            <!-- STAGE 3 -->
+            <li class="space-y-2.5">
+              <strong>Stage 3 — Adding Time $t$ &amp; Spin Speed $n$ ($R\,e^{i2\pi n t}$):</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Replace $\theta$ with $2\pi n t$, where $t \in [0, 1]$ is time. As $t$ goes from $0$ to $1$, $2\pi n t$ sweeps through $n$ full turns ($n \times 360^\circ$). Positive $n$ spins <strong>counter-clockwise (CCW)</strong>; negative $n$ spins <strong>clockwise (CW)</strong>; larger $|n|$ spins proportionally faster!
+              </p>
+
+              <!-- Stage 3 Interactive Graph -->
+              <div class="bg-white border border-stone-200 rounded-xl p-3.5 space-y-3 mt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-indigo-700">Interactive Graph 5.3: Comparing Spin Speeds &amp; Directions ($n = +1, -1, +2, +3$)</span>
+                  <span id="s3-readout" class="text-xs font-mono text-stone-600">t = 0.12 → n=+1: 43°, n=+2: 86°, n=+3: 130°</span>
+                </div>
+                <div class="bg-stone-50 p-3 rounded-lg border border-stone-200 text-xs">
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Time $t \in [0, 1]$</span><span id="s3-t-val" class="font-mono text-indigo-600">0.12</span></div>
+                    <input id="s3-t" type="range" min="0" max="1" step="0.01" value="0.12" />
+                  </label>
+                </div>
+                <div class="h-48 sm:h-52 w-full">
+                  <canvas id="canvas-s3-speeds"></canvas>
+                </div>
+                <div class="flex flex-wrap gap-4 text-xs text-stone-500">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span> $n = +1$ (1 turn CCW)</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> $n = -1$ (1 turn CW)</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> $n = +2$ (2× faster CCW)</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> $n = +3$ (3× faster CCW)</span>
+                </div>
+              </div>
+            </li>
+
+            <!-- STAGE 4 -->
+            <li class="space-y-2.5">
+              <strong>Stage 4 — What “Adding” Terms Means: Chaining Circles Tip-to-Tail:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                In the complex plane, adding two complex numbers $(x_1 + iy_1) + (x_2 + iy_2) = (x_1 + x_2) + i(y_1 + y_2)$ literally places the tail of the second arrow onto the moving tip of the first arrow. That is an <strong>epicycle</strong>: a smaller circle riding on the rim of a larger circle!
+              </p>
+
+              <!-- Concept 1 Interactive Graph (Tip-to-Tail Addition) -->
+              <div class="bg-white border border-stone-200 rounded-xl p-3.5 space-y-3 mt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-indigo-700">Interactive Graph 5.4: Tip-to-Tail Circle Addition $R_1 e^{i2\pi n_1 t} + R_2 e^{i2\pi n_2 t}$</span>
+                  <span id="c1-readout" class="text-xs font-mono text-stone-600">z₁(t) = 1.00·e^(i2π·1·0.15)</span>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3 bg-stone-50 p-3 rounded-lg border border-stone-200 text-xs">
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Circle 1 Radius $R_1$</span><span id="c1-r-val" class="font-mono text-indigo-600">1.00</span></div>
+                    <input id="c1-r" type="range" min="0.3" max="1.3" step="0.05" value="1.0" />
+                  </label>
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Circle 1 Speed $n_1$</span><span id="c1-n-val" class="font-mono text-indigo-600">+1 (CCW)</span></div>
+                    <input id="c1-n" type="range" min="-4" max="4" step="1" value="1" />
+                  </label>
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Time $t$</span><span id="c1-t-val" class="font-mono text-indigo-600">0.15</span></div>
+                    <input id="c1-t" type="range" min="0" max="1" step="0.01" value="0.15" />
+                  </label>
+                </div>
+                <div class="h-48 sm:h-52 w-full">
+                  <canvas id="canvas-c1-phasor"></canvas>
+                </div>
+                <div class="flex flex-wrap gap-4 text-xs text-stone-500">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span> Circle 1: $R_1 e^{i2\pi n_1 t}$</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> Circle 2 placed tip-to-tail: $0.45\,e^{i2\pi(-2)t}$</span>
+                </div>
+              </div>
+            </li>
+
+            <!-- STAGE 5 -->
+            <li class="space-y-2.5">
+              <strong>Stage 5 — Connecting to the Basel Sum via Euler’s Cosine Identity:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Turn the Basel sum $\zeta(2k) = \sum_{n=1}^{\infty} \frac{1}{n^{2k}}$ into a cosine wave $f_{2k}(t) = \sum_{n=1}^{\infty} \frac{\cos(2\pi n t)}{n^{2k}}$. At $t = 0$, $\cos(0) = 1$ so all waves stack to $\zeta(2k)$. Using $\cos\theta = \frac{1}{2}e^{+i\theta} + \frac{1}{2}e^{-i\theta}$, each cosine term splits into two counter-rotating circles of radius $\frac{1}{2n^{2k}}$ (or $\frac{1}{n^{2k}}$ when doubled to $z_{2k}(t) = 2f_{2k}(t)$):
+              </p>
+              <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 my-1.5 text-stone-900 text-xs sm:text-sm">
+                $$z_{2k}(t) = 2\sum_{n=1}^{\infty} \frac{\cos(2\pi n t)}{n^{2k}} = \underbrace{\frac{1}{1^{2k}}e^{+i2\pi(1)t}}_{\text{Circle 1}} + \underbrace{\frac{1}{1^{2k}}e^{-i2\pi(1)t}}_{\text{Circle 2}} + \underbrace{\frac{1}{2^{2k}}e^{+i2\pi(2)t}}_{\text{Circle 3}} + \underbrace{\frac{1}{2^{2k}}e^{-i2\pi(2)t}}_{\text{Circle 4}} + \cdots$$
+              </div>
+
+              <!-- Two side-by-side mini graphs for Stage 5: Cosine Stack + Euler Split -->
+              <div class="grid md:grid-cols-2 gap-4 mt-2">
+                <!-- Concept 2 Interactive Graph -->
+                <div class="bg-white border border-stone-200 rounded-xl p-3.5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-indigo-700">Interactive Graph 5.5A: Cosine Waves Stacking at $t = 0$</span>
+                    <span id="c2-readout" class="text-xs font-mono text-stone-600">Sum = 1.4636</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5 bg-stone-50 p-2.5 rounded-lg border border-stone-200 text-xs">
+                    <label class="flex flex-col gap-1 font-medium text-stone-700">
+                      <div class="flex justify-between"><span>Order $k$</span><span id="c2-k-val" class="font-mono text-indigo-600">k = 1</span></div>
+                      <input id="c2-k" type="range" min="1" max="3" step="1" value="1" />
+                    </label>
+                    <label class="flex flex-col gap-1 font-medium text-stone-700">
+                      <div class="flex justify-between"><span>Time $t$</span><span id="c2-t-val" class="font-mono text-indigo-600">0.00</span></div>
+                      <input id="c2-t" type="range" min="0" max="1" step="0.01" value="0" />
+                    </label>
+                  </div>
+                  <div class="h-44 w-full">
+                    <canvas id="canvas-c2-cosstack"></canvas>
+                  </div>
+                </div>
+
+                <!-- Concept 3 Interactive Graph -->
+                <div class="bg-white border border-stone-200 rounded-xl p-3.5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-indigo-700">Interactive Graph 5.5B: Euler’s Split $\cos\theta = \frac{1}{2}e^{+i\theta} + \frac{1}{2}e^{-i\theta}$</span>
+                    <span id="c3-readout" class="text-xs font-mono text-stone-600">θ = 45° | cos = 0.71</span>
+                  </div>
+                  <div class="bg-stone-50 p-2.5 rounded-lg border border-stone-200 text-xs">
+                    <label class="flex flex-col gap-1 font-medium text-stone-700">
+                      <div class="flex justify-between"><span>Angle $\theta = 2\pi n t$</span><span id="c3-deg-val" class="font-mono text-indigo-600">45°</span></div>
+                      <input id="c3-deg" type="range" min="0" max="360" step="1" value="45" />
+                    </label>
+                  </div>
+                  <div class="h-44 w-full">
+                    <canvas id="canvas-c3-euler"></canvas>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- STAGE 6 -->
+            <li class="space-y-2.5">
+              <strong>Stage 6 — How the Epicycle Chain Solves $\zeta(2k)$ at $t = 0$:</strong>
+              <p class="text-stone-600 text-sm mt-1">
+                Evaluate the final tip $z_{2k}(0)$ at $t = 0$ in two ways:
+              </p>
+              <div class="grid sm:grid-cols-2 gap-3 my-2">
+                <div class="bg-white border border-indigo-200 rounded-lg p-3.5 text-xs sm:text-sm space-y-1.5">
+                  <div class="font-semibold text-indigo-800">Way A: Unfolding All Circle Radii at $t = 0$</div>
+                  <p class="text-stone-600">
+                    At $t = 0$, every phasor angle $2\pi n(0) = 0$, so all circles line up straight along $+x$ ($e^0 = 1$). The tip’s total reach is $2\,\zeta(2k)$:
+                  </p>
+                  <div class="text-stone-900 pt-1">
+                    $$z_{2k}(0) = 2\left(\frac{1}{1^{2k}} + \frac{1}{2^{2k}} + \frac{1}{3^{2k}} + \cdots\right) = 2\,\zeta(2k)$$
+                  </div>
+                </div>
+                <div class="bg-white border border-emerald-200 rounded-lg p-3.5 text-xs sm:text-sm space-y-1.5">
+                  <div class="font-semibold text-emerald-800">Way B: Exact Bernoulli Polynomial $P_{2k}(t)$</div>
+                  <p class="text-stone-600">
+                    Integrating the Fourier series twice per step from $P_0(t) = -1$ proves $\frac{1}{2}z_{2k}(t) = P_{2k}(t)$ is a closed-form polynomial:
+                  </p>
+                  <div class="text-stone-900 pt-1">
+                    $$\zeta(2k) = P_{2k}(0) = \frac{\pi^2}{6},\;\frac{\pi^4}{90},\;\frac{\pi^6}{945},\;\dots$$
+                  </div>
+                </div>
+              </div>
+
+              <!-- Concept 4 Interactive Graph -->
+              <div class="bg-white border border-stone-200 rounded-xl p-3.5 space-y-3 mt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-indigo-700">Interactive Graph 5.6: Unfolding All Circles into a Straight Line of Length $2\,\zeta(2k)$</span>
+                  <span id="c4-readout" class="text-xs font-mono text-stone-600">t = 0.00 | Half-length = 1.6449 = π²/6</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3 bg-stone-50 p-3 rounded-lg border border-stone-200 text-xs">
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Zeta Order $k$</span><span id="c4-k-val" class="font-mono text-indigo-600">k = 1 (ζ(2) = π²/6)</span></div>
+                    <input id="c4-k" type="range" min="1" max="3" step="1" value="1" />
+                  </label>
+                  <label class="flex flex-col gap-1 font-medium text-stone-700">
+                    <div class="flex justify-between"><span>Unfold Time $t$ (slide to $0.00$ to align!)</span><span id="c4-t-val" class="font-mono text-indigo-600">0.00</span></div>
+                    <input id="c4-t" type="range" min="0" max="0.25" step="0.005" value="0" />
+                  </label>
+                </div>
+                <div class="h-44 sm:h-48 w-full">
+                  <canvas id="canvas-c4-unfold"></canvas>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl px-4 py-3 text-stone-900">
+          $$z_{2k}(t) = \sum_{\substack{n = -N \\ n \neq 0}}^{N} \underbrace{\frac{1}{|n|^{2k}}}_{\text{Radius } R_n} \underbrace{e^{i 2\pi n t}}_{\text{Spin } n} = 2 \sum_{n=1}^{N} \frac{\cos(2\pi n t)}{n^{2k}}, \qquad \lim_{N \to \infty} \frac{z_{2k}(0)}{2} = P_{2k}(0) = \zeta(2k)$$
+        </div>
+
+        <!-- Interactive Graph 3: Epicycles + Waveform -->
+        <div class="pt-3 border-t border-stone-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-stone-900 text-lg">Interactive Graph 3: Counter-Rotating Epicycles for $\zeta(2k)$</h3>
+              <p class="text-xs sm:text-sm text-stone-500">Watch $2N$ circles of radius $1/|n|^{2k}$ trace the scaled Bernoulli polynomial and peak at $2\zeta(2k)$ when $t = 0$.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="epi-play" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-sm">
+                Pause
+              </button>
+              <button id="epi-peak" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-50 transition-colors">
+                Snap to t = 0 (Peak)
+              </button>
+            </div>
+          </div>
+
+          <!-- Controls Grid -->
+          <div class="grid sm:grid-cols-3 gap-4 bg-stone-50 p-4 rounded-xl border border-stone-200">
+            <div class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <span>Zeta Order $2k$</span>
+              <div class="grid grid-cols-4 gap-1 bg-stone-200/70 p-1 rounded-lg" id="epi-k-group">
+                <button data-ek="1" class="ek-btn py-1 rounded-md text-xs font-semibold bg-white text-indigo-600 shadow-sm">ζ(2)</button>
+                <button data-ek="2" class="ek-btn py-1 rounded-md text-xs font-medium text-stone-600">ζ(4)</button>
+                <button data-ek="3" class="ek-btn py-1 rounded-md text-xs font-medium text-stone-600">ζ(6)</button>
+                <button data-ek="4" class="ek-btn py-1 rounded-md text-xs font-medium text-stone-600">ζ(8)</button>
+              </div>
+            </div>
+
+            <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <div class="flex justify-between">
+                <span>Harmonic Pairs $N$</span>
+                <span id="epi-n-val" class="font-mono text-indigo-600">6</span>
+              </div>
+              <input id="epi-n" type="range" min="1" max="20" step="1" value="6" />
+            </label>
+
+            <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+              <div class="flex justify-between">
+                <span>Phase $t \in [0, 1]$</span>
+                <span id="epi-t-val" class="font-mono text-indigo-600">0.00</span>
+              </div>
+              <input id="epi-t" type="range" min="0" max="1" step="0.002" value="0" />
+            </label>
+          </div>
+
+          <!-- Live Numerical Convergence Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+              <div class="text-xs text-stone-500">Exact $\zeta(2k)$</div>
+              <div id="stat-exact" class="font-mono font-semibold text-stone-900 text-sm sm:text-base mt-0.5">π²/6 ≈ 1.64493</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+              <div class="text-xs text-stone-500">$N$-Term Peak $S_N$</div>
+              <div id="stat-partial" class="font-mono font-semibold text-indigo-600 text-sm sm:text-base mt-0.5">1.49139</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+              <div class="text-xs text-stone-500">Current Tip $x(t)/2$</div>
+              <div id="stat-current" class="font-mono font-semibold text-emerald-700 text-sm sm:text-base mt-0.5">1.49139</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+              <div class="text-xs text-stone-500">Series Accuracy</div>
+              <div id="stat-acc" class="font-mono font-semibold text-stone-800 text-sm sm:text-base mt-0.5">90.67%</div>
+            </div>
+          </div>
+
+          <!-- Dual Canvas: Epicycles (Left) + Waveform (Right) -->
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <div class="text-xs font-medium text-stone-500 px-1">Complex Plane: Tip-to-Tail Phasors $c_n e^{i2\pi n t}$</div>
+              <div class="h-72 sm:h-80 w-full bg-white border border-stone-200 rounded-xl p-2">
+                <canvas id="canvas-epicycles"></canvas>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-xs font-medium text-stone-500 px-1">Real Projection: $\frac{1}{2}\operatorname{Re}(z(t))$ vs. Exact Curve</div>
+              <div class="h-72 sm:h-80 w-full bg-white border border-stone-200 rounded-xl p-2">
+                <canvas id="canvas-wave"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Term-by-Term Epicycle Breakdown Table -->
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-semibold text-stone-800">
+                Live Equation-to-Circle Map (First 3 Harmonic Pairs = 6 Circles at Current $t$)
+              </h4>
+              <span class="text-xs text-stone-500">Notice how $+i\sin$ and $-i\sin$ cancel in every pair!</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs font-mono">
+                <thead>
+                  <tr class="border-b border-stone-200 text-stone-500">
+                    <th class="py-1.5 pr-3">Circle</th>
+                    <th class="py-1.5 px-3">Term in $z_{2k}(t)$</th>
+                    <th class="py-1.5 px-3">Radius $R = 1/|n|^{2k}$</th>
+                    <th class="py-1.5 px-3">Spin $\omega$</th>
+                    <th class="py-1.5 pl-3">Current Vector $(x + iy)$</th>
+                  </tr>
+                </thead>
+                <tbody id="epi-term-rows" class="divide-y divide-stone-200/70 text-stone-700">
+                  <!-- Populated live during animation -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-5 text-xs text-stone-600">
+            <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full border-2 border-indigo-500 inline-block"></span> Counter-rotating circles ($r_n = 1/|n|^{2k}$)</span>
+            <span class="inline-flex items-center gap-2"><span class="w-3 h-0.5 bg-stone-800 inline-block"></span> Exact target polynomial</span>
+            <span class="inline-flex items-center gap-2"><span class="w-3 h-0.5 bg-indigo-600 inline-block"></span> Epicycle projection $\sum_{n=1}^N \frac{\cos(2\pi n t)}{n^{2k}}$</span>
+            <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Target peak $\zeta(2k)$ at $t = 0, 1$</span>
+          </div>
+
+          <!-- Interactive Graph 4: Isolated Counter-Rotating Pair (+n and -n) -->
+          <div class="pt-5 border-t border-stone-200 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-semibold text-stone-900 text-lg">Interactive Graph 4: How One Counter-Rotating Pair ($+n$ &amp; $-n$) Cancels Imaginary Motion</h3>
+                <p class="text-xs sm:text-sm text-stone-500">Isolate a single harmonic $n$ to see how $+n$ (CCW) and $-n$ (CW) always have opposite vertical heights ($+y$ and $-y$) so their sum stays locked on the horizontal real axis.</p>
+              </div>
+              <div class="text-xs font-mono bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-lg text-stone-700" id="pair-readout">
+                n = 1 | Radius R = 1.0000
+              </div>
+            </div>
+
+            <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+              <label class="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
+                <div class="flex justify-between">
+                  <span>Isolate Harmonic Pair $n$ (synced with current $k$ and $t$ above)</span>
+                  <span id="pair-n-val" class="font-mono text-indigo-600">n = 1 (2 circles: +1 and -1)</span>
+                </div>
+                <input id="pair-n" type="range" min="1" max="6" step="1" value="1" />
+              </label>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <div class="text-xs font-medium text-stone-500 px-1">Complex Plane: Circle $+n$ + Circle $-n$ Tip-to-Tail</div>
+                <div class="h-64 sm:h-72 w-full bg-white border border-stone-200 rounded-xl p-2">
+                  <canvas id="canvas-pair-complex"></canvas>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-xs font-medium text-stone-500 px-1">Real Axis Projection: $\frac{2\cos(2\pi n t)}{n^{2k}}$ Over $t \in [0, 1]$</div>
+                <div class="h-64 sm:h-72 w-full bg-white border border-stone-200 rounded-xl p-2">
+                  <canvas id="canvas-pair-wave"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Graph 5: The Double-Integration Ladder (Why the Tip Traces P_{2k}(t)) -->
+          <div class="pt-5 border-t border-stone-200 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-semibold text-stone-900 text-lg">Interactive Graph 5: The Double-Integration Ladder ($P_0 \to P_2 \to P_4 \to P_6 \to P_8$)</h3>
+                <p class="text-xs sm:text-sm text-stone-500">See <em>why</em> the epicycles trace $P_{2k}(t)$: starting from a flat constant wave ($k=0$), each double-integration divides every circle’s radius by $(2\pi n)^2$ and reveals the next $\zeta(2k) = P_{2k}(0)$.</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200" id="ladder-selector">
+                <button data-lk="0" class="lk-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900">k = 0 (Start)</button>
+                <button data-lk="1" class="lk-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm">k = 1 (ζ(2))</button>
+                <button data-lk="2" class="lk-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900">k = 2 (ζ(4))</button>
+                <button data-lk="3" class="lk-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900">k = 3 (ζ(6))</button>
+                <button data-lk="4" class="lk-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900">k = 4 (ζ(8))</button>
+              </div>
+            </div>
+
+            <div id="ladder-formula-box" class="bg-stone-50 border border-stone-200 rounded-xl p-4 text-xs sm:text-sm text-stone-800">
+              <!-- Populated dynamically with KaTeX -->
+            </div>
+
+            <div class="h-64 sm:h-72 w-full bg-white border border-stone-200 rounded-xl p-2">
+              <canvas id="canvas-ladder"></canvas>
+            </div>
+            <div class="flex flex-wrap items-center gap-5 text-xs text-stone-600">
+              <span class="inline-flex items-center gap-2"><span class="w-3 h-0.5 bg-stone-400 inline-block"></span> Previous stage $P_{2k-2}(t)$ (before double-integrating)</span>
+              <span class="inline-flex items-center gap-2"><span class="w-3 h-0.5 bg-indigo-600 inline-block"></span> Current polynomial $P_{2k}(t)$</span>
+              <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Exact value $\zeta(2k) = P_{2k}(0)$</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. HELPER: HIGH-DPI RESPONSIVE CANVAS SETUP & KATEX RENDERING
+    // =========================================================================
+    function renderMathIn(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function setupCanvas(canvas) {
+      if (!canvas) return null;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    // =========================================================================
+    // 2. STEP 4 INTERACTIVE COEFFICIENT SOLVER
+    // =========================================================================
+    const solverData = {
+      1: {
+        title: "Matching the $\\alpha^2$ Coefficient ($k = 1$)",
+        pairs: "Pairs on left adding to $\\alpha^2$: $(\\pi\\alpha)(-2\\zeta(2)\\alpha)$ and $\\left(-\\frac{\\pi^3\\alpha^3}{3!}\\right)\\left(\\frac{1}{\\alpha}\\right)$.",
+        eq: "$$-2\\pi\\zeta(2) - \\frac{\\pi^3}{6} = -\\frac{\\pi^3}{2}$$",
+        solved: "$$2\\pi\\zeta(2) = \\frac{\\pi^3}{2} - \\frac{\\pi^3}{6} = \\frac{\\pi^3}{3} \\implies \\zeta(2) = \\frac{\\pi^2}{6} \\approx 1.644934$$"
+      },
+      2: {
+        title: "Matching the $\\alpha^4$ Coefficient ($k = 2$)",
+        pairs: "Pairs on left adding to $\\alpha^4$: $\\left(\\frac{\\pi^5\\alpha^5}{5!}\\right)\\left(\\frac{1}{\\alpha}\\right) + \\left(-\\frac{\\pi^3\\alpha^3}{3!}\\right)(-2\\zeta(2)\\alpha) + (\\pi\\alpha)(-2\\zeta(4)\\alpha^3)$.",
+        eq: "$$\\frac{\\pi^5}{120} + \\frac{\\pi^3}{3}\\left(\\frac{\\pi^2}{6}\\right) - 2\\pi\\zeta(4) = \\frac{\\pi^5}{24}$$",
+        solved: "$$2\\pi\\zeta(4) = \\pi^5\\left(\\frac{1}{120} + \\frac{1}{18} - \\frac{1}{24}\\right) = \\frac{\\pi^5}{45} \\implies \\zeta(4) = \\frac{\\pi^4}{90} \\approx 1.082323$$"
+      },
+      3: {
+        title: "Matching the $\\alpha^6$ Coefficient ($k = 3$)",
+        pairs: "Using $\\zeta(2) = \\frac{\\pi^2}{6}$ and $\\zeta(4) = \\frac{\\pi^4}{90}$ in the $\\alpha^6$ recurrence:",
+        eq: "$$-\\frac{1}{7!} + \\frac{2}{5!}\\left(\\frac{1}{6}\\right) - \\frac{2}{3!}\\left(\\frac{1}{90}\\right) + 2\\frac{\\zeta(6)}{\\pi^6} = -\\frac{1}{6!}$$",
+        solved: "$$2\\frac{\\zeta(6)}{\\pi^6} = \\frac{1}{945} \\cdot 2 \\implies \\zeta(6) = \\frac{\\pi^6}{945} \\approx 1.017343$$"
+      },
+      4: {
+        title: "Matching the $\\alpha^8$ Coefficient ($k = 4$)",
+        pairs: "Substituting $\\zeta(2), \\zeta(4), \\zeta(6)$ into the $\\alpha^8$ recurrence:",
+        eq: "$$\\frac{1}{9!} - \\frac{2}{7!}\\left(\\frac{1}{6}\\right) + \\frac{2}{5!}\\left(\\frac{1}{90}\\right) - \\frac{2}{3!}\\left(\\frac{1}{945}\\right) + 2\\frac{\\zeta(8)}{\\pi^8} = \\frac{1}{8!}$$",
+        solved: "$$\\zeta(8) = \\frac{\\pi^8}{9450} \\approx 1.004077$$"
+      }
+    };
+
+    function updateSolver(k) {
+      const box = document.getElementById("solver-box");
+      const item = solverData[k];
+      if (!box || !item) return;
+      box.innerHTML = `
+        <div class="font-semibold text-stone-900">${item.title}</div>
+        <p class="text-stone-600">${item.pairs}</p>
+        <div class="bg-white border border-stone-200 rounded-lg px-3 py-2 text-stone-900">${item.eq}</div>
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-lg px-3 py-2 text-stone-900 font-medium">${item.solved}</div>
+      `;
+      renderMathIn(box);
+    }
+
+    document.querySelectorAll(".k-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".k-btn").forEach(b => {
+          b.className = "k-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-stone-900";
+        });
+        btn.className = "k-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-600 shadow-sm";
+        updateSolver(Number(btn.dataset.k));
+      });
+    });
+
+    // =========================================================================
+    // 3. INTERACTIVE GRAPH 1: FOURIER SERIES OF COS(ALPHA * T) + AREA GRAPHS
+    // =========================================================================
+    const g1Alpha = document.getElementById("g1-alpha");
+    const g1N = document.getElementById("g1-n");
+    const g1ProbeN = document.getElementById("g1-probe-n");
+
+    function fourierCosApprox(alpha, N, t) {
+      const sinPiA = Math.sin(Math.PI * alpha);
+      let sum = sinPiA / (Math.PI * alpha);
+      const factor = (2 * alpha * sinPiA) / Math.PI;
+      for (let n = 1; n <= N; n++) {
+        const sign = n % 2 === 0 ? 1 : -1;
+        sum += factor * (sign / (alpha * alpha - n * n)) * Math.cos(n * t);
+      }
+      return sum;
+    }
+
+    // Helper to draw shaded signed area under any even integrand f(t) on [-pi, pi]
+    function drawSignedAreaCanvas(canvasId, fn, posFill, posStroke) {
+      const canvas = document.getElementById(canvasId);
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 42, r: 22, t: 16, b: 26 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const xMin = -Math.PI, xMax = Math.PI;
+      const yMin = -1.25, yMax = 1.25;
+
+      const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+      const toY = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+      const zeroY = toY(0);
+
+      // Subtle horizontal grid
+      ctx.strokeStyle = "#f5f5f4";
+      ctx.lineWidth = 1;
+      [-1, 0, 1].forEach(yv => {
+        ctx.beginPath();
+        ctx.moveTo(pad.l, toY(yv));
+        ctx.lineTo(w - pad.r, toY(yv));
+        ctx.stroke();
+      });
+
+      // Shaded positive and negative vertical strips
+      const steps = 260;
+      const dx = (xMax - xMin) / steps;
+      for (let i = 0; i < steps; i++) {
+        const x0 = xMin + i * dx;
+        const x1 = x0 + dx;
+        const xm = 0.5 * (x0 + x1);
+        const y = fn(xm);
+        const px0 = toX(x0);
+        const px1 = toX(x1);
+        const py = toY(y);
+
+        ctx.fillStyle = y >= 0 ? posFill : "rgba(244, 63, 94, 0.22)";
+        if (y >= 0) {
+          ctx.fillRect(px0, py, Math.max(1, px1 - px0 + 0.4), zeroY - py);
+        } else {
+          ctx.fillRect(px0, zeroY, Math.max(1, px1 - px0 + 0.4), py - zeroY);
+        }
+      }
+
+      // Axes & symmetry line
+      ctx.strokeStyle = "#d6d3d1";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, zeroY);
+      ctx.lineTo(w - pad.r, zeroY);
+      ctx.moveTo(toX(0), pad.t);
+      ctx.lineTo(toX(0), h - pad.b);
+      ctx.stroke();
+
+      // Curve outline
+      ctx.strokeStyle = posStroke;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const y = fn(x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = "#78716c";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("-π", toX(-Math.PI), h - 8);
+      ctx.fillText("0", toX(0), h - 8);
+      ctx.fillText("π", toX(Math.PI), h - 8);
+      ctx.textAlign = "right";
+      ctx.fillText("1", pad.l - 6, toY(1) + 4);
+      ctx.fillText("-1", pad.l - 6, toY(-1) + 4);
+    }
+
+    function drawAreaGraphs() {
+      const alpha = parseFloat(g1Alpha.value);
+      const probeN = parseInt(g1ProbeN.value, 10);
+
+      const a0Half = Math.sin(Math.PI * alpha) / (Math.PI * alpha);
+      const sign = probeN % 2 === 0 ? 1 : -1;
+      const anVal = (sign * 2 * alpha * Math.sin(Math.PI * alpha)) / (Math.PI * (alpha * alpha - probeN * probeN));
+
+      document.getElementById("a0-readout").textContent = `a₀ = ${(2 * a0Half).toFixed(4)} | a₀/2 = ${a0Half.toFixed(4)}`;
+      document.getElementById("g1-probe-n-val").textContent = `n = ${probeN}`;
+      document.getElementById("an-readout").textContent = `n = ${probeN} | a_${probeN} = ${anVal.toFixed(4)}`;
+
+      drawSignedAreaCanvas(
+        "canvas-area-a0",
+        t => Math.cos(alpha * t),
+        "rgba(79, 70, 229, 0.22)",
+        "#4f46e5"
+      );
+
+      drawSignedAreaCanvas(
+        "canvas-area-an",
+        t => Math.cos(alpha * t) * Math.cos(probeN * t),
+        "rgba(16, 185, 129, 0.22)",
+        "#059669"
+      );
+    }
+
+    function drawGraph1() {
+      const canvas = document.getElementById("canvas-cos");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const alpha = parseFloat(g1Alpha.value);
+      const N = parseInt(g1N.value, 10);
+
+      document.getElementById("g1-alpha-val").textContent = alpha.toFixed(2);
+      document.getElementById("g1-n-val").textContent = N;
+      document.getElementById("g1-readout").textContent = `α = ${alpha.toFixed(2)} | N = ${N} terms`;
+      drawAreaGraphs();
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 42, r: 22, t: 18, b: 28 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const xMin = -Math.PI, xMax = Math.PI;
+      const yMin = -1.35, yMax = 1.35;
+
+      const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+      const toY = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+      // Grid & Axes
+      ctx.strokeStyle = "#f5f5f4";
+      ctx.lineWidth = 1;
+      [-1, -0.5, 0, 0.5, 1].forEach(yv => {
+        ctx.beginPath();
+        ctx.moveTo(pad.l, toY(yv));
+        ctx.lineTo(w - pad.r, toY(yv));
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = "#d6d3d1";
+      ctx.beginPath();
+      ctx.moveTo(pad.l, toY(0));
+      ctx.lineTo(w - pad.r, toY(0));
+      ctx.moveTo(toX(0), pad.t);
+      ctx.lineTo(toX(0), h - pad.b);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = "#78716c";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("-π", toX(-Math.PI), h - 10);
+      ctx.fillText("0", toX(0), h - 10);
+      ctx.fillText("π", toX(Math.PI), h - 10);
+      ctx.textAlign = "right";
+      ctx.fillText("1", pad.l - 6, toY(1) + 4);
+      ctx.fillText("-1", pad.l - 6, toY(-1) + 4);
+
+      // Exact cos(alpha * t)
+      ctx.strokeStyle = "#292524";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const steps = 240;
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const y = Math.cos(alpha * x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+
+      // Fourier Approximation
+      ctx.strokeStyle = "#4f46e5";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const y = fourierCosApprox(alpha, N, x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Highlight t = pi endpoint
+      const endY = Math.cos(alpha * Math.PI);
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(toX(Math.PI), toY(endY), 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    g1Alpha.addEventListener("input", drawGraph1);
+    g1N.addEventListener("input", drawGraph1);
+    g1ProbeN.addEventListener("input", drawAreaGraphs);
+
+    // =========================================================================
+    // 4. INTERACTIVE GRAPH 2: PI * COT(PI * ALPHA) VS PARTIAL FRACTIONS
+    // =========================================================================
+    const g2Alpha = document.getElementById("g2-alpha");
+    const g2N = document.getElementById("g2-n");
+
+    function cotPartialSum(alpha, N) {
+      let sum = 1 / alpha;
+      for (let n = 1; n <= N; n++) {
+        sum -= (2 * alpha) / (n * n - alpha * alpha);
+      }
+      return sum;
+    }
+
+    function drawGraph2() {
+      const canvas = document.getElementById("canvas-cot");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      let alpha = parseFloat(g2Alpha.value);
+      if (Math.abs(alpha) < 0.04) alpha = alpha >= 0 ? 0.04 : -0.04;
+      const N = parseInt(g2N.value, 10);
+
+      const exactVal = Math.PI / Math.tan(Math.PI * alpha);
+      const approxVal = cotPartialSum(alpha, N);
+      const err = Math.abs(exactVal - approxVal);
+
+      document.getElementById("g2-alpha-val").textContent = alpha.toFixed(2);
+      document.getElementById("g2-n-val").textContent = N;
+      document.getElementById("g2-readout").textContent = `α = ${alpha.toFixed(2)} | Error = ${err.toFixed(4)}`;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 42, r: 22, t: 18, b: 28 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const xMin = -0.92, xMax = 0.92;
+      const yMin = -8, yMax = 8;
+
+      const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+      const toY = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+      // Axes
+      ctx.strokeStyle = "#f5f5f4";
+      ctx.lineWidth = 1;
+      [-4, 0, 4].forEach(yv => {
+        ctx.beginPath();
+        ctx.moveTo(pad.l, toY(yv));
+        ctx.lineTo(w - pad.r, toY(yv));
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = "#d6d3d1";
+      ctx.beginPath();
+      ctx.moveTo(pad.l, toY(0));
+      ctx.lineTo(w - pad.r, toY(0));
+      ctx.moveTo(toX(0), pad.t);
+      ctx.lineTo(toX(0), h - pad.b);
+      ctx.stroke();
+
+      ctx.fillStyle = "#78716c";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("-0.5", toX(-0.5), h - 10);
+      ctx.fillText("0.5", toX(0.5), h - 10);
+      ctx.textAlign = "right";
+      ctx.fillText("4", pad.l - 6, toY(4) + 4);
+      ctx.fillText("-4", pad.l - 6, toY(-4) + 4);
+
+      // Draw negative and positive branches separately (avoiding pole at 0)
+      function plotBranch(fn, color, dashed) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(dashed ? [5, 4] : []);
+        [[-0.92, -0.11], [0.11, 0.92]].forEach(([a, b]) => {
+          ctx.beginPath();
+          const steps = 120;
+          for (let i = 0; i <= steps; i++) {
+            const x = a + (i / steps) * (b - a);
+            const y = Math.max(yMin, Math.min(yMax, fn(x)));
+            if (i === 0) ctx.moveTo(toX(x), toY(y));
+            else ctx.lineTo(toX(x), toY(y));
+          }
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+      }
+
+      plotBranch(x => Math.PI / Math.tan(Math.PI * x), "#292524", false);
+      plotBranch(x => cotPartialSum(x, N), "#059669", true);
+
+      // Probe marker
+      const clampedY = Math.max(yMin, Math.min(yMax, approxVal));
+      ctx.fillStyle = "#4f46e5";
+      ctx.beginPath();
+      ctx.arc(toX(alpha), toY(clampedY), 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    g2Alpha.addEventListener("input", drawGraph2);
+    g2N.addEventListener("input", drawGraph2);
+
+    // =========================================================================
+    // 5. INTERACTIVE GRAPH 3: FOURIER EPICYCLES FOR ZETA(2K)
+    // =========================================================================
+    let epiK = 1;
+    let epiN = 6;
+    let epiT = 0;
+    let epiPlaying = true;
+    let lastTimestamp = null;
+    let pairN = 1;
+    let ladderK = 1;
+
+    // -------------------------------------------------------------------------
+    // STAGE 1..6 MINI INTERACTIVE GRAPHS IN STEP 5
+    // -------------------------------------------------------------------------
+    function drawStage1Complex() {
+      const canvas = document.getElementById("canvas-s1-complex");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const x = parseFloat(document.getElementById("s1-x").value);
+      const y = parseFloat(document.getElementById("s1-y").value);
+      const R = Math.hypot(x, y);
+
+      document.getElementById("s1-x-val").textContent = x.toFixed(2);
+      document.getElementById("s1-y-val").textContent = y.toFixed(2);
+      document.getElementById("s1-readout").textContent = `z = ${x.toFixed(2)} ${y >= 0 ? "+" : "−"} ${Math.abs(y).toFixed(2)}i | Length R = ${R.toFixed(2)}`;
+
+      ctx.clearRect(0, 0, w, h);
+      const scale = Math.min(w, h) / 2.8;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      // Grid & axes
+      ctx.strokeStyle = "#e7e5e4";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(16, cy);
+      ctx.lineTo(w - 16, cy);
+      ctx.moveTo(cx, 12);
+      ctx.lineTo(cx, h - 12);
+      ctx.stroke();
+
+      const px = cx + x * scale;
+      const py = cy - y * scale;
+
+      // Real & Imaginary dashed legs
+      ctx.strokeStyle = "#4f46e5";
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, cy);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#059669";
+      ctx.beginPath();
+      ctx.moveTo(px, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Hypotenuse arrow z = x + iy
+      ctx.strokeStyle = "#1c1917";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#78716c";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Real (x)", w - 18, cy - 6);
+      ctx.textAlign = "left";
+      ctx.fillText("Imag (y)", cx + 6, 20);
+    }
+
+    function drawStage2Circle() {
+      const canvas = document.getElementById("canvas-s2-circle");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const R = parseFloat(document.getElementById("s2-r").value);
+      const deg = parseInt(document.getElementById("s2-deg").value, 10);
+      const rad = (deg * Math.PI) / 180;
+      const x = R * Math.cos(rad);
+      const y = R * Math.sin(rad);
+
+      document.getElementById("s2-r-val").textContent = R.toFixed(2);
+      document.getElementById("s2-deg-val").textContent = `${deg}°`;
+      document.getElementById("s2-readout").textContent = `θ = ${deg}° | R·cos(θ) = ${x.toFixed(2)}, R·sin(θ) = ${y.toFixed(2)}`;
+
+      ctx.clearRect(0, 0, w, h);
+      const scale = Math.min(w, h) / 2.8;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.strokeStyle = "#e7e5e4";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(16, cy);
+      ctx.lineTo(w - 16, cy);
+      ctx.moveTo(cx, 12);
+      ctx.lineTo(cx, h - 12);
+      ctx.stroke();
+
+      // Circle of radius R
+      ctx.strokeStyle = "rgba(79, 70, 229, 0.35)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Angle arc
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.min(24, R * scale * 0.45), 0, -rad, true);
+      ctx.stroke();
+
+      const px = cx + x * scale;
+      const py = cy - y * scale;
+
+      // Cosine & Sine projections
+      ctx.strokeStyle = "#94a3b8";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, cy);
+      ctx.moveTo(px, py);
+      ctx.lineTo(cx, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Radius vector
+      ctx.strokeStyle = "#4f46e5";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawStage3Speeds() {
+      const canvas = document.getElementById("canvas-s3-speeds");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const t = parseFloat(document.getElementById("s3-t").value);
+      document.getElementById("s3-t-val").textContent = t.toFixed(2);
+      document.getElementById("s3-readout").textContent = `t = ${t.toFixed(2)} → n=+1: ${(360 * t).toFixed(0)}°, n=+2: ${(720 * t).toFixed(0)}°, n=+3: ${(1080 * t).toFixed(0)}°`;
+
+      ctx.clearRect(0, 0, w, h);
+      const specs = [
+        { n: 1, label: "n = +1", color: "#4f46e5" },
+        { n: -1, label: "n = -1", color: "#059669" },
+        { n: 2, label: "n = +2", color: "#f59e0b" },
+        { n: 3, label: "n = +3", color: "#e11d48" }
+      ];
+
+      const colW = w / specs.length;
+      const r = Math.min(colW * 0.34, h * 0.33);
+      const cy = h * 0.48;
+
+      specs.forEach((sp, idx) => {
+        const cx = colW * (idx + 0.5);
+        const ang = 2 * Math.PI * sp.n * t;
+        const px = cx + r * Math.cos(ang);
+        const py = cy - r * Math.sin(ang);
+
+        ctx.strokeStyle = "#e7e5e4";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = sp.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#57534e";
+        ctx.font = "600 11px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(sp.label, cx, h - 10);
+      });
+    }
+
+    ["s1-x", "s1-y"].forEach(id => {
+      document.getElementById(id).addEventListener("input", drawStage1Complex);
+    });
+    ["s2-r", "s2-deg"].forEach(id => {
+      document.getElementById(id).addEventListener("input", drawStage2Circle);
+    });
+    document.getElementById("s3-t").addEventListener("input", drawStage3Speeds);
+
+    function drawConcept1Graph() {
+      const canvas = document.getElementById("canvas-c1-phasor");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const R1 = parseFloat(document.getElementById("c1-r").value);
+      const n1 = parseInt(document.getElementById("c1-n").value, 10);
+      const t = parseFloat(document.getElementById("c1-t").value);
+      const R2 = 0.45;
+      const n2 = -2;
+
+      document.getElementById("c1-r-val").textContent = R1.toFixed(2);
+      document.getElementById("c1-n-val").textContent = n1 > 0 ? `+${n1} (CCW)` : n1 < 0 ? `${n1} (CW)` : "0 (Fixed)";
+      document.getElementById("c1-t-val").textContent = t.toFixed(2);
+      document.getElementById("c1-readout").textContent = `z₁(t) = ${R1.toFixed(2)}·e^(i2π·(${n1})·${t.toFixed(2)})`;
+
+      ctx.clearRect(0, 0, w, h);
+      const scale = Math.min(w, h) / 4.2;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.strokeStyle = "#e7e5e4";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(16, cy);
+      ctx.lineTo(w - 16, cy);
+      ctx.moveTo(cx, 12);
+      ctx.lineTo(cx, h - 12);
+      ctx.stroke();
+
+      const a1 = 2 * Math.PI * n1 * t;
+      const x1 = R1 * Math.cos(a1);
+      const y1 = R1 * Math.sin(a1);
+
+      const a2 = 2 * Math.PI * n2 * t;
+      const x2 = x1 + R2 * Math.cos(a2);
+      const y2 = y1 + R2 * Math.sin(a2);
+
+      // Circle 1
+      ctx.strokeStyle = "rgba(79, 70, 229, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R1 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Vector 1
+      const p1x = cx + x1 * scale;
+      const p1y = cy - y1 * scale;
+      ctx.strokeStyle = "#4f46e5";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(p1x, p1y);
+      ctx.stroke();
+
+      // Circle 2 at tip of Vector 1
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.38)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(p1x, p1y, R2 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Vector 2
+      const p2x = cx + x2 * scale;
+      const p2y = cy - y2 * scale;
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.stroke();
+
+      // Dots
+      ctx.fillStyle = "#4f46e5";
+      ctx.beginPath();
+      ctx.arc(p1x, p1y, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(p2x, p2y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawConcept2Graph() {
+      const canvas = document.getElementById("canvas-c2-cosstack");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const k = parseInt(document.getElementById("c2-k").value, 10);
+      const tProbe = parseFloat(document.getElementById("c2-t").value);
+      const exactObj = exactZetaMeta[k];
+
+      let sumProbe = 0;
+      for (let n = 1; n <= 5; n++) sumProbe += Math.cos(2 * Math.PI * n * tProbe) / Math.pow(n, 2 * k);
+
+      document.getElementById("c2-k-val").textContent = `k = ${k} (ζ(${2 * k}) = ${exactObj.label})`;
+      document.getElementById("c2-t-val").textContent = tProbe === 0 ? "0.00 (All peaks align!)" : tProbe.toFixed(2);
+      document.getElementById("c2-readout").textContent = `At t = ${tProbe.toFixed(2)}: Sum = ${sumProbe.toFixed(4)} (Exact ζ(${2 * k}) ≈ ${exactObj.val.toFixed(4)})`;
+
+      ctx.clearRect(0, 0, w, h);
+      const pad = { l: 42, r: 18, t: 16, b: 24 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const yMax = 1.85;
+      const yMin = -1.25;
+      const toX = t => pad.l + t * pw;
+      const toY = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = "#e7e5e4";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, toY(0));
+      ctx.lineTo(w - pad.r, toY(0));
+      ctx.stroke();
+
+      // Individual cosine waves n=1..4
+      for (let n = 1; n <= 4; n++) {
+        ctx.strokeStyle = n === 1 ? "rgba(120, 113, 108, 0.55)" : "rgba(168, 162, 158, 0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const t = i / 180;
+          const y = Math.cos(2 * Math.PI * n * t) / Math.pow(n, 2 * k);
+          if (i === 0) ctx.moveTo(toX(t), toY(y));
+          else ctx.lineTo(toX(t), toY(y));
+        }
+        ctx.stroke();
+      }
+
+      // Total 5-term sum
+      ctx.strokeStyle = "#4f46e5";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const t = i / 180;
+        let y = 0;
+        for (let n = 1; n <= 5; n++) y += Math.cos(2 * Math.PI * n * t) / Math.pow(n, 2 * k);
+        if (i === 0) ctx.moveTo(toX(t), toY(y));
+        else ctx.lineTo(toX(t), toY(y));
+      }
+      ctx.stroke();
+
+      // Vertical probe line & dot
+      ctx.strokeStyle = "#f59e0b";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(toX(tProbe), pad.t);
+      ctx.lineTo(toX(tProbe), h - pad.b);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(toX(tProbe), toY(sumProbe), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#78716c";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("t = 0", toX(0), h - 7);
+      ctx.fillText("0.5", toX(0.5), h - 7);
+      ctx.fillText("t = 1", toX(1), h - 7);
+    }
+
+    function drawConcept3Graph() {
+      const canvas = document.getElementById("canvas-c3-euler");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const deg = parseInt(document.getElementById("c3-deg").value, 10);
+      const rad = (deg * Math.PI) / 180;
+      const cosVal = Math.cos(rad);
+
+      document.getElementById("c3-deg-val").textContent = `${deg}°`;
+      document.getElementById("c3-readout").textContent = `θ = ${deg}° | cos(θ) = ${cosVal.toFixed(4)}`;
+
+      ctx.clearRect(0, 0, w, h);
+      const scale = Math.min(w, h) / 2.6;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      // Unit circle reference & axes
+      ctx.strokeStyle = "#e7e5e4";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(16, cy);
+      ctx.lineTo(w - 16, cy);
+      ctx.moveTo(cx, 12);
+      ctx.lineTo(cx, h - 12);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#f5f5f4";
+      ctx.beginPath();
+      ctx.arc(cx, cy, scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // First half-circle: 0.5 * e^(+i theta)
+      const x1 = 0.5 * Math.cos(rad);
+      const y1 = 0.5 * Math.sin(rad);
+      const p1x = cx + x1 * scale;
+      const p1y = cy - y1 * scale;
+
+      ctx.strokeStyle = "rgba(79, 70, 229, 0.35)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 0.5 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#4f46e5";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(p1x, p1y);
+      ctx.stroke();
+
+      // Second half-circle: 0.5 * e^(-i theta) starting at (x1, y1)
+      const p2x = cx + cosVal * scale;
+      const p2y = cy;
+
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.38)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(p1x, p1y, 0.5 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.stroke();
+
+      // Tip dot on real line
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(p2x, p2y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawConcept4Graph() {
+      const canvas = document.getElementById("canvas-c4-unfold");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const k = parseInt(document.getElementById("c4-k").value, 10);
+      const t = parseFloat(document.getElementById("c4-t").value);
+      const exactObj = exactZetaMeta[k];
+
+      // Compute tip x-coordinate for N=12 pairs
+      let halfX = 0;
+      for (let n = 1; n <= 12; n++) halfX += Math.cos(2 * Math.PI * n * t) / Math.pow(n, 2 * k);
+
+      document.getElementById("c4-k-val").textContent = `k = ${k} (ζ(${2 * k}) = ${exactObj.label})`;
+      document.getElementById("c4-t-val").textContent = t === 0 ? "0.00 (Aligned!)" : t.toFixed(3);
+      document.getElementById("c4-readout").textContent = `t = ${t.toFixed(3)} | Half-length = ${halfX.toFixed(4)} (Exact = ${exactObj.val.toFixed(4)})`;
+
+      ctx.clearRect(0, 0, w, h);
+      const maxSpan = 2 * exactObj.val + 0.3;
+      const scale = (w - 48) / maxSpan;
+      const startX = 24;
+      const cy = h / 2;
+
+      // Target ruler line 2*zeta(2k)
+      const targetEndX = startX + 2 * exactObj.val * scale;
+      ctx.strokeStyle = "#e7e5e4";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(startX, cy);
+      ctx.lineTo(targetEndX, cy);
+      ctx.stroke();
+
+      // Draw unfolded phasor chain starting at left origin
+      let x = 0;
+      let y = 0;
+      for (let n = 1; n <= 8; n++) {
+        const r = 1 / Math.pow(n, 2 * k);
+        [n, -n].forEach(freq => {
+          const prevX = x;
+          const prevY = y;
+          const a = 2 * Math.PI * freq * t;
+          x += r * Math.cos(a);
+          y += r * Math.sin(a);
+
+          const sx0 = startX + prevX * scale;
+          const sy0 = cy - prevY * scale;
+          const sx1 = startX + x * scale;
+          const sy1 = cy - y * scale;
+
+          if (r * scale > 1.5) {
+            ctx.strokeStyle = freq > 0 ? "rgba(79, 70, 229, 0.25)" : "rgba(16, 185, 129, 0.25)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(sx0, sy0, r * scale, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = freq > 0 ? "#4f46e5" : "#059669";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(sx0, sy0);
+          ctx.lineTo(sx1, sy1);
+          ctx.stroke();
+        });
+      }
+
+      // Target endpoint marker
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(targetEndX, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#57534e";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`Total Span = 2·ζ(${2 * k}) = 2·(${exactObj.label})`, targetEndX, cy - 12);
+    }
+
+    ["c1-r", "c1-n", "c1-t"].forEach(id => {
+      document.getElementById(id).addEventListener("input", drawConcept1Graph);
+    });
+    ["c2-k", "c2-t"].forEach(id => {
+      document.getElementById(id).addEventListener("input", drawConcept2Graph);
+    });
+    document.getElementById("c3-deg").addEventListener("input", drawConcept3Graph);
+    ["c4-k", "c4-t"].forEach(id => {
+      document.getElementById(id).addEventListener("input", drawConcept4Graph);
+    });
+
+    const exactZetaMeta = {
+      1: { label: "π²/6", val: Math.pow(Math.PI, 2) / 6 },
+      2: { label: "π⁴/90", val: Math.pow(Math.PI, 4) / 90 },
+      3: { label: "π⁶/945", val: Math.pow(Math.PI, 6) / 945 },
+      4: { label: "π⁸/9450", val: Math.pow(Math.PI, 8) / 9450 }
+    };
+
+    function exactBernoulliWave(k, t) {
+      const pi = Math.PI;
+      if (k === 1) {
+        return Math.pow(pi, 2) * (t * t - t + 1 / 6);
+      } else if (k === 2) {
+        return -(Math.pow(pi, 4) / 3) * (Math.pow(t, 4) - 2 * Math.pow(t, 3) + t * t - 1 / 30);
+      } else if (k === 3) {
+        return ((2 * Math.pow(pi, 6)) / 45) * (Math.pow(t, 6) - 3 * Math.pow(t, 5) + 2.5 * Math.pow(t, 4) - 0.5 * t * t + 1 / 42);
+      } else {
+        return -(Math.pow(pi, 8) / 315) * (Math.pow(t, 8) - 4 * Math.pow(t, 7) + (14 / 3) * Math.pow(t, 6) - (7 / 3) * Math.pow(t, 4) + (2 / 3) * t * t - 1 / 30);
+      }
+    }
+
+    function epiPartialSum(k, N, t) {
+      let sum = 0;
+      for (let n = 1; n <= N; n++) {
+        sum += Math.cos(2 * Math.PI * n * t) / Math.pow(n, 2 * k);
+      }
+      return sum;
+    }
+
+    function updateEpiStats() {
+      const exactObj = exactZetaMeta[epiK];
+      const partialPeak = epiPartialSum(epiK, epiN, 0);
+      const currVal = epiPartialSum(epiK, epiN, epiT);
+      const acc = (partialPeak / exactObj.val) * 100;
+
+      document.getElementById("stat-exact").textContent = `${exactObj.label} ≈ ${exactObj.val.toFixed(5)}`;
+      document.getElementById("stat-partial").textContent = partialPeak.toFixed(5);
+      document.getElementById("stat-current").textContent = currVal.toFixed(5);
+      document.getElementById("stat-acc").textContent = `${acc.toFixed(2)}%`;
+
+      // Update live Equation-to-Circle table for the first 3 pairs (6 circles)
+      const tbody = document.getElementById("epi-term-rows");
+      if (tbody) {
+        let rowsHtml = "";
+        for (let n = 1; n <= 3; n++) {
+          const denom = Math.pow(n, 2 * epiK);
+          const R = 1 / denom;
+          const theta = 2 * Math.PI * n * epiT;
+          const vx = R * Math.cos(theta);
+          const vy = R * Math.sin(theta);
+
+          rowsHtml += `
+            <tr>
+              <td class="py-1.5 pr-3 font-semibold text-indigo-700">Circle ${2 * n - 1}</td>
+              <td class="py-1.5 px-3">(1/${denom})·e^(+i2π·${n}t)</td>
+              <td class="py-1.5 px-3">${R.toFixed(4)}</td>
+              <td class="py-1.5 px-3 text-indigo-600">+${n} (CCW)</td>
+              <td class="py-1.5 pl-3">${vx.toFixed(4)} + ${vy.toFixed(4)}i</td>
+            </tr>
+            <tr class="bg-white/60">
+              <td class="py-1.5 pr-3 font-semibold text-emerald-700">Circle ${2 * n}</td>
+              <td class="py-1.5 px-3">(1/${denom})·e^(-i2π·${n}t)</td>
+              <td class="py-1.5 px-3">${R.toFixed(4)}</td>
+              <td class="py-1.5 px-3 text-emerald-600">-${n} (CW)</td>
+              <td class="py-1.5 pl-3">${vx.toFixed(4)} − ${vy.toFixed(4)}i</td>
+            </tr>
+          `;
+        }
+        tbody.innerHTML = rowsHtml;
+      }
+    }
+
+    function drawEpicycles() {
+      const canvas = document.getElementById("canvas-epicycles");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const maxReach = 2 * exactZetaMeta[epiK].val;
+      const scale = Math.min(w, h) / (2 * (maxReach + 0.45));
+      const cx = w / 2;
+      const cy = h / 2;
+
+      // Subtle coordinate axes
+      ctx.strokeStyle = "#e7e5e4";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(14, cy);
+      ctx.lineTo(w - 14, cy);
+      ctx.moveTo(cx, 14);
+      ctx.lineTo(cx, h - 14);
+      ctx.stroke();
+
+      // Target peak markers at +- 2*zeta(2k)
+      const peakXPos = cx + maxReach * scale;
+      const peakXNeg = cx - maxReach * scale;
+      ctx.fillStyle = "#e11d48";
+      [peakXPos, peakXNeg].forEach(px => {
+        ctx.beginPath();
+        ctx.arc(px, cy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Build ordered list of phasors: +1, -1, +2, -2, ..., +N, -N
+      const phasors = [];
+      for (let n = 1; n <= epiN; n++) {
+        const r = 1 / Math.pow(n, 2 * epiK);
+        phasors.push({ freq: n, r });
+        phasors.push({ freq: -n, r });
+      }
+
+      let x = 0;
+      let y = 0;
+      for (let i = 0; i < phasors.length; i++) {
+        const { freq, r } = phasors[i];
+        const prevX = x;
+        const prevY = y;
+        const angle = 2 * Math.PI * freq * epiT;
+        x += r * Math.cos(angle);
+        y += r * Math.sin(angle);
+
+        const screenPrevX = cx + prevX * scale;
+        const screenPrevY = cy - prevY * scale;
+        const screenX = cx + x * scale;
+        const screenY = cy - y * scale;
+
+        // Circle outline
+        if (r * scale > 1.2) {
+          ctx.strokeStyle = freq > 0 ? "rgba(79, 70, 229, 0.25)" : "rgba(16, 185, 129, 0.28)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(screenPrevX, screenPrevY, r * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Radius vector arm
+        ctx.strokeStyle = freq > 0 ? "#4f46e5" : "#059669";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(screenPrevX, screenPrevY);
+        ctx.lineTo(screenX, screenY);
+        ctx.stroke();
+      }
+
+      // Final tip marker
+      const tipX = cx + x * scale;
+      const tipY = cy - y * scale;
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#78716c";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`+2ζ(${2 * epiK})`, peakXPos, cy - 10);
+    }
+
+    function drawWave() {
+      const canvas = document.getElementById("canvas-wave");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 44, r: 18, t: 20, b: 28 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const zExact = exactZetaMeta[epiK].val;
+      const yMax = zExact + 0.35;
+      const yMin = -(zExact * 0.75 + 0.35);
+
+      const toX = t => pad.l + t * pw;
+      const toY = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+      // Grid & zero line
+      ctx.strokeStyle = "#f5f5f4";
+      ctx.lineWidth = 1;
+      [-1, 0, 1].forEach(yv => {
+        if (yv >= yMin && yv <= yMax) {
+          ctx.beginPath();
+          ctx.moveTo(pad.l, toY(yv));
+          ctx.lineTo(w - pad.r, toY(yv));
+          ctx.stroke();
+        }
+      });
+
+      ctx.strokeStyle = "#d6d3d1";
+      ctx.beginPath();
+      ctx.moveTo(pad.l, toY(0));
+      ctx.lineTo(w - pad.r, toY(0));
+      ctx.stroke();
+
+      // Exact polynomial curve
+      ctx.strokeStyle = "#292524";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const steps = 220;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const y = exactBernoulliWave(epiK, t);
+        if (i === 0) ctx.moveTo(toX(t), toY(y));
+        else ctx.lineTo(toX(t), toY(y));
+      }
+      ctx.stroke();
+
+      // Epicycle partial-sum projection curve
+      ctx.strokeStyle = "#4f46e5";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const y = epiPartialSum(epiK, epiN, t);
+        if (i === 0) ctx.moveTo(toX(t), toY(y));
+        else ctx.lineTo(toX(t), toY(y));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Target peak dots at t = 0 and t = 1
+      ctx.fillStyle = "#e11d48";
+      [0, 1].forEach(tp => {
+        ctx.beginPath();
+        ctx.arc(toX(tp), toY(zExact), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Live tracking dot at current epiT
+      const currY = epiPartialSum(epiK, epiN, epiT);
+      ctx.fillStyle = "#4f46e5";
+      ctx.beginPath();
+      ctx.arc(toX(epiT), toY(currY), 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#78716c";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("t = 0", toX(0), h - 10);
+      ctx.fillText("0.5", toX(0.5), h - 10);
+      ctx.fillText("t = 1", toX(1), h - 10);
+      ctx.textAlign = "right";
+      ctx.fillText(zExact.toFixed(2), pad.l - 6, toY(zExact) + 4);
+      ctx.fillText("0", pad.l - 6, toY(0) + 4);
+    }
+
+    // =========================================================================
+    // 5B. GRAPH 4: SINGLE COUNTER-ROTATING PAIR (+n AND -n)
+    // =========================================================================
+    function drawSinglePair() {
+      const cComplex = document.getElementById("canvas-pair-complex");
+      const cWave = document.getElementById("canvas-pair-wave");
+      const s1 = setupCanvas(cComplex);
+      const s2 = setupCanvas(cWave);
+      if (!s1 || !s2) return;
+
+      const denom = Math.pow(pairN, 2 * epiK);
+      const R = 1 / denom;
+      const angle = 2 * Math.PI * pairN * epiT;
+
+      // Vector 1 (+n CCW): (R cos, +R sin)
+      const x1 = R * Math.cos(angle);
+      const y1 = R * Math.sin(angle);
+      // Vector 2 (-n CW) added tip-to-tail: (x1 + R cos, y1 - R sin) = (2R cos, 0)
+      const x2 = 2 * R * Math.cos(angle);
+      const y2 = 0;
+
+      document.getElementById("pair-n-val").textContent = `n = ${pairN} (2 circles: +${pairN} and -${pairN})`;
+      document.getElementById("pair-readout").textContent = `n = ${pairN} | Radius R = 1/${denom} ≈ ${R.toFixed(4)} | Sum = ${x2.toFixed(4)} + 0.0000i`;
+
+      // --- Left Canvas: Complex Plane ---
+      {
+        const { ctx, w, h } = s1;
+        ctx.clearRect(0, 0, w, h);
+
+        const bound = Math.max(2.3 * R, 0.05);
+        const scale = Math.min(w, h) / (2 * bound);
+        const cx = w / 2;
+        const cy = h / 2;
+
+        // Axes
+        ctx.strokeStyle = "#e7e5e4";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(14, cy);
+        ctx.lineTo(w - 14, cy);
+        ctx.moveTo(cx, 14);
+        ctx.lineTo(cx, h - 14);
+        ctx.stroke();
+
+        // Circle 1 centered at origin (0,0)
+        ctx.strokeStyle = "rgba(79, 70, 229, 0.32)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * scale, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Circle 2 centered at tip of Vector 1 (x1, y1)
+        const p1x = cx + x1 * scale;
+        const p1y = cy - y1 * scale;
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+        ctx.beginPath();
+        ctx.arc(p1x, p1y, R * scale, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dashed vertical cancellation guide from (x1, y1) down to (x2, 0)
+        const p2x = cx + x2 * scale;
+        const p2y = cy;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(p1x, p1y);
+        ctx.lineTo(p2x, p2y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Vector 1 (+n CCW)
+        ctx.strokeStyle = "#4f46e5";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(p1x, p1y);
+        ctx.stroke();
+
+        // Vector 2 (-n CW)
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(p1x, p1y);
+        ctx.lineTo(p2x, p2y);
+        ctx.stroke();
+
+        // Joint dot & Tip dot
+        ctx.fillStyle = "#4f46e5";
+        ctx.beginPath();
+        ctx.arc(p1x, p1y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.arc(p2x, p2y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#57534e";
+        ctx.font = "11px Inter, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`+y = +R sin(2π·${pairN}t)`, 14, 20);
+        ctx.fillText(`-y = -R sin(2π·${pairN}t) → cancels!`, 14, 35);
+      }
+
+      // --- Right Canvas: Horizontal Cosine Wave 2R cos(2*pi*n*t) ---
+      {
+        const { ctx, w, h } = s2;
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { l: 46, r: 18, t: 18, b: 26 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        const amp = 2 * R;
+        const yBound = Math.max(amp * 1.25, 0.02);
+        const toX = t => pad.l + t * pw;
+        const toY = y => pad.t + ((yBound - y) / (2 * yBound)) * ph;
+
+        ctx.strokeStyle = "#e7e5e4";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, toY(0));
+        ctx.lineTo(w - pad.r, toY(0));
+        ctx.stroke();
+
+        // Wave curve
+        ctx.strokeStyle = "#4f46e5";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const steps = 200;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const y = amp * Math.cos(2 * Math.PI * pairN * t);
+          if (i === 0) ctx.moveTo(toX(t), toY(y));
+          else ctx.lineTo(toX(t), toY(y));
+        }
+        ctx.stroke();
+
+        // Live dot at epiT
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.arc(toX(epiT), toY(x2), 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#78716c";
+        ctx.font = "11px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("t = 0", toX(0), h - 8);
+        ctx.fillText("0.5", toX(0.5), h - 8);
+        ctx.fillText("t = 1", toX(1), h - 8);
+        ctx.textAlign = "right";
+        ctx.fillText(`+${amp.toFixed(3)}`, pad.l - 5, toY(amp) + 4);
+        ctx.fillText("0", pad.l - 5, toY(0) + 4);
+      }
+    }
+
+    // =========================================================================
+    // 5C. GRAPH 5: DOUBLE-INTEGRATION LADDER (P_0 -> P_2 -> P_4 -> P_6 -> P_8)
+    // =========================================================================
+    const ladderMeta = {
+      0: {
+        desc: "<strong>Stage $k = 0$ (Starting Point):</strong> A flat horizontal constant $P_0(t) = -1$ (zero-frequency circle of radius $1$).",
+        formula: "$$P_0(t) = -1 \\quad \\text{(Integrate twice with zero mean on } [0,1] \\text{ to get } P_2(t)\\text{)}$$"
+      },
+      1: {
+        desc: "<strong>Stage $k = 1$ (Classic Basel $\\zeta(2)$):</strong> Integrating $P_0(t) = -1$ twice and shifting to zero average gives $P_2(t)$, whose value at $t = 0$ is $\\zeta(2)$:",
+        formula: "$$P_2(t) = \\pi^2\\!\\left(t^2 - t + \\frac{1}{6}\\right) = \\sum_{n=1}^{\\infty} \\frac{\\cos(2\\pi n t)}{n^2} \\implies \\zeta(2) = P_2(0) = \\frac{\\pi^2}{6}$$"
+      },
+      2: {
+        desc: "<strong>Stage $k = 2$ (Quartic Basel $\\zeta(4)$):</strong> Integrating $P_2(t)$ twice multiplies each harmonic by $-\\frac{1}{(2\\pi n)^2}$ (and scaling by $-(2\\pi)^2$ keeps $\\frac{1}{n^4}$):",
+        formula: "$$P_4(t) = -\\frac{\\pi^4}{3}\\!\\left(t^4 - 2t^3 + t^2 - \\frac{1}{30}\\right) = \\sum_{n=1}^{\\infty} \\frac{\\cos(2\\pi n t)}{n^4} \\implies \\zeta(4) = P_4(0) = \\frac{\\pi^4}{90}$$"
+      },
+      3: {
+        desc: "<strong>Stage $k = 3$ (Sextic Basel $\\zeta(6)$):</strong> Integrating $P_4(t)$ twice again shrinks higher harmonics as $\\frac{1}{n^6}$ and evaluates at $t = 0$ to $\\zeta(6)$:",
+        formula: "$$P_6(t) = \\frac{2\\pi^6}{45}\\!\\left(t^6 - 3t^5 + \\frac{5}{2}t^4 - \\frac{1}{2}t^2 + \\frac{1}{42}\\right) = \\sum_{n=1}^{\\infty} \\frac{\\cos(2\\pi n t)}{n^6} \\implies \\zeta(6) = P_6(0) = \\frac{\\pi^6}{945}$$"
+      },
+      4: {
+        desc: "<strong>Stage $k = 4$ (Octic Basel $\\zeta(8)$):</strong> After 4 double-integrations, the polynomial is already nearly indistinguishable from a pure cosine wave $\\cos(2\\pi t)$:",
+        formula: "$$P_8(t) = -\\frac{\\pi^8}{315}\\!\\left(t^8 - 4t^7 + \\frac{14}{3}t^6 - \\frac{7}{3}t^4 + \\frac{2}{3}t^2 - \\frac{1}{30}\\right) \\implies \\zeta(8) = P_8(0) = \\frac{\\pi^8}{9450}$$"
+      }
+    };
+
+    function updateLadderBox() {
+      const box = document.getElementById("ladder-formula-box");
+      const info = ladderMeta[ladderK];
+      if (!box || !info) return;
+      box.innerHTML = `<p class="text-stone-700 mb-1">${info.desc}</p><div class="text-stone-900">${info.formula}</div>`;
+      renderMathIn(box);
+    }
+
+    function drawLadderGraph() {
+      const canvas = document.getElementById("canvas-ladder");
+      const setup = setupCanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 46, r: 22, t: 20, b: 28 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const yMax = 1.85;
+      const yMin = -1.25;
+      const toX = t => pad.l + t * pw;
+      const toY = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+      // Grid & zero axis
+      ctx.strokeStyle = "#f5f5f4";
+      ctx.lineWidth = 1;
+      [-1, 0, 1].forEach(yv => {
+        ctx.beginPath();
+        ctx.moveTo(pad.l, toY(yv));
+        ctx.lineTo(w - pad.r, toY(yv));
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = "#d6d3d1";
+      ctx.beginPath();
+      ctx.moveTo(pad.l, toY(0));
+      ctx.lineTo(w - pad.r, toY(0));
+      ctx.stroke();
+
+      const evalPoly = (kVal, t) => (kVal === 0 ? -1 : exactBernoulliWave(kVal, t));
+
+      // Previous stage curve (dashed stone) if k >= 1
+      if (ladderK >= 1) {
+        ctx.strokeStyle = "#a8a29e";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const t = i / 200;
+          const y = evalPoly(ladderK - 1, t);
+          if (i === 0) ctx.moveTo(toX(t), toY(y));
+          else ctx.lineTo(toX(t), toY(y));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Current stage curve (solid indigo)
+      ctx.strokeStyle = "#4f46e5";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const t = i / 200;
+        const y = evalPoly(ladderK, t);
+        if (i === 0) ctx.moveTo(toX(t), toY(y));
+        else ctx.lineTo(toX(t), toY(y));
+      }
+      ctx.stroke();
+
+      // Highlight P_{2k}(0) = zeta(2k)
+      const peakVal = evalPoly(ladderK, 0);
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(toX(0), toY(peakVal), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.textAlign = "left";
+      const labelTxt = ladderK === 0 ? "P₀(0) = -1" : `ζ(${2 * ladderK}) = P_${2 * ladderK}(0) ≈ ${peakVal.toFixed(4)}`;
+      ctx.fillText(labelTxt, toX(0) + 10, toY(peakVal) + 4);
+
+      // Axis labels
+      ctx.fillStyle = "#78716c";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("t = 0", toX(0), h - 10);
+      ctx.fillText("0.5", toX(0.5), h - 10);
+      ctx.fillText("t = 1", toX(1), h - 10);
+      ctx.textAlign = "right";
+      ctx.fillText("1", pad.l - 6, toY(1) + 4);
+      ctx.fillText("0", pad.l - 6, toY(0) + 4);
+      ctx.fillText("-1", pad.l - 6, toY(-1) + 4);
+    }
+
+    function animateEpicycles(timestamp) {
+      if (epiPlaying) {
+        if (lastTimestamp !== null) {
+          const dt = (timestamp - lastTimestamp) / 1000;
+          epiT = (epiT + dt * 0.14) % 1;
+          document.getElementById("epi-t").value = epiT.toFixed(3);
+          document.getElementById("epi-t-val").textContent = epiT.toFixed(2);
+        }
+        lastTimestamp = timestamp;
+      } else {
+        lastTimestamp = null;
+      }
+
+      updateEpiStats();
+      drawEpicycles();
+      drawWave();
+      drawSinglePair();
+      requestAnimationFrame(animateEpicycles);
+    }
+
+    // Epicycle Controls
+    document.querySelectorAll(".ek-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ek-btn").forEach(b => {
+          b.className = "ek-btn py-1 rounded-md text-xs font-medium text-stone-600";
+        });
+        btn.className = "ek-btn py-1 rounded-md text-xs font-semibold bg-white text-indigo-600 shadow-sm";
+        epiK = Number(btn.dataset.ek);
+        ladderK = epiK;
+        document.querySelectorAll(".lk-btn").forEach(lb => {
+          lb.className = Number(lb.dataset.lk) === ladderK
+            ? "lk-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm"
+            : "lk-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900";
+        });
+        updateLadderBox();
+        drawLadderGraph();
+      });
+    });
+
+    document.getElementById("pair-n").addEventListener("input", e => {
+      pairN = parseInt(e.target.value, 10);
+      drawSinglePair();
+    });
+
+    document.querySelectorAll(".lk-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lk-btn").forEach(b => {
+          b.className = "lk-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900";
+        });
+        btn.className = "lk-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm";
+        ladderK = Number(btn.dataset.lk);
+        updateLadderBox();
+        drawLadderGraph();
+      });
+    });
+
+    document.getElementById("epi-n").addEventListener("input", e => {
+      epiN = parseInt(e.target.value, 10);
+      document.getElementById("epi-n-val").textContent = epiN;
+    });
+
+    document.getElementById("epi-t").addEventListener("input", e => {
+      epiPlaying = false;
+      document.getElementById("epi-play").textContent = "Play";
+      epiT = parseFloat(e.target.value);
+      document.getElementById("epi-t-val").textContent = epiT.toFixed(2);
+    });
+
+    document.getElementById("epi-play").addEventListener("click", () => {
+      epiPlaying = !epiPlaying;
+      document.getElementById("epi-play").textContent = epiPlaying ? "Pause" : "Play";
+    });
+
+    document.getElementById("epi-peak").addEventListener("click", () => {
+      epiPlaying = false;
+      document.getElementById("epi-play").textContent = "Play";
+      epiT = 0;
+      document.getElementById("epi-t").value = "0";
+      document.getElementById("epi-t-val").textContent = "0.00";
+    });
+
+    window.addEventListener("resize", () => {
+      drawAreaGraphs();
+      drawGraph1();
+      drawGraph2();
+      drawStage1Complex();
+      drawStage2Circle();
+      drawStage3Speeds();
+      drawConcept1Graph();
+      drawConcept2Graph();
+      drawConcept3Graph();
+      drawConcept4Graph();
+      drawEpicycles();
+      drawWave();
+      drawSinglePair();
+      drawLadderGraph();
+    });
+
+    window.addEventListener("load", () => {
+      renderMathIn(document.body);
+      updateSolver(1);
+      updateLadderBox();
+      drawAreaGraphs();
+      drawGraph1();
+      drawGraph2();
+      drawStage1Complex();
+      drawStage2Circle();
+      drawStage3Speeds();
+      drawConcept1Graph();
+      drawConcept2Graph();
+      drawConcept3Graph();
+      drawConcept4Graph();
+      drawSinglePair();
+      drawLadderGraph();
+      requestAnimationFrame(animateEpicycles);
+    });
+  </script>
+</body>
+</html>

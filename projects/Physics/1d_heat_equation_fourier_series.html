@@ -1,0 +1,1899 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1D Heat Equation → Fourier Series Derivation</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- MathJax Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true,
+        packages: {'[+]': ['ams']}
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ffffff;
+      color: #111827;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Crisp range slider styling on white background */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: #e5e7eb;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #111827;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #111827;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #111827;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #111827;
+    }
+    .math-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900 antialiased selection:bg-gray-900 selection:text-white">
+
+  <!-- Minimal Sticky Header & Step Index -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-gray-900">
+            From Heat Flow in a Metal Rod to the Fourier Series
+          </h1>
+          <p class="text-xs text-gray-500">Part I: Building the Heat Equation (Steps 01–03) &bull; Part II: Solving It with Sine Waves (Steps 04–12)</p>
+        </div>
+        <a href="/" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-medium text-gray-800 hover:bg-gray-900 hover:text-white hover:border-gray-900 transition">
+          <span aria-hidden="true">&larr;</span> Back
+        </a>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1 text-xs font-mono-code">
+        <a href="#step-1" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Heat in a Slice">01</a>
+        <a href="#step-2" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Heat Flow Speed">02</a>
+        <a href="#step-3" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="The Heat Equation">03</a>
+        <a href="#step-4" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Hot Rod Experiment">04</a>
+        <a href="#step-5" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Splitting Space & Time">05</a>
+        <a href="#step-6" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Choosing the Constant">06</a>
+        <a href="#step-7" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Wave Shapes That Fit">07</a>
+        <a href="#step-8" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Cooling Over Time">08</a>
+        <a href="#step-9" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Stacking Sine Waves">09</a>
+        <a href="#step-10" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Why Waves Cancel">10</a>
+        <a href="#step-11" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Finding Wave Weights">11</a>
+        <a href="#step-12" class="px-1.5 py-1 rounded border border-gray-200 hover:bg-gray-100" title="Complete Solution">12</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-14">
+
+    <!-- ========================================================= -->
+    <!-- PART I: INTUITIVE DERIVATION OF THE 1D HEAT EQUATION      -->
+    <!-- ========================================================= -->
+
+    <!-- STEP 01: THERMAL ENERGY IN A THIN SLICE -->
+    <section id="step-1" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 01</span>
+        <h2 class="text-lg font-semibold text-gray-900">How Much Heat Energy Is Inside a Tiny Slice of the Rod?</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Imagine a thin metal rod of length $L$ wrapped in insulation along its sides so heat can only move left or right. To understand the whole rod, let's zoom in on one tiny coin-shaped slice between position $x$ and $x + \Delta x$. The warmer this slice is, the more heat energy it holds.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Find the weight (mass) of this tiny slice</p>
+            <p class="text-xs text-gray-600 mb-2">Multiply the slice's flat face area $A$ by its thickness $\Delta x$ to get its volume, then multiply by the metal's density $\rho$:</p>
+            <div class="math-scroll">
+              $$\Delta m = \rho \cdot A \cdot \Delta x$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Multiply by specific heat ($c_p$) and temperature ($u$)</p>
+            <p class="text-xs text-gray-600 mb-2">Every material takes a certain amount of energy $c_p$ to warm 1 kilogram by $1^\circ\text{C}$. So if the slice is at temperature $u(x,t)$ at position $x$ and time $t$, its stored heat energy $Q_{\text{slice}}$ is:</p>
+            <div class="math-scroll">
+              $$Q_{\text{slice}}(t) \approx \rho c_p A\, u(x,t)\,\Delta x$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">3. Measure how fast the slice's heat energy changes over time</p>
+            <p class="text-xs text-gray-600 mb-2">Since $\rho$, $c_p$, $A$, and $\Delta x$ never change, the stored heat energy rises or falls only when the temperature $u(x,t)$ rises or falls:</p>
+            <div class="math-scroll">
+              $$\frac{\partial Q_{\text{slice}}}{\partial t} \approx \rho c_p A\,\frac{\partial u}{\partial t}(x,t)\,\Delta x$$
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Here $\frac{\partial u}{\partial t}$ simply means "how fast the temperature is changing as time ticks forward."</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 01: TINY SLICE [x, x+Δx]</span>
+            <span id="g1-readout" class="text-xs font-mono-code text-gray-600">u ≈ 85.0°C, ΔQ ∝ u·Δx</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-1" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g1-x" class="w-24 text-gray-600">Slice $x/L$:</label>
+              <input id="g1-x" type="range" min="0.10" max="0.80" step="0.02" value="0.40" class="flex-1" />
+              <span id="g1-x-val" class="w-12 text-right">0.40</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="g1-dx" class="w-24 text-gray-600">Width $\Delta x/L$:</label>
+              <input id="g1-dx" type="range" min="0.04" max="0.20" step="0.01" value="0.10" class="flex-1" />
+              <span id="g1-dx-val" class="w-12 text-right">0.10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 02: HOW FAST HEAT FLOWS -->
+    <section id="step-2" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 02</span>
+        <h2 class="text-lg font-semibold text-gray-900">How Fast Does Heat Flow Into and Out of the Slice?</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Heat naturally spreads from hot spots to cold spots. Think of temperature like a hill: the steeper the temperature slope, the faster heat slides downhill. Joseph Fourier discovered that heat flow is directly proportional to the steepness of the temperature curve.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Fourier's Heat Flow Rule</p>
+            <p class="text-xs text-gray-600 mb-2">Let $q(x,t)$ be the heat flowing per square meter every second. If temperature drops as we move right (a negative slope $\frac{\partial u}{\partial x} \lt 0$), heat flows to the right ($q \gt 0$). The minus sign ensures heat always flows from hot to cold, and $\kappa$ measures how easily the metal conducts heat:</p>
+            <div class="math-scroll">
+              $$q(x,t) = -\kappa\,\frac{\partial u}{\partial x}(x,t)$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Heat entering the left face vs. leaving the right face</p>
+            <p class="text-xs text-gray-600 mb-2">Multiplying $q$ by the cross-sectional area $A$ gives the total heat per second crossing the left edge ($x$) and the right edge ($x+\Delta x$) of our slice:</p>
+            <div class="math-scroll">
+              $$\begin{aligned}
+              \dot{Q}_{\text{in}}(x,t) &= A\,q(x,t) = -\kappa A\,\frac{\partial u}{\partial x}(x,t) \\[6pt]
+              \dot{Q}_{\text{out}}(x+\Delta x,t) &= A\,q(x+\Delta x,t) = -\kappa A\,\frac{\partial u}{\partial x}(x+\Delta x,t)
+              \end{aligned}$$
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 02: SLOPE ∂u/∂x ⇒ FLOW q</span>
+            <span id="g2-readout" class="text-xs font-mono-code text-gray-600">q &gt; 0 (Right →)</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-2" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g2-x" class="w-24 text-gray-600">Position $x/L$:</label>
+              <input id="g2-x" type="range" min="0.08" max="0.92" step="0.02" value="0.65" class="flex-1" />
+              <span id="g2-x-val" class="w-12 text-right">0.65</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="g2-k" class="w-24 text-gray-600">Conduct. $\kappa$:</label>
+              <input id="g2-k" type="range" min="0.5" max="2.5" step="0.1" value="1.2" class="flex-1" />
+              <span id="g2-k-val" class="w-12 text-right">1.2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 03: CONSERVATION OF ENERGY -> 1D HEAT EQUATION -->
+    <section id="step-3" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 03</span>
+        <h2 class="text-lg font-semibold text-gray-900">Balancing Heat In and Out Gives the 1D Heat Equation</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Heat energy cannot appear out of thin air or vanish into nothing. If more heat enters the left side of our slice than leaves the right side, the slice warms up. If more leaves than enters, the slice cools down.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Set (Rate of Heat Stored) = (Heat Flowing In) &minus; (Heat Flowing Out)</p>
+            <p class="text-xs text-gray-600 mb-2">Plug the formulas from Step 01 and Step 02 into this energy balance (notice the two minus signs on $\dot{Q}_{\text{out}}$ cancel to a plus):</p>
+            <div class="math-scroll">
+              $$\rho c_p A\,\frac{\partial u}{\partial t}\,\Delta x = \kappa A\left[\frac{\partial u}{\partial x}(x+\Delta x,t) - \frac{\partial u}{\partial x}(x,t)\right]$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-900 bg-gray-50/60">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Divide both sides by $\rho c_p A\,\Delta x$ and shrink the slice ($\Delta x \to 0$)</p>
+            <p class="text-xs text-gray-600 mb-2">Comparing the slope at $x+\Delta x$ with the slope at $x$ gives the <em>curvature</em> $\frac{\partial^2 u}{\partial x^2}$ of the temperature graph. Grouping the metal's material constants into one number $\alpha = \frac{\kappa}{\rho c_p}$ (called <em>thermal diffusivity</em>) gives the famous <strong>1D Heat Equation</strong>:</p>
+            <div class="math-scroll">
+              $$\frac{\partial u}{\partial t} = \alpha\,\frac{\partial^2 u}{\partial x^2}, \qquad \text{where } \alpha = \frac{\kappa}{\rho c_p} \gt 0$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">3. What does $\frac{\partial^2 u}{\partial x^2}$ mean in plain English?</p>
+            <p class="text-xs text-gray-600 mb-2">Curvature simply compares a point's temperature $u(x)$ with the average temperature of its left and right neighbors:</p>
+            <div class="math-scroll">
+              $$\frac{\partial^2 u}{\partial x^2} \approx \frac{2}{(\Delta x)^2}\left[\frac{u(x-\Delta x) + u(x+\Delta x)}{2} - u(x)\right]$$
+            </div>
+            <p class="text-xs text-gray-600 mt-1">If a point is <strong>hotter</strong> than its neighbors (a peak, $\frac{\partial^2 u}{\partial x^2} \lt 0$), it cools down ($\frac{\partial u}{\partial t} \lt 0$). If it is <strong>cooler</strong> than its neighbors (a valley, $\frac{\partial^2 u}{\partial x^2} \gt 0$), it warms up!</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 03: CURVATURE ∂²u/∂x²</span>
+            <span id="g3-status" class="text-xs font-mono-code px-1.5 py-0.5 rounded bg-blue-600 text-white">∂²u/∂x² &lt; 0 ⇒ Cooling</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-3" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g3-x" class="w-24 text-gray-600">Inspect $x/L$:</label>
+              <input id="g3-x" type="range" min="0.15" max="0.85" step="0.01" value="0.50" class="flex-1" />
+              <span id="g3-x-val" class="w-12 text-right">0.50</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="g3-shape" class="w-24 text-gray-600">Profile:</label>
+              <input id="g3-shape" type="range" min="-1" max="1" step="0.05" value="1" class="flex-1" />
+              <span id="g3-shape-val" class="w-12 text-right">Peak</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART II: SOLVING THE 1D HEAT EQUATION VIA FOURIER SERIES  -->
+    <!-- ========================================================= -->
+
+    <!-- STEP 04: SETTING UP THE EXPERIMENT -->
+    <section id="step-4" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 04</span>
+        <h2 class="text-lg font-semibold text-gray-900">Setting Up Our Experiment: A Hot Rod in Ice Baths</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Now we have the law of heat flow. Let's apply it to a concrete experiment: we heat our entire rod evenly to $T_0 = 100^\circ\text{C}$, and at $t = 0$ we plunge both ends ($x = 0$ and $x = L$) into ice baths that keep the ends frozen at $0^\circ\text{C}$. We want a formula for the temperature $u(x,t)$ anywhere along the rod at any future time.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Rule inside the rod (for $0 \lt x \lt L$ and $t \gt 0$)</p>
+            <p class="text-xs text-gray-600 mb-2">Every interior point obeys the 1D Heat Equation we just derived:</p>
+            <div class="math-scroll">
+              $$\frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Rules at both ends (the ice baths at $x = 0$ and $x = L$)</p>
+            <p class="text-xs text-gray-600 mb-2">Because both ends touch melting ice, their temperature stays locked at $0^\circ\text{C}$ forever:</p>
+            <div class="math-scroll">
+              $$u(0, t) = 0 \qquad \text{and} \qquad u(L, t) = 0 \qquad \text{for all } t \gt 0$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">3. Starting snapshot (at the moment $t = 0$)</p>
+            <p class="text-xs text-gray-600 mb-2">Before heat starts escaping into the ice, the whole rod is at a flat starting temperature $T_0$ (for example, $T_0 = 100^\circ\text{C}$):</p>
+            <div class="math-scroll">
+              $$u(x, 0) = T_0 \qquad \text{for } 0 \lt x \lt L$$
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 04: START u(x,0) &amp; ICE ENDS</span>
+            <span id="g4-readout" class="text-xs font-mono-code text-gray-600">T₀ = 100°C, L = 1.0m</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-4" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g4-T0" class="w-24 text-gray-600">$T_0$ ($^\circ\text{C}$):</label>
+              <input id="g4-T0" type="range" min="20" max="200" step="5" value="100" class="flex-1" />
+              <span id="g4-T0-val" class="w-12 text-right">100</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="g4-L" class="w-24 text-gray-600">$L$ ($\text{m}$):</label>
+              <input id="g4-L" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="flex-1" />
+              <span id="g4-L-val" class="w-12 text-right">1.0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 05: SPLITTING SPACE AND TIME APART -->
+    <section id="step-5" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 05</span>
+        <h2 class="text-lg font-semibold text-gray-900">Splitting Space and Time Apart (Separation of Variables)</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Equations with two variables ($x$ and $t$) mixed together are hard to solve directly. Instead, let's test a clever idea: what if we look for special temperature patterns that keep a fixed spatial shape $X(x)$, while their overall height simply shrinks over time by a multiplier $T(t)$?
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Write $u(x,t)$ as a product: (Space Shape) $\times$ (Time Factor)</p>
+            <p class="text-xs text-gray-600 mb-2">When we take a time derivative, $X(x)$ acts like a constant; when we take space derivatives, $T(t)$ acts like a constant:</p>
+            <div class="math-scroll">
+              $$u(x,t) = X(x)\,T(t) \implies \frac{\partial u}{\partial t} = X(x)\,T'(t), \qquad \frac{\partial^2 u}{\partial x^2} = X''(x)\,T(t)$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Plug into the Heat Equation and separate $t$ from $x$</p>
+            <p class="text-xs text-gray-600 mb-2">Substitute into $X(x)T'(t) = \alpha X''(x)T(t)$, then divide every term by $\alpha X(x)T(t)$ so that all $t$'s sit on the left and all $x$'s sit on the right:</p>
+            <div class="math-scroll">
+              $$\frac{T'(t)}{\alpha T(t)} = \frac{X''(x)}{X(x)} = \lambda$$
+            </div>
+            <p class="text-xs text-gray-600 mt-1"><strong>Why must both sides equal a constant $\lambda$?</strong> Because if you change $t$ while holding $x$ fixed, the right side cannot change—so the left side cannot change either! Both sides must equal the exact same number $\lambda$.</p>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">3. Split into two easy single-variable equations</p>
+            <p class="text-xs text-gray-600 mb-2">Setting each fraction equal to $\lambda$ splits one hard equation into two simple ones:</p>
+            <div class="math-scroll">
+              $$X''(x) - \lambda X(x) = 0 \qquad \text{and} \qquad T'(t) - \alpha \lambda T(t) = 0$$
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 05: u(x,t) = X(x) · T(t)</span>
+            <span id="g5-readout" class="text-xs font-mono-code text-gray-600">T(t) = 0.61</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-5" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g5-t" class="w-24 text-gray-600">Time $t$:</label>
+              <input id="g5-t" type="range" min="0" max="2.0" step="0.02" value="0.50" class="flex-1" />
+              <span id="g5-t-val" class="w-12 text-right">0.50</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 06: TESTING THE SIGN OF LAMBDA -->
+    <section id="step-6" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 06</span>
+        <h2 class="text-lg font-semibold text-gray-900">Why Must the Constant $\lambda$ Be Negative?</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Before solving for $X(x)$ and $T(t)$, we need to know whether the constant $\lambda$ is positive, zero, or negative. Physics and our ice-bath ends immediately rule out positive and zero values.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">Case A: Suppose $\lambda$ is positive ($\lambda = +\mu^2 \gt 0$) &mdash; Impossible</p>
+            <p class="text-xs text-gray-600 mb-2">If $\lambda \gt 0$, the time equation gives $T(t) = c_3 e^{+\alpha \mu^2 t}$, which explodes to infinity instead of cooling down. Worse, the space shape $X(x) = c_1 e^{\mu x} + c_2 e^{-\mu x}$ cannot touch zero at both $x=0$ and $x=L$ unless $c_1 = c_2 = 0$ (zero temperature everywhere).</p>
+            <div class="math-scroll">
+              $$X(0) = 0 \text{ and } X(L) = 0 \implies X(x) = 0 \text{ everywhere}$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">Case B: Suppose $\lambda = 0$ &mdash; Also Zero Everywhere</p>
+            <p class="text-xs text-gray-600 mb-2">If $\lambda = 0$, then $X''(x) = 0$, which is just a straight line $X(x) = c_1 x + c_2$. A straight line pinned to $0$ at both ends must be completely flat at $0$:</p>
+            <div class="math-scroll">
+              $$X(0) = 0 \implies c_2 = 0; \qquad X(L) = 0 \implies c_1 L = 0 \implies X(x) = 0$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-900 bg-gray-50/60">
+            <p class="text-xs font-semibold text-gray-900 mb-1">Case C: $\lambda$ is negative ($\lambda = -k^2 \lt 0$, with $k \gt 0$) &mdash; The Only Valid Choice</p>
+            <p class="text-xs text-gray-600 mb-2">Writing $\lambda = -k^2$ guarantees $\lambda$ is negative. Now the equations describe wiggling waves in space and smooth cooling in time:</p>
+            <div class="math-scroll">
+              $$X''(x) + k^2 X(x) = 0 \qquad \text{and} \qquad T'(t) + \alpha k^2 T(t) = 0$$
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 06: TESTING λ SIGN</span>
+            <span id="g6-regime" class="text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-900 text-white">λ &lt; 0 (Decay &amp; Sine)</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-6" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g6-lambda" class="w-24 text-gray-600">$\lambda$ value:</label>
+              <input id="g6-lambda" type="range" min="-9.87" max="4.0" step="0.01" value="-9.87" class="flex-1" />
+              <span id="g6-lambda-val" class="w-12 text-right">-9.87</span>
+            </div>
+            <div class="flex gap-1.5 pt-1">
+              <button type="button" data-lam="-9.87" class="g6-preset px-2 py-1 rounded border border-gray-300 hover:bg-gray-100">$\lambda = -\pi^2$</button>
+              <button type="button" data-lam="0" class="g6-preset px-2 py-1 rounded border border-gray-300 hover:bg-gray-100">$\lambda = 0$</button>
+              <button type="button" data-lam="2.0" class="g6-preset px-2 py-1 rounded border border-gray-300 hover:bg-gray-100">$\lambda = +2$</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 07: WAVE SHAPES THAT FIT BETWEEN THE ICE BATHS -->
+    <section id="step-7" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 07</span>
+        <h2 class="text-lg font-semibold text-gray-900">Finding the Only Wave Shapes $X_n(x)$ That Fit in the Rod</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Now let's solve $X''(x) + k^2 X(x) = 0$ and enforce the ice-bath rules at both ends ($x = 0$ and $x = L$). Just like a guitar string pinned at both ends, only waves that pinch down to zero at $x=0$ and $x=L$ are allowed.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. General wave solution for $X''(x) + k^2 X(x) = 0$</p>
+            <p class="text-xs text-gray-600 mb-2">The functions whose second derivative equals $-k^2$ times themselves are cosine and sine:</p>
+            <div class="math-scroll">
+              $$X(x) = A\cos(kx) + B\sin(kx)$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Apply the left ice bath ($x = 0$)</p>
+            <p class="text-xs text-gray-600 mb-2">Since $u(0,t) = X(0)T(t) = 0$, we need $X(0) = 0$. Because $\cos(0) = 1$ and $\sin(0) = 0$, the cosine part must disappear:</p>
+            <div class="math-scroll">
+              $$X(0) = A(1) + B(0) = A = 0 \implies X(x) = B\sin(kx)$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">3. Apply the right ice bath ($x = L$)</p>
+            <p class="text-xs text-gray-600 mb-2">We also need $X(L) = B\sin(kL) = 0$. Since $B$ cannot be zero (or the temperature would be zero everywhere), $\sin(kL)$ must equal zero. Sine hits zero only at whole multiples of $\pi$ ($1\pi, 2\pi, 3\pi, \dots$):</p>
+            <div class="math-scroll">
+              $$k_n L = n\pi \implies k_n = \frac{n\pi}{L}, \qquad X_n(x) = \sin\left(\frac{n\pi x}{L}\right) \quad (n = 1, 2, 3, \dots)$$
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Each whole number $n$ gives one basic standing wave (called a <em>harmonic</em> or <em>mode</em>) that fits neatly inside the rod.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 07: sin(kx) ON [0, L]</span>
+            <span id="g7-status" class="text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-900 text-white">Eigenmode n = 1 (X(L)=0)</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-7" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g7-k" class="w-24 text-gray-600">$k / (\pi/L)$:</label>
+              <input id="g7-k" type="range" min="0.5" max="5.0" step="0.05" value="1.0" class="flex-1" />
+              <span id="g7-k-val" class="w-12 text-right">1.00</span>
+            </div>
+            <div class="flex gap-1.5 pt-1">
+              <button type="button" data-n="1" class="g7-preset px-2 py-1 rounded border border-gray-300 hover:bg-gray-100">n=1</button>
+              <button type="button" data-n="2" class="g7-preset px-2 py-1 rounded border border-gray-300 hover:bg-gray-100">n=2</button>
+              <button type="button" data-n="3" class="g7-preset px-2 py-1 rounded border border-gray-300 hover:bg-gray-100">n=3</button>
+              <button type="button" data-n="4" class="g7-preset px-2 py-1 rounded border border-gray-300 hover:bg-gray-100">n=4</button>
+              <button type="button" data-n="2.4" class="g7-preset px-2 py-1 rounded border border-gray-300 hover:bg-gray-100">2.4 (Misses 0)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 08: HOW FAST EACH WAVE COOLS DOWN -->
+    <section id="step-8" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 08</span>
+        <h2 class="text-lg font-semibold text-gray-900">How Fast Does Each Wave Shape Cool Down Over Time?</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Because only specific values $k_n = \frac{n\pi}{L}$ are allowed in space, those exact same values plug into our time equation. Notice the $n^2$ in the exponent: tightly wiggly waves ($n = 3, 5, \dots$) have much sharper curves, so they flatten out and cool down dramatically faster than the broad main arch ($n = 1$).
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Solve the time equation for wave number $n$</p>
+            <p class="text-xs text-gray-600 mb-2">Plug $k_n = \frac{n\pi}{L}$ into $T_n'(t) = -\alpha k_n^2 T_n(t)$. A function whose rate of change is proportional to itself is an exponential decay:</p>
+            <div class="math-scroll">
+              $$T_n(t) = C_n \exp\!\left(-\alpha \left(\frac{n\pi}{L}\right)^2 t\right)$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Multiply $X_n(x)$ and $T_n(t)$ to get building block #n</p>
+            <p class="text-xs text-gray-600 mb-2">Combining the two constants $B_n$ and $C_n$ into one single amplitude $b_n$, every whole number $n = 1, 2, 3, \dots$ gives a complete, valid cooling wave:</p>
+            <div class="math-scroll">
+              $$u_n(x,t) = b_n \sin\left(\frac{n\pi x}{L}\right) \exp\!\left(-\alpha \left(\frac{n\pi}{L}\right)^2 t\right)$$
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 08: DECAY exp(-n²τ)</span>
+            <span class="text-xs font-mono-code text-gray-500">τ = α(π/L)²t</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-8" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g8-tau" class="w-24 text-gray-600">Marker $\tau$:</label>
+              <input id="g8-tau" type="range" min="0" max="1.0" step="0.01" value="0.20" class="flex-1" />
+              <span id="g8-tau-val" class="w-12 text-right">0.20</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 09: STACKING WAVES TOGETHER -> FOURIER SERIES -->
+    <section id="step-9" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 09</span>
+        <h2 class="text-lg font-semibold text-gray-900">Stacking Sine Waves Together Creates the Fourier Series</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Here is the big leap: a single sine wave $u_1(x,t)$ has a curved arch shape at $t = 0$, NOT the flat $T_0 = 100^\circ\text{C}$ line of our heated rod. However, because the Heat Equation has no squared or nonlinear terms in $u$, <strong>adding two solutions together always produces another valid solution</strong>. By stacking infinitely many sine waves with carefully chosen heights $b_n$, we can sculpt a flat line!
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Why adding solutions works (the Superposition Principle)</p>
+            <p class="text-xs text-gray-600 mb-2">Derivatives split cleanly across sums: the derivative of $(u_1 + u_2)$ is simply the derivative of $u_1$ plus the derivative of $u_2$. Therefore, adding all modes $n = 1, 2, 3, \dots$ gives our general temperature formula:</p>
+            <div class="math-scroll">
+              $$u(x,t) = \sum_{n=1}^{\infty} b_n \sin\left(\frac{n\pi x}{L}\right) \exp\!\left(-\alpha \left(\frac{n\pi}{L}\right)^2 t\right)$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-900 bg-gray-50/60">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Freeze time at $t = 0$ to match our flat starting temperature $T_0$</p>
+            <p class="text-xs text-gray-600 mb-2">At $t = 0$, every exponential equals $e^0 = 1$. To match the starting rod temperature $u(x,0) = T_0$, the weights $b_n$ must satisfy:</p>
+            <div class="math-scroll">
+              $$u(x,0) = \sum_{n=1}^{\infty} b_n \sin\left(\frac{n\pi x}{L}\right) = T_0 \qquad (0 \lt x \lt L)$$
+            </div>
+            <p class="text-xs text-gray-700 mt-1"><strong>This is a Fourier Sine Series!</strong> Physics naturally forced us to express a flat constant $T_0$ as an infinite sum of sine waves.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 09: TUNE WEIGHTS b₁, b₃, b₅</span>
+            <button id="g9-snap" type="button" class="text-xs font-mono-code px-2 py-0.5 rounded border border-gray-900 hover:bg-gray-900 hover:text-white transition">Exact $b_n$</button>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-9" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-1.5 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-2">
+              <label class="w-10 text-gray-600">$b_1$:</label>
+              <input id="g9-b1" type="range" min="0" max="150" step="0.1" value="127.3" class="flex-1" />
+              <span id="g9-b1-val" class="w-12 text-right">127.3</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="w-10 text-gray-600">$b_3$:</label>
+              <input id="g9-b3" type="range" min="0" max="80" step="0.1" value="42.4" class="flex-1" />
+              <span id="g9-b3-val" class="w-12 text-right">42.4</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="w-10 text-gray-600">$b_5$:</label>
+              <input id="g9-b5" type="range" min="0" max="60" step="0.1" value="25.5" class="flex-1" />
+              <span id="g9-b5-val" class="w-12 text-right">25.5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 10: WHY DIFFERENT SINE WAVES CANCEL OUT -->
+    <section id="step-10" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 10</span>
+        <h2 class="text-lg font-semibold text-gray-900">The Magic Filter: Why Different Sine Waves Cancel Out</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        How do we solve for infinitely many unknown numbers $b_1, b_2, b_3, \dots$ from a single equation? Fourier discovered a remarkable filtering property: if you multiply two <em>different</em> sine waves from our rod and integrate (find the net area) from $0$ to $L$, the positive and negative parts cancel out to <strong>exact zero</strong>!
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Rewrite a product of two sines as two cosines</p>
+            <p class="text-xs text-gray-600 mb-2">Using the standard trigonometry identity $\sin A \sin B = \frac{1}{2}[\cos(A-B) - \cos(A+B)]$, we can turn the product of wave $n$ and wave $m$ into simple cosines:</p>
+            <div class="math-scroll">
+              $$\sin\left(\frac{n\pi x}{L}\right)\sin\left(\frac{m\pi x}{L}\right) = \frac{1}{2}\left[\cos\left(\frac{(n-m)\pi x}{L}\right) - \cos\left(\frac{(n+m)\pi x}{L}\right)\right]$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Integrate across the rod from $0$ to $L$ when $n \neq m$</p>
+            <p class="text-xs text-gray-600 mb-2">The integral of $\cos$ is $\sin$, and $\sin$ equals $0$ at both $x=0$ and $x=L$ for every whole number multiple of $\pi$:</p>
+            <div class="math-scroll">
+              $$\int_0^L \sin\left(\frac{n\pi x}{L}\right)\sin\left(\frac{m\pi x}{L}\right) dx = \frac{L}{2\pi}\left[\frac{\sin\left(\frac{(n-m)\pi x}{L}\right)}{n-m} - \frac{\sin\left(\frac{(n+m)\pi x}{L}\right)}{n+m}\right]_0^L = 0$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">3. What happens when $n = m$ (a wave multiplied by itself)?</p>
+            <p class="text-xs text-gray-600 mb-2">When $n = m$, $\sin^2$ is always positive (never cancels!) and its average height is $\frac{1}{2}$, so the total area over length $L$ is $\frac{L}{2}$:</p>
+            <div class="math-scroll">
+              $$\int_0^L \sin\left(\frac{n\pi x}{L}\right)\sin\left(\frac{m\pi x}{L}\right) dx = \begin{cases} 0 & \text{if } n \neq m \\[6pt] \dfrac{L}{2} & \text{if } n = m \end{cases}$$
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 10: AREA OF sin_n · sin_m</span>
+            <span id="g10-integral" class="text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-900 text-white">Integral = 0.000</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-10" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g10-n" class="w-24 text-gray-600">Mode $n$:</label>
+              <input id="g10-n" type="range" min="1" max="6" step="1" value="1" class="flex-1" />
+              <span id="g10-n-val" class="w-12 text-right">1</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="g10-m" class="w-24 text-gray-600">Mode $m$:</label>
+              <input id="g10-m" type="range" min="1" max="6" step="1" value="2" class="flex-1" />
+              <span id="g10-m-val" class="w-12 text-right">2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 11: FINDING THE EXACT WAVE WEIGHTS -->
+    <section id="step-11" class="scroll-mt-20 border-b border-gray-200 pb-12">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 11</span>
+        <h2 class="text-lg font-semibold text-gray-900">Filtering Out the Exact Weight $b_n$ of Every Wave</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Now we use our integral filter from Step 10. Pick any single wave number $m$ you want to find, multiply both sides of our $t=0$ equation by $\sin\left(\frac{m\pi x}{L}\right)$, and integrate from $0$ to $L$. Every single term in the infinite sum turns into $0$ except the one matching term $n = m$!
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Multiply by $\sin\left(\frac{m\pi x}{L}\right)$ and integrate across $[0, L]$</p>
+            <p class="text-xs text-gray-600 mb-2">On the right side, every term with $n \neq m$ becomes zero, leaving only $b_m \cdot \frac{L}{2}$:</p>
+            <div class="math-scroll">
+              $$\int_0^L T_0 \sin\left(\frac{m\pi x}{L}\right) dx = b_1(0) + b_2(0) + \dots + b_m\!\left(\frac{L}{2}\right) + \dots = \frac{L}{2}b_m$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Solve the left-hand integral for $b_n$ (renaming $m \to n$)</p>
+            <p class="text-xs text-gray-600 mb-2">Integrate $\sin\left(\frac{n\pi x}{L}\right)$ from $0$ to $L$ and use $\cos(0) = 1$ and $\cos(n\pi) = (-1)^n$:</p>
+            <div class="math-scroll">
+              $$b_n = \frac{2}{L}\int_0^L T_0 \sin\left(\frac{n\pi x}{L}\right) dx = \frac{2T_0}{n\pi}\big(1 - (-1)^n\big)$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">3. Check even numbers vs. odd numbers for $n$</p>
+            <p class="text-xs text-gray-600 mb-2">When $n$ is <strong>even</strong> ($2, 4, 6, \dots$), $(-1)^n = +1$, so $1 - 1 = 0$. (Intuitively, our flat rod is symmetric left-to-right, while even sine waves are lopsided, so nature uses zero of them!) When $n$ is <strong>odd</strong> ($n = 2k+1$ for $k = 0, 1, 2, \dots$), $(-1)^n = -1$, so $1 - (-1) = 2$:</p>
+            <div class="math-scroll">
+              $$b_n = \begin{cases}
+              0 & \text{if } n \text{ is even } (2, 4, 6, \dots) \\[8pt]
+              \dfrac{4T_0}{n\pi} & \text{if } n \text{ is odd } (n = 2k+1,\; k = 0, 1, 2, \dots)
+              \end{cases}$$
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 11: ADDING ODD WAVES</span>
+            <span id="g11-terms-badge" class="text-xs font-mono-code text-gray-600">3 odd terms (n ≤ 5)</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-11" class="w-full h-56 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-3">
+              <label for="g11-N" class="w-24 text-gray-600">Max $n$ ($N$):</label>
+              <input id="g11-N" type="range" min="1" max="51" step="2" value="5" class="flex-1" />
+              <span id="g11-N-val" class="w-12 text-right">5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 12: COMPLETE TIME-EVOLVING SOLUTION & LIVE ROD SIMULATION -->
+    <section id="step-12" class="scroll-mt-20 pb-8">
+      <div class="flex flex-wrap items-center gap-3 mb-2">
+        <span class="font-mono-code text-xs font-semibold px-2.5 py-1 rounded border border-gray-900 bg-gray-900 text-white">STEP 12</span>
+        <h2 class="text-lg font-semibold text-gray-900">Putting It All Together: Watching the Heated Rod Cool Down</h2>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-5">
+        Plug our exact weights $b_{2k+1} = \frac{4T_0}{(2k+1)\pi}$ back into the time-evolving sum from Step 09. Right after $t = 0$, the sharp temperature cliffs near the ice baths smooth out almost instantly because the fast-wiggly waves ($n = 3, 5, 7, \dots$) die out $9\times, 25\times, 49\times$ faster than the main arch ($n = 1$), leaving one gentle sine curve cooling toward $0^\circ\text{C}$.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3 text-sm sm:text-base">
+          <div class="p-4 rounded-lg border border-gray-900 bg-gray-50/60">
+            <p class="text-xs font-semibold text-gray-900 mb-1">1. Complete Temperature Formula $u(x,t)$ for Any Position $x$ and Time $t$</p>
+            <p class="text-xs text-gray-600 mb-2">Summing over all odd waves $n = 2k + 1$ ($k = 0, 1, 2, \dots$) with starting temperature $T_0 = 100^\circ\text{C}$:</p>
+            <div class="math-scroll">
+              $$u(x,t) = \frac{4T_0}{\pi} \sum_{k=0}^{\infty} \frac{1}{2k+1} \sin\left(\frac{(2k+1)\pi x}{L}\right) \exp\!\left(-\alpha \left(\frac{(2k+1)\pi}{L}\right)^2 t\right)$$
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-gray-200 bg-white">
+            <p class="text-xs font-semibold text-gray-900 mb-1">2. Written out term by term (for $T_0 = 100^\circ\text{C}$)</p>
+            <p class="text-xs text-gray-600 mb-2">Notice how each term combines three simple pieces: its fixed weight ($\frac{1}{1}, \frac{1}{3}, \frac{1}{5}, \dots$), its sine wave shape in space, and its exponential cooling factor in time:</p>
+            <div class="math-scroll">
+              $$\begin{aligned}
+              u(x,t) = \frac{400}{\pi}\Bigg[
+                &\sin\left(\frac{\pi x}{L}\right) e^{-\alpha(\pi/L)^2 t}
+                + \frac{1}{3}\sin\left(\frac{3\pi x}{L}\right) e^{-9\alpha(\pi/L)^2 t} \\
+                &+ \frac{1}{5}\sin\left(\frac{5\pi x}{L}\right) e^{-25\alpha(\pi/L)^2 t}
+                + \frac{1}{7}\sin\left(\frac{7\pi x}{L}\right) e^{-49\alpha(\pi/L)^2 t} + \cdots
+              \Bigg]
+              \end{aligned}$$
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-4 rounded-lg border border-gray-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono-code font-medium text-gray-700">GRAPH 12: LIVE ROD COOLING</span>
+            <span id="g12-center-temp" class="text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-100 text-gray-900">u(L/2, t) = 99.6°C</span>
+          </div>
+          <div class="w-full">
+            <canvas id="canvas-12" class="w-full h-64 block rounded border border-gray-100"></canvas>
+          </div>
+          <div class="mt-3 space-y-2 text-xs font-mono-code">
+            <div class="flex items-center justify-between gap-2">
+              <button id="g12-play" type="button" class="px-2.5 py-1 rounded bg-gray-900 text-white hover:bg-gray-700 transition">Play</button>
+              <button id="g12-reset" type="button" class="px-2.5 py-1 rounded border border-gray-300 hover:bg-gray-100 transition">Reset</button>
+              <span class="text-gray-500 ml-auto">Heat out: blue arrows</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="g12-t" class="w-24 text-gray-600">Time $t$ ($\text{s}$):</label>
+              <input id="g12-t" type="range" min="0" max="2.5" step="0.01" value="0.04" class="flex-1" />
+              <span id="g12-t-val" class="w-12 text-right">0.04</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="g12-alpha" class="w-24 text-gray-600">$\alpha$ ($\text{m}^2/\text{s}$):</label>
+              <input id="g12-alpha" type="range" min="0.02" max="0.25" step="0.01" value="0.10" class="flex-1" />
+              <span id="g12-alpha-val" class="w-12 text-right">0.10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // CANVAS & SCIENTIFIC PLOTTING UTILITIES
+    // =========================================================================
+    function setupCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(240, rect.width);
+      const h = Math.max(180, rect.height);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function createMapper(w, h, pad, xMin, xMax, yMin, yMax) {
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+      return {
+        toX: (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW,
+        toY: (y) => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH,
+        plotW,
+        plotH
+      };
+    }
+
+    function drawAxes(ctx, w, h, pad, xMin, xMax, yMin, yMax, opts = {}) {
+      const { toX, toY } = createMapper(w, h, pad, xMin, xMax, yMin, yMax);
+      ctx.save();
+      ctx.strokeStyle = '#f3f4f6';
+      ctx.lineWidth = 1;
+
+      // Horizontal grid lines
+      const ySteps = opts.ySteps || 4;
+      for (let i = 0; i <= ySteps; i++) {
+        const yVal = yMin + (i / ySteps) * (yMax - yMin);
+        const py = toY(yVal);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(w - pad.right, py);
+        ctx.stroke();
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(opts.yFmt ? opts.yFmt(yVal) : yVal.toFixed(0), pad.left - 6, py);
+      }
+
+      // Vertical grid lines
+      const xSteps = opts.xSteps || 4;
+      for (let i = 0; i <= xSteps; i++) {
+        const xVal = xMin + (i / xSteps) * (xMax - xMin);
+        const px = toX(xVal);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, h - pad.bottom);
+        ctx.stroke();
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(opts.xFmt ? opts.xFmt(xVal) : xVal.toFixed(2), px, h - pad.bottom + 5);
+      }
+
+      // Zero axis line if inside range
+      if (yMin < 0 && yMax > 0) {
+        const y0 = toY(0);
+        ctx.strokeStyle = '#d1d5db';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y0);
+        ctx.lineTo(w - pad.right, y0);
+        ctx.stroke();
+      }
+
+      // Outer frame
+      ctx.strokeStyle = '#d1d5db';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad.left, pad.top, w - pad.left - pad.right, h - pad.top - pad.bottom);
+      ctx.restore();
+    }
+
+    function tempToColor(ratio) {
+      const r = Math.max(0, Math.min(1, ratio));
+      const red = Math.round(59 + r * (239 - 59));
+      const green = Math.round(130 + r * (68 - 130));
+      const blue = Math.round(246 + r * (68 - 246));
+      return `rgb(${red},${green},${blue})`;
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, headLen = 6) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const angle = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // GRAPH 01: THERMAL ENERGY IN DIFFERENTIAL SLICE [x, x+dx]
+    // =========================================================================
+    function drawGraph1() {
+      const setup = setupCanvas('canvas-1');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const xPos = parseFloat(document.getElementById('g1-x').value);
+      const dx = parseFloat(document.getElementById('g1-dx').value);
+
+      document.getElementById('g1-x-val').textContent = xPos.toFixed(2);
+      document.getElementById('g1-dx-val').textContent = dx.toFixed(2);
+
+      // Smooth temperature profile along rod for visualization
+      const tempFn = (x) => 20 + 80 * Math.sin(Math.PI * x);
+      const uMid = tempFn(xPos + dx / 2);
+      document.getElementById('g1-readout').textContent = `u ≈ ${uMid.toFixed(1)}°C, ΔQ ∝ u·Δx`;
+
+      const rodX = 24;
+      const rodW = w - 48;
+      const rodY = 28;
+      const rodH = 34;
+
+      // Draw full rod with thermal gradient
+      for (let i = 0; i < 120; i++) {
+        const frac = (i + 0.5) / 120;
+        ctx.fillStyle = tempToColor(tempFn(frac) / 100);
+        ctx.fillRect(rodX + (i / 120) * rodW, rodY, rodW / 120 + 1, rodH);
+      }
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(rodX, rodY, rodW, rodH);
+
+      // Highlight differential slice [x, x+dx] on rod
+      const sx = rodX + xPos * rodW;
+      const sw = dx * rodW;
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillRect(sx, rodY, sw, rodH);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(sx, rodY - 3, sw, rodH + 6);
+
+      // Dimension labels
+      ctx.fillStyle = '#111827';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('0', rodX, rodY - 8);
+      ctx.fillText('L', rodX + rodW, rodY - 8);
+      ctx.fillText('[x, x+Δx]', sx + sw / 2, rodY + rodH + 15);
+
+      // Zoomed slice box at bottom
+      const zoomW = Math.max(54, sw * 2.2);
+      const zoomH = 54;
+      const zoomX = w / 2 - zoomW / 2;
+      const zoomY = 108;
+
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#9ca3af';
+      ctx.beginPath();
+      ctx.moveTo(sx, rodY + rodH + 3);
+      ctx.lineTo(zoomX, zoomY);
+      ctx.moveTo(sx + sw, rodY + rodH + 3);
+      ctx.lineTo(zoomX + zoomW, zoomY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = tempToColor(uMid / 100);
+      ctx.fillRect(zoomX, zoomY, zoomW, zoomH);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(zoomX, zoomY, zoomW, zoomH);
+
+      // Cross-sectional area ellipse indicator
+      ctx.strokeStyle = 'rgba(17,24,39,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(zoomX, zoomY + zoomH / 2, 6, zoomH / 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`u = ${uMid.toFixed(0)}°C`, zoomX + zoomW / 2, zoomY + 24);
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText(`Δm = ρAΔx`, zoomX + zoomW / 2, zoomY + 40);
+
+      ctx.fillStyle = '#374151';
+      ctx.fillText(`← Width Δx = ${dx.toFixed(2)}L →`, w / 2, zoomY + zoomH + 16);
+    }
+
+    // =========================================================================
+    // GRAPH 02: FOURIER'S LAW & HEAT FLUX q = -k du/dx
+    // =========================================================================
+    function drawGraph2() {
+      const setup = setupCanvas('canvas-2');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const xPos = parseFloat(document.getElementById('g2-x').value);
+      const kappa = parseFloat(document.getElementById('g2-k').value);
+
+      document.getElementById('g2-x-val').textContent = xPos.toFixed(2);
+      document.getElementById('g2-k-val').textContent = kappa.toFixed(1);
+
+      // Smooth asymmetric temperature peak so slope can be positive or negative
+      const uFn = (x) => 100 * Math.exp(-Math.pow((x - 0.35) / 0.28, 2));
+      const duDx = (x) => uFn(x) * (-2 * (x - 0.35) / Math.pow(0.28, 2));
+
+      const slope = duDx(xPos);
+      const flux = -kappa * slope;
+      document.getElementById('g2-readout').textContent =
+        flux >= 0 ? `q = +${flux.toFixed(0)} (Right →)` : `q = ${flux.toFixed(0)} (← Left)`;
+
+      const pad = { top: 38, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, 0, 110, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(0)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, 0, 110);
+
+      // Top physical rod strip
+      const rodY = 8;
+      const rodH = 16;
+      const xStart = toX(0);
+      const xEnd = toX(1);
+      for (let i = 0; i < 100; i++) {
+        const xf = (i + 0.5) / 100;
+        ctx.fillStyle = tempToColor(uFn(xf) / 100);
+        ctx.fillRect(xStart + (i / 100) * (xEnd - xStart), rodY, (xEnd - xStart) / 100 + 1, rodH);
+      }
+      ctx.strokeStyle = '#9ca3af';
+      ctx.strokeRect(xStart, rodY, xEnd - xStart, rodH);
+
+      // Flux arrow on physical rod
+      const px = toX(xPos);
+      const arrowLen = Math.max(-55, Math.min(55, flux * 0.14));
+      drawArrow(ctx, px, rodY + rodH / 2, px + arrowLen, rodY + rodH / 2, '#111827', 6);
+
+      // Plot temperature profile u(x)
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const x = i / 140;
+        const y = uFn(x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+
+      // Tangent line showing slope du/dx
+      const u0 = uFn(xPos);
+      const dxTan = 0.14;
+      const xL = Math.max(0, xPos - dxTan);
+      const xR = Math.min(1, xPos + dxTan);
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(toX(xL), toY(u0 + slope * (xL - xPos)));
+      ctx.lineTo(toX(xR), toY(u0 + slope * (xR - xPos)));
+      ctx.stroke();
+      ctx.restore();
+
+      // Point marker + flux vector on curve
+      const py = toY(u0);
+      ctx.fillStyle = '#111827';
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawArrow(ctx, px, py, px + arrowLen, py, '#dc2626', 6);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`∂u/∂x = ${slope.toFixed(0)}`, pad.left + 8, pad.top + 13);
+    }
+
+    // =========================================================================
+    // GRAPH 03: CURVATURE & NEIGHBOR AVERAGE -> du/dt
+    // =========================================================================
+    function drawGraph3() {
+      const setup = setupCanvas('canvas-3');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const xPos = parseFloat(document.getElementById('g3-x').value);
+      const shape = parseFloat(document.getElementById('g3-shape').value);
+
+      document.getElementById('g3-x-val').textContent = xPos.toFixed(2);
+      document.getElementById('g3-shape-val').textContent =
+        shape > 0.2 ? 'Peak' : shape < -0.2 ? 'Valley' : 'Flat';
+
+      // Blend between concave-down peak (+1) and concave-up valley (-1)
+      const uFn = (x) => 50 + shape * 42 * Math.sin(Math.PI * x);
+      const uxx = (x) => -shape * 42 * Math.PI * Math.PI * Math.sin(Math.PI * x);
+
+      const cur = uxx(xPos);
+      const badge = document.getElementById('g3-status');
+      if (cur < -5) {
+        badge.textContent = '∂²u/∂x² < 0 ⇒ Cooling';
+        badge.className = 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-blue-600 text-white';
+      } else if (cur > 5) {
+        badge.textContent = '∂²u/∂x² > 0 ⇒ Heating';
+        badge.className = 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-red-600 text-white';
+      } else {
+        badge.textContent = '∂²u/∂x² ≈ 0 ⇒ Steady';
+        badge.className = 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-200 text-gray-800';
+      }
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, 0, 105, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(0)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, 0, 105);
+
+      // Curve u(x)
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const x = i / 140;
+        const y = uFn(x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+
+      // Neighbors x - dx and x + dx
+      const dx = 0.14;
+      const xL = xPos - dx;
+      const xR = xPos + dx;
+      const uL = uFn(xL);
+      const uM = uFn(xPos);
+      const uR = uFn(xR);
+      const uAvg = 0.5 * (uL + uR);
+
+      // Chord connecting neighbors
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#6b7280';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(toX(xL), toY(uL));
+      ctx.lineTo(toX(xR), toY(uR));
+      ctx.stroke();
+      ctx.restore();
+
+      // Neighbor dots
+      [
+        [xL, uL],
+        [xR, uR]
+      ].forEach(([nx, nu]) => {
+        ctx.fillStyle = '#6b7280';
+        ctx.beginPath();
+        ctx.arc(toX(nx), toY(nu), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Average midpoint circle
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(toX(xPos), toY(uAvg), 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Center point u(x)
+      ctx.fillStyle = '#111827';
+      ctx.beginPath();
+      ctx.arc(toX(xPos), toY(uM), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Vertical arrow from u(x) toward neighbor average u_avg (showing du/dt direction)
+      if (Math.abs(uAvg - uM) > 1.2) {
+        drawArrow(
+          ctx,
+          toX(xPos),
+          toY(uM),
+          toX(xPos),
+          toY(uAvg),
+          uAvg < uM ? '#2563eb' : '#dc2626',
+          6
+        );
+      }
+
+      ctx.fillStyle = '#374151';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('● u(x)   ○ neighbor avg ū', pad.left + 8, pad.top + 13);
+    }
+
+    // =========================================================================
+    // GRAPH 04: IBVP SETUP (FORMER GRAPH 01)
+    // =========================================================================
+    function drawGraph4() {
+      const setup = setupCanvas('canvas-4');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const T0 = parseFloat(document.getElementById('g4-T0').value);
+      const L = parseFloat(document.getElementById('g4-L').value);
+
+      document.getElementById('g4-T0-val').textContent = T0;
+      document.getElementById('g4-L-val').textContent = L.toFixed(1);
+      document.getElementById('g4-readout').textContent = `T₀ = ${T0}°C, L = ${L.toFixed(1)}m`;
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      const yMax = 220;
+      drawAxes(ctx, w, h, pad, 0, L, 0, yMax, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(0)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, L, 0, yMax);
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(T0));
+      ctx.lineTo(toX(L), toY(T0));
+      ctx.stroke();
+
+      [0, L].forEach((xEnd) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(toX(xEnd), toY(T0), 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.arc(toX(xEnd), toY(0), 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = '#111827';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`u(x,0) = ${T0}°C`, toX(L / 2), toY(T0) - 8);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillText('u(0,t)=0', toX(0) + 26, toY(0) - 8);
+      ctx.fillText('u(L,t)=0', toX(L) - 26, toY(0) - 8);
+    }
+
+    // =========================================================================
+    // GRAPH 05: SEPARABLE PRODUCT u(x,t) = X(x) * T(t)
+    // =========================================================================
+    function drawGraph5() {
+      const setup = setupCanvas('canvas-5');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const t = parseFloat(document.getElementById('g5-t').value);
+      const decay = Math.exp(-t);
+
+      document.getElementById('g5-t-val').textContent = t.toFixed(2);
+      document.getElementById('g5-readout').textContent = `T(t) = ${decay.toFixed(2)}`;
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, 0, 1.1, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(2)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, 0, 1.1);
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const x = i / 100;
+        const y = Math.sin(Math.PI * x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const x = i / 100;
+        const y = Math.sin(Math.PI * x) * decay;
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('--- X(x)', pad.left + 8, pad.top + 12);
+      ctx.fillStyle = '#111827';
+      ctx.fillText('— X(x)T(t)', pad.left + 8, pad.top + 25);
+    }
+
+    // =========================================================================
+    // GRAPH 06: SIGN ANALYSIS OF LAMBDA
+    // =========================================================================
+    function drawGraph6() {
+      const setup = setupCanvas('canvas-6');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const lam = parseFloat(document.getElementById('g6-lambda').value);
+      document.getElementById('g6-lambda-val').textContent = lam.toFixed(2);
+
+      const badge = document.getElementById('g6-regime');
+      if (lam < -0.05) {
+        badge.textContent = 'λ < 0 (Decay & Sine)';
+        badge.className = 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-900 text-white';
+      } else if (lam > 0.05) {
+        badge.textContent = 'λ > 0 (Blowup!)';
+        badge.className = 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-red-600 text-white';
+      } else {
+        badge.textContent = 'λ = 0 (Constant)';
+        badge.className = 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-200 text-gray-800';
+      }
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, 0, 2.5, {
+        xSteps: 4,
+        ySteps: 5,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(1)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, 0, 2.5);
+
+      ctx.strokeStyle = lam > 0.05 ? '#dc2626' : '#111827';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const t = i / 100;
+        const val = Math.min(2.6, Math.exp(0.35 * lam * t));
+        if (i === 0) ctx.moveTo(toX(t), toY(val));
+        else ctx.lineTo(toX(t), toY(val));
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#111827';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`T(t) = exp(α·(${lam.toFixed(2)})·t)`, pad.left + 8, pad.top + 14);
+    }
+
+    // =========================================================================
+    // GRAPH 07: EIGENVALUE QUANTIZATION sin(kx)
+    // =========================================================================
+    function drawGraph7() {
+      const setup = setupCanvas('canvas-7');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const mult = parseFloat(document.getElementById('g7-k').value);
+      document.getElementById('g7-k-val').textContent = mult.toFixed(2);
+
+      const nearestN = Math.round(mult);
+      const isEigen = Math.abs(mult - nearestN) < 0.03 && nearestN >= 1;
+      const badge = document.getElementById('g7-status');
+      if (isEigen) {
+        badge.textContent = `Eigenmode n = ${nearestN} (X(L)=0)`;
+        badge.className = 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-900 text-white';
+      } else {
+        badge.textContent = `X(L) = ${Math.sin(mult * Math.PI).toFixed(2)} ≠ 0`;
+        badge.className = 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-red-100 text-red-700';
+      }
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, -1.2, 1.2, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(1)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, -1.2, 1.2);
+
+      ctx.strokeStyle = isEigen ? '#111827' : '#dc2626';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const x = i / 160;
+        const y = Math.sin(mult * Math.PI * x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+
+      const endY = Math.sin(mult * Math.PI);
+      ctx.fillStyle = isEigen ? '#059669' : '#dc2626';
+      ctx.beginPath();
+      ctx.arc(toX(1), toY(endY), 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // GRAPH 08: MODE DECAY RATES exp(-n^2 * tau)
+    // =========================================================================
+    function drawGraph8() {
+      const setup = setupCanvas('canvas-8');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const tau = parseFloat(document.getElementById('g8-tau').value);
+      document.getElementById('g8-tau-val').textContent = tau.toFixed(2);
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, 0, 1.05, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(2)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, 0, 1.05);
+
+      const modes = [
+        { n: 1, color: '#111827' },
+        { n: 2, color: '#2563eb' },
+        { n: 3, color: '#059669' },
+        { n: 5, color: '#d97706' }
+      ];
+
+      modes.forEach((m) => {
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const tVal = i / 100;
+          const y = Math.exp(-m.n * m.n * tVal);
+          if (i === 0) ctx.moveTo(toX(tVal), toY(y));
+          else ctx.lineTo(toX(tVal), toY(y));
+        }
+        ctx.stroke();
+
+        const yMark = Math.exp(-m.n * m.n * tau);
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.arc(toX(tau), toY(yMark), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#6b7280';
+      ctx.beginPath();
+      ctx.moveTo(toX(tau), pad.top);
+      ctx.lineTo(toX(tau), h - pad.bottom);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      modes.forEach((m, idx) => {
+        ctx.fillStyle = m.color;
+        ctx.fillText(`n=${m.n} (e^-${m.n * m.n}τ)`, w - pad.right - 6, pad.top + 12 + idx * 13);
+      });
+    }
+
+    // =========================================================================
+    // GRAPH 09: MANUAL SUPERPOSITION AT t=0
+    // =========================================================================
+    function drawGraph9() {
+      const setup = setupCanvas('canvas-9');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const b1 = parseFloat(document.getElementById('g9-b1').value);
+      const b3 = parseFloat(document.getElementById('g9-b3').value);
+      const b5 = parseFloat(document.getElementById('g9-b5').value);
+
+      document.getElementById('g9-b1-val').textContent = b1.toFixed(1);
+      document.getElementById('g9-b3-val').textContent = b3.toFixed(1);
+      document.getElementById('g9-b5-val').textContent = b5.toFixed(1);
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, -20, 150, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(0)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, -20, 150);
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#9ca3af';
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(100));
+      ctx.lineTo(toX(1), toY(100));
+      ctx.stroke();
+      ctx.restore();
+
+      const terms = [
+        { n: 1, b: b1, color: '#93c5fd' },
+        { n: 3, b: b3, color: '#6ee7b7' },
+        { n: 5, b: b5, color: '#fcd34d' }
+      ];
+      terms.forEach((term) => {
+        ctx.strokeStyle = term.color;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const x = i / 140;
+          const y = term.b * Math.sin(term.n * Math.PI * x);
+          if (i === 0) ctx.moveTo(toX(x), toY(y));
+          else ctx.lineTo(toX(x), toY(y));
+        }
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const x = i / 160;
+        const y =
+          b1 * Math.sin(Math.PI * x) +
+          b3 * Math.sin(3 * Math.PI * x) +
+          b5 * Math.sin(5 * Math.PI * x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // GRAPH 10: ORTHOGONALITY PRODUCT INTEGRAL
+    // =========================================================================
+    function drawGraph10() {
+      const setup = setupCanvas('canvas-10');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const n = parseInt(document.getElementById('g10-n').value, 10);
+      const m = parseInt(document.getElementById('g10-m').value, 10);
+      document.getElementById('g10-n-val').textContent = n;
+      document.getElementById('g10-m-val').textContent = m;
+
+      const badge = document.getElementById('g10-integral');
+      badge.textContent = n === m ? 'Integral = L/2 (0.500)' : 'Integral = 0.000';
+      badge.className =
+        n === m
+          ? 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-emerald-700 text-white'
+          : 'text-xs font-mono-code px-1.5 py-0.5 rounded bg-gray-900 text-white';
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, -1.1, 1.1, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(1)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, -1.1, 1.1);
+
+      const samples = 240;
+      for (let i = 0; i < samples; i++) {
+        const x0 = i / samples;
+        const x1 = (i + 1) / samples;
+        const xm = 0.5 * (x0 + x1);
+        const prod = Math.sin(n * Math.PI * xm) * Math.sin(m * Math.PI * xm);
+        ctx.fillStyle = prod >= 0 ? 'rgba(5, 150, 105, 0.25)' : 'rgba(220, 38, 38, 0.22)';
+        const px0 = toX(x0);
+        const px1 = toX(x1);
+        const py0 = toY(0);
+        const pyVal = toY(prod);
+        ctx.fillRect(px0, Math.min(py0, pyVal), Math.max(1, px1 - px0), Math.abs(pyVal - py0));
+      }
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const x = i / samples;
+        const prod = Math.sin(n * Math.PI * x) * Math.sin(m * Math.PI * x);
+        if (i === 0) ctx.moveTo(toX(x), toY(prod));
+        else ctx.lineTo(toX(x), toY(prod));
+      }
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // GRAPH 11: N-TERM PARTIAL SUM & GIBBS PHENOMENON
+    // =========================================================================
+    function drawGraph11() {
+      const setup = setupCanvas('canvas-11');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const N = parseInt(document.getElementById('g11-N').value, 10);
+      document.getElementById('g11-N-val').textContent = N;
+      const count = Math.floor((N + 1) / 2);
+      document.getElementById('g11-terms-badge').textContent = `${count} odd term${count > 1 ? 's' : ''} (n ≤ ${N})`;
+
+      const pad = { top: 16, right: 16, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, 0, 130, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(0)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, 0, 130);
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#9ca3af';
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(100));
+      ctx.lineTo(toX(1), toY(100));
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const pts = 300;
+      for (let i = 0; i <= pts; i++) {
+        const x = i / pts;
+        let sum = 0;
+        for (let n = 1; n <= N; n += 2) {
+          sum += (400 / (n * Math.PI)) * Math.sin(n * Math.PI * x);
+        }
+        if (i === 0) ctx.moveTo(toX(x), toY(sum));
+        else ctx.lineTo(toX(x), toY(sum));
+      }
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // GRAPH 12: FULL TIME EVOLUTION u(x,t) & LIVE ROD HEAT TRANSFER
+    // =========================================================================
+    function drawGraph12() {
+      const setup = setupCanvas('canvas-12');
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      const t = parseFloat(document.getElementById('g12-t').value);
+      const alpha = parseFloat(document.getElementById('g12-alpha').value);
+      document.getElementById('g12-t-val').textContent = t.toFixed(2);
+      document.getElementById('g12-alpha-val').textContent = alpha.toFixed(2);
+
+      const pad = { top: 44, right: 24, bottom: 26, left: 38 };
+      drawAxes(ctx, w, h, pad, 0, 1, 0, 125, {
+        xSteps: 4,
+        ySteps: 4,
+        xFmt: (v) => v.toFixed(2),
+        yFmt: (v) => v.toFixed(0)
+      });
+      const { toX, toY } = createMapper(w, h, pad, 0, 1, 0, 125);
+
+      const evalU = (x, timeVal) => {
+        if (x <= 0 || x >= 1) return 0;
+        if (timeVal === 0) return 100;
+        let sum = 0;
+        for (let k = 0; k < 45; k++) {
+          const n = 2 * k + 1;
+          const decay = Math.exp(-alpha * Math.pow(n * Math.PI, 2) * timeVal);
+          if (decay < 1e-7) break;
+          sum += (400 / (n * Math.PI)) * Math.sin(n * Math.PI * x) * decay;
+        }
+        return sum;
+      };
+
+      const centerTemp = evalU(0.5, t);
+      document.getElementById('g12-center-temp').textContent = `u(L/2, t) = ${centerTemp.toFixed(1)}°C`;
+
+      // Physical rod + ice baths at top of canvas
+      const xStart = toX(0);
+      const xEnd = toX(1);
+      const stripW = xEnd - xStart;
+      const stripY = 10;
+      const stripH = 18;
+
+      // Ice bath caps at x=0 and x=L
+      ctx.fillStyle = '#dbeafe';
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 1;
+      ctx.fillRect(xStart - 12, stripY - 2, 12, stripH + 4);
+      ctx.strokeRect(xStart - 12, stripY - 2, 12, stripH + 4);
+      ctx.fillRect(xEnd, stripY - 2, 12, stripH + 4);
+      ctx.strokeRect(xEnd, stripY - 2, 12, stripH + 4);
+
+      for (let i = 0; i < 120; i++) {
+        const x = (i + 0.5) / 120;
+        ctx.fillStyle = tempToColor(evalU(x, t) / 100);
+        ctx.fillRect(xStart + (i / 120) * stripW, stripY, stripW / 120 + 1, stripH);
+      }
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(xStart, stripY, stripW, stripH);
+
+      // Heat outflow arrows into ice baths proportional to boundary gradient
+      const edgeTemp = evalU(0.03, t);
+      const outLen = Math.min(22, Math.max(3, (edgeTemp / 100) * 24));
+      if (centerTemp > 1.5) {
+        drawArrow(ctx, xStart + 6, stripY + stripH / 2, xStart - outLen, stripY + stripH / 2, '#2563eb', 5);
+        drawArrow(ctx, xEnd - 6, stripY + stripH / 2, xEnd + outLen, stripY + stripH / 2, '#2563eb', 5);
+      }
+
+      // Fundamental n=1 mode (dashed)
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const x = i / 140;
+        const y1 = (400 / Math.PI) * Math.sin(Math.PI * x) * Math.exp(-alpha * Math.PI * Math.PI * t);
+        if (i === 0) ctx.moveTo(toX(x), toY(y1));
+        else ctx.lineTo(toX(x), toY(y1));
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Full temperature profile u(x,t)
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const samples = 180;
+      for (let i = 0; i <= samples; i++) {
+        const x = i / samples;
+        const temp = evalU(x, t);
+        if (i === 0) ctx.moveTo(toX(x), toY(temp));
+        else ctx.lineTo(toX(x), toY(temp));
+      }
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & ANIMATION LOOP
+    // =========================================================================
+    function drawAll() {
+      drawGraph1();
+      drawGraph2();
+      drawGraph3();
+      drawGraph4();
+      drawGraph5();
+      drawGraph6();
+      drawGraph7();
+      drawGraph8();
+      drawGraph9();
+      drawGraph10();
+      drawGraph11();
+      drawGraph12();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ['g1-x', 'g1-dx'].forEach((id) => document.getElementById(id).addEventListener('input', drawGraph1));
+      ['g2-x', 'g2-k'].forEach((id) => document.getElementById(id).addEventListener('input', drawGraph2));
+      ['g3-x', 'g3-shape'].forEach((id) => document.getElementById(id).addEventListener('input', drawGraph3));
+      ['g4-T0', 'g4-L'].forEach((id) => document.getElementById(id).addEventListener('input', drawGraph4));
+      document.getElementById('g5-t').addEventListener('input', drawGraph5);
+
+      document.getElementById('g6-lambda').addEventListener('input', drawGraph6);
+      document.querySelectorAll('.g6-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('g6-lambda').value = btn.dataset.lam;
+          drawGraph6();
+        });
+      });
+
+      document.getElementById('g7-k').addEventListener('input', drawGraph7);
+      document.querySelectorAll('.g7-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('g7-k').value = btn.dataset.n;
+          drawGraph7();
+        });
+      });
+
+      document.getElementById('g8-tau').addEventListener('input', drawGraph8);
+
+      ['g9-b1', 'g9-b3', 'g9-b5'].forEach((id) => document.getElementById(id).addEventListener('input', drawGraph9));
+      document.getElementById('g9-snap').addEventListener('click', () => {
+        document.getElementById('g9-b1').value = (400 / Math.PI).toFixed(1);
+        document.getElementById('g9-b3').value = (400 / (3 * Math.PI)).toFixed(1);
+        document.getElementById('g9-b5').value = (400 / (5 * Math.PI)).toFixed(1);
+        drawGraph9();
+      });
+
+      ['g10-n', 'g10-m'].forEach((id) => document.getElementById(id).addEventListener('input', drawGraph10));
+      document.getElementById('g11-N').addEventListener('input', drawGraph11);
+      ['g12-t', 'g12-alpha'].forEach((id) => document.getElementById(id).addEventListener('input', drawGraph12));
+
+      // Live heat-transfer playback controls for Step 12
+      let isPlaying = false;
+      let animId = null;
+      let lastTs = 0;
+      const playBtn = document.getElementById('g12-play');
+      const resetBtn = document.getElementById('g12-reset');
+      const tSlider = document.getElementById('g12-t');
+
+      function stepAnimation(ts) {
+        if (!isPlaying) return;
+        if (!lastTs) lastTs = ts;
+        const dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+        let nextT = parseFloat(tSlider.value) + dt * 0.35;
+        if (nextT >= parseFloat(tSlider.max)) {
+          nextT = parseFloat(tSlider.max);
+          isPlaying = false;
+          playBtn.textContent = 'Play';
+        }
+        tSlider.value = nextT.toFixed(2);
+        drawGraph12();
+        if (isPlaying) animId = requestAnimationFrame(stepAnimation);
+      }
+
+      playBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        playBtn.textContent = isPlaying ? 'Pause' : 'Play';
+        if (isPlaying) {
+          if (parseFloat(tSlider.value) >= parseFloat(tSlider.max)) tSlider.value = '0';
+          lastTs = 0;
+          animId = requestAnimationFrame(stepAnimation);
+        } else if (animId) {
+          cancelAnimationFrame(animId);
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        isPlaying = false;
+        playBtn.textContent = 'Play';
+        if (animId) cancelAnimationFrame(animId);
+        tSlider.value = '0.00';
+        drawGraph12();
+      });
+
+      drawAll();
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(drawAll, 60);
+      });
+    });
+  </script>
+</body>
+</html>

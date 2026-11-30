@@ -100,7 +100,7 @@
       <a
         id="headerBackBtn"
         href="/"
-        aria-label="Go back to home"
+        aria-label="Go back"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-medium shadow-2xs hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 active:scale-[0.99] transition cursor-pointer shrink-0"
       >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 text-slate-500">
@@ -1153,4 +1153,3562 @@
       // =====================================================================
       // 1. STATE & NUMERICAL FOURIER ENGINE
       // =====================================================================
-// ... existing code ... -->
+      const L = 1.0;
+      const M = 180;
+      const MAX_MODES = 25;
+
+      const state = {
+        f: new Float64Array(M + 1),
+        bn: new Float64Array(MAX_MODES + 1),
+        t: 0.0,
+        alpha: 0.5,
+        modes: 20,
+        playing: false,
+        simView: '2d',
+        baseYaw: 0.38,
+        basePitch: 0.44,
+        camYaw: 0.38,
+        camPitch: 0.44,
+        targetYaw: 0.38,
+        targetPitch: 0.44,
+        camAnimRunning: false,
+        hoverX: null,
+        selectedMode: 1,
+        modeView33: 'single',
+        t33: 0.025,
+        profile33: 'sync',
+        qIn: 10,
+        qOut: 4,
+        isDrawing: false,
+        lastDrawIdx: null,
+        lastPointerX: 0,
+        lastPointerY: 0,
+        lastTimestamp: null,
+      };
+
+      const derivState = {
+        x13: 0.25,
+        k13: 1.0,
+        n22: 1,
+        lambda23: 9.8696,
+        n32: 1,
+        t32: 0.05,
+        n43: 1,
+        m43: 2,
+      };
+
+      const epiState = {
+        f: new Float64Array(M + 1),
+        bn: new Float64Array(MAX_MODES + 1),
+        numCircles: 1,
+        showAllSines: true,
+        xPos: 0.25,
+        dir: 1,
+        playing: true,
+        isDrawing: false,
+        lastDrawIdx: null,
+        lastTs: null,
+      };
+
+      const EPI_RING_COLORS = ['#d97706', '#0284c7', '#e11d48', '#059669', '#7c3aed', '#0d9488'];
+
+      function buildProfileArray(name) {
+        const arr = new Float64Array(M + 1);
+        for (let i = 0; i <= M; i++) {
+          const x = i / M;
+          if (i === 0 || i === M) {
+            arr[i] = 0;
+          } else if (name === 'sine') {
+            arr[i] = 100 * Math.sin(Math.PI * x);
+          } else if (name === 'hotCenter') {
+            arr[i] = (x >= 0.28 && x <= 0.72) ? 90 : 0;
+          } else if (name === 'triangle') {
+            arr[i] = x < 0.5 ? 200 * x : 200 * (1 - x);
+          } else if (name === 'twoPeaks') {
+            const p1 = 92 * Math.exp(-Math.pow((x - 0.28) / 0.09, 2));
+            const p2 = 76 * Math.exp(-Math.pow((x - 0.72) / 0.10, 2));
+            arr[i] = Math.min(100, p1 + p2);
+          } else if (name === 'clear') {
+            arr[i] = 0;
+          }
+        }
+        return arr;
+      }
+
+      function computeBnForArray(fArr) {
+        const coeffs = new Float64Array(MAX_MODES + 1);
+        const dx = L / M;
+        for (let n = 1; n <= MAX_MODES; n++) {
+          let sum = 0;
+          for (let i = 1; i < M; i++) {
+            const x = i * dx;
+            sum += fArr[i] * Math.sin(n * Math.PI * x / L);
+          }
+          coeffs[n] = (2 / L) * sum * dx;
+        }
+        return coeffs;
+      }
+
+      function setPreset(name) {
+        state.f = buildProfileArray(name);
+        computeFourierCoefficients();
+      }
+
+      function computeFourierCoefficients() {
+        state.bn = computeBnForArray(state.f);
+      }
+
+      function evaluateU(x, t, numModes) {
+        if (x <= 0 || x >= L) return 0;
+        let u = 0;
+        for (let n = 1; n <= numModes; n++) {
+          const k = n * Math.PI / L;
+          u += state.bn[n] * Math.sin(k * x) * Math.exp(-state.alpha * k * k * t);
+        }
+        return u;
+      }
+
+      function tempToColor(temp) {
+        const clamped = Math.max(0, Math.min(100, temp)) / 100;
+        let r, g, b;
+        if (clamped < 0.5) {
+          const s = clamped * 2;
+          r = Math.round(224 + s * (251 - 224));
+          g = Math.round(242 + s * (191 - 242));
+          b = Math.round(254 + s * (36 - 254));
+        } else {
+          const s = (clamped - 0.5) * 2;
+          r = Math.round(251 + s * (225 - 251));
+          g = Math.round(191 + s * (29 - 191));
+          b = Math.round(36 + s * (72 - 36));
+        }
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function setupCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(280, rect.width || 640);
+        const h = Math.max(160, rect.height || 260);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      // Reusable Cartesian coordinate axes & gridlines renderer with crisp serif math labels
+      function drawCartesianAxes(ctx, opts) {
+        const {
+          x0,
+          y0,
+          plotW,
+          plotH,
+          yMin,
+          yMax,
+          yTicks,
+          xTicks,
+          xLabel = 'x',
+          yLabel = 'y',
+        } = opts;
+
+        const zeroFracY = yMin < 0 && yMax > 0 ? yMax / (yMax - yMin) : 1;
+        const axisY = y0 + zeroFracY * plotH;
+
+        ctx.save();
+
+        // Subtle horizontal & vertical gridlines
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        yTicks.forEach((tk) => {
+          const frac = (yMax - tk.val) / (yMax - yMin);
+          const py = y0 + frac * plotH;
+          ctx.beginPath();
+          ctx.moveTo(x0, py);
+          ctx.lineTo(x0 + plotW, py);
+          ctx.stroke();
+        });
+        xTicks.forEach((tk) => {
+          if (tk.frac <= 0) return;
+          const px = x0 + tk.frac * plotW;
+          ctx.beginPath();
+          ctx.moveTo(px, y0);
+          ctx.lineTo(px, y0 + plotH);
+          ctx.stroke();
+        });
+
+        // Solid Y-axis line with upward arrowhead
+        ctx.strokeStyle = '#94a3b8';
+        ctx.fillStyle = '#94a3b8';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 + plotH);
+        ctx.lineTo(x0, y0 - 6);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 - 10);
+        ctx.lineTo(x0 - 3.5, y0 - 3);
+        ctx.lineTo(x0 + 3.5, y0 - 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Solid X-axis line with rightward arrowhead
+        ctx.beginPath();
+        ctx.moveTo(x0, axisY);
+        ctx.lineTo(x0 + plotW + 6, axisY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x0 + plotW + 10, axisY);
+        ctx.lineTo(x0 + plotW + 3, axisY - 3.5);
+        ctx.lineTo(x0 + plotW + 3, axisY + 3.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Y-axis tick marks & labels
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        yTicks.forEach((tk) => {
+          const frac = (yMax - tk.val) / (yMax - yMin);
+          const py = y0 + frac * plotH;
+          ctx.beginPath();
+          ctx.moveTo(x0 - 3.5, py);
+          ctx.lineTo(x0, py);
+          ctx.stroke();
+          ctx.fillText(tk.label, x0 - 6, py);
+        });
+
+        // X-axis tick marks & labels
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const xLabelY = y0 + plotH + 6;
+        xTicks.forEach((tk) => {
+          const px = x0 + tk.frac * plotW;
+          ctx.beginPath();
+          ctx.moveTo(px, axisY - 3);
+          ctx.lineTo(px, axisY + 3);
+          ctx.stroke();
+          ctx.fillText(tk.label, px, xLabelY);
+        });
+
+        // Crisp serif math axis titles matching KaTeX typography
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'italic 600 11.5px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(yLabel, x0 - 6, y0 - 11);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(xLabel, x0 + plotW + 13, axisY);
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 2. VISUALIZATION 1: MAIN 2D & RIGHT-HANDED 3D HEAT DIFFUSION SIMULATOR
+      // =====================================================================
+      const heatCanvas = document.getElementById('heatCanvas');
+      const pad = { left: 54, right: 34, top: 28, bottom: 72 };
+
+      function drawHeatCanvas() {
+        if (!heatCanvas) return;
+        const { ctx, w, h } = setupCanvas(heatCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        let peakTemp = 0;
+        let sumInit = 0;
+        let sumCur = 0;
+        for (let i = 0; i <= M; i++) {
+          const uVal = Math.max(0, evaluateU(i / M, state.t, state.modes));
+          if (uVal > peakTemp) peakTemp = uVal;
+          sumInit += Math.max(0, state.f[i]);
+          sumCur += uVal;
+        }
+        const heatPct = sumInit > 0.1 ? Math.min(100, (sumCur / sumInit) * 100) : 0;
+        document.getElementById('simPeakStat').textContent = `Peak: ${peakTemp.toFixed(1)}°C`;
+        document.getElementById('simEnergyStat').textContent = `Heat: ${heatPct.toFixed(0)}%`;
+        document.getElementById('simStats').textContent = `t = ${state.t.toFixed(3)} s`;
+
+        if (state.simView === '3d') {
+          drawHeat3D(ctx, w, h);
+          return;
+        }
+
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        drawCartesianAxes(ctx, {
+          x0: pad.left,
+          y0: pad.top,
+          plotW,
+          plotH,
+          yMin: 0,
+          yMax: 100,
+          yTicks: [
+            { val: 0, label: '0°' },
+            { val: 25, label: '25°' },
+            { val: 50, label: '50°' },
+            { val: 75, label: '75°' },
+            { val: 100, label: '100°' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.25, label: 'L/4' },
+            { frac: 0.5, label: 'L/2' },
+            { frac: 0.75, label: '3L/4' },
+            { frac: 1, label: 'L' },
+          ],
+          xLabel: 'x',
+          yLabel: 'u(x, t)',
+        });
+
+        const baseLineY = pad.top + plotH;
+        const grad = ctx.createLinearGradient(0, pad.top, 0, baseLineY);
+        grad.addColorStop(0, 'rgba(225, 29, 72, 0.22)');
+        grad.addColorStop(0.5, 'rgba(251, 191, 36, 0.18)');
+        grad.addColorStop(1, 'rgba(224, 242, 254, 0.12)');
+
+        ctx.beginPath();
+        ctx.moveTo(pad.left, baseLineY);
+        for (let i = 0; i <= M; i++) {
+          const x = i / M;
+          const uVal = Math.max(0, Math.min(100, evaluateU(x, state.t, state.modes)));
+          ctx.lineTo(pad.left + x * plotW, pad.top + plotH * (1 - uVal / 100));
+        }
+        ctx.lineTo(pad.left + plotW, baseLineY);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= M; i++) {
+          const x = i / M;
+          const px = pad.left + x * plotW;
+          const py = pad.top + plotH * (1 - state.f[i] / 100);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= M; i++) {
+          const x = i / M;
+          const uVal = Math.max(0, Math.min(100, evaluateU(x, state.t, state.modes)));
+          const px = pad.left + x * plotW;
+          const py = pad.top + plotH * (1 - uVal / 100);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const rodY = pad.top + plotH + 26;
+        const rodH = 22;
+        const segs = 100;
+        const segW = plotW / segs;
+        for (let i = 0; i < segs; i++) {
+          const uVal = evaluateU((i + 0.5) / segs, state.t, state.modes);
+          ctx.fillStyle = tempToColor(uVal);
+          ctx.fillRect(pad.left + i * segW, rodY, Math.ceil(segW) + 0.5, rodH);
+        }
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(pad.left, rodY, plotW, rodH);
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1.3;
+        ctx.fillRect(pad.left - 18, rodY - 3, 18, rodH + 6);
+        ctx.strokeRect(pad.left - 18, rodY - 3, 18, rodH + 6);
+        ctx.fillRect(pad.left + plotW, rodY - 3, 18, rodH + 6);
+        ctx.strokeRect(pad.left + plotW, rodY - 3, 18, rodH + 6);
+
+        ctx.fillStyle = '#0369a1';
+        ctx.font = '700 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('0°', pad.left - 9, rodY + rodH / 2);
+        ctx.fillText('0°', pad.left + plotW + 9, rodY + rodH / 2);
+
+        if (state.hoverX !== null && !state.isDrawing) {
+          const hx = state.hoverX;
+          const hu = Math.max(0, Math.min(100, evaluateU(hx, state.t, state.modes)));
+          const hpx = pad.left + hx * plotW;
+          const hpy = pad.top + plotH * (1 - hu / 100);
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hpx, pad.top);
+          ctx.lineTo(hpx, rodY + rodH);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#e11d48';
+          ctx.beginPath();
+          ctx.arc(hpx, hpy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          const tipText = `x=${hx.toFixed(2)}L, u=${hu.toFixed(1)}°C`;
+          ctx.font = '600 10px Inter, sans-serif';
+          const tw = ctx.measureText(tipText).width + 12;
+          const tx = Math.min(pad.left + plotW - tw, Math.max(pad.left, hpx - tw / 2));
+          const ty = Math.max(6, hpy - 24);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.beginPath();
+          ctx.roundRect(tx, ty, tw, 18, 5);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tipText, tx + tw / 2, ty + 9);
+        }
+      }
+
+      // Right-Handed 3D Space-Time Surface u(x, t) with Backside Time Axis
+      function drawHeat3D(ctx, w, h) {
+        const maxT = 0.5;
+        const nx = 44;
+        const nt = 26;
+        const cosY = Math.cos(state.camYaw);
+        const sinY = Math.sin(state.camYaw);
+        const cosP = Math.cos(state.camPitch);
+        const sinP = Math.sin(state.camPitch);
+
+        const scale = Math.min(w * 0.55, h * 0.72);
+        const cx = w * 0.50;
+        const cy = h * 0.58;
+
+        function project(xNorm, tVal, uVal) {
+          const xw = xNorm - 0.5;
+          const tw = (tVal / maxT) - 0.5;
+          const uw = (uVal / 100) - 0.36;
+
+          const x1 = xw * cosY + tw * sinY;
+          const z1 = xw * sinY - tw * cosY;
+
+          const y2 = uw * cosP - z1 * sinP;
+          const z2 = uw * sinP + z1 * cosP;
+
+          return {
+            px: cx + x1 * scale,
+            py: cy - y2 * scale,
+            depth: z2,
+          };
+        }
+
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const xf = i / 4;
+          const p0 = project(xf, 0, 0);
+          const p1 = project(xf, maxT, 0);
+          ctx.beginPath();
+          ctx.moveTo(p0.px, p0.py);
+          ctx.lineTo(p1.px, p1.py);
+          ctx.stroke();
+        }
+        for (let j = 0; j <= 4; j++) {
+          const tv = (j / 4) * maxT;
+          const p0 = project(0, tv, 0);
+          const p1 = project(1, tv, 0);
+          ctx.beginPath();
+          ctx.moveTo(p0.px, p0.py);
+          ctx.lineTo(p1.px, p1.py);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const grid = [];
+        for (let j = 0; j <= nt; j++) {
+          const tv = (j / nt) * maxT;
+          const row = [];
+          for (let i = 0; i <= nx; i++) {
+            const xf = i / nx;
+            const uVal = Math.max(0, Math.min(100, evaluateU(xf, tv, state.modes)));
+            const proj = project(xf, tv, uVal);
+            row.push({ px: proj.px, py: proj.py, depth: proj.depth, u: uVal });
+          }
+          grid.push(row);
+        }
+
+        const quads = [];
+        for (let j = 0; j < nt; j++) {
+          for (let i = 0; i < nx; i++) {
+            const c00 = grid[j][i];
+            const c10 = grid[j][i + 1];
+            const c11 = grid[j + 1][i + 1];
+            const c01 = grid[j + 1][i];
+            const avgDepth = 0.25 * (c00.depth + c10.depth + c11.depth + c01.depth);
+            const avgU = 0.25 * (c00.u + c10.u + c11.u + c01.u);
+            quads.push({ c00, c10, c11, c01, depth: avgDepth, u: avgU, j, i });
+          }
+        }
+        quads.sort((a, b) => a.depth - b.depth);
+
+        for (let qIdx = 0; qIdx < quads.length; qIdx++) {
+          const q = quads[qIdx];
+          ctx.fillStyle = tempToColor(q.u);
+          ctx.beginPath();
+          ctx.moveTo(q.c00.px, q.c00.py);
+          ctx.lineTo(q.c10.px, q.c10.py);
+          ctx.lineTo(q.c11.px, q.c11.py);
+          ctx.lineTo(q.c01.px, q.c01.py);
+          ctx.closePath();
+          ctx.fill();
+
+          if (q.j % 3 === 0 || q.i % 4 === 0) {
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i <= nx; i++) {
+          const pt = grid[0][i];
+          if (i === 0) ctx.moveTo(pt.px, pt.py);
+          else ctx.lineTo(pt.px, pt.py);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= nx; i++) {
+          const xf = i / nx;
+          const uVal = Math.max(0, Math.min(100, evaluateU(xf, state.t, state.modes)));
+          const pt = project(xf, state.t, uVal);
+          if (i === 0) ctx.moveTo(pt.px, pt.py);
+          else ctx.lineTo(pt.px, pt.py);
+        }
+        ctx.stroke();
+
+        function draw3DAxisArrow(pA, pB, color, lw) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(pA.px, pA.py);
+          ctx.lineTo(pB.px, pB.py);
+          ctx.stroke();
+
+          const ang = Math.atan2(pB.py - pA.py, pB.px - pA.px);
+          ctx.beginPath();
+          ctx.moveTo(pB.px, pB.py);
+          ctx.lineTo(pB.px - 7 * Math.cos(ang - 0.4), pB.py - 7 * Math.sin(ang - 0.4));
+          ctx.lineTo(pB.px - 7 * Math.cos(ang + 0.4), pB.py - 7 * Math.sin(ang + 0.4));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const pOrigin = project(0, 0, 0);
+        const pXEnd = project(1.06, 0, 0);
+        const pTEnd = project(0, maxT * 1.10, 0);
+        const pUEnd = project(0, 0, 108);
+
+        draw3DAxisArrow(pOrigin, pXEnd, '#475569', 1.6);
+        draw3DAxisArrow(pOrigin, pTEnd, '#0284c7', 1.8);
+        draw3DAxisArrow(pOrigin, pUEnd, '#475569', 1.6);
+
+        ctx.save();
+        ctx.font = 'italic 600 11.5px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('u(x, t)', pUEnd.px - 6, pUEnd.py - 5);
+
+        ctx.font = '10px Inter, sans-serif';
+        ctx.fillStyle = '#64748b';
+        [0, 50, 100].forEach((uTick) => {
+          const pt = project(0, 0, uTick);
+          ctx.fillText(`${uTick}°`, pt.px - 7, pt.py);
+        });
+
+        const pXMid = project(0.5, 0, 0);
+        const pXL = project(1.0, 0, 0);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('L/2', pXMid.px + 3, pXMid.py + 5);
+        ctx.fillText('L', pXL.px + 3, pXL.py + 5);
+        ctx.font = 'italic 600 11.5px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText('x', pXEnd.px + 8, pXEnd.py + 2);
+
+        const pTMid = project(0, maxT * 0.5, 0);
+        const pTMax = project(0, maxT, 0);
+        ctx.font = '10px Inter, sans-serif';
+        ctx.fillStyle = '#0369a1';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('0.25s', pTMid.px - 6, pTMid.py - 3);
+        ctx.fillText('0.50s', pTMax.px - 6, pTMax.py - 3);
+        ctx.font = 'italic 700 11.5px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = '#0284c7';
+        ctx.fillText('Time t', pTEnd.px - 8, pTEnd.py - 4);
+        ctx.restore();
+      }
+
+      function handleDrawPoint(clientX, clientY) {
+        const rect = heatCanvas.getBoundingClientRect();
+        const plotW = rect.width - pad.left - pad.right;
+        const plotH = rect.height - pad.top - pad.bottom;
+
+        const relX = (clientX - rect.left - pad.left) / plotW;
+        const relY = 1 - (clientY - rect.top - pad.top) / plotH;
+
+        if (relX < 0 || relX > 1) return;
+
+        const idx = Math.max(1, Math.min(M - 1, Math.round(relX * M)));
+        const temp = Math.max(0, Math.min(100, relY * 100));
+
+        if (state.lastDrawIdx !== null) {
+          const i0 = Math.min(state.lastDrawIdx, idx);
+          const i1 = Math.max(state.lastDrawIdx, idx);
+          const v0 = state.lastDrawIdx <= idx ? state.f[state.lastDrawIdx] : temp;
+          const v1 = state.lastDrawIdx <= idx ? temp : state.f[state.lastDrawIdx];
+          for (let i = i0; i <= i1; i++) {
+            const frac = i1 === i0 ? 1 : (i - i0) / (i1 - i0);
+            state.f[i] = v0 + (v1 - v0) * frac;
+          }
+        } else {
+          state.f[idx] = temp;
+        }
+        state.f[0] = 0;
+        state.f[M] = 0;
+        state.lastDrawIdx = idx;
+
+        if (state.playing) togglePlay(false);
+        state.t = 0;
+        document.getElementById('timeSlider').value = 0;
+        document.getElementById('timeVal').textContent = '0.000 s';
+
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          b.className = 'preset-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+        });
+
+        computeFourierCoefficients();
+        drawAll();
+      }
+
+      function start3DCameraLoop() {
+        if (state.camAnimRunning) return;
+        state.camAnimRunning = true;
+        function step() {
+          if (state.simView !== '3d') {
+            state.camAnimRunning = false;
+            return;
+          }
+          const dyaw = state.targetYaw - state.camYaw;
+          const dpitch = state.targetPitch - state.camPitch;
+          if (Math.abs(dyaw) < 0.0005 && Math.abs(dpitch) < 0.0005) {
+            state.camYaw = state.targetYaw;
+            state.camPitch = state.targetPitch;
+            drawHeatCanvas();
+            state.camAnimRunning = false;
+            return;
+          }
+          state.camYaw += dyaw * 0.16;
+          state.camPitch += dpitch * 0.16;
+          drawHeatCanvas();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      heatCanvas.addEventListener('pointerdown', (e) => {
+        state.isDrawing = true;
+        state.lastDrawIdx = null;
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+        heatCanvas.setPointerCapture(e.pointerId);
+        if (state.simView === '2d') {
+          handleDrawPoint(e.clientX, e.clientY);
+        }
+      });
+      heatCanvas.addEventListener('pointermove', (e) => {
+        if (state.simView === '3d') {
+          const rect = heatCanvas.getBoundingClientRect();
+          if (e.pointerType === 'touch') {
+            if (!state.isDrawing) return;
+            const dx = e.clientX - state.lastPointerX;
+            const dy = e.clientY - state.lastPointerY;
+            state.lastPointerX = e.clientX;
+            state.lastPointerY = e.clientY;
+            state.baseYaw += dx * 0.008;
+            state.basePitch = Math.max(0.14, Math.min(1.18, state.basePitch + dy * 0.007));
+            state.targetYaw = state.baseYaw;
+            state.targetPitch = state.basePitch;
+          } else {
+            const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+            const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+            state.targetYaw = state.baseYaw + nx * 0.95;
+            state.targetPitch = Math.max(0.14, Math.min(1.18, state.basePitch + ny * 0.45));
+          }
+          start3DCameraLoop();
+          return;
+        }
+
+        if (state.isDrawing) {
+          handleDrawPoint(e.clientX, e.clientY);
+        } else {
+          const rect = heatCanvas.getBoundingClientRect();
+          const plotW = rect.width - pad.left - pad.right;
+          const relX = (e.clientX - rect.left - pad.left) / plotW;
+          state.hoverX = (relX >= 0 && relX <= 1) ? relX : null;
+          drawHeatCanvas();
+        }
+      });
+      heatCanvas.addEventListener('pointerleave', () => {
+        if (state.simView === '3d') {
+          state.targetYaw = state.baseYaw;
+          state.targetPitch = state.basePitch;
+          start3DCameraLoop();
+          return;
+        }
+        if (!state.isDrawing && state.hoverX !== null) {
+          state.hoverX = null;
+          drawHeatCanvas();
+        }
+      });
+      heatCanvas.addEventListener('pointerup', () => {
+        state.isDrawing = false;
+        state.lastDrawIdx = null;
+      });
+      heatCanvas.addEventListener('pointercancel', () => {
+        state.isDrawing = false;
+        state.lastDrawIdx = null;
+      });
+
+      // =====================================================================
+      // 3. VISUALIZATION 2: MICROSCOPIC SLICE ENERGY BALANCE (PART 1)
+      // =====================================================================
+      const sliceCanvas = document.getElementById('sliceCanvas');
+      let slicePulsePhase = 0;
+
+      function updateSliceUI() {
+        const net = state.qIn - state.qOut;
+        document.getElementById('qInVal').textContent = `${state.qIn} J/s`;
+        document.getElementById('qOutVal').textContent = `${state.qOut} J/s`;
+        document.getElementById('eqIn').textContent = state.qIn;
+        document.getElementById('eqOut').textContent = state.qOut;
+
+        const eqNet = document.getElementById('eqNet');
+        const eqDeriv = document.getElementById('eqDeriv');
+        const badge = document.getElementById('sliceNetBadge');
+        const dot = document.getElementById('sliceNetDot');
+        const label = document.getElementById('sliceNetLabel');
+
+        if (net > 0) {
+          eqNet.textContent = `+${net} J/s`;
+          eqNet.className = 'font-mono font-bold text-amber-700';
+          eqDeriv.innerHTML = '$\\frac{\\partial u}{\\partial t} \\gt 0 \\;\\cdot\\;$ Warming';
+          eqDeriv.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-amber-100/80 text-amber-900';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          label.textContent = `Remains: +${net} J/s (Heating up)`;
+        } else if (net < 0) {
+          eqNet.textContent = `${net} J/s`;
+          eqNet.className = 'font-mono font-bold text-sky-700';
+          eqDeriv.innerHTML = '$\\frac{\\partial u}{\\partial t} \\lt 0 \\;\\cdot\\;$ Cooling';
+          eqDeriv.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-sky-100/80 text-sky-900';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200';
+          dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+          label.textContent = `Net Loss: ${net} J/s (Cooling down)`;
+        } else {
+          eqNet.textContent = '0 J/s';
+          eqNet.className = 'font-mono font-bold text-slate-700';
+          eqDeriv.innerHTML = '$\\frac{\\partial u}{\\partial t} = 0 \\;\\cdot\\;$ Steady State';
+          eqDeriv.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-200/80 text-slate-800';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+          dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          label.textContent = 'Remains: 0 J/s (Steady state)';
+        }
+        renderLatexIn(eqDeriv);
+      }
+
+      function drawFlowArrow(ctx, x1, x2, y, rate, color, isLeftSide) {
+        if (rate <= 0) {
+          ctx.save();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(x2, y);
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '500 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('No flow', (x1 + x2) / 2, y - 8);
+          ctx.restore();
+          return;
+        }
+
+        const span = x2 - x1;
+        const frac = 0.38 + 0.62 * (rate / 20);
+        const ax1 = isLeftSide ? x2 - span * frac : x1;
+        const ax2 = isLeftSide ? x2 : x1 + span * frac;
+        const shaftW = 2.4 + (rate / 20) * 2.4;
+        const headLen = 9 + (rate / 20) * 3;
+        const headHalfH = 5 + (rate / 20) * 2;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = shaftW;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ax1, y);
+        ctx.lineTo(ax2 - headLen, y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(ax2, y);
+        ctx.lineTo(ax2 - headLen, y - headHalfH);
+        ctx.lineTo(ax2 - headLen, y + headHalfH);
+        ctx.closePath();
+        ctx.fill();
+
+        const travel = (ax2 - headLen - 4) - (ax1 + 4);
+        if (travel > 12) {
+          const speed = 0.4 + (rate / 20) * 0.9;
+          const p = (slicePulsePhase * speed) % 1;
+          const dotX = ax1 + 4 + p * travel;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(dotX, y, Math.max(1.8, shaftW * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSliceCanvas() {
+        const { ctx, w, h } = setupCanvas(sliceCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const net = state.qIn - state.qOut;
+        const cx = w / 2;
+        const cy = h * 0.45;
+        const isCompact = w < 460;
+
+        const boxW = isCompact
+          ? Math.min(102, Math.max(76, w * 0.22))
+          : Math.min(132, Math.max(96, w * 0.22));
+        const boxH = 64;
+        const leftX = cx - boxW / 2;
+        const rightX = cx + boxW / 2;
+        const topY = cy - boxH / 2;
+        const botY = cy + boxH / 2;
+        const depthX = isCompact ? 10 : 14;
+        const depthY = isCompact ? -8 : -10;
+
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(18, topY);
+        ctx.lineTo(w - 18, topY);
+        ctx.moveTo(18, botY);
+        ctx.lineTo(w - 18, botY);
+        ctx.stroke();
+        ctx.restore();
+
+        const intensity = Math.min(1, Math.abs(net) / 14);
+        let frontFill, topFill, sideFill, borderCol;
+        if (net > 0) {
+          frontFill = `rgba(254, 243, 199, ${0.45 + 0.5 * intensity})`;
+          topFill = `rgba(253, 230, 138, ${0.4 + 0.45 * intensity})`;
+          sideFill = `rgba(252, 211, 77, ${0.45 + 0.45 * intensity})`;
+          borderCol = '#d97706';
+        } else if (net < 0) {
+          frontFill = `rgba(224, 242, 254, ${0.45 + 0.5 * intensity})`;
+          topFill = `rgba(186, 230, 253, ${0.4 + 0.45 * intensity})`;
+          sideFill = `rgba(125, 211, 252, ${0.45 + 0.45 * intensity})`;
+          borderCol = '#0284c7';
+        } else {
+          frontFill = '#f8fafc';
+          topFill = '#f1f5f9';
+          sideFill = '#e2e8f0';
+          borderCol = '#475569';
+        }
+
+        ctx.save();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = borderCol;
+
+        ctx.fillStyle = topFill;
+        ctx.beginPath();
+        ctx.moveTo(leftX, topY);
+        ctx.lineTo(leftX + depthX, topY + depthY);
+        ctx.lineTo(rightX + depthX, topY + depthY);
+        ctx.lineTo(rightX, topY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = sideFill;
+        ctx.beginPath();
+        ctx.moveTo(rightX, topY);
+        ctx.lineTo(rightX + depthX, topY + depthY);
+        ctx.lineTo(rightX + depthX, botY + depthY);
+        ctx.lineTo(rightX, botY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = frontFill;
+        ctx.beginPath();
+        ctx.rect(leftX, topY, boxW, boxH);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'italic 600 10.5px Georgia, "Times New Roman", serif';
+        ctx.fillText('Area A  •  ρ', cx, topY + 18);
+
+        ctx.font = '700 13px Inter, sans-serif';
+        if (net > 0) {
+          ctx.fillStyle = '#b45309';
+          ctx.fillText(`+${net} J/s`, cx, topY + 38);
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillText('stored', cx, topY + 53);
+        } else if (net < 0) {
+          ctx.fillStyle = '#0369a1';
+          ctx.fillText(`${net} J/s`, cx, topY + 38);
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillText('lost', cx, topY + 53);
+        } else {
+          ctx.fillStyle = '#475569';
+          ctx.fillText('0 J/s', cx, topY + 38);
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillText('balanced', cx, topY + 53);
+        }
+
+        const brY = botY + 13;
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(leftX, brY - 3);
+        ctx.lineTo(leftX, brY + 3);
+        ctx.moveTo(leftX, brY);
+        ctx.lineTo(rightX, brY);
+        ctx.moveTo(rightX, brY - 3);
+        ctx.lineTo(rightX, brY + 3);
+        ctx.stroke();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'italic 600 11.5px Georgia, "Times New Roman", serif';
+        ctx.fillText('Δx', cx, brY + 13);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 500 11px Georgia, "Times New Roman", serif';
+        ctx.fillText('x', leftX, brY + 16);
+        ctx.fillText('x + Δx', rightX, brY + 16);
+
+        const axisY = brY + 31;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(22, axisY);
+        ctx.lineTo(w - 26, axisY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(w - 22, axisY);
+        ctx.lineTo(w - 29, axisY - 3.5);
+        ctx.lineTo(w - 29, axisY + 3.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'italic 600 10.5px Georgia, "Times New Roman", serif';
+        ctx.fillText('0', 26, axisY - 8);
+        ctx.fillText('L', w - 38, axisY - 8);
+        ctx.fillText('x', w - 15, axisY);
+        ctx.restore();
+
+        const edgeMargin = 10;
+        const leftBoundMin = edgeMargin;
+        const leftBoundMax = leftX - 6;
+        const leftZoneEnd = leftX - 10;
+        const leftZoneStart = Math.max(leftBoundMin + 4, leftZoneEnd - Math.min(125, w * 0.24));
+        const leftArrowMid = (leftZoneStart + leftZoneEnd) / 2;
+
+        drawFlowArrow(ctx, leftZoneStart, leftZoneEnd, cy, state.qIn, '#e11d48', true);
+
+        const rightBoundMin = rightX + depthX + 6;
+        const rightBoundMax = w - edgeMargin;
+        const rightZoneStart = rightX + depthX + 10;
+        const rightZoneEnd = Math.min(rightBoundMax - 4, rightZoneStart + Math.min(125, w * 0.24));
+        const rightArrowMid = (rightZoneStart + rightZoneEnd) / 2;
+
+        drawFlowArrow(ctx, rightZoneStart, rightZoneEnd, cy, state.qOut, '#0284c7', false);
+
+        function drawBoundedFlowLabel(titleText, fullLineText, subLineText, preferredX, minX, maxX, color) {
+          const availW = Math.max(40, maxX - minX);
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = color;
+          ctx.font = 'italic 600 11px Georgia, "Times New Roman", serif';
+
+          const fullW = ctx.measureText(fullLineText).width;
+          if (fullW <= availW) {
+            const clampedX = Math.max(minX + fullW / 2, Math.min(maxX - fullW / 2, preferredX));
+            ctx.fillText(fullLineText, clampedX, cy - 23);
+          } else {
+            ctx.font = '600 10px Inter, sans-serif';
+            const w1 = ctx.measureText(titleText).width;
+            ctx.font = 'italic 600 10.5px Georgia, "Times New Roman", serif';
+            const w2 = ctx.measureText(subLineText).width;
+            const maxLineW = Math.max(w1, w2);
+            const clampedX = Math.max(minX + maxLineW / 2, Math.min(maxX - maxLineW / 2, preferredX));
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.fillText(titleText, clampedX, cy - 34);
+            ctx.font = 'italic 600 10.5px Georgia, "Times New Roman", serif';
+            ctx.fillText(subLineText, clampedX, cy - 21);
+          }
+          ctx.restore();
+        }
+
+        drawBoundedFlowLabel(
+          'Heat In',
+          'Heat In • q(x, t)',
+          'q(x, t)',
+          leftArrowMid,
+          leftBoundMin,
+          leftBoundMax,
+          '#be123c'
+        );
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e11d48';
+        ctx.font = '700 13px Inter, sans-serif';
+        ctx.fillText(`${state.qIn} J/s`, leftArrowMid, cy + 26);
+
+        drawBoundedFlowLabel(
+          'Heat Out',
+          'Heat Out • q(x+Δx, t)',
+          'q(x+Δx, t)',
+          rightArrowMid,
+          rightBoundMin,
+          rightBoundMax,
+          '#0369a1'
+        );
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0284c7';
+        ctx.font = '700 13px Inter, sans-serif';
+        ctx.fillText(`${state.qOut} J/s`, rightArrowMid, cy + 26);
+      }
+
+      function animateSlice() {
+        if (state.qIn > 0 || state.qOut > 0) {
+          slicePulsePhase += 0.015;
+          drawSliceCanvas();
+        }
+        requestAnimationFrame(animateSlice);
+      }
+
+      // =====================================================================
+      // 4. VISUALIZATION 3: HARMONIC MODE INSPECTOR (PART 3)
+      // =====================================================================
+      const modeCanvas = document.getElementById('modeCanvas');
+
+      function getStep33Data() {
+        const fTarget = state.profile33 === 'sync' ? state.f : buildProfileArray(state.profile33);
+        const bnTarget = state.profile33 === 'sync' ? state.bn : computeBnForArray(fTarget);
+        return { fTarget, bnTarget };
+      }
+
+      function setStep33Profile(profName) {
+        state.profile33 = profName;
+        document.querySelectorAll('.prof33-btn').forEach((b) => {
+          const active = b.dataset.prof33 === profName;
+          b.className = active
+            ? 'prof33-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-900 bg-slate-900 text-white transition cursor-pointer'
+            : 'prof33-btn px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+        });
+      }
+
+      function drawModeCanvas() {
+        if (!modeCanvas) return;
+        const { ctx, w, h } = setupCanvas(modeCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const n = state.selectedMode;
+        const tLocal = state.t33;
+        const k = n * Math.PI / L;
+        const decay = Math.exp(-state.alpha * k * k * tLocal);
+        const { fTarget, bnTarget } = getStep33Data();
+        const bn = bnTarget[n];
+
+        const mPad = { left: 54, right: 36, top: 26, bottom: 34 };
+        const plotW = w - mPad.left - mPad.right;
+        const plotH = h - mPad.top - mPad.bottom;
+
+        const subCapEl = document.getElementById('modeSubCaption');
+        const rateInfoEl = document.getElementById('modeRateInfo');
+        const bnInfoEl = document.getElementById('modeBnInfo');
+        const decayInfoEl = document.getElementById('modeDecayInfo');
+
+        if (state.modeView33 === 'single') {
+          const midY = mPad.top + plotH / 2;
+          drawCartesianAxes(ctx, {
+            x0: mPad.left,
+            y0: mPad.top,
+            plotW,
+            plotH,
+            yMin: -1,
+            yMax: 1,
+            yTicks: [
+              { val: -1, label: '-1.0' },
+              { val: -0.5, label: '-0.5' },
+              { val: 0, label: '0.0' },
+              { val: 0.5, label: '+0.5' },
+              { val: 1, label: '+1.0' },
+            ],
+            xTicks: [
+              { frac: 0, label: '0' },
+              { frac: 0.25, label: 'L/4' },
+              { frac: 0.5, label: 'L/2' },
+              { frac: 0.75, label: '3L/4' },
+              { frac: 1, label: 'L' },
+            ],
+            xLabel: 'x',
+            yLabel: 'uₙ/bₙ',
+          });
+
+          ctx.beginPath();
+          ctx.moveTo(mPad.left, midY);
+          for (let i = 0; i <= M; i++) {
+            const x = i / M;
+            const xPx = mPad.left + x * plotW;
+            const yPx = midY - Math.sin(k * x) * decay * (plotH * 0.5);
+            ctx.lineTo(xPx, yPx);
+          }
+          ctx.lineTo(mPad.left + plotW, midY);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.10)';
+          ctx.fill();
+
+          ctx.save();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let i = 0; i <= M; i++) {
+            const x = i / M;
+            const xPx = mPad.left + x * plotW;
+            const yPx = midY - Math.sin(k * x) * (plotH * 0.5);
+            if (i === 0) ctx.moveTo(xPx, yPx);
+            else ctx.lineTo(xPx, yPx);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let i = 0; i <= M; i++) {
+            const x = i / M;
+            const xPx = mPad.left + x * plotW;
+            const yPx = midY - Math.sin(k * x) * decay * (plotH * 0.5);
+            if (i === 0) ctx.moveTo(xPx, yPx);
+            else ctx.lineTo(xPx, yPx);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = '#e11d48';
+          for (let j = 0; j <= n; j++) {
+            const xPx = mPad.left + (j / n) * plotW;
+            ctx.beginPath();
+            ctx.arc(xPx, midY, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          subCapEl.innerHTML = `<span>Dashed: initial eigenfunction at $t = 0$ &nbsp;|&nbsp; Solid: damped harmonic at $t = ${tLocal.toFixed(3)}\\,\\text{s}$</span><span class="text-slate-700 font-medium">$${n + 1}$ zero nodes (red dots)</span>`;
+        } else {
+          const yMin = -15;
+          const yMax = 115;
+          const yToPx = (val) => mPad.top + ((yMax - val) / (yMax - yMin)) * plotH;
+          const zeroY = yToPx(0);
+
+          drawCartesianAxes(ctx, {
+            x0: mPad.left,
+            y0: mPad.top,
+            plotW,
+            plotH,
+            yMin,
+            yMax,
+            yTicks: [
+              { val: 0, label: '0°' },
+              { val: 25, label: '25°' },
+              { val: 50, label: '50°' },
+              { val: 75, label: '75°' },
+              { val: 100, label: '100°' },
+            ],
+            xTicks: [
+              { frac: 0, label: '0' },
+              { frac: 0.25, label: 'L/4' },
+              { frac: 0.5, label: 'L/2' },
+              { frac: 0.75, label: '3L/4' },
+              { frac: 1, label: 'L' },
+            ],
+            xLabel: 'x',
+            yLabel: 'u(x, t)',
+          });
+
+          const partialVals = new Float64Array(M + 1);
+          const nthTermVals = new Float64Array(M + 1);
+          for (let i = 0; i <= M; i++) {
+            const x = i / M;
+            let s = 0;
+            for (let mIdx = 1; mIdx <= n; mIdx++) {
+              const km = mIdx * Math.PI / L;
+              const term = bnTarget[mIdx] * Math.sin(km * x) * Math.exp(-state.alpha * km * km * tLocal);
+              s += term;
+              if (mIdx === n) nthTermVals[i] = term;
+            }
+            partialVals[i] = s;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(mPad.left, zeroY);
+          for (let i = 0; i <= M; i++) {
+            const xPx = mPad.left + (i / M) * plotW;
+            const clamped = Math.max(yMin, Math.min(yMax, partialVals[i]));
+            ctx.lineTo(xPx, yToPx(clamped));
+          }
+          ctx.lineTo(mPad.left + plotW, zeroY);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+          ctx.fill();
+
+          ctx.save();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let i = 0; i <= M; i++) {
+            const xPx = mPad.left + (i / M) * plotW;
+            const yPx = yToPx(fTarget[i]);
+            if (i === 0) ctx.moveTo(xPx, yPx);
+            else ctx.lineTo(xPx, yPx);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 0; i <= M; i++) {
+            const xPx = mPad.left + (i / M) * plotW;
+            const clamped = Math.max(yMin, Math.min(yMax, nthTermVals[i]));
+            const yPx = yToPx(clamped);
+            if (i === 0) ctx.moveTo(xPx, yPx);
+            else ctx.lineTo(xPx, yPx);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let i = 0; i <= M; i++) {
+            const xPx = mPad.left + (i / M) * plotW;
+            const clamped = Math.max(yMin, Math.min(yMax, partialVals[i]));
+            const yPx = yToPx(clamped);
+            if (i === 0) ctx.moveTo(xPx, yPx);
+            else ctx.lineTo(xPx, yPx);
+          }
+          ctx.stroke();
+
+          subCapEl.innerHTML = `<span>Solid black: $\\sum_{k=1}^{${n}} u_k(x,t)$ &nbsp;|&nbsp; Blue: mode $u_{${n}}(x,t)$ &nbsp;|&nbsp; Dashed: target $f(x)$</span><span class="text-slate-700 font-medium">$t = ${tLocal.toFixed(3)}\\,\\text{s}$</span>`;
+        }
+
+        rateInfoEl.innerHTML = `$n^2 = ${n * n}\\times$ fundamental rate`;
+        bnInfoEl.innerHTML = `$b_{${n}} = ${bn.toFixed(2)}$`;
+        decayInfoEl.innerHTML = `$T_{${n}}(t) = ${(decay * 100).toFixed(1)}\\%$`;
+
+        renderLatexIn(subCapEl);
+        renderLatexIn(rateInfoEl);
+        renderLatexIn(bnInfoEl);
+        renderLatexIn(decayInfoEl);
+      }
+
+      // =====================================================================
+      // 4B. FOCUSED DERIVATION & CLEAN, SIMPLE ODE VISUALIZERS
+      // =====================================================================
+
+      // Steps 1.3 & 1.4: Fourier's Law slope vs heat flux direction & curvature
+      function drawStep13Canvas() {
+        const canvas = document.getElementById('step13Canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const p = { left: 54, right: 36, top: 26, bottom: 68 };
+        const plotW = w - p.left - p.right;
+        const plotH = h - p.top - p.bottom;
+
+        drawCartesianAxes(ctx, {
+          x0: p.left,
+          y0: p.top,
+          plotW,
+          plotH,
+          yMin: 0,
+          yMax: 100,
+          yTicks: [
+            { val: 0, label: '0°' },
+            { val: 25, label: '25°' },
+            { val: 50, label: '50°' },
+            { val: 75, label: '75°' },
+            { val: 100, label: '100°' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.25, label: 'L/4' },
+            { frac: 0.5, label: 'L/2' },
+            { frac: 0.75, label: '3L/4' },
+            { frac: 1, label: 'L' },
+          ],
+          xLabel: 'x',
+          yLabel: 'u(x)',
+        });
+
+        const uFn = (x) => 80 * Math.sin(Math.PI * x) + 20 * Math.sin(2 * Math.PI * x);
+        const dudxFn = (x) => 80 * Math.PI * Math.cos(Math.PI * x) + 40 * Math.PI * Math.cos(2 * Math.PI * x);
+        const d2udx2Fn = (x) => -80 * Math.PI * Math.PI * Math.sin(Math.PI * x) - 80 * Math.PI * Math.PI * Math.sin(2 * Math.PI * x);
+
+        const x0 = derivState.x13;
+        const k = derivState.k13;
+        const u0 = uFn(x0);
+        const slope = dudxFn(x0);
+        const curv = d2udx2Fn(x0);
+        const flux = -k * slope;
+
+        const yMap = (val) => p.top + plotH * (1 - Math.max(0, Math.min(100, val)) / 100);
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const x = i / 140;
+          const px = p.left + x * plotW;
+          const py = yMap(uFn(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const x0Px = p.left + x0 * plotW;
+        const y0Px = yMap(u0);
+        const span = 0.14;
+        const t1 = Math.max(0.02, x0 - span);
+        const t2 = Math.min(0.98, x0 + span);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(p.left + t1 * plotW, yMap(u0 + slope * (t1 - x0)));
+        ctx.lineTo(p.left + t2 * plotW, yMap(u0 + slope * (t2 - x0)));
+        ctx.stroke();
+
+        const rodY = p.top + plotH + 24;
+        const rodH = 22;
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x0Px, y0Px);
+        ctx.lineTo(x0Px, rodY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(x0Px, y0Px, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const segs = 90;
+        const segW = plotW / segs;
+        for (let i = 0; i < segs; i++) {
+          ctx.fillStyle = tempToColor(uFn((i + 0.5) / segs));
+          ctx.fillRect(p.left + i * segW, rodY, Math.ceil(segW) + 0.5, rodH);
+        }
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(p.left, rodY, plotW, rodH);
+
+        const arrowMidY = rodY + rodH / 2;
+        const maxArrowPx = Math.min(95, plotW * 0.24);
+        const rawLen = (flux / 400) * maxArrowPx;
+        const clampedLen = Math.max(-maxArrowPx, Math.min(maxArrowPx, rawLen));
+        const badge = document.getElementById('step13DirBadge');
+
+        if (Math.abs(clampedLen) > 7) {
+          const endX = x0Px + clampedLen;
+          const dir = clampedLen > 0 ? 1 : -1;
+          const col = dir > 0 ? '#e11d48' : '#0284c7';
+          ctx.strokeStyle = col;
+          ctx.fillStyle = col;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x0Px, arrowMidY);
+          ctx.lineTo(endX - dir * 8, arrowMidY);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(endX, arrowMidY);
+          ctx.lineTo(endX - dir * 10, arrowMidY - 5);
+          ctx.lineTo(endX - dir * 10, arrowMidY + 5);
+          ctx.closePath();
+          ctx.fill();
+
+          const labelTxt = `q = ${flux.toFixed(0)}`;
+          ctx.font = 'italic 700 10.5px Georgia, "Times New Roman", serif';
+          const tw = ctx.measureText(labelTxt).width + 10;
+          const pillX = dir > 0 ? Math.min(p.left + plotW - tw - 4, endX + 6) : Math.max(p.left + 4, endX - tw - 6);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.beginPath();
+          ctx.roundRect(pillX, arrowMidY - 8, tw, 16, 4);
+          ctx.fill();
+          ctx.fillStyle = col;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labelTxt, pillX + tw / 2, arrowMidY);
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.beginPath();
+          ctx.roundRect(x0Px - 46, arrowMidY - 8, 92, 16, 4);
+          ctx.fill();
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('q ≈ 0 (Peak)', x0Px, arrowMidY);
+        }
+
+        const curvTex = curv < -80 ? '\\frac{\\partial u}{\\partial t} \\lt 0' : (curv > 80 ? '\\frac{\\partial u}{\\partial t} \\gt 0' : '\\frac{\\partial u}{\\partial t} \\approx 0');
+        if (slope > 8) {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200';
+          badge.innerHTML = `$\\frac{\\partial u}{\\partial x} \\gt 0 \\Rightarrow q \\lt 0$ (Left) &bull; $${curvTex}$`;
+        } else if (slope < -8) {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+          badge.innerHTML = `$\\frac{\\partial u}{\\partial x} \\lt 0 \\Rightarrow q \\gt 0$ (Right) &bull; $${curvTex}$`;
+        } else {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+          badge.innerHTML = `$\\frac{\\partial u}{\\partial x} \\approx 0 \\Rightarrow q \\approx 0$ &bull; $${curvTex}$`;
+        }
+        renderLatexIn(badge);
+      }
+
+      // Step 2.2: Clean 2-Panel Space-Time ODE Coupling Visualizer
+      function drawStep22Canvas() {
+        const canvas = document.getElementById('step22Canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const n = derivState.n22;
+        const lam = Math.pow(n * Math.PI, 2);
+        const rate = state.alpha * lam;
+        const stacked = w < 600;
+
+        let leftRect, rightRect;
+        if (stacked) {
+          const panelH = Math.max(92, Math.floor((h - 54) / 2));
+          leftRect = { x0: 50, y0: 22, plotW: w - 82, plotH: panelH };
+          rightRect = { x0: 50, y0: 22 + panelH + 32, plotW: w - 82, plotH: panelH };
+        } else {
+          const halfW = Math.floor((w - 130) / 2);
+          const plotH = h - 56;
+          leftRect = { x0: 50, y0: 26, plotW: halfW, plotH };
+          rightRect = { x0: 50 + halfW + 50, y0: 26, plotW: halfW, plotH };
+        }
+
+        // Left: 2nd-Order Space Eigenfunction X_n(x) = sin(n*pi*x/L)
+        drawCartesianAxes(ctx, {
+          x0: leftRect.x0,
+          y0: leftRect.y0,
+          plotW: leftRect.plotW,
+          plotH: leftRect.plotH,
+          yMin: -1,
+          yMax: 1,
+          yTicks: [
+            { val: -1, label: '-1' },
+            { val: 0, label: '0' },
+            { val: 1, label: '+1' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.5, label: 'L/2' },
+            { frac: 1, label: 'L' },
+          ],
+          xLabel: 'x',
+          yLabel: `X${n}(x)`,
+        });
+
+        const lMidY = leftRect.y0 + leftRect.plotH * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(leftRect.x0, lMidY);
+        for (let i = 0; i <= 120; i++) {
+          const xf = i / 120;
+          ctx.lineTo(leftRect.x0 + xf * leftRect.plotW, lMidY - Math.sin(n * Math.PI * xf) * (leftRect.plotH * 0.5));
+        }
+        ctx.lineTo(leftRect.x0 + leftRect.plotW, lMidY);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.10)';
+        ctx.fill();
+
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const xf = i / 120;
+          const px = leftRect.x0 + xf * leftRect.plotW;
+          const py = lMidY - Math.sin(n * Math.PI * xf) * (leftRect.plotH * 0.5);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Node dots along X = 0
+        ctx.fillStyle = '#0284c7';
+        for (let j = 0; j <= n; j++) {
+          const nx = leftRect.x0 + (j / n) * leftRect.plotW;
+          ctx.beginPath();
+          ctx.arc(nx, lMidY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#0369a1';
+        ctx.font = '600 10.5px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Space Standing Wave (n = ${n})`, leftRect.x0 + leftRect.plotW - 2, leftRect.y0 - 8);
+
+        // Right: 1st-Order Time Decay T_n(t) = exp(-alpha * lambda_n * t)
+        const maxT = 0.35;
+        drawCartesianAxes(ctx, {
+          x0: rightRect.x0,
+          y0: rightRect.y0,
+          plotW: rightRect.plotW,
+          plotH: rightRect.plotH,
+          yMin: 0,
+          yMax: 1,
+          yTicks: [
+            { val: 0, label: '0.0' },
+            { val: 0.5, label: '0.5' },
+            { val: 1, label: '1.0' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.5, label: '0.18s' },
+            { frac: 1, label: '0.35s' },
+          ],
+          xLabel: 't',
+          yLabel: `T${n}(t)`,
+        });
+
+        ctx.beginPath();
+        ctx.moveTo(rightRect.x0, rightRect.y0 + rightRect.plotH);
+        for (let i = 0; i <= 120; i++) {
+          const tt = (i / 120) * maxT;
+          const val = Math.exp(-rate * tt);
+          ctx.lineTo(rightRect.x0 + (i / 120) * rightRect.plotW, rightRect.y0 + rightRect.plotH * (1 - val));
+        }
+        ctx.lineTo(rightRect.x0 + rightRect.plotW, rightRect.y0 + rightRect.plotH);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.12)';
+        ctx.fill();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const tt = (i / 120) * maxT;
+          const val = Math.exp(-rate * tt);
+          const px = rightRect.x0 + (i / 120) * rightRect.plotW;
+          const py = rightRect.y0 + rightRect.plotH * (1 - val);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#b45309';
+        ctx.font = '600 10.5px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Time Decay Envelope (n = ${n})`, rightRect.x0 + rightRect.plotW - 2, rightRect.y0 - 8);
+
+        const strip = document.getElementById('step22SummaryStrip');
+        if (strip) {
+          strip.innerHTML = `
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-medium">Shared $\\lambda_{${n}} = (${n === 1 ? '' : n}\\pi)^2 \\approx ${lam.toFixed(2)}$</div>
+            <div class="p-2.5 rounded-lg bg-sky-50/70 border border-sky-200 text-sky-900 font-medium">Space: $X_{${n}}'' + ${lam.toFixed(2)}\\,X_{${n}} = 0$</div>
+            <div class="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-900 font-medium">Time: $T_{${n}}' + ${rate.toFixed(2)}\\,T_{${n}} = 0$</div>
+          `;
+          renderLatexIn(strip);
+        }
+      }
+
+      // Step 2.3: Clean, Airy 2-Panel 2nd-Order Space ODE & Phase Portrait
+      function drawStep23Canvas() {
+        const canvas = document.getElementById('step23Canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const lam = derivState.lambda23;
+        const stacked = w < 620;
+
+        const evalXV = (x) => {
+          if (lam > 0.02) {
+            const om = Math.sqrt(lam);
+            return { X: Math.sin(om * x), Vnorm: Math.cos(om * x) };
+          } else if (lam < -0.02) {
+            const s = Math.sqrt(-lam);
+            return {
+              X: Math.sinh(s * x) / Math.sinh(s),
+              Vnorm: Math.cosh(s * x) / Math.cosh(s),
+            };
+          }
+          return { X: x, Vnorm: 1.0 };
+        };
+
+        const endState = evalXV(1.0);
+        const xEnd = endState.X;
+        const isEigen = lam > 1 && Math.abs(xEnd) < 0.04;
+        const curveCol = isEigen ? '#059669' : (lam <= 0 ? '#e11d48' : '#0284c7');
+        const fillCol = isEigen
+          ? 'rgba(5, 150, 105, 0.10)'
+          : (lam <= 0 ? 'rgba(225, 29, 72, 0.08)' : 'rgba(2, 132, 199, 0.09)');
+
+        let leftRect, rightRect;
+        if (stacked) {
+          const panelH = Math.max(105, Math.floor((h - 58) / 2));
+          leftRect = { x0: 52, y0: 22, plotW: w - 86, plotH: panelH };
+          rightRect = { x0: 52, y0: 22 + panelH + 34, plotW: w - 86, plotH: panelH };
+        } else {
+          const halfW = Math.floor((w - 136) / 2);
+          const plotH = h - 56;
+          leftRect = { x0: 52, y0: 26, plotW: halfW, plotH };
+          rightRect = { x0: 52 + halfW + 52, y0: 26, plotW: halfW, plotH };
+        }
+
+        // -----------------------------------------------------------------
+        // PANEL A (LEFT): Spatial Solution X(x) & Right Ice-Bath Target X(L)=0
+        // -----------------------------------------------------------------
+        drawCartesianAxes(ctx, {
+          x0: leftRect.x0,
+          y0: leftRect.y0,
+          plotW: leftRect.plotW,
+          plotH: leftRect.plotH,
+          yMin: -1.1,
+          yMax: 1.1,
+          yTicks: [
+            { val: -1, label: '-1' },
+            { val: 0, label: '0' },
+            { val: 1, label: '+1' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.5, label: 'L/2' },
+            { frac: 1, label: 'L' },
+          ],
+          xLabel: 'x',
+          yLabel: 'X(x)',
+        });
+
+        const lMidY = leftRect.y0 + leftRect.plotH * 0.5;
+        const lScaleY = (leftRect.plotH * 0.5) / 1.1;
+
+        // Soft shaded area under X(x)
+        ctx.beginPath();
+        ctx.moveTo(leftRect.x0, lMidY);
+        for (let i = 0; i <= 140; i++) {
+          const xf = i / 140;
+          ctx.lineTo(leftRect.x0 + xf * leftRect.plotW, lMidY - evalXV(xf).X * lScaleY);
+        }
+        ctx.lineTo(leftRect.x0 + leftRect.plotW, lMidY);
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+
+        // Smooth spatial trajectory X(x)
+        ctx.strokeStyle = curveCol;
+        ctx.lineWidth = 2.7;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const xf = i / 140;
+          const px = leftRect.x0 + xf * leftRect.plotW;
+          const py = lMidY - evalXV(xf).X * lScaleY;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Left start dot (0, 0)
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(leftRect.x0, lMidY, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Target ring at right ice bath (L, 0) & actual endpoint (L, X(L))
+        const rightX = leftRect.x0 + leftRect.plotW;
+        ctx.strokeStyle = isEigen ? '#059669' : '#64748b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(rightX, lMidY, 5.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = curveCol;
+        ctx.beginPath();
+        ctx.arc(rightX, lMidY - xEnd * lScaleY, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 10.5px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Spatial Profile X(x)', rightX - 2, leftRect.y0 - 8);
+
+        // -----------------------------------------------------------------
+        // PANEL B (RIGHT): Clean (X, X') Phase Portrait
+        // -----------------------------------------------------------------
+        drawCartesianAxes(ctx, {
+          x0: rightRect.x0,
+          y0: rightRect.y0,
+          plotW: rightRect.plotW,
+          plotH: rightRect.plotH,
+          yMin: -1.1,
+          yMax: 1.1,
+          yTicks: [
+            { val: -1, label: '-1' },
+            { val: 0, label: '0' },
+            { val: 1, label: '+1' },
+          ],
+          xTicks: [
+            { frac: 0, label: '-1' },
+            { frac: 0.5, label: '0' },
+            { frac: 1, label: '+1' },
+          ],
+          xLabel: 'X',
+          yLabel: "X'",
+        });
+
+        const pMidX = rightRect.x0 + rightRect.plotW * 0.5;
+        const pMidY = rightRect.y0 + rightRect.plotH * 0.5;
+        const pScaleX = (rightRect.plotW * 0.5) / 1.1;
+        const pScaleY = (rightRect.plotH * 0.5) / 1.1;
+
+        // Vertical green boundary target line X = 0
+        ctx.save();
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pMidX, rightRect.y0);
+        ctx.lineTo(pMidX, rightRect.y0 + rightRect.plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Sparse, delicate phase direction field
+        const sgnLam = lam > 0.02 ? 1 : (lam < -0.02 ? -1 : 0);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.lineWidth = 1.05;
+        for (let gx = -0.8; gx <= 0.81; gx += 0.4) {
+          for (let gv = -0.8; gv <= 0.81; gv += 0.4) {
+            const vx = gv;
+            const vv = -sgnLam * gx;
+            const mag = Math.hypot(vx, vv);
+            if (mag < 0.05) continue;
+            const ux = (vx / mag) * 5.2;
+            const uy = -(vv / mag) * 5.2;
+            const cx = pMidX + gx * pScaleX;
+            const cy = pMidY - gv * pScaleY;
+            ctx.beginPath();
+            ctx.moveTo(cx - ux, cy - uy);
+            ctx.lineTo(cx + ux, cy + uy);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Phase trajectory curve from x = 0 to x = L
+        ctx.strokeStyle = curveCol;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const xf = i / 140;
+          const pt = evalXV(xf);
+          const px = pMidX + pt.X * pScaleX;
+          const py = pMidY - pt.Vnorm * pScaleY;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Start point at x = 0 (open white dot) & end point at x = L (solid dot)
+        const startPt = evalXV(0);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(pMidX + startPt.X * pScaleX, pMidY - startPt.Vnorm * pScaleY, 4.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = curveCol;
+        ctx.beginPath();
+        ctx.arc(pMidX + endState.X * pScaleX, pMidY - endState.Vnorm * pScaleY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 10.5px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Phase Plane (X, X\')', rightRect.x0 + rightRect.plotW - 2, rightRect.y0 - 8);
+
+        const badge = document.getElementById('step23StatusBadge');
+        if (isEigen) {
+          const nApprox = Math.round(Math.sqrt(lam) / Math.PI);
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+          badge.innerHTML = `Hits $X(L) = 0$ &bull; Eigenvalue $\\lambda_{${nApprox}} = (${nApprox === 1 ? '' : nApprox}\\pi)^2$`;
+        } else if (lam < 0) {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+          badge.innerHTML = 'Case A ($\\lambda \\lt 0$): Escapes away from $X = 0$';
+        } else if (Math.abs(lam) <= 0.02) {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+          badge.innerHTML = 'Case B ($\\lambda = 0$): Straight line drifts away';
+        } else {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200';
+          badge.innerHTML = `Case C ($\\lambda \\gt 0$): Orbit misses $X(L) = 0$`;
+        }
+        renderLatexIn(badge);
+      }
+
+      // Step 3.2: Clean, Serene 2-Panel 1st-Order Time ODE & Phase Line
+      function drawStep32Canvas() {
+        const canvas = document.getElementById('step32Canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const nSel = derivState.n32;
+        const tCur = derivState.t32;
+        const maxT = 0.35;
+        const rate = state.alpha * Math.pow(nSel * Math.PI, 2);
+        const tau = 1 / rate;
+        const tValCur = Math.exp(-rate * tCur);
+        const tPrimeCur = -rate * tValCur;
+
+        const stacked = w < 620;
+        let leftRect, rightRect;
+        if (stacked) {
+          const panelH = Math.max(105, Math.floor((h - 58) / 2));
+          leftRect = { x0: 52, y0: 22, plotW: w - 86, plotH: panelH };
+          rightRect = { x0: 52, y0: 22 + panelH + 34, plotW: w - 86, plotH: panelH };
+        } else {
+          const halfW = Math.floor((w - 136) / 2);
+          const plotH = h - 56;
+          leftRect = { x0: 52, y0: 26, plotW: halfW, plotH };
+          rightRect = { x0: 52 + halfW + 52, y0: 26, plotW: halfW, plotH };
+        }
+
+        // -----------------------------------------------------------------
+        // PANEL A (LEFT): Slope Field dT/dt = -α λ_n T & Decay Curve
+        // -----------------------------------------------------------------
+        drawCartesianAxes(ctx, {
+          x0: leftRect.x0,
+          y0: leftRect.y0,
+          plotW: leftRect.plotW,
+          plotH: leftRect.plotH,
+          yMin: 0,
+          yMax: 1.05,
+          yTicks: [
+            { val: 0, label: '0.0' },
+            { val: 0.368, label: '1/e' },
+            { val: 0.5, label: '0.5' },
+            { val: 1.0, label: '1.0' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0.0s' },
+            { frac: 0.15 / maxT, label: '0.15s' },
+            { frac: 0.30 / maxT, label: '0.30s' },
+          ],
+          xLabel: 't',
+          yLabel: `T${nSel}(t)`,
+        });
+
+        const tToPx = (tt) => leftRect.x0 + (tt / maxT) * leftRect.plotW;
+        const valToPy = (vv) => leftRect.y0 + leftRect.plotH * (1 - vv / 1.05);
+
+        // Clean, subtle direction (slope) field segments
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.lineWidth = 1.05;
+        const cols = 9;
+        const rows = 5;
+        for (let ci = 0; ci < cols; ci++) {
+          const tt = ((ci + 0.5) / cols) * maxT;
+          const cx = tToPx(tt);
+          for (let ri = 0; ri < rows; ri++) {
+            const vv = ((ri + 0.6) / (rows + 0.3)) * 1.0;
+            const cy = valToPy(vv);
+            const physSlope = -rate * vv;
+            const screenSlope = (-physSlope * leftRect.plotH / 1.05) / (leftRect.plotW / maxT);
+            const ang = Math.atan(screenSlope);
+            const dx = Math.cos(ang) * 4.5;
+            const dy = Math.sin(ang) * 4.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - dx, cy - dy);
+            ctx.lineTo(cx + dx, cy + dy);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Faint reference decay curves for the other modes n = 1..4
+        for (let m = 1; m <= 4; m++) {
+          if (m === nSel) continue;
+          const rOther = state.alpha * Math.pow(m * Math.PI, 2);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (let i = 0; i <= 90; i++) {
+            const tt = (i / 90) * maxT;
+            const px = tToPx(tt);
+            const py = valToPy(Math.exp(-rOther * tt));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Soft warm fill under active decay curve
+        ctx.beginPath();
+        ctx.moveTo(tToPx(0), valToPy(0));
+        for (let i = 0; i <= 120; i++) {
+          const tt = (i / 120) * maxT;
+          ctx.lineTo(tToPx(tt), valToPy(Math.exp(-rate * tt)));
+        }
+        ctx.lineTo(tToPx(maxT), valToPy(0));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.09)';
+        ctx.fill();
+
+        // Characteristic 1/e time constant τ_n marker
+        if (tau <= maxT) {
+          const tauX = tToPx(tau);
+          const tauY = valToPy(Math.exp(-1));
+          ctx.save();
+          ctx.strokeStyle = '#d97706';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(tauX, valToPy(0));
+          ctx.lineTo(tauX, tauY);
+          ctx.lineTo(leftRect.x0, tauY);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath();
+          ctx.arc(tauX, tauY, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = 'italic 600 10.5px Georgia, "Times New Roman", serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`τ${nSel} = ${tau.toFixed(2)}s`, Math.min(leftRect.x0 + leftRect.plotW - 58, tauX + 5), tauY - 6);
+        }
+
+        // Bold active exponential decay curve T_n(t)
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const tt = (i / 120) * maxT;
+          const px = tToPx(tt);
+          const py = valToPy(Math.exp(-rate * tt));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Instantaneous tangent line & state dot at inspected time t
+        const curPx = tToPx(tCur);
+        const curPy = valToPy(tValCur);
+        const dtSpan = 0.042;
+        const tA = Math.max(0, tCur - dtSpan);
+        const tB = Math.min(maxT, tCur + dtSpan);
+        const vA = Math.max(0, Math.min(1.05, tValCur + tPrimeCur * (tA - tCur)));
+        const vB = Math.max(0, Math.min(1.05, tValCur + tPrimeCur * (tB - tCur)));
+
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(tToPx(tA), valToPy(vA));
+        ctx.lineTo(tToPx(tB), valToPy(vB));
+        ctx.stroke();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(curPx, curPy, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 10.5px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Slope Field & Decay (n = ${nSel})`, leftRect.x0 + leftRect.plotW - 2, leftRect.y0 - 8);
+
+        // -----------------------------------------------------------------
+        // PANEL B (RIGHT): Autonomous Phase Line & Decay Rate (T, T')
+        // -----------------------------------------------------------------
+        const yMinRate = -Math.max(15, Math.ceil(rate / 10) * 10);
+        drawCartesianAxes(ctx, {
+          x0: rightRect.x0,
+          y0: rightRect.y0,
+          plotW: rightRect.plotW,
+          plotH: rightRect.plotH,
+          yMin: yMinRate,
+          yMax: 0,
+          yTicks: [
+            { val: yMinRate, label: `${yMinRate}` },
+            { val: yMinRate / 2, label: `${Math.round(yMinRate / 2)}` },
+            { val: 0, label: '0' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.5, label: '0.5' },
+            { frac: 1, label: '1.0' },
+          ],
+          xLabel: 'T',
+          yLabel: "T'",
+        });
+
+        const phaseX = (amp) => rightRect.x0 + amp * rightRect.plotW;
+        const phaseY = (deriv) => rightRect.y0 + (deriv / yMinRate) * rightRect.plotH;
+        const topAxisY = rightRect.y0;
+
+        // Leftward flow arrows along the T-axis toward T* = 0
+        ctx.save();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1.6;
+        [0.28, 0.55, 0.82].forEach((ampPos) => {
+          const ax = phaseX(ampPos);
+          ctx.beginPath();
+          ctx.moveTo(ax + 4, topAxisY - 4);
+          ctx.lineTo(ax - 2, topAxisY);
+          ctx.lineTo(ax + 4, topAxisY + 4);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Linear decay law T' = -α λ_n T
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(phaseX(0), phaseY(0));
+        ctx.lineTo(phaseX(1.0), phaseY(-rate * 1.0));
+        ctx.stroke();
+
+        // Stable equilibrium dot at T* = 0
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.arc(phaseX(0), phaseY(0), 5.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Active state point (T(t), T'(t))
+        const statePx = phaseX(tValCur);
+        const statePy = phaseY(tPrimeCur);
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(statePx, topAxisY);
+        ctx.lineTo(statePx, statePy);
+        ctx.lineTo(rightRect.x0, statePy);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(statePx, statePy, 4.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#059669';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Stable T* = 0', phaseX(0) + 8, topAxisY + 13);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 10.5px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Phase Line (T, T\')', rightRect.x0 + rightRect.plotW - 2, rightRect.y0 - 8);
+
+        const legendRow = document.getElementById('step32LegendRow');
+        if (legendRow) {
+          legendRow.innerHTML = `
+            <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 font-medium">$T_{${nSel}}(t) = ${(tValCur * 100).toFixed(1)}\\%$</div>
+            <div class="px-2.5 py-1.5 rounded-lg bg-sky-50/70 border border-sky-200 text-sky-900 font-medium">Rate $\\alpha\\lambda_{${nSel}} = ${rate.toFixed(2)}\\,\\text{s}^{-1}$</div>
+            <div class="px-2.5 py-1.5 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-900 font-medium">$\\tau_{${nSel}} = ${tau.toFixed(3)}\\,\\text{s}$</div>
+            <div class="px-2.5 py-1.5 rounded-lg bg-rose-50/70 border border-rose-200 text-rose-900 font-medium">$T'_{${nSel}}(t) = ${tPrimeCur.toFixed(2)}\\,\\text{s}^{-1}$</div>
+          `;
+          renderLatexIn(legendRow);
+        }
+      }
+
+      // Steps 4.3 & 4.4: Dual-Panel Orthogonality Graph
+      function drawStep43Canvas() {
+        const canvas = document.getElementById('step43Canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const n = derivState.n43;
+        const m = derivState.m43;
+        const steps = 200;
+        const dx = 1 / steps;
+
+        const leftPad = 56;
+        const rightPad = 36;
+        const plotW = w - leftPad - rightPad;
+
+        const topY0 = 24;
+        const topH = Math.round(h * 0.34);
+        const topMidY = topY0 + topH / 2;
+        const topScaleY = topH * 0.5;
+
+        drawCartesianAxes(ctx, {
+          x0: leftPad,
+          y0: topY0,
+          plotW,
+          plotH: topH,
+          yMin: -1,
+          yMax: 1,
+          yTicks: [
+            { val: -1, label: '-1.0' },
+            { val: 0, label: '0.0' },
+            { val: 1, label: '+1.0' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.25, label: 'L/4' },
+            { frac: 0.5, label: 'L/2' },
+            { frac: 0.75, label: '3L/4' },
+            { frac: 1, label: 'L' },
+          ],
+          xLabel: 'x',
+          yLabel: 'Waves',
+        });
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = i * dx;
+          const py = topMidY - Math.sin(n * Math.PI * x) * topScaleY;
+          if (i === 0) ctx.moveTo(leftPad + x * plotW, py);
+          else ctx.lineTo(leftPad + x * plotW, py);
+        }
+        ctx.stroke();
+
+        ctx.save();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = i * dx;
+          const py = topMidY - Math.sin(m * Math.PI * x) * topScaleY;
+          if (i === 0) ctx.moveTo(leftPad + x * plotW, py);
+          else ctx.lineTo(leftPad + x * plotW, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = 'italic 600 10.5px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(`— sin(${n === 1 ? '' : n}πx/L)`, leftPad + plotW - 104, topY0 - 8);
+        ctx.fillStyle = '#b45309';
+        ctx.fillText(`-- sin(${m === 1 ? '' : m}πx/L)`, leftPad + plotW, topY0 - 8);
+
+        const botY0 = topY0 + topH + 38;
+        const botH = h - botY0 - 28;
+        const botMidY = botY0 + botH / 2;
+        const botScaleY = botH * 0.5;
+
+        drawCartesianAxes(ctx, {
+          x0: leftPad,
+          y0: botY0,
+          plotW,
+          plotH: botH,
+          yMin: -1,
+          yMax: 1,
+          yTicks: [
+            { val: -1, label: '-1.0' },
+            { val: -0.5, label: '-0.5' },
+            { val: 0, label: '0.0' },
+            { val: 0.5, label: '+0.5' },
+            { val: 1, label: '+1.0' },
+          ],
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.25, label: 'L/4' },
+            { frac: 0.5, label: 'L/2' },
+            { frac: 0.75, label: '3L/4' },
+            { frac: 1, label: 'L' },
+          ],
+          xLabel: 'x',
+          yLabel: 'Product',
+        });
+
+        const cum = new Float64Array(steps + 1);
+        let running = 0;
+
+        for (let i = 0; i < steps; i++) {
+          const x0 = i * dx;
+          const x1 = (i + 1) * dx;
+          const v0 = Math.sin(n * Math.PI * x0) * Math.sin(m * Math.PI * x0);
+          const v1 = Math.sin(n * Math.PI * x1) * Math.sin(m * Math.PI * x1);
+          const avg = 0.5 * (v0 + v1);
+          running += avg * dx;
+          cum[i + 1] = running;
+
+          ctx.fillStyle = avg >= 0 ? 'rgba(225, 29, 72, 0.24)' : 'rgba(2, 132, 199, 0.24)';
+          ctx.beginPath();
+          ctx.moveTo(leftPad + x0 * plotW, botMidY);
+          ctx.lineTo(leftPad + x0 * plotW, botMidY - v0 * botScaleY);
+          ctx.lineTo(leftPad + x1 * plotW, botMidY - v1 * botScaleY);
+          ctx.lineTo(leftPad + x1 * plotW, botMidY);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = i * dx;
+          const val = Math.sin(n * Math.PI * x) * Math.sin(m * Math.PI * x);
+          const py = botMidY - val * botScaleY;
+          if (i === 0) ctx.moveTo(leftPad + x * plotW, py);
+          else ctx.lineTo(leftPad + x * plotW, py);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = i * dx;
+          const py = botMidY - cum[i] * botScaleY;
+          if (i === 0) ctx.moveTo(leftPad + x * plotW, py);
+          else ctx.lineTo(leftPad + x * plotW, py);
+        }
+        ctx.stroke();
+
+        const finalVal = n === m ? 0.5 : 0.0;
+        const endPy = botMidY - finalVal * botScaleY;
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.arc(leftPad + plotW, endPy, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const calloutTxt = n === m ? 'Area = L/2' : 'Net Area = 0';
+        ctx.font = '700 10px Inter, sans-serif';
+        const cw = ctx.measureText(calloutTxt).width + 12;
+        const cxPill = leftPad + plotW - cw - 8;
+        const cyPill = endPy - 22;
+        ctx.fillStyle = n === m ? 'rgba(236, 253, 245, 0.95)' : 'rgba(241, 245, 249, 0.95)';
+        ctx.strokeStyle = n === m ? '#10b981' : '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(cxPill, cyPill, cw, 17, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = n === m ? '#065f46' : '#334155';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(calloutTxt, cxPill + cw / 2, cyPill + 8.5);
+
+        const badge = document.getElementById('step43ResultBadge');
+        if (n === m) {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+          badge.innerHTML = `Case 2 ($n = m = ${n}$): $\\text{Integral} = \\frac{L}{2} = 0.500$`;
+        } else {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200';
+          badge.innerHTML = `Case 1 ($n=${n} \\neq m=${m}$): $\\text{Integral} = 0$`;
+        }
+        renderLatexIn(badge);
+      }
+
+      function renderOrthoMatrix() {
+        const grid = document.getElementById('orthoMatrixGrid');
+        if (!grid) return;
+        let html = '<div class="py-1 text-slate-400 font-semibold">$n \\backslash m$</div>';
+        for (let m = 1; m <= 5; m++) {
+          html += `<div class="py-1 text-slate-500 font-semibold">$m=${m}$</div>`;
+        }
+        for (let n = 1; n <= 5; n++) {
+          html += `<div class="py-1 text-slate-500 font-semibold">$n=${n}$</div>`;
+          for (let m = 1; m <= 5; m++) {
+            const isSelected = n === derivState.n43 && m === derivState.m43;
+            const isDiag = n === m;
+            let cls = 'ortho-cell py-1.5 rounded-md transition cursor-pointer ';
+            if (isSelected) {
+              cls += 'bg-slate-900 text-white font-bold ring-2 ring-slate-900/20';
+            } else if (isDiag) {
+              cls += 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100';
+            } else {
+              cls += 'bg-white text-slate-500 border border-slate-200/80 hover:bg-slate-100';
+            }
+            html += `<button type="button" data-on="${n}" data-om="${m}" class="${cls}">${isDiag ? '$\\frac{L}{2}$' : '$0$'}</button>`;
+          }
+        }
+        grid.innerHTML = html;
+        renderLatexIn(grid);
+
+        grid.querySelectorAll('.ortho-cell').forEach((cell) => {
+          cell.addEventListener('click', () => {
+            derivState.n43 = parseInt(cell.dataset.on, 10);
+            derivState.m43 = parseInt(cell.dataset.om, 10);
+            syncOrthoButtons();
+            renderOrthoMatrix();
+            drawStep43Canvas();
+          });
+        });
+      }
+
+      function syncOrthoButtons() {
+        document.querySelectorAll('.step43-n').forEach((b) => {
+          const active = parseInt(b.dataset.n43, 10) === derivState.n43;
+          b.className = active
+            ? 'step43-n px-2.5 py-1 rounded-md font-semibold bg-slate-900 text-white cursor-pointer'
+            : 'step43-n px-2.5 py-1 rounded-md font-semibold border border-slate-200 bg-white text-slate-700 cursor-pointer';
+        });
+        document.querySelectorAll('.step43-m').forEach((b) => {
+          const active = parseInt(b.dataset.m43, 10) === derivState.m43;
+          b.className = active
+            ? 'step43-m px-2.5 py-1 rounded-md font-semibold bg-slate-900 text-white cursor-pointer'
+            : 'step43-m px-2.5 py-1 rounded-md font-semibold border border-slate-200 bg-white text-slate-700 cursor-pointer';
+        });
+      }
+
+      // =====================================================================
+      // 4C. STEP 4.5: FOURIER SINE EPICYCLES (TIP-TO-TAIL ROTATING CIRCLES)
+      // =====================================================================
+      const epicycleCanvas = document.getElementById('epicycleCanvas');
+
+      function getEpiLayout(w, h) {
+        let rSum = 0;
+        for (let n = 1; n <= epiState.numCircles; n++) {
+          rSum += Math.abs(epiState.bn[n]);
+        }
+        const rBound = Math.max(110, rSum * 1.08);
+        const stacked = w < 600;
+
+        if (stacked) {
+          const epiTop = 24;
+          const epiH = Math.max(150, Math.min(w - 32, Math.round(h * 0.44)));
+          const epiZoneW = epiH;
+          const epiZoneLeft = (w - epiZoneW) / 2;
+          const epiCenterX = w / 2;
+          const epiCenterY = epiTop + epiH / 2;
+          const epiPxPerDeg = (epiH * 0.47) / rBound;
+
+          const plotTop = epiTop + epiH + 30;
+          const plotBottom = 28;
+          const plotH = Math.max(130, h - plotTop - plotBottom);
+          const plotLeft = 48;
+          const plotRight = 28;
+          const plotW = Math.max(140, w - plotLeft - plotRight);
+
+          const yMin = -rBound;
+          const yMax = rBound;
+          const yToPx = (val) => plotTop + ((yMax - val) / (yMax - yMin)) * plotH;
+
+          return {
+            stacked: true,
+            yMin,
+            yMax,
+            top: plotTop,
+            plotH,
+            yToPx,
+            epiTop,
+            epiH,
+            epiZoneLeft,
+            epiZoneW,
+            epiCenterX,
+            epiCenterY,
+            epiPxPerDeg,
+            plotLeft,
+            plotW,
+          };
+        }
+
+        const top = 28;
+        const bottom = 32;
+        const plotH = Math.max(160, h - top - bottom);
+        const epiZoneLeft = 12;
+        const epiZoneW = Math.max(150, Math.min(plotH, Math.round(w * 0.40)));
+        const epiCenterX = epiZoneLeft + epiZoneW * 0.5;
+        const epiCenterY = top + plotH * 0.5;
+
+        const epiPxPerDeg = Math.min((plotH * 0.47) / rBound, (epiZoneW * 0.47) / rBound);
+        const yMax = (plotH * 0.5) / epiPxPerDeg;
+        const yMin = -yMax;
+        const yToPx = (val) => top + ((yMax - val) / (yMax - yMin)) * plotH;
+
+        const plotLeft = epiZoneLeft + epiZoneW + 44;
+        const plotRight = 30;
+        const plotW = Math.max(150, w - plotLeft - plotRight);
+
+        return {
+          stacked: false,
+          yMin,
+          yMax,
+          top,
+          plotH,
+          yToPx,
+          epiTop: top,
+          epiH: plotH,
+          epiZoneLeft,
+          epiZoneW,
+          epiCenterX,
+          epiCenterY,
+          epiPxPerDeg,
+          plotLeft,
+          plotW,
+        };
+      }
+
+      let lastRenderedCardCount = -1;
+      let lastRenderedCardProfileHash = '';
+
+      function renderEpicycleSineCards(forceRebuild) {
+        const grid = document.getElementById('epiSineCardsGrid');
+        if (!grid) return;
+        const N = epiState.numCircles;
+        const xCur = epiState.xPos;
+        const profHash = `${epiState.bn[1].toFixed(2)}_${epiState.bn[2].toFixed(2)}_${epiState.bn[3].toFixed(2)}`;
+
+        if (forceRebuild || N !== lastRenderedCardCount || profHash !== lastRenderedCardProfileHash) {
+          lastRenderedCardCount = N;
+          lastRenderedCardProfileHash = profHash;
+          let html = '';
+          for (let n = 1; n <= N; n++) {
+            const b = epiState.bn[n];
+            const col = EPI_RING_COLORS[(n - 1) % EPI_RING_COLORS.length];
+            const isLatest = n === N && N > 1;
+
+            const svgW = 110;
+            const svgH = 28;
+            const mid = svgH / 2;
+            const ampPx = Math.min(11, (Math.abs(b) / 100) * 11 + 2.5);
+            const sign = b >= 0 ? 1 : -1;
+            const pts = [];
+            const samples = 44;
+            for (let i = 0; i <= samples; i++) {
+              const xf = i / samples;
+              const px = (xf * svgW).toFixed(1);
+              const py = (mid - sign * Math.sin(n * Math.PI * xf) * ampPx).toFixed(1);
+              pts.push(`${px},${py}`);
+            }
+
+            html += `
+              <div class="p-2 rounded-lg bg-white border ${isLatest ? 'border-slate-900 shadow-2xs' : 'border-slate-200/90'} flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                    <span class="w-2 h-2 rounded-full inline-block" style="background:${col}"></span>$n=${n}$
+                  </span>
+                  <span class="text-slate-500">$b_{${n}}=${b.toFixed(1)}$</span>
+                </div>
+                <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-7 overflow-visible">
+                  <line x1="0" y1="${mid}" x2="${svgW}" y2="${mid}" stroke="#e2e8f0" stroke-width="1" />
+                  <polyline fill="none" stroke="${col}" stroke-width="1.7" points="${pts.join(' ')}" />
+                  <circle data-epicard-dot="${n}" cx="0" cy="${mid}" r="2.6" fill="${col}" stroke="#ffffff" stroke-width="1" />
+                </svg>
+                <div class="text-[10px] text-slate-600 flex justify-between items-center">
+                  <span>$b_{${n}}\\sin(${n === 1 ? '' : n}\\pi x/L)$</span>
+                  <span data-epicard-val="${n}" class="font-mono font-semibold text-slate-800">+0.0°</span>
+                </div>
+              </div>
+            `;
+          }
+          grid.innerHTML = html;
+          renderLatexIn(grid);
+        }
+
+        // Fast 60fps update of dot position and instantaneous value on each card
+        for (let n = 1; n <= N; n++) {
+          const b = epiState.bn[n];
+          const curVal = b * Math.sin(n * Math.PI * xCur);
+          const svgW = 110;
+          const mid = 14;
+          const ampPx = Math.min(11, (Math.abs(b) / 100) * 11 + 2.5);
+          const sign = b >= 0 ? 1 : -1;
+
+          const dot = grid.querySelector(`[data-epicard-dot="${n}"]`);
+          if (dot) {
+            dot.setAttribute('cx', (xCur * svgW).toFixed(1));
+            dot.setAttribute('cy', (mid - sign * Math.sin(n * Math.PI * xCur) * ampPx).toFixed(1));
+          }
+          const valEl = grid.querySelector(`[data-epicard-val="${n}"]`);
+          if (valEl) {
+            valEl.textContent = `${curVal >= 0 ? '+' : ''}${curVal.toFixed(1)}°`;
+          }
+        }
+      }
+
+      function drawEpicycleCanvas() {
+        if (!epicycleCanvas) return;
+        const { ctx, w, h } = setupCanvas(epicycleCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const lay = getEpiLayout(w, h);
+        const N = epiState.numCircles;
+        const xCur = epiState.xPos;
+        const zeroY = lay.yToPx(0);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
+        ctx.beginPath();
+        ctx.roundRect(lay.epiZoneLeft, lay.epiTop - 4, lay.epiZoneW, lay.epiH + 8, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(lay.epiZoneLeft + 8, lay.epiCenterY);
+        ctx.lineTo(lay.epiZoneLeft + lay.epiZoneW - 8, lay.epiCenterY);
+        ctx.moveTo(lay.epiCenterX, lay.epiTop + 8);
+        ctx.lineTo(lay.epiCenterX, lay.epiTop + lay.epiH - 8);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Epicycles (N = ${N})`, lay.epiCenterX, lay.epiTop - 10);
+
+        const tickStep = lay.yMax > 130 ? 100 : 50;
+        const yTicks = [
+          { val: -tickStep, label: `-${tickStep}°` },
+          { val: 0, label: '0°' },
+          { val: tickStep, label: `${tickStep}°` },
+        ];
+
+        drawCartesianAxes(ctx, {
+          x0: lay.plotLeft,
+          y0: lay.top,
+          plotW: lay.plotW,
+          plotH: lay.plotH,
+          yMin: lay.yMin,
+          yMax: lay.yMax,
+          yTicks,
+          xTicks: [
+            { frac: 0, label: '0' },
+            { frac: 0.25, label: 'L/4' },
+            { frac: 0.5, label: 'L/2' },
+            { frac: 0.75, label: '3L/4' },
+            { frac: 1, label: 'L' },
+          ],
+          xLabel: 'x',
+          yLabel: 'u(x)',
+        });
+
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.7;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= M; i++) {
+          const px = lay.plotLeft + (i / M) * lay.plotW;
+          const py = lay.yToPx(epiState.f[i]);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        if (epiState.showAllSines) {
+          for (let n = 1; n <= N; n++) {
+            const b = epiState.bn[n];
+            if (Math.abs(b) < 0.25) continue;
+            const col = EPI_RING_COLORS[(n - 1) % EPI_RING_COLORS.length];
+            const isLatest = n === N && N > 1;
+
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = isLatest ? 0.95 : 0.58;
+            ctx.lineWidth = isLatest ? 2.1 : 1.35;
+            ctx.beginPath();
+            for (let i = 0; i <= M; i++) {
+              const x = i / M;
+              const val = Math.max(lay.yMin, Math.min(lay.yMax, b * Math.sin(n * Math.PI * x)));
+              const px = lay.plotLeft + x * lay.plotW;
+              const py = lay.yToPx(val);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            const curCompVal = Math.max(lay.yMin, Math.min(lay.yMax, b * Math.sin(n * Math.PI * xCur)));
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(lay.plotLeft + xCur * lay.plotW, lay.yToPx(curCompVal), isLatest ? 3.6 : 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        function evalPartialEpi(xVal) {
+          let sum = 0;
+          for (let n = 1; n <= N; n++) {
+            sum += epiState.bn[n] * Math.sin(n * Math.PI * xVal);
+          }
+          return sum;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(lay.plotLeft, zeroY);
+        for (let i = 0; i <= M; i++) {
+          const x = i / M;
+          const val = Math.max(lay.yMin, Math.min(lay.yMax, evalPartialEpi(x)));
+          ctx.lineTo(lay.plotLeft + x * lay.plotW, lay.yToPx(val));
+        }
+        ctx.lineTo(lay.plotLeft + lay.plotW, zeroY);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.06)';
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i <= M; i++) {
+          const x = i / M;
+          const val = Math.max(lay.yMin, Math.min(lay.yMax, evalPartialEpi(x)));
+          const px = lay.plotLeft + x * lay.plotW;
+          const py = lay.yToPx(val);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const maxIdx = Math.max(1, Math.round(xCur * M));
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= maxIdx; i++) {
+          const x = i === maxIdx ? xCur : i / M;
+          const val = Math.max(lay.yMin, Math.min(lay.yMax, evalPartialEpi(x)));
+          const px = lay.plotLeft + x * lay.plotW;
+          const py = lay.yToPx(val);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        let cx = lay.epiCenterX;
+        let cy = lay.epiCenterY;
+
+        for (let n = 1; n <= N; n++) {
+          const b = epiState.bn[n];
+          const rPx = Math.abs(b) * lay.epiPxPerDeg;
+          const angle = b >= 0 ? n * Math.PI * xCur : n * Math.PI * xCur + Math.PI;
+          const nx = cx + rPx * Math.cos(angle);
+          const ny = cy - rPx * Math.sin(angle);
+          const col = EPI_RING_COLORS[(n - 1) % EPI_RING_COLORS.length];
+
+          if (rPx >= 0.7) {
+            ctx.save();
+            ctx.strokeStyle = n === N ? col : 'rgba(100, 116, 139, 0.36)';
+            ctx.fillStyle = n === N ? 'rgba(245, 158, 11, 0.08)' : 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = n === N ? 1.8 : 1.1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = col;
+            ctx.lineWidth = n === 1 ? 2.4 : 1.8;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(nx, ny);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(cx, cy, n === 1 ? 3.5 : 2.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          cx = nx;
+          cy = ny;
+        }
+
+        const curTemp = evalPartialEpi(xCur);
+        const targetGraphX = lay.plotLeft + xCur * lay.plotW;
+        const targetGraphY = lay.yToPx(Math.max(lay.yMin, Math.min(lay.yMax, curTemp)));
+
+        ctx.save();
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(targetGraphX, targetGraphY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(targetGraphX, targetGraphY, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        const readout = document.getElementById('epiReadoutBadge');
+        if (readout) {
+          readout.innerHTML = `x = ${xCur.toFixed(2)} L &bull; f<sub>${N}</sub>(x) = ${curTemp.toFixed(1)}°C`;
+        }
+        renderEpicycleSineCards(false);
+      }
+
+      function generateRandomTemperatureProfile() {
+        const arr = new Float64Array(M + 1);
+        const numPeaks = 2 + Math.floor(Math.random() * 3);
+        const amps = [];
+        const centers = [];
+        const widths = [];
+        for (let p = 0; p < numPeaks; p++) {
+          amps.push(35 + Math.random() * 65);
+          centers.push(0.14 + Math.random() * 0.72);
+          widths.push(0.05 + Math.random() * 0.11);
+        }
+        let maxV = 1;
+        for (let i = 1; i < M; i++) {
+          const x = i / M;
+          const edgeTaper = Math.sin(Math.PI * x);
+          let v = 0;
+          for (let p = 0; p < numPeaks; p++) {
+            v += amps[p] * Math.exp(-Math.pow((x - centers[p]) / widths[p], 2));
+          }
+          arr[i] = v * Math.pow(edgeTaper, 0.35);
+          if (arr[i] > maxV) maxV = arr[i];
+        }
+        const scale = 92 / maxV;
+        for (let i = 1; i < M; i++) {
+          arr[i] = Math.min(98, arr[i] * scale);
+        }
+        arr[0] = 0;
+        arr[M] = 0;
+        return arr;
+      }
+
+      function setEpicycleProfile(name) {
+        if (name === 'random') {
+          epiState.f = generateRandomTemperatureProfile();
+        } else if (name === 'sawtooth') {
+          const arr = new Float64Array(M + 1);
+          for (let i = 1; i < M; i++) {
+            const x = i / M;
+            arr[i] = x < 0.72 ? (x / 0.72) * 95 : ((1 - x) / 0.28) * 95;
+          }
+          epiState.f = arr;
+        } else {
+          epiState.f = buildProfileArray(name);
+        }
+        epiState.bn = computeBnForArray(epiState.f);
+        renderEpicycleSineCards(true);
+      }
+
+      function updateEpicycleUI() {
+        const N = epiState.numCircles;
+        const badge = document.getElementById('epiCircleCountBadge');
+        const nVal = document.getElementById('epiNVal');
+        const nSlider = document.getElementById('epiNSlider');
+        const xVal = document.getElementById('epiXVal');
+        const xSlider = document.getElementById('epiXSlider');
+
+        if (badge) {
+          badge.innerHTML = `${N} ${N === 1 ? 'Circle' : 'Circles'} Active ($N = ${N}$)`;
+          renderLatexIn(badge);
+        }
+        if (nVal) nVal.textContent = `${N} ${N === 1 ? 'circle' : 'circles'}`;
+        if (nSlider) nSlider.value = N;
+        if (xVal) xVal.textContent = `${epiState.xPos.toFixed(2)} L`;
+        if (xSlider) xSlider.value = epiState.xPos.toFixed(3);
+      }
+
+      function animateEpicycles(timestamp) {
+        if (epiState.playing && !epiState.isDrawing) {
+          if (!epiState.lastTs) epiState.lastTs = timestamp;
+          const dt = Math.min(0.05, (timestamp - epiState.lastTs) / 1000);
+          epiState.lastTs = timestamp;
+
+          epiState.xPos += epiState.dir * dt * 0.24;
+          if (epiState.xPos >= 1) {
+            epiState.xPos = 1;
+            epiState.dir = -1;
+          } else if (epiState.xPos <= 0) {
+            epiState.xPos = 0;
+            epiState.dir = 1;
+          }
+          const xSlider = document.getElementById('epiXSlider');
+          const xVal = document.getElementById('epiXVal');
+          if (xSlider) xSlider.value = epiState.xPos.toFixed(3);
+          if (xVal) xVal.textContent = `${epiState.xPos.toFixed(2)} L`;
+          drawEpicycleCanvas();
+        } else {
+          epiState.lastTs = null;
+        }
+        requestAnimationFrame(animateEpicycles);
+      }
+
+      function handleEpiDrawPoint(clientX, clientY) {
+        if (!epicycleCanvas) return;
+        const rect = epicycleCanvas.getBoundingClientRect();
+        const lay = getEpiLayout(rect.width, rect.height);
+        const relX = (clientX - rect.left - lay.plotLeft) / lay.plotW;
+        const val = lay.yMax - ((clientY - rect.top - lay.top) / lay.plotH) * (lay.yMax - lay.yMin);
+
+        if (relX < 0 || relX > 1) return;
+
+        const idx = Math.max(1, Math.min(M - 1, Math.round(relX * M)));
+        const temp = Math.max(0, Math.min(115, val));
+
+        if (epiState.lastDrawIdx !== null) {
+          const i0 = Math.min(epiState.lastDrawIdx, idx);
+          const i1 = Math.max(epiState.lastDrawIdx, idx);
+          const v0 = epiState.lastDrawIdx <= idx ? epiState.f[epiState.lastDrawIdx] : temp;
+          const v1 = epiState.lastDrawIdx <= idx ? temp : epiState.f[epiState.lastDrawIdx];
+          for (let i = i0; i <= i1; i++) {
+            const frac = i1 === i0 ? 1 : (i - i0) / (i1 - i0);
+            epiState.f[i] = v0 + (v1 - v0) * frac;
+          }
+        } else {
+          epiState.f[idx] = temp;
+        }
+        epiState.f[0] = 0;
+        epiState.f[M] = 0;
+        epiState.lastDrawIdx = idx;
+        epiState.xPos = relX;
+
+        document.querySelectorAll('.epi-prof-btn').forEach((b) => {
+          b.className = 'epi-prof-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+        });
+
+        epiState.bn = computeBnForArray(epiState.f);
+        updateEpicycleUI();
+        renderEpicycleSineCards(true);
+        drawEpicycleCanvas();
+      }
+
+      if (epicycleCanvas) {
+        epicycleCanvas.addEventListener('pointerdown', (e) => {
+          epiState.isDrawing = true;
+          epiState.lastDrawIdx = null;
+          epicycleCanvas.setPointerCapture(e.pointerId);
+          handleEpiDrawPoint(e.clientX, e.clientY);
+        });
+        epicycleCanvas.addEventListener('pointermove', (e) => {
+          if (epiState.isDrawing) handleEpiDrawPoint(e.clientX, e.clientY);
+        });
+        epicycleCanvas.addEventListener('pointerup', () => {
+          epiState.isDrawing = false;
+          epiState.lastDrawIdx = null;
+        });
+        epicycleCanvas.addEventListener('pointercancel', () => {
+          epiState.isDrawing = false;
+          epiState.lastDrawIdx = null;
+        });
+      }
+
+      function drawAll() {
+        drawHeatCanvas();
+        drawSliceCanvas();
+        drawModeCanvas();
+        drawStep13Canvas();
+        drawStep22Canvas();
+        drawStep23Canvas();
+        drawStep32Canvas();
+        drawStep43Canvas();
+        drawEpicycleCanvas();
+      }
+
+      // =====================================================================
+      // 5. ANIMATION LOOP & UI EVENT HANDLERS
+      // =====================================================================
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const timeSlider = document.getElementById('timeSlider');
+      const timeVal = document.getElementById('timeVal');
+
+      function togglePlay(forceState) {
+        state.playing = typeof forceState === 'boolean' ? forceState : !state.playing;
+        playPauseBtn.textContent = state.playing ? 'Pause' : 'Play';
+        if (state.playing) {
+          if (state.t >= 0.498) state.t = 0;
+          state.lastTimestamp = null;
+          requestAnimationFrame(animate);
+        }
+      }
+
+      function animate(timestamp) {
+        if (!state.playing) return;
+        if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+        const dt = (timestamp - state.lastTimestamp) / 1000;
+        state.lastTimestamp = timestamp;
+
+        state.t += dt * 0.14;
+        if (state.t >= 0.5) {
+          state.t = 0.5;
+          togglePlay(false);
+        }
+
+        timeSlider.value = state.t.toFixed(3);
+        timeVal.textContent = `${state.t.toFixed(3)} s`;
+        state.t33 = Math.min(0.30, state.t);
+        const s33 = document.getElementById('step33TSlider');
+        const v33 = document.getElementById('step33TVal');
+        if (s33) s33.value = state.t33.toFixed(3);
+        if (v33) v33.textContent = `${state.t33.toFixed(3)} s`;
+        drawHeatCanvas();
+        drawModeCanvas();
+
+        if (state.playing) requestAnimationFrame(animate);
+      }
+
+      playPauseBtn.addEventListener('click', () => togglePlay());
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        togglePlay(false);
+        state.t = 0;
+        state.t33 = 0;
+        timeSlider.value = 0;
+        timeVal.textContent = '0.000 s';
+        const s33 = document.getElementById('step33TSlider');
+        const v33 = document.getElementById('step33TVal');
+        if (s33) s33.value = 0;
+        if (v33) v33.textContent = '0.000 s';
+        drawAll();
+      });
+
+      timeSlider.addEventListener('input', (e) => {
+        if (state.playing) togglePlay(false);
+        state.t = parseFloat(e.target.value);
+        timeVal.textContent = `${state.t.toFixed(3)} s`;
+        state.t33 = Math.min(0.30, state.t);
+        const s33 = document.getElementById('step33TSlider');
+        const v33 = document.getElementById('step33TVal');
+        if (s33) s33.value = state.t33.toFixed(3);
+        if (v33) v33.textContent = `${state.t33.toFixed(3)} s`;
+        drawHeatCanvas();
+        drawModeCanvas();
+      });
+
+      const reset3dAngleBtn = document.getElementById('reset3dAngleBtn');
+      const simModeTag = document.getElementById('simModeTag');
+      const simHintText = document.getElementById('simHintText');
+      const simLegendItems = document.getElementById('simLegendItems');
+
+      document.querySelectorAll('.simview-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.simView = btn.dataset.simview;
+          document.querySelectorAll('.simview-btn').forEach((b) => {
+            b.className = 'simview-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          });
+          btn.className = 'simview-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+
+          if (state.simView === '3d') {
+            heatCanvas.classList.remove('cursor-crosshair');
+            heatCanvas.classList.add('cursor-move');
+            reset3dAngleBtn.classList.remove('hidden');
+            simModeTag.textContent = '3D Space-Time u(x,t)';
+            simHintText.innerHTML = 'Full right-handed 3D thermal surface over space $x$ and backside <strong>time axis $t$</strong>. <span class="font-medium text-slate-700">Move cursor across graph to rotate 3D view!</span>';
+            simLegendItems.innerHTML = `
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-slate-900 inline-block rounded-full"></span> Active slice $u(x,t)$</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-sky-600 inline-block rounded-full"></span> Backside Time axis $t$</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm bg-gradient-to-r from-sky-200 via-amber-300 to-rose-500 inline-block border border-slate-300/60"></span> $0^\\circ\\text{C} \\to 100^\\circ\\text{C}$</span>
+            `;
+          } else {
+            heatCanvas.classList.remove('cursor-move');
+            heatCanvas.classList.add('cursor-crosshair');
+            reset3dAngleBtn.classList.add('hidden');
+            simModeTag.textContent = '2D Profile';
+            simHintText.innerHTML = 'Sketch or choose an initial 2D profile $f(x)$ to solve $u(x,t)$ and watch it diffuse toward the $0^\\circ\\text{C}$ ice baths.';
+            simLegendItems.innerHTML = `
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-slate-900 inline-block rounded-full"></span> Current $u(x,t)$</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 border-t-2 border-dashed border-slate-400 inline-block"></span> Initial $f(x)$</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm bg-gradient-to-r from-sky-200 via-amber-300 to-rose-500 inline-block border border-slate-300/60"></span> $0^\\circ\\text{C} \\to 100^\\circ\\text{C}$</span>
+            `;
+          }
+          renderLatexIn(simHintText);
+          renderLatexIn(simLegendItems);
+          drawHeatCanvas();
+        });
+      });
+
+      reset3dAngleBtn.addEventListener('click', () => {
+        state.baseYaw = 0.38;
+        state.basePitch = 0.44;
+        state.targetYaw = 0.38;
+        state.targetPitch = 0.44;
+        start3DCameraLoop();
+      });
+
+      document.getElementById('alphaSlider').addEventListener('input', (e) => {
+        state.alpha = parseFloat(e.target.value);
+        document.getElementById('alphaVal').textContent = state.alpha.toFixed(2);
+        drawHeatCanvas();
+        drawModeCanvas();
+        drawStep22Canvas();
+        drawStep32Canvas();
+      });
+
+      document.getElementById('modesSlider').addEventListener('input', (e) => {
+        state.modes = parseInt(e.target.value, 10);
+        document.getElementById('modesVal').textContent = state.modes;
+        drawHeatCanvas();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          togglePlay(false);
+          state.t = 0;
+          timeSlider.value = 0;
+          timeVal.textContent = '0.000 s';
+
+          document.querySelectorAll('.preset-btn').forEach((b) => {
+            b.className = 'preset-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+          });
+          btn.className = 'preset-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-900 bg-slate-900 text-white transition cursor-pointer';
+
+          setPreset(btn.dataset.preset);
+          drawAll();
+        });
+      });
+
+      const qInSlider = document.getElementById('qInSlider');
+      const qOutSlider = document.getElementById('qOutSlider');
+      const slicePresetBtns = document.querySelectorAll('.slice-preset-btn');
+
+      function highlightMatchingSlicePreset() {
+        slicePresetBtns.forEach((btn) => {
+          const match =
+            parseInt(btn.dataset.qin, 10) === state.qIn &&
+            parseInt(btn.dataset.qout, 10) === state.qOut;
+          btn.className = match
+            ? 'slice-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-900 bg-slate-900 text-white transition cursor-pointer'
+            : 'slice-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+        });
+      }
+
+      qInSlider.addEventListener('input', (e) => {
+        state.qIn = parseInt(e.target.value, 10);
+        updateSliceUI();
+        highlightMatchingSlicePreset();
+        drawSliceCanvas();
+      });
+
+      qOutSlider.addEventListener('input', (e) => {
+        state.qOut = parseInt(e.target.value, 10);
+        updateSliceUI();
+        highlightMatchingSlicePreset();
+        drawSliceCanvas();
+      });
+
+      slicePresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.qIn = parseInt(btn.dataset.qin, 10);
+          state.qOut = parseInt(btn.dataset.qout, 10);
+          qInSlider.value = state.qIn;
+          qOutSlider.value = state.qOut;
+          updateSliceUI();
+          highlightMatchingSlicePreset();
+          drawSliceCanvas();
+        });
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedMode = parseInt(btn.dataset.mode, 10);
+          document.querySelectorAll('.mode-btn').forEach((b) => {
+            b.className = 'mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+          });
+          btn.className = 'mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition cursor-pointer';
+          drawModeCanvas();
+        });
+      });
+
+      document.querySelectorAll('.view33-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.modeView33 = btn.dataset.view33;
+          document.querySelectorAll('.view33-btn').forEach((b) => {
+            b.className = 'view33-btn px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          });
+          btn.className = 'view33-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+
+          if (state.modeView33 === 'sum' && state.profile33 === 'sync') {
+            const higherEnergy = Math.abs(state.bn[2]) + Math.abs(state.bn[3]) + Math.abs(state.bn[4]);
+            if (higherEnergy < 0.5) {
+              setStep33Profile('hotCenter');
+            }
+          }
+          drawModeCanvas();
+        });
+      });
+
+      const step33TSlider = document.getElementById('step33TSlider');
+      if (step33TSlider) {
+        step33TSlider.addEventListener('input', (e) => {
+          state.t33 = parseFloat(e.target.value);
+          document.getElementById('step33TVal').textContent = `${state.t33.toFixed(3)} s`;
+          drawModeCanvas();
+        });
+      }
+
+      document.querySelectorAll('.prof33-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setStep33Profile(btn.dataset.prof33);
+          drawModeCanvas();
+        });
+      });
+
+      const step13XSlider = document.getElementById('step13XSlider');
+      const step13KSlider = document.getElementById('step13KSlider');
+      if (step13XSlider && step13KSlider) {
+        step13XSlider.addEventListener('input', (e) => {
+          derivState.x13 = parseFloat(e.target.value);
+          document.getElementById('step13XVal').textContent = `${derivState.x13.toFixed(2)} L`;
+          drawStep13Canvas();
+        });
+        step13KSlider.addEventListener('input', (e) => {
+          derivState.k13 = parseFloat(e.target.value);
+          document.getElementById('step13KVal').textContent = derivState.k13.toFixed(2);
+          drawStep13Canvas();
+        });
+      }
+
+      document.querySelectorAll('.step22-n').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          derivState.n22 = parseInt(btn.dataset.n22, 10);
+          document.querySelectorAll('.step22-n').forEach((b) => {
+            b.className = 'step22-n px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer';
+          });
+          btn.className = 'step22-n px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer';
+          drawStep22Canvas();
+        });
+      });
+
+      const step23LamSlider = document.getElementById('step23LamSlider');
+      const step23Presets = document.querySelectorAll('.step23-preset');
+      function updateStep23Label() {
+        const l = derivState.lambda23;
+        const el = document.getElementById('step23LamVal');
+        if (!el) return;
+        let extra = '';
+        if (Math.abs(l - Math.PI * Math.PI) < 0.12) extra = ' \\;(\\pi^2)';
+        else if (Math.abs(l - 4 * Math.PI * Math.PI) < 0.15) extra = ' \\;(4\\pi^2)';
+        else if (Math.abs(l - 9 * Math.PI * Math.PI) < 0.25) extra = ' \\;(9\\pi^2)';
+        el.innerHTML = `$\\lambda = ${l.toFixed(2)}${extra}$`;
+        renderLatexIn(el);
+      }
+      if (step23LamSlider) {
+        step23LamSlider.addEventListener('input', (e) => {
+          derivState.lambda23 = parseFloat(e.target.value);
+          updateStep23Label();
+          step23Presets.forEach((b) => {
+            const match = Math.abs(parseFloat(b.dataset.lam) - derivState.lambda23) < 0.2;
+            b.className = match
+              ? 'step23-preset px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-900 bg-slate-900 text-white cursor-pointer'
+              : 'step23-preset px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer';
+          });
+          drawStep23Canvas();
+        });
+        step23Presets.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            derivState.lambda23 = parseFloat(btn.dataset.lam);
+            step23LamSlider.value = derivState.lambda23;
+            updateStep23Label();
+            step23Presets.forEach((b) => {
+              b.className = b === btn
+                ? 'step23-preset px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-900 bg-slate-900 text-white cursor-pointer'
+                : 'step23-preset px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer';
+            });
+            drawStep23Canvas();
+          });
+        });
+      }
+
+      const step32TSlider = document.getElementById('step32TSlider');
+      if (step32TSlider) {
+        step32TSlider.addEventListener('input', (e) => {
+          derivState.t32 = parseFloat(e.target.value);
+          document.getElementById('step32TVal').textContent = `${derivState.t32.toFixed(3)} s`;
+          const badge32 = document.getElementById('step32TimeBadge');
+          if (badge32) {
+            badge32.innerHTML = `$t = ${derivState.t32.toFixed(3)}\\,\\text{s}$`;
+            renderLatexIn(badge32);
+          }
+          drawStep32Canvas();
+        });
+      }
+      document.querySelectorAll('.step32-n').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          derivState.n32 = parseInt(btn.dataset.n32, 10);
+          document.querySelectorAll('.step32-n').forEach((b) => {
+            b.className = 'step32-n px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer';
+          });
+          btn.className = 'step32-n px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer';
+          drawStep32Canvas();
+        });
+      });
+
+      document.querySelectorAll('.step43-n').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          derivState.n43 = parseInt(btn.dataset.n43, 10);
+          syncOrthoButtons();
+          renderOrthoMatrix();
+          drawStep43Canvas();
+        });
+      });
+      document.querySelectorAll('.step43-m').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          derivState.m43 = parseInt(btn.dataset.m43, 10);
+          syncOrthoButtons();
+          renderOrthoMatrix();
+          drawStep43Canvas();
+        });
+      });
+
+      const epiToggleSinesBtn = document.getElementById('epiToggleSinesBtn');
+      const epiAddCircleBtn = document.getElementById('epiAddCircleBtn');
+      const epiRemoveCircleBtn = document.getElementById('epiRemoveCircleBtn');
+      const epiPlayPauseBtn = document.getElementById('epiPlayPauseBtn');
+      const epiNSlider = document.getElementById('epiNSlider');
+      const epiXSlider = document.getElementById('epiXSlider');
+
+      if (epiToggleSinesBtn) {
+        epiToggleSinesBtn.addEventListener('click', () => {
+          epiState.showAllSines = !epiState.showAllSines;
+          epiToggleSinesBtn.textContent = epiState.showAllSines ? 'All Sine Curves: ON' : 'All Sine Curves: OFF';
+          epiToggleSinesBtn.className = epiState.showAllSines
+            ? 'px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 transition cursor-pointer';
+          drawEpicycleCanvas();
+        });
+      }
+
+      if (epiAddCircleBtn) {
+        epiAddCircleBtn.addEventListener('click', () => {
+          epiState.numCircles = Math.min(20, epiState.numCircles + 1);
+          updateEpicycleUI();
+          drawEpicycleCanvas();
+        });
+      }
+      if (epiRemoveCircleBtn) {
+        epiRemoveCircleBtn.addEventListener('click', () => {
+          epiState.numCircles = Math.max(1, epiState.numCircles - 1);
+          updateEpicycleUI();
+          drawEpicycleCanvas();
+        });
+      }
+      if (epiPlayPauseBtn) {
+        epiPlayPauseBtn.addEventListener('click', () => {
+          epiState.playing = !epiState.playing;
+          epiPlayPauseBtn.textContent = epiState.playing ? 'Pause' : 'Play';
+          epiState.lastTs = null;
+        });
+      }
+      if (epiNSlider) {
+        epiNSlider.addEventListener('input', (e) => {
+          epiState.numCircles = parseInt(e.target.value, 10);
+          updateEpicycleUI();
+          drawEpicycleCanvas();
+        });
+      }
+      if (epiXSlider) {
+        epiXSlider.addEventListener('input', (e) => {
+          epiState.playing = false;
+          if (epiPlayPauseBtn) epiPlayPauseBtn.textContent = 'Play';
+          epiState.xPos = parseFloat(e.target.value);
+          updateEpicycleUI();
+          drawEpicycleCanvas();
+        });
+      }
+      document.querySelectorAll('.epi-prof-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.epi-prof-btn').forEach((b) => {
+            b.className = 'epi-prof-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+          });
+          btn.className = 'epi-prof-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition cursor-pointer';
+          setEpicycleProfile(btn.dataset.epiprof);
+          drawEpicycleCanvas();
+        });
+      });
+
+      // =====================================================================
+      // 6. RESILIENT KATEX LOADER + SCOPED DYNAMIC RENDERER + INITIALIZATION
+      // =====================================================================
+      let backupCdnRequested = false;
+
+      function loadScriptAsync(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      function injectBackupKatexCdn() {
+        if (backupCdnRequested) return;
+        backupCdnRequested = true;
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css';
+        document.head.appendChild(css);
+
+        loadScriptAsync('https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js')
+          .then(() => loadScriptAsync('https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js'))
+          .then(() => renderAllLatex(4))
+          .catch(() => {
+            renderOfflineMathFallback(document.body);
+          });
+      }
+
+      function texToCleanHtml(tex) {
+        let s = tex
+          .replace(/\\begin\{aligned\}|\\end\{aligned\}/g, '')
+          .replace(/\\\\/g, '<br/>')
+          .replace(/&=/g, ' = ')
+          .replace(/\\implies/g, ' &rArr; ')
+          .replace(/\\Rightarrow/g, ' &rArr; ')
+          .replace(/\\to/g, ' &rarr; ')
+          .replace(/\\forall/g, '&forall;')
+          .replace(/\\infty/g, '&infin;')
+          .replace(/\\partial/g, '&part;')
+          .replace(/\\alpha/g, '&alpha;')
+          .replace(/\\lambda/g, '&lambda;')
+          .replace(/\\rho/g, '&rho;')
+          .replace(/\\pi/g, '&pi;')
+          .replace(/\\theta/g, '&theta;')
+          .replace(/\\tau/g, '&tau;')
+          .replace(/\\Delta/g, '&Delta;')
+          .replace(/\\neq/g, '&ne;')
+          .replace(/\\le/g, '&le;')
+          .replace(/\\ge/g, '&ge;')
+          .replace(/\\lt/g, '&lt;')
+          .replace(/\\gt/g, '&gt;')
+          .replace(/\\pm/g, '&plusmn;')
+          .replace(/\\cdot/g, '&middot;')
+          .replace(/\\times/g, '&times;')
+          .replace(/\\equiv/g, '&equiv;')
+          .replace(/\\approx/g, '&approx;')
+          .replace(/\\backslash/g, '\\')
+          .replace(/\\sin/g, 'sin')
+          .replace(/\\cos/g, 'cos')
+          .replace(/\\sinh/g, 'sinh')
+          .replace(/\\ln/g, 'ln')
+          .replace(/\\text\{([^}]*)\}/g, '$1')
+          .replace(/\\mathbf\{([^}]*)\}/g, '<strong>$1</strong>')
+          .replace(/\\left|\\right|\\!|\\;|\\,|\\quad|\\qquad/g, ' ')
+          .replace(/\\Big\[|\\big\[/g, '[')
+          .replace(/\\Big\]|\\big\]/g, ']')
+          .replace(/\\big\(/g, '(')
+          .replace(/\\big\)/g, ')');
+
+        s = s.replace(/\\boxed\{([^{}]+(?:\{[^{}]*\}[^{}]*)*)\}/g, '<span class="mf-box">$1</span>');
+        s = s.replace(/\\underbrace\{([^{}]+(?:\{[^{}]*\}[^{}]*)*)\}_\{([^{}]+)\}/g, '$1');
+        s = s.replace(/\\sqrt\{([^{}]+)\}/g, '&radic;<span style="text-decoration:overline;">$1</span>');
+        for (let pass = 0; pass < 3; pass++) {
+          s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="mf-frac"><span class="mf-num">$1</span><span class="mf-den">$2</span></span>');
+        }
+        s = s.replace(/\\int_\{?([^{}\s^]+)\}?\^\{?([^{}\s]+)\}?/g, '&int;<sub>$1</sub><sup>$2</sup> ');
+        s = s.replace(/\\int/g, '&int;');
+        s = s.replace(/\\sum_\{([^{}]+)\}\^\{([^{}]+)\}/g, '&sum;<sub>$1</sub><sup>$2</sup> ');
+        s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>').replace(/\^([0-9a-zA-Z])/g, '<sup>$1</sup>');
+        s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>').replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>');
+        return s;
+      }
+
+      function renderOfflineMathFallback(rootEl) {
+        const target = rootEl || document.body;
+        const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, null);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          const tag = n.parentElement ? n.parentElement.tagName : '';
+          if (tag !== 'SCRIPT' && tag !== 'STYLE' && n.nodeValue && n.nodeValue.includes('$')) {
+            nodes.push(n);
+          }
+        }
+        nodes.forEach((tn) => {
+          const raw = tn.nodeValue;
+          const html = raw
+            .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => `<span class="math-fallback-block">${texToCleanHtml(tex)}</span>`)
+            .replace(/\$([^$\n]+?)\$/g, (_, tex) => `<span class="math-fallback-inline">${texToCleanHtml(tex)}</span>`);
+          if (html !== raw && tn.parentNode) {
+            const wrapper = document.createElement('span');
+            wrapper.innerHTML = html;
+            tn.parentNode.replaceChild(wrapper, tn);
+          }
+        });
+      }
+
+      function renderLatexIn(rootEl) {
+        const target = rootEl || document.body;
+        try {
+          if (typeof window.renderMathInElement === 'function') {
+            window.renderMathInElement(target, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false },
+              ],
+              throwOnError: false,
+            });
+            return true;
+          }
+          if (window.katex && typeof window.katex.renderToString === 'function') {
+            const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, null);
+            const textNodes = [];
+            let node;
+            while ((node = walker.nextNode())) {
+              const parentTag = node.parentElement ? node.parentElement.tagName : '';
+              if (parentTag !== 'SCRIPT' && parentTag !== 'STYLE' && node.nodeValue && node.nodeValue.includes('$')) {
+                textNodes.push(node);
+              }
+            }
+            textNodes.forEach((tn) => {
+              const raw = tn.nodeValue;
+              const html = raw
+                .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) =>
+                  window.katex.renderToString(tex, { displayMode: true, throwOnError: false })
+                )
+                .replace(/\$([^$\n]+?)\$/g, (_, tex) =>
+                  window.katex.renderToString(tex, { displayMode: false, throwOnError: false })
+                );
+              if (html !== raw && tn.parentNode) {
+                const span = document.createElement('span');
+                span.innerHTML = html;
+                tn.parentNode.replaceChild(span, tn);
+              }
+            });
+            return true;
+          }
+        } catch (e) {
+          console.error('KaTeX render error:', e);
+        }
+        return false;
+      }
+
+      function renderAllLatex(attemptsLeft) {
+        if (renderLatexIn(document.body)) {
+          return;
+        }
+        if (attemptsLeft === 12) {
+          injectBackupKatexCdn();
+        }
+        if (attemptsLeft > 0) {
+          setTimeout(() => renderAllLatex(attemptsLeft - 1), 150);
+        } else {
+          renderOfflineMathFallback(document.body);
+        }
+      }
+
+      window.__onKatexLoaded = function () {
+        renderAllLatex(4);
+      };
+
+      let initialized = false;
+      function initApp() {
+        if (!initialized) {
+          initialized = true;
+          setPreset('sine');
+          setEpicycleProfile('random');
+          updateEpicycleUI();
+          updateSliceUI();
+          renderOrthoMatrix();
+          drawAll();
+          requestAnimationFrame(animateSlice);
+          requestAnimationFrame(animateEpicycles);
+        } else {
+          drawAll();
+        }
+        renderAllLatex(20);
+      }
+
+      window.addEventListener('resize', drawAll);
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => drawAll());
+        const mainEl = document.getElementById('notesMain');
+        if (mainEl) ro.observe(mainEl);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+      window.addEventListener('load', initApp);
+    })();
+  </script>
+</body>
+</html>

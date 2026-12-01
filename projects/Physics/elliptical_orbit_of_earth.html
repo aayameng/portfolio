@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -111,27 +110,55 @@
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      height: 6px;
+      width: 100%;
+      height: 8px;
       background: #E5E7EB;
       border-radius: 999px;
       outline: none;
+      margin: 0.35rem 0;
+      touch-action: pan-y;
     }
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: #4338CA;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 1px 4px rgba(17, 24, 39, 0.25);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 1px 5px rgba(17, 24, 39, 0.28);
       cursor: pointer;
       transition: transform 0.12s ease;
     }
 
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #4338CA;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 1px 5px rgba(17, 24, 39, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    @media (min-width: 640px) {
+      input[type="range"] {
+        height: 6px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+      }
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -400,53 +427,436 @@
       </div>
 
       <p class="mb-3">
-        Binet&rsquo;s equation $\frac{d^2u}{d\theta^2} + u = \frac{GM}{h^2}$ is a linear second-order ODE with constant coefficients. Its general solution is the sum of the homogeneous solution $u_h(\theta)$ (solving $u_h'' + u_h = 0$) and a constant particular solution $u_p$:
+        We begin with Binet&rsquo;s second-order linear nonhomogeneous differential equation with constant coefficients:
       </p>
-      $$u_h(\theta) = A\cos(\theta - \theta_0), \qquad u_p = \frac{GM}{h^2}$$
-      $$u(\theta) = u_p + u_h(\theta) = \frac{GM}{h^2} + A\cos(\theta - \theta_0)$$
-      <p class="text-sm text-mutedtext mb-3">
-        where $A \ge 0$ and $\theta_0$ are integration constants determined by initial conditions.
+      $$\frac{d^2 u}{d\theta^2} + u = \frac{\mu}{h^2}$$
+      <p class="text-sm text-mutedtext mb-5">
+        where $\mu = GM$ (or $G(M+m)$ in the exact two-body relative frame) is the gravitational parameter and $h = r^2\dot{\theta}$ is the constant specific angular momentum. Because the differential operator $\mathcal{L}[u] = \frac{d^2u}{d\theta^2} + u$ is linear, the general solution is the sum of a homogeneous solution $u_h(\theta)$ and a particular solution $u_p(\theta)$.
       </p>
 
-      <p class="mb-3">
-        Factor out $\frac{GM}{h^2}$ and define the <strong>semi-latus rectum</strong> $p$ and <strong>eccentricity</strong> $e$:
-      </p>
-      $$p = \frac{h^2}{GM}, \qquad e = \frac{Ah^2}{GM}$$
-      $$u(\theta) = \frac{1}{p}\Big(1 + e\cos(\theta - \theta_0)\Big)$$
+      <!-- Sub-step A: Homogeneous ODE -->
+      <div class="border-l-2 border-indigo-200 pl-4 sm:pl-5 mb-6 space-y-3">
+        <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink">
+          Step A &mdash; Solve the Associated Homogeneous Equation
+        </h3>
+        <p>
+          Setting the driving term on the right-hand side to zero gives the associated homogeneous equation:
+        </p>
+        $$\frac{d^2 u_h}{d\theta^2} + u_h = 0$$
+        <p>
+          Substitute the exponential trial function $u_h(\theta) = e^{m\theta}$, using $\frac{du_h}{d\theta} = m e^{m\theta}$ and $\frac{d^2 u_h}{d\theta^2} = m^2 e^{m\theta}$:
+        </p>
+        $$m^2 e^{m\theta} + e^{m\theta} = \left(m^2 + 1\right)e^{m\theta} = 0$$
+        <p>
+          Since $e^{m\theta} \neq 0$ for all $\theta$, we obtain the characteristic equation and its complex conjugate roots:
+        </p>
+        $$m^2 + 1 = 0 \implies m^2 = -1 \implies m = \pm i$$
+        <p>
+          This yields the complex general solution with arbitrary constants $C_1$ and $C_2$:
+        </p>
+        $$u_h(\theta) = C_1 e^{i\theta} + C_2 e^{-i\theta}$$
+        <p>
+          Applying <strong>Euler&rsquo;s formula</strong>, $e^{\pm i\theta} = \cos\theta \pm i\sin\theta$, and grouping like trigonometric terms gives:
+        </p>
+        $$\begin{aligned}
+        u_h(\theta) &= C_1\big(\cos\theta + i\sin\theta\big) + C_2\big(\cos\theta - i\sin\theta\big) \\
+        &= (C_1 + C_2)\cos\theta + i(C_1 - C_2)\sin\theta \\
+        &= A\cos\theta + B\sin\theta
+        \end{aligned}$$
+        <p class="text-sm text-mutedtext">
+          where $A = C_1 + C_2$ and $B = i(C_1 - C_2)$ are real constants for a real physical trajectory $u_h(\theta)$.
+        </p>
+        <p>
+          To combine $A\cos\theta + B\sin\theta$ into a single phase-shifted cosine, define amplitude $C \ge 0$ and phase angle $\theta_0$ by:
+        </p>
+        $$A = C\cos\theta_0, \qquad B = C\sin\theta_0 \implies C = \sqrt{A^2 + B^2}, \qquad \theta_0 = \operatorname{atan2}(B, A)$$
+        <p>
+          Substituting these into $u_h(\theta)$ and applying the cosine difference identity $\cos(\theta - \theta_0) = \cos\theta\cos\theta_0 + \sin\theta\sin\theta_0$ gives:
+        </p>
+        $$u_h(\theta) = C\cos\theta_0\cos\theta + C\sin\theta_0\sin\theta = C\cos(\theta - \theta_0)$$
+      </div>
 
-      <p class="mb-3">
-        Inverting $u = \frac{1}{r}$ gives the polar equation of a conic section with a focus at the origin:
-      </p>
-      $$r(\theta) = \frac{1}{u(\theta)} = \frac{p}{1 + e\cos(\theta - \theta_0)}$$
+      <!-- Sub-step B: Particular Solution -->
+      <div class="border-l-2 border-indigo-200 pl-4 sm:pl-5 mb-6 space-y-3">
+        <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink">
+          Step B &mdash; Find a Particular Solution ($u_p$)
+        </h3>
+        <p>
+          The right-hand side of Binet&rsquo;s equation is the constant $\frac{\mu}{h^2}$, which corresponds to a zeroth-frequency mode ($\cos(0\cdot\theta) = 1$). Because the characteristic roots are $m = \pm i$ (not $m = 0$), the constant function $1$ is not in the homogeneous solution space, so we may try a constant particular solution:
+        </p>
+        $$u_p(\theta) = K$$
+        <p>
+          Differentiating once and twice with respect to $\theta$ gives:
+        </p>
+        $$\frac{du_p}{d\theta} = 0, \qquad \frac{d^2 u_p}{d\theta^2} = 0$$
+        <p>
+          Substituting $u_p(\theta) = K$ and $\frac{d^2 u_p}{d\theta^2} = 0$ directly into the nonhomogeneous differential equation:
+        </p>
+        $$0 + K = \frac{\mu}{h^2} \implies u_p(\theta) = \frac{\mu}{h^2}$$
+      </div>
 
-      <p class="mb-3">
-        Choosing the polar axis along perihelion ($\theta_0 = 0$) for convenience, we convert $r(1 + e\cos\theta) = p$ into Cartesian coordinates $(x, y)$ using $x = r\cos\theta$ and $r = \sqrt{x^2 + y^2}$:
-      </p>
-      $$r = p - ex \implies x^2 + y^2 = (p - ex)^2 = p^2 - 2epx + e^2 x^2$$
+      <!-- Sub-step C: Superposition -->
+      <div class="border-l-2 border-indigo-200 pl-4 sm:pl-5 mb-6 space-y-3">
+        <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink">
+          Step C &mdash; Superposition for the General Solution $u(\theta)$
+        </h3>
+        <p>
+          Adding the homogeneous and particular solutions gives the complete general solution of Binet&rsquo;s equation:
+        </p>
+        $$u(\theta) = u_h(\theta) + u_p(\theta) = \frac{\mu}{h^2} + C\cos(\theta - \theta_0)$$
+      </div>
 
-      <p class="mb-3">
-        Collect the $x^2$ and $x$ terms on the left-hand side:
-      </p>
-      $$(1 - e^2)x^2 + 2epx + y^2 = p^2$$
+      <!-- Sub-step D: Periapsis / Initial Conditions & Eccentricity -->
+      <div class="border-l-2 border-indigo-200 pl-4 sm:pl-5 mb-6 space-y-3">
+        <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink">
+          Step D &mdash; Apply Initial / Periapsis Conditions &amp; Define Eccentricity ($e$)
+        </h3>
+        <p>
+          Differentiating $u(\theta)$ with respect to $\theta$ gives:
+        </p>
+        $$\frac{du}{d\theta} = -C\sin(\theta - \theta_0)$$
+        <p>
+          Recall from Step 4 that $\dot{r} = -h\frac{du}{d\theta}$ and $v_\theta = r\dot{\theta} = \frac{h}{r}$, so $\frac{du}{d\theta} = -\frac{1}{h v_\theta}\dot{r}$. At <strong>periapsis</strong> (closest approach, $r = r_p$, where $u = 1/r$ reaches a local maximum), the radial velocity vanishes ($\dot{r} = 0$), which implies:
+        </p>
+        $$\left.\frac{du}{d\theta}\right|_{\theta = \theta_0} = -C\sin(\theta_0 - \theta_0) = 0$$
+        <p>
+          Thus $\theta = \theta_0$ is the periapsis angle, and evaluating $u(\theta)$ at $\theta = \theta_0$ gives the maximum inverse radius:
+        </p>
+        $$u(\theta_0) = \frac{\mu}{h^2} + C\cos(0) = \frac{\mu}{h^2} + C$$
+        <p>
+          Define the dimensionless <strong>orbital eccentricity</strong> $e$ as the ratio of the oscillation amplitude $C$ to the constant baseline $\frac{\mu}{h^2}$:
+        </p>
+        $$e \equiv \frac{C}{\mu / h^2} = \frac{C h^2}{\mu} \implies C = \frac{e\mu}{h^2}$$
+        <p>
+          Substituting $C = \frac{e\mu}{h^2}$ into the general solution for $u(\theta)$ yields:
+        </p>
+        $$u(\theta) = \frac{\mu}{h^2} + \frac{e\mu}{h^2}\cos(\theta - \theta_0) = \frac{\mu}{h^2}\Big[1 + e\cos(\theta - \theta_0)\Big]$$
+      </div>
 
-      <p class="mb-3">
-        For $0 \le e &lt; 1$, divide through by $1 - e^2$ and complete the square in $x$:
-      </p>
-      $$\left(x^2 + \frac{2ep}{1 - e^2}x\right) + \frac{y^2}{1 - e^2} = \frac{p^2}{1 - e^2}$$
-      $$\left(x + \frac{ep}{1 - e^2}\right)^2 + \frac{y^2}{1 - e^2} = \frac{p^2}{1 - e^2} + \frac{e^2 p^2}{(1 - e^2)^2} = \frac{p^2(1 - e^2) + e^2 p^2}{(1 - e^2)^2} = \frac{p^2}{(1 - e^2)^2}$$
+      <!-- Sub-step E: Invert u = 1/r & Conic / Ellipse Form -->
+      <div class="border-l-2 border-indigo-200 pl-4 sm:pl-5 mb-4 space-y-3">
+        <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink">
+          Step E &mdash; Invert $u = 1/r$ to Obtain the Polar Conic &amp; Ellipse Equation
+        </h3>
+        <p>
+          Since $u(\theta) = \frac{1}{r(\theta)}$, invert both sides of the equation for $u(\theta)$:
+        </p>
+        $$r(\theta) = \frac{1}{u(\theta)} = \frac{h^2 / \mu}{1 + e\cos(\theta - \theta_0)}$$
+        <p>
+          Defining the <strong>semi-latus rectum</strong> (orbital parameter) $p \equiv \frac{h^2}{\mu}$ gives the standard polar equation of a conic section with a focus at the origin:
+        </p>
+        $$r(\theta) = \frac{p}{1 + e\cos(\theta - \theta_0)}$$
+        <p>
+          Aligning the polar axis with periapsis ($\theta_0 = 0$) gives:
+        </p>
+        $$r(\theta) = \frac{p}{1 + e\cos\theta}$$
+        <p>
+          For a bound orbit with $0 \le e &lt; 1$, the minimum radius (periapsis, at $\theta = 0$ where $\cos\theta = +1$) and maximum radius (apoapsis, at $\theta = \pi$ where $\cos\theta = -1$) are:
+        </p>
+        $$r_{\min} = r(0) = \frac{p}{1 + e}, \qquad r_{\max} = r(\pi) = \frac{p}{1 - e}$$
+        <p>
+          The <strong>semi-major axis</strong> $a$ is half the sum of $r_{\min}$ and $r_{\max}$:
+        </p>
+        $$a = \frac{r_{\min} + r_{\max}}{2} = \frac{1}{2}\left(\frac{p}{1 + e} + \frac{p}{1 - e}\right) = \frac{p}{2}\cdot\frac{(1 - e) + (1 + e)}{1 - e^2} = \frac{p}{1 - e^2}$$
+        <p>
+          Hence $p = a(1 - e^2)$, and the focal distance from the ellipse center to the Sun (at the origin) is $c = ae$, since $a - r_{\min} = \frac{p}{1 - e^2} - \frac{p}{1 + e} = \frac{pe}{1 - e^2} = ae$. Using the geometric relation $b^2 = a^2 - c^2 = a^2(1 - e^2)$, the <strong>semi-minor axis</strong> $b$ is:
+        </p>
+        $$b = a\sqrt{1 - e^2} = \frac{p}{\sqrt{1 - e^2}}$$
+        <p>
+          Now transform to Cartesian coordinates $(x, y) = (r\cos\theta, r\sin\theta)$ with $r^2 = x^2 + y^2$. Starting from $r(1 + e\cos\theta) = p$, substitute $r\cos\theta = x$ and $p = a(1 - e^2)$:
+        </p>
+        $$r + ex = a(1 - e^2) \implies r = a(1 - e^2) - ex$$
+        <p>
+          Square both sides and use $r^2 = x^2 + y^2$:
+        </p>
+        $$\begin{aligned}
+        x^2 + y^2 &= \Big[a(1 - e^2) - ex\Big]^2 \\
+        &= a^2(1 - e^2)^2 - 2ae(1 - e^2)x + e^2 x^2
+        \end{aligned}$$
+        <p>
+          Move $e^2 x^2$ to the left-hand side and complete the square in $x$:
+        </p>
+        $$(1 - e^2)x^2 + 2ae(1 - e^2)x + y^2 = a^2(1 - e^2)^2$$
+        $$(1 - e^2)\Big(x^2 + 2aex + a^2 e^2\Big) + y^2 = a^2(1 - e^2)^2 + a^2 e^2(1 - e^2) = a^2(1 - e^2)$$
+        $$(1 - e^2)(x + ae)^2 + y^2 = a^2(1 - e^2)$$
+        <p>
+          Finally, divide through by $a^2(1 - e^2)$ and substitute $b^2 = a^2(1 - e^2)$ to obtain the shifted Cartesian ellipse equation:
+        </p>
+        $$\frac{(x + ae)^2}{a^2} + \frac{y^2}{b^2} = 1$$
+        <p class="text-sm text-mutedtext">
+          Here the Sun sits at the focus $(0, 0)$ while the geometric center of the ellipse is located at $(-ae, 0)$.
+        </p>
+      </div>
 
-      <p class="mb-3">
-        Define the semi-major axis $a$, semi-minor axis $b$, and center $x_c$:
-      </p>
-      $$a = \frac{p}{1 - e^2}, \qquad b = \frac{p}{\sqrt{1 - e^2}} = a\sqrt{1 - e^2}, \qquad x_c = -\frac{ep}{1 - e^2} = -ae$$
+      <!-- Complete Big-Picture Ellipse Anatomy & Orbital Geometry Diagram -->
+      <div id="ellipse-anatomy-panel" class="mt-6 pt-5 border-t border-gray-200 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-indigoaccent">
+              Complete Ellipse Geometry
+            </span>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-ink leading-snug">
+              Big-Picture Anatomy of an Elliptical Orbit: Foci, Axes, Distances &amp; Sun&ndash;Earth
+            </h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-anat-preset="0.0167" class="anat-preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+              Earth ($e=0.0167$)
+            </button>
+            <button type="button" data-anat-preset="0.38" class="anat-preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-indigosoft text-indigoaccent border border-indigoaccent transition-colors cursor-pointer">
+              Clear Ellipse ($e=0.38$)
+            </button>
+            <button type="button" data-anat-preset="0.62" class="anat-preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+              Wide Foci ($e=0.62$)
+            </button>
+          </div>
+        </div>
 
-      <p class="mb-3">
-        Dividing through by $a^2 = \frac{p^2}{(1 - e^2)^2}$ gives the standard Cartesian ellipse equation:
-      </p>
+        <div class="bg-surface border border-gray-200 rounded-xl p-3 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <div class="flex justify-between text-[11px] font-medium mb-1">
+                <label for="anat-e-slider" class="text-ink font-semibold">Eccentricity $e$</label>
+                <span id="anat-e-val" class="font-mono text-indigoaccent font-semibold">0.3800</span>
+              </div>
+              <input id="anat-e-slider" type="range" min="0.01" max="0.72" step="0.001" value="0.38" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-medium mb-1">
+                <label for="anat-a-slider" class="text-ink font-semibold">Semi-Major Axis $a$ (AU)</label>
+                <span id="anat-a-val" class="font-mono text-ink font-semibold">1.00 AU</span>
+              </div>
+              <input id="anat-a-slider" type="range" min="0.75" max="1.60" step="0.05" value="1.00" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex items-baseline justify-between gap-2 text-[11px] font-medium mb-1">
+                <label for="anat-theta-slider" class="text-ink font-semibold truncate">Earth Angle $\theta$ (from Periapsis)</label>
+                <span id="anat-theta-val" class="font-mono text-emeraldvec font-semibold whitespace-nowrap shrink-0 tabular-nums">52&deg; (0.91 rad)</span>
+              </div>
+              <input id="anat-theta-slider" type="range" min="0" max="360" step="1" value="52" class="w-full" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-bodytext pt-1 border-t border-gray-200/80">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="anat-show-focal-lines" type="checkbox" checked class="rounded border-gray-300 text-indigoaccent focus:ring-indigoaccent cursor-pointer" />
+                <span>Focal lines ($r_1 + r_2 = 2a$)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="anat-show-directrices" type="checkbox" checked class="rounded border-gray-300 text-indigoaccent focus:ring-indigoaccent cursor-pointer" />
+                <span>Directrices ($x = \pm a/e$)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="anat-show-labels" type="checkbox" checked class="rounded border-gray-300 text-indigoaccent focus:ring-indigoaccent cursor-pointer" />
+                <span>Dimension callouts</span>
+              </label>
+            </div>
+            <span class="font-mono text-[10px] text-mutedtext">Click/drag diagram to move Earth</span>
+          </div>
+        </div>
+
+        <!-- Big Picture Canvas -->
+        <div class="bg-white border border-gray-200 rounded-xl p-2">
+          <canvas id="ellipse-anatomy-canvas" class="w-full block cursor-crosshair touch-none" style="height: clamp(340px, 52vh, 470px);"></canvas>
+        </div>
+
+        <!-- Compact Legend Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-mutedtext">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amberSun inline-block"></span> Focus $F_1$ (Sun at origin)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-indigoaccent bg-white inline-block"></span> Focus $F_2$ (Empty focus)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-ink inline-block"></span> Center $C(-ae, 0)$</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emeraldvec inline-block"></span> Earth $P(\theta)$</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-crimsonforce inline-block"></span> Semi-latus rectum $p$</span>
+          </div>
+          <span id="anat-focal-sum-check" class="font-mono text-indigoaccent font-semibold">r₁ + r₂ = 2a = 2.00 AU</span>
+        </div>
+
+        <!-- Live Ellipse Properties Telemetry Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-center">
+          <div class="bg-surface border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">Semi-major $a$</div>
+            <div id="anat-stat-a" class="font-mono font-semibold text-xs text-ink">1.000</div>
+          </div>
+          <div class="bg-surface border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">Semi-minor $b$</div>
+            <div id="anat-stat-b" class="font-mono font-semibold text-xs text-indigoaccent">0.925</div>
+          </div>
+          <div class="bg-surface border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">Focal $c = ae$</div>
+            <div id="anat-stat-c" class="font-mono font-semibold text-xs text-amberSun">0.380</div>
+          </div>
+          <div class="bg-surface border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">Latus rect. $p$</div>
+            <div id="anat-stat-p" class="font-mono font-semibold text-xs text-crimsonforce">0.856</div>
+          </div>
+          <div class="bg-surface border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">Periapsis $r_p$</div>
+            <div id="anat-stat-rp" class="font-mono font-semibold text-xs text-emeraldvec">0.620</div>
+          </div>
+          <div class="bg-surface border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">Apoapsis $r_a$</div>
+            <div id="anat-stat-ra" class="font-mono font-semibold text-xs text-amberSun">1.380</div>
+          </div>
+          <div class="bg-surface border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">Dist. $r_1$ (Sun)</div>
+            <div id="anat-stat-r1" class="font-mono font-semibold text-xs text-indigoaccent">0.799</div>
+          </div>
+          <div class="bg-surface border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">Dist. $r_2$ ($F_2$)</div>
+            <div id="anat-stat-r2" class="font-mono font-semibold text-xs text-bodytext">1.201</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive ODE Solution Graphs Inside Step 05 (Compact & Responsive Viewport Fit) -->
+      <div id="ode-solution-graphs" class="mt-6 pt-5 border-t border-gray-200 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-indigoaccent">
+              Differential Equation Geometry
+            </span>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-ink leading-snug">
+              Visualizing $u''(\theta) + u(\theta) = k$
+            </h3>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-ink cursor-pointer select-none shrink-0">
+            <input id="ode-sync-lab" type="checkbox" checked class="rounded border-gray-300 text-indigoaccent focus:ring-indigoaccent cursor-pointer" />
+            <span>Sync with Orbit Lab</span>
+          </label>
+        </div>
+
+        <!-- Compact Controls & Presets -->
+        <div class="bg-surface border border-gray-200 rounded-xl p-3 space-y-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-ode-preset="0" class="ode-preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+              Circular ($e=0$)
+            </button>
+            <button type="button" data-ode-preset="0.0167" class="ode-preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-indigosoft text-indigoaccent border border-indigoaccent transition-colors cursor-pointer">
+              Earth ($e=0.0167$)
+            </button>
+            <button type="button" data-ode-preset="0.35" class="ode-preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+              Ellipse ($e=0.35$)
+            </button>
+            <button type="button" data-ode-preset="0.70" class="ode-preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+              High-$e$ ($0.70$)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <div class="flex justify-between text-[11px] font-medium mb-1">
+                <label for="ode-ecc-slider" class="text-ink font-semibold">Eccentricity $e$</label>
+                <span id="ode-ecc-val" class="font-mono text-indigoaccent font-semibold">0.0167</span>
+              </div>
+              <input id="ode-ecc-slider" type="range" min="0" max="0.85" step="0.001" value="0.0167" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-medium mb-1">
+                <label for="ode-phase-slider" class="text-ink font-semibold">Phase $\theta_0$</label>
+                <span id="ode-phase-val" class="font-mono text-ink font-semibold">0&deg; (0.00)</span>
+              </div>
+              <input id="ode-phase-slider" type="range" min="0" max="360" step="1" value="0" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-medium mb-1">
+                <label for="ode-k-slider" class="text-ink font-semibold">Scale $k = GM/h^2$</label>
+                <span id="ode-k-val" class="font-mono text-amberSun font-semibold">1.00</span>
+              </div>
+              <input id="ode-k-slider" type="range" min="0.50" max="1.60" step="0.05" value="1.00" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-medium mb-1">
+                <label for="ode-theta-slider" class="text-ink font-semibold">Probe Angle $\theta$</label>
+                <span id="ode-theta-val" class="font-mono text-indigoaccent font-semibold">0&deg; (0.00)</span>
+              </div>
+              <input id="ode-theta-slider" type="range" min="0" max="720" step="1" value="0" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- All 3 ODE Canvases in a Responsive Row Fitting Screen Height -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-surface border border-gray-200 rounded-xl p-2.5 flex flex-col">
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-semibold text-ink">1. $u(\theta) = u_p + u_h(\theta)$</span>
+              <span class="font-mono text-mutedtext">$[0, 4\pi]$</span>
+            </div>
+            <div class="w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+              <canvas id="ode-decomp-canvas" class="w-full block cursor-crosshair touch-none" style="height: clamp(190px, 28vh, 250px);"></canvas>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-mutedtext">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-indigoaccent inline-block"></span> $u(\theta)$</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emeraldvec inline-block"></span> $u_h$</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 border-t border-dashed border-amberSun inline-block"></span> $u_p=k$</span>
+            </div>
+          </div>
+
+          <div class="bg-surface border border-gray-200 rounded-xl p-2.5 flex flex-col">
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-semibold text-ink">2. Phase $(u, u')$</span>
+              <span class="font-mono text-mutedtext">Center $(k,0)$</span>
+            </div>
+            <div class="w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+              <canvas id="ode-phase-canvas" class="w-full block cursor-crosshair touch-none" style="height: clamp(190px, 28vh, 250px);"></canvas>
+            </div>
+            <p class="mt-1.5 text-[10px] text-mutedtext truncate">
+              Closed cycle ($e &lt; 1$) for bound motion.
+            </p>
+          </div>
+
+          <div class="bg-surface border border-gray-200 rounded-xl p-2.5 flex flex-col">
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-semibold text-ink">3. Polar $r(\theta) = 1/u$</span>
+              <span class="font-mono text-mutedtext">$r_p \leftrightarrow r_a$</span>
+            </div>
+            <div class="w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+              <canvas id="ode-polar-canvas" class="w-full block cursor-crosshair touch-none" style="height: clamp(190px, 28vh, 250px);"></canvas>
+            </div>
+            <p class="mt-1.5 text-[10px] text-mutedtext truncate">
+              Click or drag any canvas to probe $\theta$.
+            </p>
+          </div>
+        </div>
+
+        <!-- Compact Live ODE Telemetry Strip -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+          <div class="bg-white border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">$u_p = k$</div>
+            <div id="ode-stat-up" class="font-mono font-semibold text-xs text-amberSun">1.000</div>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">$u_h(\theta)$</div>
+            <div id="ode-stat-uh" class="font-mono font-semibold text-xs text-emeraldvec">0.017</div>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">$u(\theta)$</div>
+            <div id="ode-stat-u" class="font-mono font-semibold text-xs text-indigoaccent">1.017</div>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">$du/d\theta$</div>
+            <div id="ode-stat-du" class="font-mono font-semibold text-xs text-ink">0.000</div>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">$u_{\max}/u_{\min}$</div>
+            <div id="ode-stat-uminmax" class="font-mono font-semibold text-xs text-ink">1.017/0.983</div>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-lg px-2 py-1.5">
+            <div class="text-[10px] text-mutedtext">$r(\theta)=1/u$</div>
+            <div id="ode-stat-r" class="font-mono font-semibold text-xs text-crimsonforce">0.984</div>
+          </div>
+        </div>
+      </div>
 
       <div class="math-callout">
         <div class="text-xs font-semibold uppercase tracking-wider text-indigoaccent mb-1">Result of Step 5</div>
-        $$r(\theta) = \frac{p}{1 + e\cos(\theta - \theta_0)}, \qquad \frac{(x - x_c)^2}{a^2} + \frac{y^2}{b^2} = 1$$
+        $$u(\theta) = \frac{\mu}{h^2}\Big[1 + e\cos(\theta - \theta_0)\Big], \quad r(\theta) = \frac{p}{1 + e\cos(\theta - \theta_0)}, \quad \frac{(x + ae)^2}{a^2} + \frac{y^2}{b^2} = 1$$
       </div>
     </article>
 
@@ -510,110 +920,108 @@
     <!-- =====================================================================
          INTERACTIVE VISUALIZATION LAB: POLAR ORBIT & BINET HARMONIC u(theta)
     ====================================================================== -->
-    <section id="interactive-lab" class="derivation-card p-5 sm:p-8 scroll-mt-20">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+    <section id="interactive-lab" class="derivation-card p-4 sm:p-6 scroll-mt-20 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-indigoaccent">Interactive Exploration</span>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigoaccent">Interactive Exploration</span>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-ink leading-snug">
             Polar Orbit $r(\theta)$ &amp; Binet Wave $u(\theta)$
           </h2>
-          <p class="text-sm text-mutedtext mt-1">
-            Switch eccentricity presets or drag the sliders to inspect how a cosine wave in $u(\theta)$ produces an ellipse in $r(\theta)$.
-          </p>
         </div>
 
-        <button id="toggle-anim-btn" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-lg bg-indigoaccent hover:bg-indigo-800 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0">
+        <button id="toggle-anim-btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigoaccent hover:bg-indigo-800 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0">
           Pause Motion
         </button>
       </div>
 
-      <!-- Eccentricity Presets -->
-      <div class="flex flex-wrap gap-2 mb-5">
-        <button type="button" data-preset="0" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
-          Circular ($e = 0$)
-        </button>
-        <button type="button" data-preset="0.0167" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigosoft text-indigoaccent border border-indigoaccent transition-colors cursor-pointer">
-          Earth ($e = 0.0167$)
-        </button>
-        <button type="button" data-preset="0.55" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
-          Eccentric Ellipse ($e = 0.55$)
-        </button>
+      <!-- Compact Controls & Eccentricity Presets in One Responsive Bar -->
+      <div class="bg-surface border border-gray-200 rounded-xl p-3 space-y-3">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-preset="0" class="preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+            Circular ($e = 0$)
+          </button>
+          <button type="button" data-preset="0.0167" class="preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-indigosoft text-indigoaccent border border-indigoaccent transition-colors cursor-pointer">
+            Earth ($e = 0.0167$)
+          </button>
+          <button type="button" data-preset="0.55" class="preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+            Eccentric ($e = 0.55$)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-[11px] font-medium mb-1">
+              <label for="ecc-input" class="text-ink font-semibold">Eccentricity $e$</label>
+              <span id="ecc-readout" class="font-mono text-indigoaccent font-semibold">0.0167</span>
+            </div>
+            <input id="ecc-input" type="range" min="0" max="0.75" step="0.001" value="0.0167" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] font-medium mb-1">
+              <label for="theta-input" class="text-ink font-semibold">Orbital Angle $\theta$</label>
+              <span id="theta-readout" class="font-mono text-ink font-semibold">0&deg; (0.00 rad)</span>
+            </div>
+            <input id="theta-input" type="range" min="0" max="360" step="1" value="0" class="w-full" />
+          </div>
+        </div>
       </div>
 
-      <!-- Dual Responsive Canvas Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Dual Viewport-Fitted Canvas Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <!-- Left Canvas: Polar / Elliptical Orbit -->
-        <div class="bg-surface border border-gray-200 rounded-xl p-3">
-          <div class="flex items-center justify-between text-xs mb-2">
+        <div class="bg-surface border border-gray-200 rounded-xl p-2.5">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
             <span class="font-semibold text-ink">Physical Orbit: $r(\theta) = \frac{p}{1 + e\cos\theta}$</span>
             <span class="font-mono text-mutedtext">Sun at Focus</span>
           </div>
           <div class="w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <canvas id="orbit-canvas" class="w-full block" style="height: 290px;"></canvas>
+            <canvas id="orbit-canvas" class="w-full block cursor-crosshair touch-none" style="height: clamp(210px, 34vh, 285px);"></canvas>
           </div>
-          <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-mutedtext">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amberSun"></span> Sun</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigoaccent"></span> Position $\vec{r}$</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emeraldvec"></span> Velocity $\vec{v}$</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-crimsonforce"></span> Gravity $\vec{F}_g$</span>
+          <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-mutedtext">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amberSun"></span> Sun</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigoaccent"></span> $\vec{r}$</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emeraldvec"></span> $\vec{v}$</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-crimsonforce"></span> $\vec{F}_g$</span>
           </div>
         </div>
 
         <!-- Right Canvas: Synchronized Binet Harmonic Wave u(theta) -->
-        <div class="bg-surface border border-gray-200 rounded-xl p-3">
-          <div class="flex items-center justify-between text-xs mb-2">
+        <div class="bg-surface border border-gray-200 rounded-xl p-2.5">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
             <span class="font-semibold text-ink">Binet Inverse Radius: $u(\theta) = \frac{1}{p}(1 + e\cos\theta)$</span>
-            <span class="font-mono text-mutedtext">u = 1/r</span>
+            <span class="font-mono text-mutedtext">$\theta \in [0, 2\pi]$</span>
           </div>
           <div class="w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <canvas id="binet-canvas" class="w-full block" style="height: 290px;"></canvas>
+            <canvas id="binet-canvas" class="w-full block cursor-crosshair touch-none" style="height: clamp(210px, 34vh, 285px);"></canvas>
           </div>
-          <div class="mt-2.5 flex items-center justify-between text-[11px] text-mutedtext">
-            <span>Peaks of $u(\theta)$ correspond to closest approach $r_{\min}$.</span>
-            <span class="font-mono text-indigoaccent">$\theta \in [0, 2\pi]$</span>
+          <div class="mt-1.5 flex items-center justify-between text-[10px] text-mutedtext">
+            <span>Peaks of $u(\theta)$ match periapsis $r_{\min}$.</span>
+            <span class="font-mono text-indigoaccent">Click/drag to probe</span>
           </div>
         </div>
       </div>
 
-      <!-- Sliders for Eccentricity e and Angle theta -->
-      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface border border-gray-200 rounded-xl p-4">
-        <div>
-          <div class="flex justify-between text-xs font-medium mb-1.5">
-            <label for="ecc-input" class="text-ink font-semibold">Eccentricity $e$</label>
-            <span id="ecc-readout" class="font-mono text-indigoaccent font-semibold">0.0167</span>
-          </div>
-          <input id="ecc-input" type="range" min="0" max="0.75" step="0.001" value="0.0167" class="w-full" />
+      <!-- Compact Live Telemetry Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="bg-white border border-gray-200 rounded-lg px-2.5 py-2">
+          <div class="text-[10px] text-mutedtext">Radius $r(\theta)/p$</div>
+          <div id="stat-r" class="font-mono font-semibold text-xs sm:text-sm text-indigoaccent">0.984</div>
         </div>
-
-        <div>
-          <div class="flex justify-between text-xs font-medium mb-1.5">
-            <label for="theta-input" class="text-ink font-semibold">Orbital Angle $\theta$</label>
-            <span id="theta-readout" class="font-mono text-ink font-semibold">0&deg; (0.00 rad)</span>
-          </div>
-          <input id="theta-input" type="range" min="0" max="360" step="1" value="0" class="w-full" />
+        <div class="bg-white border border-gray-200 rounded-lg px-2.5 py-2">
+          <div class="text-[10px] text-mutedtext">Binet $u(\theta)\cdot p$</div>
+          <div id="stat-u" class="font-mono font-semibold text-xs sm:text-sm text-ink">1.017</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-lg px-2.5 py-2">
+          <div class="text-[10px] text-mutedtext">Speed $\|\vec{v}\|\cdot(p/h)$</div>
+          <div id="stat-v" class="font-mono font-semibold text-xs sm:text-sm text-emeraldvec">1.017</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-lg px-2.5 py-2">
+          <div class="text-[10px] text-mutedtext">Gravity $\|\vec{F}_g\| \propto 1/r^2$</div>
+          <div id="stat-f" class="font-mono font-semibold text-xs sm:text-sm text-crimsonforce">1.034</div>
         </div>
       </div>
-
-      <!-- Live Telemetry Cards -->
-      <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="bg-white border border-gray-200 rounded-xl p-3">
-          <div class="text-[11px] text-mutedtext">Radius $r(\theta)/p$</div>
-          <div id="stat-r" class="font-mono font-semibold text-sm text-indigoaccent mt-0.5">0.984</div>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-3">
-          <div class="text-[11px] text-mutedtext">Binet $u(\theta)\cdot p$</div>
-          <div id="stat-u" class="font-mono font-semibold text-sm text-ink mt-0.5">1.017</div>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-3">
-          <div class="text-[11px] text-mutedtext">Speed $\|\vec{v}\| \cdot (p/h)$</div>
-          <div id="stat-v" class="font-mono font-semibold text-sm text-emeraldvec mt-0.5">1.017</div>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-3">
-          <div class="text-[11px] text-mutedtext">Gravity $\|\vec{F}_g\| \propto 1/r^2$</div>
-        <div id="stat-f" class="font-mono font-semibold text-sm text-crimsonforce mt-0.5">1.034</div>
-      </div>
-    </div>
-  </section>
+    </section>
 
   <!-- Footer -->
   <footer class="text-center text-xs text-mutedtext pt-4 border-t border-gray-200">
@@ -645,6 +1053,25 @@
         playing: true
       };
 
+      // State dedicated to Step 05 ODE u'' + u = k visualizations
+      const odeState = {
+        e: 0.0167,
+        phaseDeg: 0,
+        k: 1.0,
+        thetaDeg: 0,
+        syncWithLab: true
+      };
+
+      // State for the Big-Picture Ellipse Anatomy diagram
+      const anatState = {
+        e: 0.38,
+        a: 1.0,
+        thetaDeg: 52,
+        showFocalLines: true,
+        showDirectrices: true,
+        showLabels: true
+      };
+
       const orbitCanvas = document.getElementById('orbit-canvas');
       const binetCanvas = document.getElementById('binet-canvas');
       const eccInput = document.getElementById('ecc-input');
@@ -653,6 +1080,51 @@
       const thetaReadout = document.getElementById('theta-readout');
       const toggleBtn = document.getElementById('toggle-anim-btn');
       const presetButtons = document.querySelectorAll('.preset-btn');
+
+      // Step 05 ODE DOM elements
+      const odeDecompCanvas = document.getElementById('ode-decomp-canvas');
+      const odePhaseCanvas = document.getElementById('ode-phase-canvas');
+      const odePolarCanvas = document.getElementById('ode-polar-canvas');
+      const odeEccSlider = document.getElementById('ode-ecc-slider');
+      const odePhaseSlider = document.getElementById('ode-phase-slider');
+      const odeKSlider = document.getElementById('ode-k-slider');
+      const odeThetaSlider = document.getElementById('ode-theta-slider');
+      const odeSyncLabCheckbox = document.getElementById('ode-sync-lab');
+      const odeEccVal = document.getElementById('ode-ecc-val');
+      const odePhaseVal = document.getElementById('ode-phase-val');
+      const odeKVal = document.getElementById('ode-k-val');
+      const odeThetaVal = document.getElementById('ode-theta-val');
+      const odePresetButtons = document.querySelectorAll('.ode-preset-btn');
+
+      const odeStatUp = document.getElementById('ode-stat-up');
+      const odeStatUh = document.getElementById('ode-stat-uh');
+      const odeStatU = document.getElementById('ode-stat-u');
+      const odeStatDu = document.getElementById('ode-stat-du');
+      const odeStatUminmax = document.getElementById('ode-stat-uminmax');
+      const odeStatR = document.getElementById('ode-stat-r');
+
+      // Ellipse Anatomy DOM elements
+      const anatCanvas = document.getElementById('ellipse-anatomy-canvas');
+      const anatESlider = document.getElementById('anat-e-slider');
+      const anatASlider = document.getElementById('anat-a-slider');
+      const anatThetaSlider = document.getElementById('anat-theta-slider');
+      const anatEVal = document.getElementById('anat-e-val');
+      const anatAVal = document.getElementById('anat-a-val');
+      const anatThetaVal = document.getElementById('anat-theta-val');
+      const anatFocalLinesChk = document.getElementById('anat-show-focal-lines');
+      const anatDirectricesChk = document.getElementById('anat-show-directrices');
+      const anatLabelsChk = document.getElementById('anat-show-labels');
+      const anatPresetButtons = document.querySelectorAll('.anat-preset-btn');
+      const anatFocalSumCheck = document.getElementById('anat-focal-sum-check');
+
+      const anatStatA = document.getElementById('anat-stat-a');
+      const anatStatB = document.getElementById('anat-stat-b');
+      const anatStatC = document.getElementById('anat-stat-c');
+      const anatStatP = document.getElementById('anat-stat-p');
+      const anatStatRp = document.getElementById('anat-stat-rp');
+      const anatStatRa = document.getElementById('anat-stat-ra');
+      const anatStatR1 = document.getElementById('anat-stat-r1');
+      const anatStatR2 = document.getElementById('anat-stat-r2');
 
       const statR = document.getElementById('stat-r');
       const statU = document.getElementById('stat-u');
@@ -712,202 +1184,653 @@
         });
       }
 
+      function syncOdePresetHighlight() {
+        odePresetButtons.forEach((btn) => {
+          const val = parseFloat(btn.dataset.odePreset);
+          const active = Math.abs(val - odeState.e) < 0.002;
+          btn.classList.toggle('bg-indigosoft', active);
+          btn.classList.toggle('text-indigoaccent', active);
+          btn.classList.toggle('border-indigoaccent', active);
+          btn.classList.toggle('bg-gray-50', !active);
+          btn.classList.toggle('text-bodytext', !active);
+          btn.classList.toggle('border-gray-200', !active);
+        });
+      }
+
+      function syncAnatPresetHighlight() {
+        anatPresetButtons.forEach((btn) => {
+          const val = parseFloat(btn.dataset.anatPreset);
+          const active = Math.abs(val - anatState.e) < 0.003;
+          btn.classList.toggle('bg-indigosoft', active);
+          btn.classList.toggle('text-indigoaccent', active);
+          btn.classList.toggle('border-indigoaccent', active);
+          btn.classList.toggle('bg-gray-50', !active);
+          btn.classList.toggle('text-bodytext', !active);
+          btn.classList.toggle('border-gray-200', !active);
+        });
+      }
+
+      // Main Polar/Binet lab state updaters
       function setEccentricity(val) {
-        state.e = Math.max(0, Math.min(0.75, val));
-        eccInput.value = state.e.toFixed(4);
-        eccReadout.textContent = state.e.toFixed(4);
+        const clamped = Math.max(0, Math.min(0.75, parseFloat(val) || 0));
+        state.e = clamped;
+        if (eccInput) eccInput.value = clamped.toFixed(4);
+        if (eccReadout) eccReadout.textContent = clamped.toFixed(4);
         syncPresetHighlight();
+        if (odeState.syncWithLab) {
+          odeState.e = Math.min(0.85, clamped);
+          if (odeEccSlider) odeEccSlider.value = odeState.e.toFixed(4);
+          if (odeEccVal) odeEccVal.textContent = odeState.e.toFixed(4);
+          syncOdePresetHighlight();
+          renderOdeGraphs();
+        }
         renderBoth();
       }
 
       function setAngleDeg(deg) {
-        state.thetaDeg = ((deg % 360) + 360) % 360;
-        thetaInput.value = Math.round(state.thetaDeg);
-        const rad = (state.thetaDeg * Math.PI) / 180;
-        thetaReadout.textContent = `${Math.round(state.thetaDeg)}° (${rad.toFixed(2)} rad)`;
+        const wrapped = (((parseFloat(deg) || 0) % 360) + 360) % 360;
+        state.thetaDeg = wrapped;
+        if (thetaInput) thetaInput.value = Math.round(wrapped);
+        const rad = (wrapped * Math.PI) / 180;
+        if (thetaReadout) thetaReadout.textContent = `${Math.round(wrapped)}° (${rad.toFixed(2)} rad)`;
+        if (odeState.syncWithLab) {
+          odeState.thetaDeg = wrapped;
+          if (odeThetaSlider) odeThetaSlider.value = Math.round(wrapped);
+          if (odeThetaVal) odeThetaVal.textContent = `${Math.round(wrapped)}° (${rad.toFixed(2)} rad)`;
+          renderOdeGraphs();
+        }
         renderBoth();
       }
 
-      eccInput.addEventListener('input', (e) => setEccentricity(parseFloat(e.target.value)));
-      thetaInput.addEventListener('input', (e) => {
-        state.playing = false;
-        toggleBtn.textContent = 'Play Motion';
-        setAngleDeg(parseFloat(e.target.value));
-      });
-
-      toggleBtn.addEventListener('click', () => {
-        state.playing = !state.playing;
-        toggleBtn.textContent = state.playing ? 'Pause Motion' : 'Play Motion';
-      });
-
-      presetButtons.forEach((btn) => {
-        btn.addEventListener('click', () => setEccentricity(parseFloat(btn.dataset.preset)));
-      });
-
-      function renderOrbitCanvas() {
-        const { ctx, w, h } = fitCanvas(orbitCanvas);
-        ctx.clearRect(0, 0, w, h);
-
-        const e = state.e;
-        const theta = (state.thetaDeg * Math.PI) / 180;
-
-        // Dimensionless p = 1; scale so full ellipse fits comfortably inside canvas
-        const aNorm = 1 / (1 - e * e);
-        const maxRadiusPx = Math.min(w * 0.42, h * 0.42);
-        const pPx = maxRadiusPx / (aNorm * (1 + e));
-        const aPx = pPx / (1 - e * e);
-        const cPx = aPx * e;
-
-        // Ellipse center shifted slightly left when e > 0 so Sun sits near focal position
-        const centerX = w * 0.5 - cPx * 0.35;
-        const centerY = h * 0.52;
-        const sunX = centerX + cPx;
-        const sunY = centerY;
-
-        // Subtle axes
-        ctx.strokeStyle = PALETTE.grid;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, sunY); ctx.lineTo(w, sunY);
-        ctx.moveTo(sunX, 0); ctx.lineTo(sunX, h);
-        ctx.stroke();
-
-        // Draw ellipse trajectory
-        ctx.strokeStyle = PALETTE.indigo;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        const steps = 220;
-        for (let i = 0; i <= steps; i++) {
-          const ang = (i / steps) * Math.PI * 2;
-          const rPx = pPx / (1 + e * Math.cos(ang));
-          const px = sunX + rPx * Math.cos(ang);
-          const py = sunY - rPx * Math.sin(ang);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.stroke();
-
-        // Current planet position
-        const rNorm = 1 / (1 + e * Math.cos(theta));
-        const rPx = rNorm * pPx;
-        const ex = sunX + rPx * Math.cos(theta);
-        const ey = sunY - rPx * Math.sin(theta);
-
-        // Radius vector r from Sun to planet
-        drawArrow(ctx, sunX, sunY, ex, ey, PALETTE.indigo, 2, 7);
-
-        // Velocity vector v = vr * r_hat + vtheta * theta_hat (with p=1, h=1)
-        const vr = e * Math.sin(theta);
-        const vt = 1 + e * Math.cos(theta);
-        const ux = Math.cos(theta);
-        const uy = -Math.sin(theta);
-        const tx = -Math.sin(theta);
-        const ty = -Math.cos(theta);
-
-        const vScale = 36;
-        const vx = (vr * ux + vt * tx) * vScale;
-        const vy = (vr * uy + vt * ty) * vScale;
-        drawArrow(ctx, ex, ey, ex + vx, ey + vy, PALETTE.emerald, 2.2, 7);
-
-        // Gravitational force vector Fg pointing toward Sun (-r_hat), proportional to 1/r^2
-        const fNorm = 1 / (rNorm * rNorm);
-        const fLen = Math.min(54, Math.max(18, fNorm * 30));
-        drawArrow(ctx, ex, ey, ex - ux * fLen, ey - uy * fLen, PALETTE.crimson, 2.2, 7);
-
-        // Draw Sun glow & core
-        const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 20);
-        glow.addColorStop(0, PALETTE.amberGlow);
-        glow.addColorStop(1, 'rgba(217, 119, 6, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = PALETTE.amber;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 8.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Draw Earth / orbiting body
-        ctx.fillStyle = PALETTE.indigo;
-        ctx.beginPath();
-        ctx.arc(ex, ey, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-
-        // Update telemetry readouts
-        const uNorm = 1 + e * Math.cos(theta);
-        const vMag = Math.hypot(vr, vt);
-        statR.textContent = rNorm.toFixed(3);
-        statU.textContent = uNorm.toFixed(3);
-        statV.textContent = vMag.toFixed(3);
-        statF.textContent = fNorm.toFixed(3);
+      function evalOdeAt(thetaRad) {
+        const k = odeState.k;
+        const e = odeState.e;
+        const theta0 = (odeState.phaseDeg * Math.PI) / 180;
+        const amp = k * e;
+        const up = k;
+        const uh = amp * Math.cos(thetaRad - theta0);
+        const u = up + uh;
+        const du = -amp * Math.sin(thetaRad - theta0);
+        const r = Math.abs(u) > 1e-5 ? 1 / u : Infinity;
+        return { up, uh, u, du, r };
       }
 
-      function renderBinetCanvas() {
-        const { ctx, w, h } = fitCanvas(binetCanvas);
+      function setOdeAngleDeg(deg, pauseLab = false) {
+        const wrapped = (((parseFloat(deg) || 0) % 360) + 360) % 360;
+        odeState.thetaDeg = wrapped;
+        if (odeThetaSlider) odeThetaSlider.value = Math.round(wrapped);
+        const rad = (wrapped * Math.PI) / 180;
+        if (odeThetaVal) odeThetaVal.textContent = `${Math.round(wrapped)}° (${rad.toFixed(2)} rad)`;
+
+        if (odeState.syncWithLab) {
+          state.thetaDeg = wrapped;
+          if (thetaInput) thetaInput.value = Math.round(wrapped);
+          if (thetaReadout) thetaReadout.textContent = `${Math.round(wrapped)}° (${rad.toFixed(2)} rad)`;
+          if (pauseLab && state.playing) {
+            state.playing = false;
+            if (toggleBtn) toggleBtn.textContent = 'Play Motion';
+          }
+          renderBoth();
+        }
+        renderOdeGraphs();
+      }
+
+      function updateOdeControlsAndRender() {
+        odeState.e = Math.max(0, Math.min(0.85, parseFloat(odeEccSlider ? odeEccSlider.value : odeState.e) || 0));
+        odeState.phaseDeg = (((parseFloat(odePhaseSlider ? odePhaseSlider.value : odeState.phaseDeg) || 0) % 360) + 360) % 360;
+        odeState.k = Math.max(0.5, Math.min(1.6, parseFloat(odeKSlider ? odeKSlider.value : odeState.k) || 1.0));
+        odeState.thetaDeg = (((parseFloat(odeThetaSlider ? odeThetaSlider.value : odeState.thetaDeg) || 0) % 360) + 360) % 360;
+        if (odeSyncLabCheckbox) odeState.syncWithLab = !!odeSyncLabCheckbox.checked;
+
+        if (odeEccVal) odeEccVal.textContent = odeState.e.toFixed(4);
+        const phaseRad = (odeState.phaseDeg * Math.PI) / 180;
+        if (odePhaseVal) odePhaseVal.textContent = `${Math.round(odeState.phaseDeg)}° (${phaseRad.toFixed(2)})`;
+        if (odeKVal) odeKVal.textContent = odeState.k.toFixed(2);
+        const thetaRad = (odeState.thetaDeg * Math.PI) / 180;
+        if (odeThetaVal) odeThetaVal.textContent = `${Math.round(odeState.thetaDeg)}° (${thetaRad.toFixed(2)})`;
+
+        syncOdePresetHighlight();
+
+        if (odeState.syncWithLab) {
+          state.e = Math.min(0.75, odeState.e);
+          if (eccInput) eccInput.value = state.e.toFixed(4);
+          if (eccReadout) eccReadout.textContent = state.e.toFixed(4);
+          syncPresetHighlight();
+          state.thetaDeg = odeState.thetaDeg;
+          if (thetaInput) thetaInput.value = Math.round(state.thetaDeg);
+          if (thetaReadout) thetaReadout.textContent = `${Math.round(state.thetaDeg)}° (${thetaRad.toFixed(2)} rad)`;
+          renderBoth();
+        }
+
+        renderOdeGraphs();
+      }
+
+      if (eccInput) {
+        eccInput.addEventListener('input', () => setEccentricity(eccInput.value));
+      }
+      if (thetaInput) {
+        thetaInput.addEventListener('input', () => {
+          state.playing = false;
+          if (toggleBtn) toggleBtn.textContent = 'Play Motion';
+          setAngleDeg(thetaInput.value);
+        });
+      }
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          state.playing = !state.playing;
+          toggleBtn.textContent = state.playing ? 'Pause Motion' : 'Play Motion';
+        });
+      }
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setEccentricity(parseFloat(btn.dataset.preset));
+        });
+      });
+
+      if (odeEccSlider) odeEccSlider.addEventListener('input', updateOdeControlsAndRender);
+      if (odePhaseSlider) odePhaseSlider.addEventListener('input', updateOdeControlsAndRender);
+      if (odeKSlider) odeKSlider.addEventListener('input', updateOdeControlsAndRender);
+      if (odeThetaSlider) {
+        odeThetaSlider.addEventListener('input', () => {
+          setOdeAngleDeg(odeThetaSlider.value, true);
+        });
+      }
+      if (odeSyncLabCheckbox) {
+        odeSyncLabCheckbox.addEventListener('change', updateOdeControlsAndRender);
+      }
+      odePresetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (odeEccSlider) odeEccSlider.value = parseFloat(btn.dataset.odePreset).toFixed(4);
+          updateOdeControlsAndRender();
+        });
+      });
+
+      function renderOdeDecompCanvas() {
+        if (!odeDecompCanvas) return;
+        const { ctx, w, h } = fitCanvas(odeDecompCanvas);
         ctx.clearRect(0, 0, w, h);
 
-        const e = state.e;
-        const theta = (state.thetaDeg * Math.PI) / 180;
+        const thetaMax = Math.PI * 4;
+        const padL = 44, padR = 18, padT = 16, padB = 28;
+        const plotW = Math.max(40, w - padL - padR);
+        const plotH = Math.max(40, h - padT - padB);
 
-        const padL = 40, padR = 16, padT = 18, padB = 30;
-        const plotW = w - padL - padR;
-        const plotH = h - padT - padB;
+        const amp = odeState.k * odeState.e;
+        const yMin = Math.min(-0.8, odeState.k - amp - 0.35);
+        const yMax = Math.max(2.2, odeState.k + amp + 0.35);
 
-        // u * p ranges from 0.15 to 1.85 so [0, 2] fits cleanly with margin
-        const uMin = 0.0, uMax = 2.0;
-        const mapX = (th) => padL + (th / (Math.PI * 2)) * plotW;
-        const mapY = (uVal) => padT + ((uMax - uVal) / (uMax - uMin)) * plotH;
+        const mapX = (th) => padL + (th / thetaMax) * plotW;
+        const mapY = (val) => padT + ((yMax - val) / (yMax - yMin)) * plotH;
 
-        // Horizontal grid & mean line u*p = 1
+        // Grid & zero line
         ctx.strokeStyle = PALETTE.grid;
         ctx.lineWidth = 1;
-        [0.5, 1.0, 1.5].forEach((val) => {
-          const y = mapY(val);
+        for (let i = 0; i <= 4; i++) {
+          const gy = padT + (i / 4) * plotH;
           ctx.beginPath();
-          ctx.moveTo(padL, y);
-          ctx.lineTo(padL + plotW, y);
+          ctx.moveTo(padL, gy);
+          ctx.lineTo(padL + plotW, gy);
           ctx.stroke();
-        });
+        }
 
+        if (yMin < 0 && yMax > 0) {
+          const yZero = mapY(0);
+          ctx.strokeStyle = PALETTE.axis;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, yZero);
+          ctx.lineTo(padL + plotW, yZero);
+          ctx.stroke();
+        }
+
+        // Axes border
         ctx.strokeStyle = PALETTE.axis;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(padL, padT);
         ctx.lineTo(padL, padT + plotH);
         ctx.lineTo(padL + plotW, padT + plotH);
         ctx.stroke();
 
-        // Mean value dashed line u*p = 1 (GM / h^2)
+        // Particular solution baseline u_p = k
+        const yUp = mapY(odeState.k);
         ctx.strokeStyle = PALETTE.amber;
-        ctx.setLineDash([4, 4]);
+        ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.moveTo(padL, mapY(1.0));
-        ctx.lineTo(padL + plotW, mapY(1.0));
+        ctx.moveTo(padL, yUp);
+        ctx.lineTo(padL + plotW, yUp);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Axis labels
+        const steps = 220;
+        // Homogeneous oscillation u_h(theta)
+        ctx.strokeStyle = PALETTE.emerald;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * thetaMax;
+          const pt = evalOdeAt(th);
+          const x = mapX(th);
+          const y = mapY(pt.uh);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Total solution u(theta) = u_p + u_h(theta)
+        ctx.strokeStyle = PALETTE.indigo;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * thetaMax;
+          const pt = evalOdeAt(th);
+          const x = mapX(th);
+          const y = mapY(pt.u);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Probe marker at odeState.thetaDeg (mapped onto [0, 4*pi])
+        const probeRad = (odeState.thetaDeg * Math.PI) / 180;
+        const curPt = evalOdeAt(probeRad);
+        const px = mapX(probeRad);
+        const py = mapY(curPt.u);
+
+        ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = PALETTE.crimson;
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Tick labels
         ctx.fillStyle = PALETTE.body;
         ctx.font = '10px JetBrains Mono, monospace';
-        ctx.fillText('2/p', 8, mapY(2.0) + 4);
-        ctx.fillText('1/p', 8, mapY(1.0) + 4);
-        ctx.fillText('0', 18, mapY(0.0) + 4);
+        ctx.fillText(yMax.toFixed(1), 8, padT + 4);
+        ctx.fillText(yMin.toFixed(1), 8, padT + plotH);
+        ctx.fillText('0', padL - 2, padT + plotH + 14);
+        ctx.fillText('2π', mapX(Math.PI * 2) - 6, padT + plotH + 14);
+        ctx.fillText('4π', mapX(Math.PI * 4) - 8, padT + plotH + 14);
+      }
 
-        ctx.fillText('0', padL - 3, padT + plotH + 16);
-        ctx.fillText('π', mapX(Math.PI) - 3, padT + plotH + 16);
-        ctx.fillText('2π', mapX(Math.PI * 2) - 8, padT + plotH + 16);
+      function renderOdePhaseCanvas() {
+        if (!odePhaseCanvas) return;
+        const { ctx, w, h } = fitCanvas(odePhaseCanvas);
+        ctx.clearRect(0, 0, w, h);
 
-        // Plot u(theta)*p = 1 + e*cos(theta)
+        const amp = odeState.k * odeState.e;
+        const uCenter = odeState.k;
+        const span = Math.max(1.35, amp + 0.45);
+        const uMin = Math.max(-0.5, uCenter - span);
+        const uMax = uCenter + span;
+        const duMin = -span;
+        const duMax = span;
+
+        const padL = 42, padR = 16, padT = 16, padB = 30;
+        const plotW = Math.max(40, w - padL - padR);
+        const plotH = Math.max(40, h - padT - padB);
+
+        const mapX = (uVal) => padL + ((uVal - uMin) / (uMax - uMin)) * plotW;
+        const mapY = (duVal) => padT + ((duMax - duVal) / (duMax - duMin)) * plotH;
+
+        // Axes through du = 0 and u = uCenter
+        const yZeroDu = mapY(0);
+        const xCenterU = mapX(uCenter);
+
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT + plotH * 0.5);
+        ctx.lineTo(padL + plotW, padT + plotH * 0.5);
+        ctx.moveTo(padL + plotW * 0.5, padT);
+        ctx.lineTo(padL + plotW * 0.5, padT + plotH);
+        ctx.stroke();
+
+        ctx.strokeStyle = PALETTE.axis;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, yZeroDu);
+        ctx.lineTo(padL + plotW, yZeroDu);
+        ctx.moveTo(xCenterU, padT);
+        ctx.lineTo(xCenterU, padT + plotH);
+        ctx.stroke();
+
+        // Phase trajectory circle of radius amp centered at (k, 0)
+        ctx.strokeStyle = PALETTE.indigo;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const steps = 160;
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * Math.PI * 2;
+          const pt = evalOdeAt(th);
+          const x = mapX(pt.u);
+          const y = mapY(pt.du);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Equilibrium center (k, 0)
+        ctx.fillStyle = PALETTE.amber;
+        ctx.beginPath();
+        ctx.arc(xCenterU, yZeroDu, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Current state (u(theta), du/dtheta)
+        const curRad = (odeState.thetaDeg * Math.PI) / 180;
+        const curPt = evalOdeAt(curRad);
+        const px = mapX(curPt.u);
+        const py = mapY(curPt.du);
+
+        ctx.strokeStyle = 'rgba(67, 56, 202, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(xCenterU, yZeroDu);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = PALETTE.crimson;
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = PALETTE.body;
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.fillText('u', padL + plotW - 6, yZeroDu + 13);
+        ctx.fillText("u'", xCenterU + 5, padT + 10);
+      }
+
+      function renderOdePolarCanvas() {
+        if (!odePolarCanvas) return;
+        const { ctx, w, h } = fitCanvas(odePolarCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const e = odeState.e;
+        const k = Math.max(0.4, odeState.k);
+        const theta0 = (odeState.phaseDeg * Math.PI) / 180;
+        const thRad = (odeState.thetaDeg * Math.PI) / 180;
+
+        // r(theta) = 1 / [k * (1 + e * cos(theta - theta0))]
+        const rApo = 1 / (k * Math.max(0.15, 1 - e));
+        const maxR = Math.max(0.8, rApo);
+        const scale = (Math.min(w, h) * 0.36) / maxR;
+
+        const cx = w * 0.52;
+        const cy = h * 0.5;
+
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(10, cy);
+        ctx.lineTo(w - 10, cy);
+        ctx.moveTo(cx, 10);
+        ctx.lineTo(cx, h - 10);
+        ctx.stroke();
+
+        ctx.strokeStyle = PALETTE.indigo;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const steps = 200;
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / steps) * Math.PI * 2;
+          const denom = k * (1 + e * Math.cos(ang - theta0));
+          const rVal = 1 / Math.max(0.15, denom);
+          const x = cx + rVal * scale * Math.cos(ang);
+          const y = cy - rVal * scale * Math.sin(ang);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Sun focus at (cx, cy)
+        ctx.fillStyle = PALETTE.amber;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Current radius vector
+        const curDenom = k * (1 + e * Math.cos(thRad - theta0));
+        const rCur = 1 / Math.max(0.15, curDenom);
+        const ex = cx + rCur * scale * Math.cos(thRad);
+        const ey = cy - rCur * scale * Math.sin(thRad);
+
+        drawArrow(ctx, cx, cy, ex, ey, PALETTE.indigo, 1.8, 6);
+
+        ctx.fillStyle = PALETTE.crimson;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      function renderOdeGraphs() {
+        renderOdeDecompCanvas();
+        renderOdePhaseCanvas();
+        renderOdePolarCanvas();
+
+        const curTheta = (odeState.thetaDeg * Math.PI) / 180;
+        const pt = evalOdeAt(curTheta);
+        const uMax = odeState.k * (1 + odeState.e);
+        const uMin = odeState.k * (1 - odeState.e);
+
+        if (odeStatUp) odeStatUp.textContent = pt.up.toFixed(3);
+        if (odeStatUh) odeStatUh.textContent = pt.uh.toFixed(3);
+        if (odeStatU) odeStatU.textContent = pt.u.toFixed(3);
+        if (odeStatDu) odeStatDu.textContent = pt.du.toFixed(3);
+        if (odeStatUminmax) odeStatUminmax.textContent = `${uMax.toFixed(2)} / ${uMin.toFixed(2)}`;
+        if (odeStatR) odeStatR.textContent = Number.isFinite(pt.r) ? pt.r.toFixed(3) : '∞';
+      }
+
+      function renderOrbitCanvas() {
+        if (!orbitCanvas) return;
+        const { ctx, w, h } = fitCanvas(orbitCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const e = state.e;
+        const thRad = (state.thetaDeg * Math.PI) / 180;
+
+        // Normalize semi-latus rectum p = 1 so apoapsis radius is 1 / (1 - e)
+        const rPeri = 1 / (1 + e);
+        const rApo = 1 / (1 - e);
+        const maxR = Math.max(1.0, rApo);
+        const scale = (Math.min(w, h) * 0.37) / maxR;
+
+        // Position Sun slightly left of center so large ellipses fit comfortably
+        const cx = w * 0.44;
+        const cy = h * 0.52;
+
+        // Subtle polar coordinate rings
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 1;
+        [0.5, 1.0].forEach((frac) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR * frac * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Polar reference axes
+        ctx.beginPath();
+        ctx.moveTo(12, cy);
+        ctx.lineTo(w - 12, cy);
+        ctx.moveTo(cx, 12);
+        ctx.lineTo(cx, h - 12);
+        ctx.stroke();
+
+        // Elliptical orbit path r(theta) = 1 / (1 + e*cos(theta))
+        ctx.strokeStyle = PALETTE.indigo;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const steps = 240;
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / steps) * Math.PI * 2;
+          const rVal = 1 / (1 + e * Math.cos(ang));
+          const px = cx + rVal * scale * Math.cos(ang);
+          const py = cy - rVal * scale * Math.sin(ang);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Mark periapsis (theta = 0) and apoapsis (theta = pi)
+        const periX = cx + rPeri * scale;
+        const periY = cy;
+        const apoX = cx - rApo * scale;
+        const apoY = cy;
+
+        ctx.fillStyle = PALETTE.emerald;
+        ctx.beginPath();
+        ctx.arc(periX, periY, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = PALETTE.amber;
+        ctx.beginPath();
+        ctx.arc(apoX, apoY, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Sun at primary focus (cx, cy)
+        ctx.fillStyle = PALETTE.amberGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = PALETTE.amber;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Current orbiting body position & kinematic vectors
+        const rCur = 1 / (1 + e * Math.cos(thRad));
+        const uCur = 1 + e * Math.cos(thRad);
+        const ex = cx + rCur * scale * Math.cos(thRad);
+        const ey = cy - rCur * scale * Math.sin(thRad);
+
+        // Position vector r from Sun to body
+        drawArrow(ctx, cx, cy, ex, ey, PALETTE.indigo, 1.8, 6.5);
+
+        // Velocity vector v: dr/dt = e*sin(theta)/p, r*dtheta/dt = (1 + e*cos(theta))/p (in h/p units)
+        const vr = e * Math.sin(thRad);
+        const vth = 1 + e * Math.cos(thRad);
+        const cosT = Math.cos(thRad);
+        const sinT = Math.sin(thRad);
+        // Polar unit vectors in screen coords (y points down, so +sin_math is -sin_screen)
+        const vxScreen = vr * cosT - vth * sinT;
+        const vyScreen = -(vr * sinT + vth * cosT);
+        const vMag = Math.hypot(vxScreen, vyScreen) || 1;
+        const vLen = Math.min(48, (vMag / 2) * 34);
+        drawArrow(
+          ctx,
+          ex,
+          ey,
+          ex + (vxScreen / vMag) * vLen,
+          ey + (vyScreen / vMag) * vLen,
+          PALETTE.emerald,
+          2,
+          6.5
+        );
+
+        // Gravitational force vector pointing inward toward Sun (-r_hat)
+        const fRel = Math.min(2.2, 1 / (rCur * rCur));
+        const fLen = Math.min(44, fRel * 24);
+        drawArrow(
+          ctx,
+          ex,
+          ey,
+          ex - cosT * fLen,
+          ey + sinT * fLen,
+          PALETTE.crimson,
+          2,
+          6.5
+        );
+
+        // Orbiting body marker
+        ctx.fillStyle = PALETTE.indigo;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Update live telemetry cards
+        if (statR) statR.textContent = rCur.toFixed(3);
+        if (statU) statU.textContent = uCur.toFixed(3);
+        if (statV) statV.textContent = vMag.toFixed(3);
+        if (statF) statF.textContent = (1 / (rCur * rCur)).toFixed(3);
+      }
+
+      function renderBinetCanvas() {
+        if (!binetCanvas) return;
+        const { ctx, w, h } = fitCanvas(binetCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const e = state.e;
+        const thRad = (state.thetaDeg * Math.PI) / 180;
+        const thetaMax = Math.PI * 2;
+
+        const padL = 42, padR = 16, padT = 18, padB = 30;
+        const plotW = Math.max(40, w - padL - padR);
+        const plotH = Math.max(40, h - padT - padB);
+
+        const uMinPlot = 0.0;
+        const uMaxPlot = 2.0;
+
+        const mapX = (th) => padL + (th / thetaMax) * plotW;
+        const mapY = (uVal) => padT + ((uMaxPlot - uVal) / (uMaxPlot - uMinPlot)) * plotH;
+
+        // Horizontal grid lines
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 1;
+        [0.5, 1.0, 1.5].forEach((g) => {
+          const y = mapY(g);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+        });
+
+        // Axes frame
+        ctx.strokeStyle = PALETTE.axis;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.stroke();
+
+        // Baseline u_p * p = 1 dashed line
+        const yBase = mapY(1.0);
+        ctx.strokeStyle = PALETTE.amber;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, yBase);
+        ctx.lineTo(padL + plotW, yBase);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Plot u(theta) * p = 1 + e * cos(theta)
         ctx.strokeStyle = PALETTE.indigo;
         ctx.lineWidth = 2.3;
         ctx.beginPath();
         const steps = 180;
         for (let i = 0; i <= steps; i++) {
-          const th = (i / steps) * Math.PI * 2;
+          const th = (i / steps) * thetaMax;
           const uVal = 1 + e * Math.cos(th);
           const x = mapX(th);
           const y = mapY(uVal);
@@ -916,25 +1839,43 @@
         }
         ctx.stroke();
 
-        // Current angle marker on u(theta)
-        const curU = 1 + e * Math.cos(theta);
-        const curX = mapX(theta);
-        const curY = mapY(curU);
+        // Axis labels
+        ctx.fillStyle = PALETTE.body;
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.fillText('2.0', 10, padT + 4);
+        ctx.fillText('1.0', 10, yBase + 3);
+        ctx.fillText('0.0', 10, padT + plotH);
 
-        ctx.strokeStyle = 'rgba(67, 56, 202, 0.35)';
+        const xTicks = [
+          { th: 0, lbl: '0' },
+          { th: Math.PI * 0.5, lbl: 'π/2' },
+          { th: Math.PI, lbl: 'π' },
+          { th: Math.PI * 1.5, lbl: '3π/2' },
+          { th: Math.PI * 2, lbl: '2π' }
+        ];
+        xTicks.forEach((t) => {
+          ctx.fillText(t.lbl, mapX(t.th) - 6, padT + plotH + 15);
+        });
+
+        // Current angle marker on u(theta)
+        const uCur = 1 + e * Math.cos(thRad);
+        const px = mapX(thRad);
+        const py = mapY(uCur);
+
+        ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
-        ctx.moveTo(curX, padT + plotH);
-        ctx.lineTo(curX, curY);
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + plotH);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.fillStyle = PALETTE.indigo;
+        ctx.fillStyle = PALETTE.crimson;
         ctx.beginPath();
-        ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
@@ -956,11 +1897,99 @@
           thetaInput.value = Math.round(state.thetaDeg);
           const nextRad = (state.thetaDeg * Math.PI) / 180;
           thetaReadout.textContent = `${Math.round(state.thetaDeg)}° (${nextRad.toFixed(2)} rad)`;
+          if (odeState.syncWithLab) {
+            odeState.thetaDeg = state.thetaDeg;
+            odeThetaSlider.value = Math.round(odeState.thetaDeg);
+            odeThetaVal.textContent = `${Math.round(odeState.thetaDeg)}° (${nextRad.toFixed(2)} rad)`;
+            renderOdeGraphs();
+          }
           renderBoth();
         }
 
         requestAnimationFrame(tick);
       }
+
+      // Direct pointer/touch scrubbing on ODE & Orbit/Binet graphs to probe angle theta
+      function attachCanvasAngleProbing(canvas, mode) {
+        if (!canvas) return;
+        let dragging = false;
+
+        function updateFromPointer(evt) {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const x = evt.clientX - rect.left;
+          const y = evt.clientY - rect.top;
+
+          if (mode === 'ode-decomp') {
+            const padL = 44, padR = 18;
+            const plotW = Math.max(1, rect.width - padL - padR);
+            const frac = Math.max(0, Math.min(1, (x - padL) / plotW));
+            setOdeAngleDeg(frac * 720, true);
+          } else if (mode === 'ode-phase') {
+            const amp = odeState.k * odeState.e;
+            const uCenter = odeState.k;
+            const span = Math.max(1.35, amp + 0.45);
+            const uMin = Math.max(-0.5, uCenter - span);
+            const uMax = uCenter + span;
+            const padL = 42, padR = 16, padT = 16, padB = 30;
+            const plotW = Math.max(1, rect.width - padL - padR);
+            const plotH = Math.max(1, rect.height - padT - padB);
+            const uVal = uMin + Math.max(0, Math.min(1, (x - padL) / plotW)) * (uMax - uMin);
+            const duVal = span - Math.max(0, Math.min(1, (y - padT) / plotH)) * (2 * span);
+            const theta0 = (odeState.phaseDeg * Math.PI) / 180;
+            const relAngle = Math.atan2(-duVal, uVal - uCenter);
+            let deg = ((theta0 + relAngle) * 180) / Math.PI;
+            deg = ((deg % 360) + 360) % 360;
+            setOdeAngleDeg(deg, true);
+          } else if (mode === 'ode-polar') {
+            const cx = rect.width * 0.52;
+            const cy = rect.height * 0.5;
+            let deg = (Math.atan2(-(y - cy), x - cx) * 180) / Math.PI;
+            deg = ((deg % 360) + 360) % 360;
+            setOdeAngleDeg(deg, true);
+          } else if (mode === 'orbit') {
+            const cx = rect.width * 0.44;
+            const cy = rect.height * 0.52;
+            let deg = (Math.atan2(-(y - cy), x - cx) * 180) / Math.PI;
+            deg = ((deg % 360) + 360) % 360;
+            state.playing = false;
+            toggleBtn.textContent = 'Play Motion';
+            setAngleDeg(deg);
+          } else if (mode === 'binet') {
+            const padL = 42, padR = 16;
+            const plotW = Math.max(1, rect.width - padL - padR);
+            const frac = Math.max(0, Math.min(1, (x - padL) / plotW));
+            state.playing = false;
+            toggleBtn.textContent = 'Play Motion';
+            setAngleDeg(frac * 360);
+          }
+        }
+
+        canvas.addEventListener('pointerdown', (evt) => {
+          dragging = true;
+          canvas.setPointerCapture(evt.pointerId);
+          updateFromPointer(evt);
+        });
+        canvas.addEventListener('pointermove', (evt) => {
+          if (!dragging) return;
+          updateFromPointer(evt);
+        });
+        const stopDrag = (evt) => {
+          if (!dragging) return;
+          dragging = false;
+          if (canvas.hasPointerCapture(evt.pointerId)) {
+            canvas.releasePointerCapture(evt.pointerId);
+          }
+        };
+        canvas.addEventListener('pointerup', stopDrag);
+        canvas.addEventListener('pointercancel', stopDrag);
+      }
+
+      attachCanvasAngleProbing(odeDecompCanvas, 'ode-decomp');
+      attachCanvasAngleProbing(odePhaseCanvas, 'ode-phase');
+      attachCanvasAngleProbing(odePolarCanvas, 'ode-polar');
+      attachCanvasAngleProbing(orbitCanvas, 'orbit');
+      attachCanvasAngleProbing(binetCanvas, 'binet');
 
       // Scroll progress & active step link highlight
       const progressBar = document.getElementById('scroll-progress');
@@ -971,18 +2000,415 @@
         progressBar.style.width = `${ratio}%`;
       }
 
-      window.addEventListener('scroll', updateScrollProgress, { passive: true });
-      window.addEventListener('resize', renderBoth);
+      // Big-Picture Ellipse Anatomy controls, canvas renderer, and pointer/touch probing
+      function setAnatomyAngleDeg(deg) {
+        const wrapped = (((parseFloat(deg) || 0) % 360) + 360) % 360;
+        anatState.thetaDeg = wrapped;
+        if (anatThetaSlider) anatThetaSlider.value = Math.round(wrapped);
+        const rad = (wrapped * Math.PI) / 180;
+        if (anatThetaVal) anatThetaVal.textContent = `${Math.round(wrapped)}° (${rad.toFixed(2)} rad)`;
+        renderEllipseAnatomyCanvas();
+      }
 
-      window.onload = function () {
+      function updateAnatomyFromControls() {
+        anatState.e = Math.max(0.01, Math.min(0.72, parseFloat(anatESlider ? anatESlider.value : anatState.e) || 0.38));
+        anatState.a = Math.max(0.75, Math.min(1.6, parseFloat(anatASlider ? anatASlider.value : anatState.a) || 1.0));
+        anatState.thetaDeg = (((parseFloat(anatThetaSlider ? anatThetaSlider.value : anatState.thetaDeg) || 0) % 360) + 360) % 360;
+        if (anatFocalLinesChk) anatState.showFocalLines = !!anatFocalLinesChk.checked;
+        if (anatDirectricesChk) anatState.showDirectrices = !!anatDirectricesChk.checked;
+        if (anatLabelsChk) anatState.showLabels = !!anatLabelsChk.checked;
+
+        if (anatEVal) anatEVal.textContent = anatState.e.toFixed(4);
+        if (anatAVal) anatAVal.textContent = `${anatState.a.toFixed(2)} AU`;
+        const rad = (anatState.thetaDeg * Math.PI) / 180;
+        if (anatThetaVal) anatThetaVal.textContent = `${Math.round(anatState.thetaDeg)}° (${rad.toFixed(2)} rad)`;
+
+        syncAnatPresetHighlight();
+        renderEllipseAnatomyCanvas();
+      }
+
+      if (anatESlider) anatESlider.addEventListener('input', updateAnatomyFromControls);
+      if (anatASlider) anatASlider.addEventListener('input', updateAnatomyFromControls);
+      if (anatThetaSlider) anatThetaSlider.addEventListener('input', () => setAnatomyAngleDeg(anatThetaSlider.value));
+      if (anatFocalLinesChk) anatFocalLinesChk.addEventListener('change', updateAnatomyFromControls);
+      if (anatDirectricesChk) anatDirectricesChk.addEventListener('change', updateAnatomyFromControls);
+      if (anatLabelsChk) anatLabelsChk.addEventListener('change', updateAnatomyFromControls);
+
+      anatPresetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const presetE = parseFloat(btn.dataset.anatPreset);
+          if (anatESlider) anatESlider.value = presetE.toFixed(4);
+          updateAnatomyFromControls();
+        });
+      });
+
+      function renderEllipseAnatomyCanvas() {
+        if (!anatCanvas) return;
+        const { ctx, w, h } = fitCanvas(anatCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const e = anatState.e;
+        const a = anatState.a;
+        const c = a * e;
+        const b = a * Math.sqrt(Math.max(0.01, 1 - e * e));
+        const p = a * (1 - e * e);
+        const rp = a * (1 - e);
+        const ra = a * (1 + e);
+
+        // Coordinate convention:
+        // Sun (Primary Focus F1) is placed at (0, 0) in orbital coordinates.
+        // Center C of ellipse is at x = -c along the major axis (periapsis at +a - c = +rp, apoapsis at -a - c = -ra).
+        // Empty secondary focus F2 is at x = -2c.
+        const maxExtentX = Math.max(ra * 1.15, a * 1.35);
+        const maxExtentY = Math.max(b * 1.25, p * 1.15);
+        const scaleX = (w * 0.76) / (2 * maxExtentX);
+        const scaleY = (h * 0.72) / (2 * maxExtentY);
+        const scale = Math.max(24, Math.min(scaleX, scaleY));
+
+        const sunX = w * 0.54;
+        const sunY = h * 0.52;
+        const centerX = sunX - c * scale;
+        const centerY = sunY;
+        const focus2X = sunX - 2 * c * scale;
+        const focus2Y = sunY;
+        const periX = sunX + rp * scale;
+        const apoX = sunX - ra * scale;
+
+        // Labeled Cartesian & orbital coordinate axes (x-axis along major axis, y-axis through ellipse center C)
+        ctx.save();
+        ctx.strokeStyle = '#9CA3AF';
+        ctx.fillStyle = '#6B7280';
+        ctx.lineWidth = 1.25;
+
+        const axisLeft = 14;
+        const axisRight = w - 14;
+        const axisTop = 16;
+        const axisBottom = h - 16;
+
+        // Horizontal x-axis (major axis / polar line) with right arrowhead
+        ctx.beginPath();
+        ctx.moveTo(axisLeft, centerY);
+        ctx.lineTo(axisRight - 6, centerY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(axisRight, centerY);
+        ctx.lineTo(axisRight - 7, centerY - 3.5);
+        ctx.lineTo(axisRight - 7, centerY + 3.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vertical y-axis (minor axis through ellipse center C) with top arrowhead
+        ctx.beginPath();
+        ctx.moveTo(centerX, axisBottom);
+        ctx.lineTo(centerX, axisTop + 6);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, axisTop);
+        ctx.lineTo(centerX - 3.5, axisTop + 7);
+        ctx.lineTo(centerX + 3.5, axisTop + 7);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle secondary reference line through Sun focus F1 (0, 0)
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sunX, axisTop);
+        ctx.lineTo(sunX, axisBottom);
+        ctx.stroke();
+        ctx.restore();
+
+        // Optional directrices x = ±a/e (in centered ellipse coords, relative to centerX)
+        if (anatState.showDirectrices && e > 0.04) {
+          const dirDist = (a / e) * scale;
+          const dRightX = centerX + dirDist;
+          const dLeftX = centerX - dirDist;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(107, 114, 128, 0.45)';
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 1.2;
+          if (dRightX > 12 && dRightX < w - 12) {
+            ctx.beginPath();
+            ctx.moveTo(dRightX, 16);
+            ctx.lineTo(dRightX, h - 16);
+            ctx.stroke();
+          }
+          if (dLeftX > 12 && dLeftX < w - 12) {
+            ctx.beginPath();
+            ctx.moveTo(dLeftX, 16);
+            ctx.lineTo(dLeftX, h - 16);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Ellipse path centered at (centerX, centerY)
+        ctx.strokeStyle = PALETTE.indigo;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(centerX, centerY, a * scale, b * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Semi-latus rectum chord at x = sunX (y = ±p)
+        const latusHalfPx = p * scale;
+        ctx.save();
+        ctx.strokeStyle = PALETTE.crimson;
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sunX, sunY - latusHalfPx);
+        ctx.lineTo(sunX, sunY + latusHalfPx);
+        ctx.stroke();
+        ctx.restore();
+
+        // Semi-major axis a (center to periapsis vertex) and semi-minor axis b (center to top vertex)
+        ctx.strokeStyle = PALETTE.ink;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX + a * scale, centerY);
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX, centerY - b * scale);
+        ctx.stroke();
+
+        // Focal distance c = ae between center and F1 (Sun)
+        ctx.strokeStyle = PALETTE.amber;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY + 6);
+        ctx.lineTo(sunX, sunY + 6);
+        ctx.stroke();
+
+        // Earth position P(theta) using polar formula around F1 (Sun)
+        const thRad = (anatState.thetaDeg * Math.PI) / 180;
+        const r1Au = p / (1 + e * Math.cos(thRad));
+        const earthX = sunX + r1Au * scale * Math.cos(thRad);
+        const earthY = sunY - r1Au * scale * Math.sin(thRad);
+        const r2Au = Math.hypot((earthX - focus2X) / scale, (earthY - focus2Y) / scale);
+
+        // Optional focal sum lines r1 (Sun -> Earth) and r2 (F2 -> Earth)
+        if (anatState.showFocalLines) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(67, 56, 202, 0.55)';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(sunX, sunY);
+          ctx.lineTo(earthX, earthY);
+          ctx.moveTo(focus2X, focus2Y);
+          ctx.lineTo(earthX, earthY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw Secondary Focus F2
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = PALETTE.indigo;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(focus2X, focus2Y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Draw Center C
+        ctx.fillStyle = PALETTE.ink;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Primary Focus F1 (Sun)
+        ctx.fillStyle = PALETTE.amberGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = PALETTE.amber;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Periapsis & Apoapsis markers
+        ctx.fillStyle = PALETTE.emerald;
+        ctx.beginPath();
+        ctx.arc(periX, sunY, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = PALETTE.amber;
+        ctx.beginPath();
+        ctx.arc(apoX, sunY, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Earth P(theta)
+        ctx.fillStyle = PALETTE.emerald;
+        ctx.beginPath();
+        ctx.arc(earthX, earthY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Dimension & point callouts
+        if (anatState.showLabels) {
+          ctx.font = '600 10.5px JetBrains Mono, monospace';
+          const placedBoxes = [];
+
+          function rectsOverlap(a, b, pad = 4) {
+            return !(
+              a.x + a.w + pad < b.x ||
+              b.x + b.w + pad < a.x ||
+              a.y + a.h + pad < b.y ||
+              b.y + b.h + pad < a.y
+            );
+          }
+
+          function drawNonOverlappingCallout(text, anchorX, anchorY, preferredDx, preferredDy, color, bg = 'rgba(255, 255, 255, 0.92)') {
+            const metrics = ctx.measureText(text);
+            const textW = Math.ceil(metrics.width);
+            const textH = 12;
+            const boxPadX = 4;
+            const boxPadY = 2;
+
+            const candidates = [
+              { x: anchorX + preferredDx, y: anchorY + preferredDy },
+              { x: anchorX + preferredDx, y: anchorY - preferredDy - textH },
+              { x: anchorX - preferredDx - textW, y: anchorY + preferredDy },
+              { x: anchorX - preferredDx - textW, y: anchorY - preferredDy - textH },
+              { x: anchorX - textW * 0.5, y: anchorY + 14 },
+              { x: anchorX - textW * 0.5, y: anchorY - 22 },
+              { x: anchorX + 10, y: anchorY - 6 },
+              { x: anchorX - textW - 10, y: anchorY - 6 }
+            ];
+
+            let chosen = null;
+            for (const cand of candidates) {
+              const clampedX = Math.max(8, Math.min(w - textW - boxPadX * 2 - 8, cand.x));
+              const clampedY = Math.max(8, Math.min(h - textH - boxPadY * 2 - 8, cand.y));
+              const candidateRect = {
+                x: clampedX,
+                y: clampedY,
+                w: textW + boxPadX * 2,
+                h: textH + boxPadY * 2
+              };
+              const collides = placedBoxes.some((existing) => rectsOverlap(candidateRect, existing, 4));
+              if (!collides) {
+                chosen = candidateRect;
+                break;
+              }
+            }
+
+            if (!chosen) {
+              const fallbackX = Math.max(8, Math.min(w - textW - boxPadX * 2 - 8, anchorX + preferredDx));
+              const fallbackY = Math.max(8, Math.min(h - textH - boxPadY * 2 - 8, anchorY + preferredDy));
+              chosen = {
+                x: fallbackX,
+                y: fallbackY,
+                w: textW + boxPadX * 2,
+                h: textH + boxPadY * 2
+              };
+            }
+
+            placedBoxes.push(chosen);
+            ctx.save();
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.roundRect(chosen.x, chosen.y, chosen.w, chosen.h, 4);
+            ctx.fill();
+
+            ctx.fillStyle = color;
+            ctx.textBaseline = 'top';
+            ctx.fillText(text, chosen.x + boxPadX, chosen.y + boxPadY);
+            ctx.restore();
+          }
+
+          drawNonOverlappingCallout('F₁ (Sun)', sunX, sunY, -24, 14, PALETTE.amber);
+          if (Math.abs(focus2X - sunX) > 14) {
+            drawNonOverlappingCallout('F₂', focus2X, focus2Y, -10, 14, PALETTE.indigo);
+          }
+          drawNonOverlappingCallout('C', centerX, centerY, -4, -22, PALETTE.ink);
+          drawNonOverlappingCallout('+x (Major)', axisRight, centerY, -68, -18, PALETTE.body);
+          drawNonOverlappingCallout('+y (Minor)', centerX, axisTop, 8, 2, PALETTE.body);
+          drawNonOverlappingCallout(`a=${a.toFixed(2)}`, centerX + (a * scale) * 0.5, centerY, -18, -22, PALETTE.ink);
+          drawNonOverlappingCallout(`b=${b.toFixed(2)}`, centerX, centerY - (b * scale) * 0.5, 8, -6, PALETTE.ink);
+          if (Math.abs(sunX - centerX) > 16) {
+            drawNonOverlappingCallout(`c=${c.toFixed(2)}`, (centerX + sunX) * 0.5, sunY, -18, 14, PALETTE.amber);
+          }
+          drawNonOverlappingCallout(`p=${p.toFixed(2)}`, sunX, sunY - latusHalfPx * 0.55, 8, -6, PALETTE.crimson);
+          drawNonOverlappingCallout('Peri', periX, sunY, -12, 14, PALETTE.emerald);
+          drawNonOverlappingCallout('Apo', apoX, sunY, -12, 14, PALETTE.amber);
+          drawNonOverlappingCallout(`Earth (${Math.round(anatState.thetaDeg)}°)`, earthX, earthY, 10, -8, PALETTE.emerald);
+        }
+
+        // Update telemetry cards
+        if (anatStatA) anatStatA.textContent = `${a.toFixed(3)} AU`;
+        if (anatStatB) anatStatB.textContent = `${b.toFixed(3)} AU`;
+        if (anatStatC) anatStatC.textContent = `${c.toFixed(3)} AU`;
+        if (anatStatP) anatStatP.textContent = `${p.toFixed(3)} AU`;
+        if (anatStatRp) anatStatRp.textContent = `${rp.toFixed(3)} AU`;
+        if (anatStatRa) anatStatRa.textContent = `${ra.toFixed(3)} AU`;
+        if (anatStatR1) anatStatR1.textContent = `${r1Au.toFixed(3)} AU`;
+        if (anatStatR2) anatStatR2.textContent = `${r2Au.toFixed(3)} AU`;
+        if (anatFocalSumCheck) {
+          anatFocalSumCheck.textContent = `r₁ + r₂ = ${(r1Au + r2Au).toFixed(3)} AU  (2a = ${(2 * a).toFixed(3)} AU)`;
+        }
+      }
+
+      // Allow clicking or dragging on the Ellipse Anatomy canvas to set Earth angle theta around the Sun
+      if (anatCanvas) {
+        let draggingAnat = false;
+        function updateAnatFromPointer(evt) {
+          const rect = anatCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const x = evt.clientX - rect.left;
+          const y = evt.clientY - rect.top;
+          const sunX = rect.width * 0.54;
+          const sunY = rect.height * 0.52;
+          const deg = (Math.atan2(-(y - sunY), x - sunX) * 180) / Math.PI;
+          setAnatomyAngleDeg(deg);
+        }
+        anatCanvas.addEventListener('pointerdown', (evt) => {
+          draggingAnat = true;
+          anatCanvas.setPointerCapture(evt.pointerId);
+          updateAnatFromPointer(evt);
+        });
+        anatCanvas.addEventListener('pointermove', (evt) => {
+          if (!draggingAnat) return;
+          updateAnatFromPointer(evt);
+        });
+        const stopAnatDrag = (evt) => {
+          if (!draggingAnat) return;
+          draggingAnat = false;
+          if (anatCanvas.hasPointerCapture(evt.pointerId)) {
+            anatCanvas.releasePointerCapture(evt.pointerId);
+          }
+        };
+        anatCanvas.addEventListener('pointerup', stopAnatDrag);
+        anatCanvas.addEventListener('pointercancel', stopAnatDrag);
+      }
+
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      window.addEventListener('resize', () => {
+        renderBoth();
+        renderOdeGraphs();
+        renderEllipseAnatomyCanvas();
+      });
+
+      function initVisuals() {
         setEccentricity(0.0167);
         setAngleDeg(0);
+        updateOdeControlsAndRender();
+        updateAnatomyFromControls();
         updateScrollProgress();
         if (window.MathJax && window.MathJax.typesetPromise) {
           window.MathJax.typesetPromise().catch(() => {});
         }
-        requestAnimationFrame(tick);
-      };
+      }
+
+      window.addEventListener('load', initVisuals);
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        initVisuals();
+      }
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>

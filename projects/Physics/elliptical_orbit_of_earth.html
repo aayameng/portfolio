@@ -1,0 +1,980 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deriving Earth&rsquo;s Orbit from Newton&rsquo;s Law of Gravitation</title>
+
+  <!-- Google Fonts: Newsreader, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'Cambria', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: '#F9FAFB',
+            card: '#FFFFFF',
+            ink: '#111827',
+            bodytext: '#374151',
+            mutedtext: '#6B7280',
+            indigoaccent: '#4338CA',
+            indigosoft: '#EEF2FF',
+            amberSun: '#D97706',
+            ambersoft: '#FFFBEB',
+            emeraldvec: '#059669',
+            crimsonforce: '#DC2626',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- MathJax 3 Configuration & CDN -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        tags: 'ams'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      chtml: {
+        scale: 1.02,
+        mtextInheritFont: true
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      background-color: #F9FAFB;
+      color: #374151;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Equation highlight callouts */
+    .math-callout {
+      background: linear-gradient(135deg, #EEF2FF 0%, #F9FAFB 100%);
+      border-left: 4px solid #4338CA;
+      border-top: 1px solid #E0E7FF;
+      border-right: 1px solid #E0E7FF;
+      border-bottom: 1px solid #E0E7FF;
+      border-radius: 0.75rem;
+      padding: 0.95rem 1.15rem;
+      margin: 1.15rem 0;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .math-callout-warm {
+      background: linear-gradient(135deg, #FFFBEB 0%, #F9FAFB 100%);
+      border-left: 4px solid #D97706;
+      border-top: 1px solid #FEF3C7;
+      border-right: 1px solid #FEF3C7;
+      border-bottom: 1px solid #FEF3C7;
+    }
+
+    /* Step cards */
+    .derivation-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 1rem;
+      box-shadow: 0 2px 12px -2px rgba(17, 24, 39, 0.04);
+    }
+
+    /* Smooth horizontal scroll for wide display formulas on mobile */
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      padding: 0.25rem 0;
+    }
+
+    /* Custom slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4338CA;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(17, 24, 39, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans">
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200">
+    <div class="w-full h-1 bg-gray-100">
+      <div id="scroll-progress" class="h-full bg-indigoaccent transition-all duration-150" style="width: 0%;"></div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2 shrink-0">
+        <span class="w-7 h-7 rounded-lg bg-ambersoft border border-amber-200 flex items-center justify-center text-amberSun font-serif font-bold text-base">
+          &#9737;
+        </span>
+        <span class="font-serif font-semibold text-ink text-sm sm:text-base tracking-tight">
+          Newton &rarr; Kepler
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="top" class="max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-20 space-y-8">
+
+    <!-- Clean Academic Title Header & Concise Intro (No top lists) -->
+    <section class="pb-6 border-b border-gray-200">
+      <p class="text-xs font-semibold uppercase tracking-widest text-indigoaccent mb-2">
+        Classical Mechanics &bull; Analytical Derivation
+      </p>
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold text-ink tracking-tight leading-tight mb-4">
+        Deriving Earth&rsquo;s Orbit from Newton&rsquo;s Law of Gravitation
+      </h1>
+      <p class="text-base sm:text-lg text-bodytext leading-relaxed max-w-3xl">
+        Starting from Newton&rsquo;s law of universal gravitation and his second law of motion, we reduce the Sun&ndash;Earth two-body system to a planar central-force problem, apply angular momentum conservation and Binet&rsquo;s change of variables ($u = 1/r$), and solve the resulting differential equation to prove that bound motion traces an ellipse with the Sun at one focus.
+      </p>
+    </section>
+
+    <!-- =====================================================================
+         STEP 1: GRAVITATIONAL FORCE & TWO-BODY TO ONE-BODY REDUCTION
+    ====================================================================== -->
+    <article id="step-1" class="derivation-card p-5 sm:p-8 scroll-mt-20">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="px-2.5 py-1 rounded-md bg-indigosoft text-indigoaccent font-mono text-xs font-semibold border border-indigo-200">
+          STEP 01
+        </span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+          Gravitational Force &amp; Two-Body to One-Body Reduction
+        </h2>
+      </div>
+
+      <p class="mb-3">
+        Consider two bodies in inertial space: the Sun with mass $m_1 = M_{\odot}$ at position $\vec{r}_1$ and Earth with mass $m_2 = m_{\oplus}$ at position $\vec{r}_2$. Define the relative position vector from the Sun to Earth as:
+      </p>
+      $$\vec{r} = \vec{r}_2 - \vec{r}_1, \qquad r = \|\vec{r}\|, \qquad \hat{r} = \frac{\vec{r}}{r}$$
+
+      <p class="mb-3">
+        By <strong>Newton&rsquo;s Law of Universal Gravitation</strong>, the attractive gravitational force between the two masses has magnitude $\frac{G m_1 m_2}{r^2}$ and acts along the line joining them. Applying Newton&rsquo;s second law ($\vec{F} = m\ddot{\vec{r}}$) to each body gives:
+      </p>
+      $$m_2 \ddot{\vec{r}}_2 = -\frac{G m_1 m_2}{r^2}\,\hat{r}, \qquad m_1 \ddot{\vec{r}}_1 = +\frac{G m_1 m_2}{r^2}\,\hat{r}$$
+
+      <p class="mb-3">
+        Divide the first equation by $m_2$ and the second by $m_1$ to find each body&rsquo;s acceleration, then subtract the Sun&rsquo;s acceleration from Earth&rsquo;s acceleration:
+      </p>
+      $$\ddot{\vec{r}} = \ddot{\vec{r}}_2 - \ddot{\vec{r}}_1 = -\frac{G m_1}{r^2}\,\hat{r} - \frac{G m_2}{r^2}\,\hat{r} = -\frac{G(m_1 + m_2)}{r^2}\,\hat{r}$$
+
+      <p class="mb-3">
+        Now define the <strong>reduced mass</strong> $\mu$ of the two-body system:
+      </p>
+      $$\mu = \frac{m_1 m_2}{m_1 + m_2} \implies m_1 + m_2 = \frac{m_1 m_2}{\mu}$$
+
+      <p class="mb-3">
+        Substituting $m_1 + m_2 = \frac{m_1 m_2}{\mu}$ into the relative acceleration equation yields an exact one-body equation of motion for the relative coordinate $\vec{r}$:
+      </p>
+      $$\mu \ddot{\vec{r}} = -\frac{G m_1 m_2}{r^2}\,\hat{r}$$
+
+      <p class="mb-3">
+        For the Sun and Earth, $M_{\odot} \approx 1.9885 \times 10^{30}\text{ kg}$ and $m_{\oplus} \approx 5.9722 \times 10^{24}\text{ kg}$, so $M_{\odot} \gg m_{\oplus}$ by a factor of roughly $3.33 \times 10^5$. Consequently:
+      </p>
+      $$\mu = \frac{M_{\odot} m_{\oplus}}{M_{\odot} + m_{\oplus}} = m_{\oplus}\left(\frac{1}{1 + m_{\oplus}/M_{\odot}}\right) \approx m_{\oplus}, \qquad G(M_{\odot} + m_{\oplus}) \approx GM$$
+      <p class="text-sm text-mutedtext">
+        where we write $M = M_{\odot}$ for brevity. Placing the origin at the Sun&rsquo;s center gives the central acceleration $\ddot{\vec{r}} = -\frac{GM}{r^2}\hat{r}$ accurate to about three parts per million.
+      </p>
+
+      <div class="math-callout">
+        <div class="text-xs font-semibold uppercase tracking-wider text-indigoaccent mb-1">Result of Step 1</div>
+        $$\ddot{\vec{r}} = -\frac{GM}{r^2}\,\hat{r}, \qquad \mu = \frac{m_1 m_2}{m_1 + m_2} \approx m_{\oplus}$$
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         STEP 2: PLANAR MOTION & CONSERVATION OF ANGULAR MOMENTUM
+    ====================================================================== -->
+    <article id="step-2" class="derivation-card p-5 sm:p-8 scroll-mt-20">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="px-2.5 py-1 rounded-md bg-indigosoft text-indigoaccent font-mono text-xs font-semibold border border-indigo-200">
+          STEP 02
+        </span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+          Planar Motion &amp; Conservation of Angular Momentum
+        </h2>
+      </div>
+
+      <p class="mb-3">
+        Let $\vec{p} = m\dot{\vec{r}}$ denote Earth&rsquo;s linear momentum in the reduced central-force description. Its orbital angular momentum vector about the Sun is:
+      </p>
+      $$\vec{L} = \vec{r} \times \vec{p} = m(\vec{r} \times \dot{\vec{r}})$$
+
+      <p class="mb-3">
+        Differentiating $\vec{L}$ with respect to time using the product rule for cross products:
+      </p>
+      $$\frac{d\vec{L}}{dt} = m\left(\dot{\vec{r}} \times \dot{\vec{r}} + \vec{r} \times \ddot{\vec{r}}\right)$$
+
+      <p class="mb-3">
+        Since the cross product of any vector with itself is zero ($\dot{\vec{r}} \times \dot{\vec{r}} = \vec{0}$) and gravity exerts zero torque ($\vec{\tau} = \vec{r} \times \vec{F} = \vec{r} \times \left(-\frac{GMm}{r^2}\hat{r}\right) = \vec{0}$ because $\vec{r}$ and $\hat{r}$ are collinear):
+      </p>
+      $$\frac{d\vec{L}}{dt} = m\left(\vec{0} + \vec{r} \times \left(-\frac{GM}{r^2}\hat{r}\right)\right) = \vec{0}$$
+
+      <p class="mb-3">
+        Thus $\vec{L}$ is a constant vector. Because $\vec{r}(t) \cdot \vec{L} = 0$ at all times, the position vector $\vec{r}(t)$ always lies in the fixed plane perpendicular to $\vec{L}$. Within this plane, we introduce polar coordinates $(r, \theta)$ with $\vec{r} = r\hat{r}$ and velocity $\dot{\vec{r}} = \dot{r}\hat{r} + r\dot{\theta}\hat{\theta}$. Using $\hat{r} \times \hat{r} = \vec{0}$ and $\hat{r} \times \hat{\theta} = \hat{k}$:
+      </p>
+      $$\vec{L} = m\Big(r\hat{r} \times (\dot{r}\hat{r} + r\dot{\theta}\hat{\theta})\Big) = m\big(r\dot{r}(\hat{r}\times\hat{r}) + r^2\dot{\theta}(\hat{r}\times\hat{\theta})\big) = m r^2\dot{\theta}\,\hat{k}$$
+
+      <p class="mb-3">
+        Dividing by mass $m$ defines the conserved <strong>specific angular momentum</strong> $h$:
+      </p>
+      $$h = \frac{\|\vec{L}\|}{m} = r^2\dot{\theta} = \text{constant}$$
+
+      <div class="math-callout">
+        <div class="text-xs font-semibold uppercase tracking-wider text-indigoaccent mb-1">Result of Step 2</div>
+        $$\vec{L} = \vec{r} \times \vec{p} = \text{constant (fixed plane)}, \qquad h = r^2\dot{\theta} = \text{constant}$$
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         STEP 3: ACCELERATION IN POLAR COORDINATES
+    ====================================================================== -->
+    <article id="step-3" class="derivation-card p-5 sm:p-8 scroll-mt-20">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="px-2.5 py-1 rounded-md bg-indigosoft text-indigoaccent font-mono text-xs font-semibold border border-indigo-200">
+          STEP 03
+        </span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+          Acceleration in Polar Coordinates
+        </h2>
+      </div>
+
+      <p class="mb-3">
+        In the orbital plane, express the rotating radial unit vector $\hat{r}(\theta)$ and transverse unit vector $\hat{\theta}(\theta)$ in terms of fixed orthonormal basis vectors $\hat{i}$ and $\hat{j}$:
+      </p>
+      $$\hat{r}(\theta) = \cos\theta\,\hat{i} + \sin\theta\,\hat{j}, \qquad \hat{\theta}(\theta) = -\sin\theta\,\hat{i} + \cos\theta\,\hat{j}$$
+
+      <p class="mb-3">
+        Differentiating each unit vector with respect to time using the chain rule $\frac{d}{dt} = \dot{\theta}\frac{d}{d\theta}$:
+      </p>
+      $$\dot{\hat{r}} = \dot{\theta}\frac{d}{d\theta}(\cos\theta\,\hat{i} + \sin\theta\,\hat{j}) = \dot{\theta}(-\sin\theta\,\hat{i} + \cos\theta\,\hat{j}) = \dot{\theta}\hat{\theta}$$
+      $$\dot{\hat{\theta}} = \dot{\theta}\frac{d}{d\theta}(-\sin\theta\,\hat{i} + \cos\theta\,\hat{j}) = \dot{\theta}(-\cos\theta\,\hat{i} - \sin\theta\,\hat{j}) = -\dot{\theta}\hat{r}$$
+
+      <p class="mb-3">
+        Now differentiate the position vector $\vec{r} = r\hat{r}$ once to get the velocity vector $\vec{v}$:
+      </p>
+      $$\vec{v} = \frac{d}{dt}(r\hat{r}) = \dot{r}\hat{r} + r\dot{\hat{r}} = \dot{r}\hat{r} + r\dot{\theta}\hat{\theta}$$
+
+      <p class="mb-3">
+        Differentiating $\vec{v}$ a second time and substituting $\dot{\hat{r}} = \dot{\theta}\hat{\theta}$ and $\dot{\hat{\theta}} = -\dot{\theta}\hat{r}$ gives the acceleration vector $\vec{a}$:
+      </p>
+      $$\begin{aligned}
+      \vec{a} = \frac{d\vec{v}}{dt} &= \frac{d}{dt}\big(\dot{r}\hat{r} + r\dot{\theta}\hat{\theta}\big) \\
+      &= \ddot{r}\hat{r} + \dot{r}\dot{\hat{r}} + (\dot{r}\dot{\theta} + r\ddot{\theta})\hat{\theta} + r\dot{\theta}\dot{\hat{\theta}} \\
+      &= \ddot{r}\hat{r} + \dot{r}(\dot{\theta}\hat{\theta}) + (\dot{r}\dot{\theta} + r\ddot{\theta})\hat{\theta} + r\dot{\theta}(-\dot{\theta}\hat{r}) \\
+      &= \left(\ddot{r} - r\dot{\theta}^2\right)\hat{r} + \left(r\ddot{\theta} + 2\dot{r}\dot{\theta}\right)\hat{\theta}
+      \end{aligned}$$
+
+      <p class="mb-3">
+        Equating this to Newton&rsquo;s second law $\vec{a} = -\frac{GM}{r^2}\hat{r} + 0\,\hat{\theta}$ and matching components yields the radial equation of motion:
+      </p>
+      $$\ddot{r} - r\dot{\theta}^2 = -\frac{GM}{r^2}$$
+      <p class="text-sm text-mutedtext">
+        (The transverse component gives $r\ddot{\theta} + 2\dot{r}\dot{\theta} = \frac{1}{r}\frac{d}{dt}(r^2\dot{\theta}) = 0$, which recovers $h = r^2\dot{\theta} = \text{constant}$.)
+      </p>
+
+      <div class="math-callout">
+        <div class="text-xs font-semibold uppercase tracking-wider text-indigoaccent mb-1">Result of Step 3</div>
+        $$\dot{\hat{r}} = \dot{\theta}\hat{\theta}, \quad \dot{\hat{\theta}} = -\dot{\theta}\hat{r}, \quad \vec{v} = \dot{r}\hat{r} + r\dot{\theta}\hat{\theta}, \quad \ddot{r} - r\dot{\theta}^2 = -\frac{GM}{r^2}$$
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         STEP 4: BINET'S CHANGE OF VARIABLES
+    ====================================================================== -->
+    <article id="step-4" class="derivation-card p-5 sm:p-8 scroll-mt-20">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="px-2.5 py-1 rounded-md bg-indigosoft text-indigoaccent font-mono text-xs font-semibold border border-indigo-200">
+          STEP 04
+        </span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+          Binet&rsquo;s Change of Variables
+        </h2>
+      </div>
+
+      <p class="mb-3">
+        To determine the geometric path $r(\theta)$ directly in terms of angle $\theta$ rather than time $t$, introduce <strong>Binet&rsquo;s variable</strong>:
+      </p>
+      $$u(\theta) = \frac{1}{r(\theta)} \implies r = \frac{1}{u}$$
+
+      <p class="mb-3">
+        Using $\dot{\theta} = \frac{h}{r^2} = h u^2$ from Step 2, rewrite the time derivative operator via the chain rule:
+      </p>
+      $$\frac{d}{dt} = \dot{\theta}\frac{d}{d\theta} = \frac{h}{r^2}\frac{d}{d\theta} = h u^2 \frac{d}{d\theta}$$
+
+      <p class="mb-3">
+        Apply this operator to $r = u^{-1}$ to obtain the first derivative $\dot{r}$:
+      </p>
+      $$\dot{r} = \frac{dr}{dt} = h u^2 \frac{d}{d\theta}\left(u^{-1}\right) = h u^2 \left(-u^{-2}\frac{du}{d\theta}\right) = -h\frac{du}{d\theta}$$
+
+      <p class="mb-3">
+        Apply $\frac{d}{dt} = h u^2 \frac{d}{d\theta}$ once more to $\dot{r} = -h\frac{du}{d\theta}$ to obtain the second derivative $\ddot{r}$:
+      </p>
+      $$\ddot{r} = \frac{d\dot{r}}{dt} = h u^2 \frac{d}{d\theta}\left(-h\frac{du}{d\theta}\right) = -h^2 u^2 \frac{d^2u}{d\theta^2}$$
+
+      <p class="mb-3">
+        Substitute $\ddot{r} = -h^2 u^2 \frac{d^2u}{d\theta^2}$, $r\dot{\theta}^2 = \frac{h^2}{r^3} = h^2 u^3$, and $-\frac{GM}{r^2} = -GM u^2$ into the radial equation $\ddot{r} - r\dot{\theta}^2 = -\frac{GM}{r^2}$:
+      </p>
+      $$-h^2 u^2 \frac{d^2u}{d\theta^2} - h^2 u^3 = -GM u^2$$
+
+      <p class="mb-3">
+        Divide every term by $-h^2 u^2$ (for $h \neq 0$ and $u \neq 0$) to simplify:
+      </p>
+      $$\frac{-h^2 u^2 \frac{d^2u}{d\theta^2}}{-h^2 u^2} + \frac{-h^2 u^3}{-h^2 u^2} = \frac{-GM u^2}{-h^2 u^2} \implies \frac{d^2u}{d\theta^2} + u = \frac{GM}{h^2}$$
+
+      <div class="math-callout">
+        <div class="text-xs font-semibold uppercase tracking-wider text-indigoaccent mb-1">Result of Step 4</div>
+        $$\dot{r} = -h\frac{du}{d\theta}, \qquad \ddot{r} = -h^2 u^2 \frac{d^2u}{d\theta^2}, \qquad \frac{d^2u}{d\theta^2} + u = \frac{GM}{h^2}$$
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         STEP 5: SOLVING THE DIFFERENTIAL EQUATION & CONIC SECTION FORM
+    ====================================================================== -->
+    <article id="step-5" class="derivation-card p-5 sm:p-8 scroll-mt-20">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="px-2.5 py-1 rounded-md bg-indigosoft text-indigoaccent font-mono text-xs font-semibold border border-indigo-200">
+          STEP 05
+        </span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+          Solving the Differential Equation &amp; Conic Section Form
+        </h2>
+      </div>
+
+      <p class="mb-3">
+        Binet&rsquo;s equation $\frac{d^2u}{d\theta^2} + u = \frac{GM}{h^2}$ is a linear second-order ODE with constant coefficients. Its general solution is the sum of the homogeneous solution $u_h(\theta)$ (solving $u_h'' + u_h = 0$) and a constant particular solution $u_p$:
+      </p>
+      $$u_h(\theta) = A\cos(\theta - \theta_0), \qquad u_p = \frac{GM}{h^2}$$
+      $$u(\theta) = u_p + u_h(\theta) = \frac{GM}{h^2} + A\cos(\theta - \theta_0)$$
+      <p class="text-sm text-mutedtext mb-3">
+        where $A \ge 0$ and $\theta_0$ are integration constants determined by initial conditions.
+      </p>
+
+      <p class="mb-3">
+        Factor out $\frac{GM}{h^2}$ and define the <strong>semi-latus rectum</strong> $p$ and <strong>eccentricity</strong> $e$:
+      </p>
+      $$p = \frac{h^2}{GM}, \qquad e = \frac{Ah^2}{GM}$$
+      $$u(\theta) = \frac{1}{p}\Big(1 + e\cos(\theta - \theta_0)\Big)$$
+
+      <p class="mb-3">
+        Inverting $u = \frac{1}{r}$ gives the polar equation of a conic section with a focus at the origin:
+      </p>
+      $$r(\theta) = \frac{1}{u(\theta)} = \frac{p}{1 + e\cos(\theta - \theta_0)}$$
+
+      <p class="mb-3">
+        Choosing the polar axis along perihelion ($\theta_0 = 0$) for convenience, we convert $r(1 + e\cos\theta) = p$ into Cartesian coordinates $(x, y)$ using $x = r\cos\theta$ and $r = \sqrt{x^2 + y^2}$:
+      </p>
+      $$r = p - ex \implies x^2 + y^2 = (p - ex)^2 = p^2 - 2epx + e^2 x^2$$
+
+      <p class="mb-3">
+        Collect the $x^2$ and $x$ terms on the left-hand side:
+      </p>
+      $$(1 - e^2)x^2 + 2epx + y^2 = p^2$$
+
+      <p class="mb-3">
+        For $0 \le e &lt; 1$, divide through by $1 - e^2$ and complete the square in $x$:
+      </p>
+      $$\left(x^2 + \frac{2ep}{1 - e^2}x\right) + \frac{y^2}{1 - e^2} = \frac{p^2}{1 - e^2}$$
+      $$\left(x + \frac{ep}{1 - e^2}\right)^2 + \frac{y^2}{1 - e^2} = \frac{p^2}{1 - e^2} + \frac{e^2 p^2}{(1 - e^2)^2} = \frac{p^2(1 - e^2) + e^2 p^2}{(1 - e^2)^2} = \frac{p^2}{(1 - e^2)^2}$$
+
+      <p class="mb-3">
+        Define the semi-major axis $a$, semi-minor axis $b$, and center $x_c$:
+      </p>
+      $$a = \frac{p}{1 - e^2}, \qquad b = \frac{p}{\sqrt{1 - e^2}} = a\sqrt{1 - e^2}, \qquad x_c = -\frac{ep}{1 - e^2} = -ae$$
+
+      <p class="mb-3">
+        Dividing through by $a^2 = \frac{p^2}{(1 - e^2)^2}$ gives the standard Cartesian ellipse equation:
+      </p>
+
+      <div class="math-callout">
+        <div class="text-xs font-semibold uppercase tracking-wider text-indigoaccent mb-1">Result of Step 5</div>
+        $$r(\theta) = \frac{p}{1 + e\cos(\theta - \theta_0)}, \qquad \frac{(x - x_c)^2}{a^2} + \frac{y^2}{b^2} = 1$$
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         STEP 6: WHY EARTH'S ORBIT IS A CLOSED ELLIPSE
+    ====================================================================== -->
+    <article id="step-6" class="derivation-card p-5 sm:p-8 scroll-mt-20">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="px-2.5 py-1 rounded-md bg-indigosoft text-indigoaccent font-mono text-xs font-semibold border border-indigo-200">
+          STEP 06
+        </span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+          Why Earth&rsquo;s Orbit Is a Closed Ellipse
+        </h2>
+      </div>
+
+      <p class="mb-3">
+        Because gravity is a conservative central force, Earth&rsquo;s total mechanical energy per unit mass—the <strong>specific orbital energy</strong> $\varepsilon$—is conserved throughout the motion:
+      </p>
+      $$\varepsilon = \frac{1}{2}v^2 - \frac{GM}{r} = \frac{1}{2}\left(\dot{r}^2 + r^2\dot{\theta}^2\right) - \frac{GM}{r}$$
+
+      <p class="mb-3">
+        Using $\dot{r} = -h\frac{du}{d\theta}$ with $u(\theta) = \frac{1}{p}(1 + e\cos\theta)$ and $r\dot{\theta} = hu$:
+      </p>
+      $$\frac{du}{d\theta} = -\frac{e\sin\theta}{p} \implies \dot{r} = \frac{he\sin\theta}{p}, \qquad r\dot{\theta} = \frac{h}{p}(1 + e\cos\theta)$$
+
+      <p class="mb-3">
+        Substitute both into $\varepsilon$ and simplify using $\sin^2\theta + \cos^2\theta = 1$ and $p = \frac{h^2}{GM}$:
+      </p>
+      $$\begin{aligned}
+      \varepsilon &= \frac{1}{2}\frac{h^2}{p^2}\Big(e^2\sin^2\theta + 1 + 2e\cos\theta + e^2\cos^2\theta\Big) - \frac{GM}{p}(1 + e\cos\theta) \\
+      &= \frac{h^2}{2p^2}\big(1 + e^2 + 2e\cos\theta\big) - \frac{h^2}{p^2}\big(1 + e\cos\theta\big) \\
+      &= \frac{h^2}{2p^2}\big(e^2 - 1\big) = \frac{(GM)^2}{2h^2}\left(e^2 - 1\right)
+      \end{aligned}$$
+
+      <p class="mb-3">
+        Solving for the eccentricity $e$ shows how orbital shape is governed by energy $\varepsilon$ and angular momentum $h$:
+      </p>
+      $$e = \sqrt{1 + \frac{2\varepsilon h^2}{(GM)^2}}$$
+
+      <p class="mb-3">
+        A trajectory stays at finite distance and closes back on itself if and only if $r(\theta) = \frac{p}{1 + e\cos(\theta - \theta_0)}$ never has a zero denominator for any angle $\theta$, which requires $0 \le e &lt; 1$ and strictly negative specific energy ($\varepsilon &lt; 0$):
+      </p>
+      $$- \frac{(GM)^2}{2h^2} \le \varepsilon &lt; 0 \iff 0 \le e &lt; 1 \quad (\text{bound circular or elliptical orbit})$$
+      <p class="text-sm text-mutedtext mb-3">
+        (By contrast, $\varepsilon = 0 \implies e = 1$ gives a parabola, and $\varepsilon &gt; 0 \implies e &gt; 1$ gives an unbound hyperbola.)
+      </p>
+
+      <p class="mb-3">
+        For <strong>Earth&rsquo;s orbit</strong> around the Sun, $e \approx 0.0167$ ($0 \le 0.0167 &lt; 1$) and the semi-major axis is $a \approx 1.496 \times 10^{11}\text{ m}$ ($1\text{ AU}$). Its closest approach (<strong>perihelion</strong>) and farthest point (<strong>aphelion</strong>) are:
+      </p>
+      $$r_{\text{peri}} = a(1 - e) \approx (1.496 \times 10^{11}\text{ m})(1 - 0.0167) \approx 1.471 \times 10^{11}\text{ m}$$
+      $$r_{\text{aphe}} = a(1 + e) \approx (1.496 \times 10^{11}\text{ m})(1 + 0.0167) \approx 1.521 \times 10^{11}\text{ m}$$
+
+      <div class="math-callout math-callout-warm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-amberSun mb-1">Result of Step 6 &mdash; Earth&rsquo;s Bound Elliptical Orbit</div>
+        $$\varepsilon = \frac{(GM)^2}{2h^2}(e^2 - 1) &lt; 0 \implies e \approx 0.0167 \in [0, 1), \quad r_{\text{peri}} \approx 1.471 \times 10^{11}\text{ m}, \quad r_{\text{aphe}} \approx 1.521 \times 10^{11}\text{ m}$$
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         INTERACTIVE VISUALIZATION LAB: POLAR ORBIT & BINET HARMONIC u(theta)
+    ====================================================================== -->
+    <section id="interactive-lab" class="derivation-card p-5 sm:p-8 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigoaccent">Interactive Exploration</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+            Polar Orbit $r(\theta)$ &amp; Binet Wave $u(\theta)$
+          </h2>
+          <p class="text-sm text-mutedtext mt-1">
+            Switch eccentricity presets or drag the sliders to inspect how a cosine wave in $u(\theta)$ produces an ellipse in $r(\theta)$.
+          </p>
+        </div>
+
+        <button id="toggle-anim-btn" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-lg bg-indigoaccent hover:bg-indigo-800 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0">
+          Pause Motion
+        </button>
+      </div>
+
+      <!-- Eccentricity Presets -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button type="button" data-preset="0" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+          Circular ($e = 0$)
+        </button>
+        <button type="button" data-preset="0.0167" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigosoft text-indigoaccent border border-indigoaccent transition-colors cursor-pointer">
+          Earth ($e = 0.0167$)
+        </button>
+        <button type="button" data-preset="0.55" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-50 text-bodytext border border-gray-200 hover:border-indigoaccent hover:text-indigoaccent transition-colors cursor-pointer">
+          Eccentric Ellipse ($e = 0.55$)
+        </button>
+      </div>
+
+      <!-- Dual Responsive Canvas Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Left Canvas: Polar / Elliptical Orbit -->
+        <div class="bg-surface border border-gray-200 rounded-xl p-3">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-semibold text-ink">Physical Orbit: $r(\theta) = \frac{p}{1 + e\cos\theta}$</span>
+            <span class="font-mono text-mutedtext">Sun at Focus</span>
+          </div>
+          <div class="w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+            <canvas id="orbit-canvas" class="w-full block" style="height: 290px;"></canvas>
+          </div>
+          <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-mutedtext">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amberSun"></span> Sun</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigoaccent"></span> Position $\vec{r}$</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emeraldvec"></span> Velocity $\vec{v}$</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-crimsonforce"></span> Gravity $\vec{F}_g$</span>
+          </div>
+        </div>
+
+        <!-- Right Canvas: Synchronized Binet Harmonic Wave u(theta) -->
+        <div class="bg-surface border border-gray-200 rounded-xl p-3">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-semibold text-ink">Binet Inverse Radius: $u(\theta) = \frac{1}{p}(1 + e\cos\theta)$</span>
+            <span class="font-mono text-mutedtext">u = 1/r</span>
+          </div>
+          <div class="w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+            <canvas id="binet-canvas" class="w-full block" style="height: 290px;"></canvas>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px] text-mutedtext">
+            <span>Peaks of $u(\theta)$ correspond to closest approach $r_{\min}$.</span>
+            <span class="font-mono text-indigoaccent">$\theta \in [0, 2\pi]$</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliders for Eccentricity e and Angle theta -->
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface border border-gray-200 rounded-xl p-4">
+        <div>
+          <div class="flex justify-between text-xs font-medium mb-1.5">
+            <label for="ecc-input" class="text-ink font-semibold">Eccentricity $e$</label>
+            <span id="ecc-readout" class="font-mono text-indigoaccent font-semibold">0.0167</span>
+          </div>
+          <input id="ecc-input" type="range" min="0" max="0.75" step="0.001" value="0.0167" class="w-full" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-medium mb-1.5">
+            <label for="theta-input" class="text-ink font-semibold">Orbital Angle $\theta$</label>
+            <span id="theta-readout" class="font-mono text-ink font-semibold">0&deg; (0.00 rad)</span>
+          </div>
+          <input id="theta-input" type="range" min="0" max="360" step="1" value="0" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Live Telemetry Cards -->
+      <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="bg-white border border-gray-200 rounded-xl p-3">
+          <div class="text-[11px] text-mutedtext">Radius $r(\theta)/p$</div>
+          <div id="stat-r" class="font-mono font-semibold text-sm text-indigoaccent mt-0.5">0.984</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-3">
+          <div class="text-[11px] text-mutedtext">Binet $u(\theta)\cdot p$</div>
+          <div id="stat-u" class="font-mono font-semibold text-sm text-ink mt-0.5">1.017</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-3">
+          <div class="text-[11px] text-mutedtext">Speed $\|\vec{v}\| \cdot (p/h)$</div>
+          <div id="stat-v" class="font-mono font-semibold text-sm text-emeraldvec mt-0.5">1.017</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-3">
+          <div class="text-[11px] text-mutedtext">Gravity $\|\vec{F}_g\| \propto 1/r^2$</div>
+        <div id="stat-f" class="font-mono font-semibold text-sm text-crimsonforce mt-0.5">1.034</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center text-xs text-mutedtext pt-4 border-t border-gray-200">
+  </footer>
+</main>
+
+<script>
+    (function () {
+      'use strict';
+
+      const PALETTE = {
+        ink: '#111827',
+        body: '#374151',
+        muted: '#9CA3AF',
+        grid: '#F3F4F6',
+        axis: '#D1D5DB',
+        indigo: '#4338CA',
+        indigoSoft: 'rgba(67, 56, 202, 0.14)',
+        amber: '#D97706',
+        amberGlow: 'rgba(217, 119, 6, 0.22)',
+        emerald: '#059669',
+        crimson: '#DC2626'
+      };
+
+      // State shared between the Polar Orbit canvas and the Binet u(theta) canvas
+      const state = {
+        e: 0.0167,
+        thetaDeg: 0,
+        playing: true
+      };
+
+      const orbitCanvas = document.getElementById('orbit-canvas');
+      const binetCanvas = document.getElementById('binet-canvas');
+      const eccInput = document.getElementById('ecc-input');
+      const thetaInput = document.getElementById('theta-input');
+      const eccReadout = document.getElementById('ecc-readout');
+      const thetaReadout = document.getElementById('theta-readout');
+      const toggleBtn = document.getElementById('toggle-anim-btn');
+      const presetButtons = document.querySelectorAll('.preset-btn');
+
+      const statR = document.getElementById('stat-r');
+      const statU = document.getElementById('stat-u');
+      const statV = document.getElementById('stat-v');
+      const statF = document.getElementById('stat-f');
+
+      function fitCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(rect.width, 180);
+        const h = Math.max(rect.height, 160);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, width = 2, head = 7) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        if (Math.hypot(dx, dy) < 2) return;
+        const ang = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(ang) * head * 0.5, y2 - Math.sin(ang) * head * 0.5);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function syncPresetHighlight() {
+        presetButtons.forEach((btn) => {
+          const val = parseFloat(btn.dataset.preset);
+          const active = Math.abs(val - state.e) < 0.002;
+          btn.classList.toggle('bg-indigosoft', active);
+          btn.classList.toggle('text-indigoaccent', active);
+          btn.classList.toggle('border-indigoaccent', active);
+          btn.classList.toggle('bg-gray-50', !active);
+          btn.classList.toggle('text-bodytext', !active);
+          btn.classList.toggle('border-gray-200', !active);
+        });
+      }
+
+      function setEccentricity(val) {
+        state.e = Math.max(0, Math.min(0.75, val));
+        eccInput.value = state.e.toFixed(4);
+        eccReadout.textContent = state.e.toFixed(4);
+        syncPresetHighlight();
+        renderBoth();
+      }
+
+      function setAngleDeg(deg) {
+        state.thetaDeg = ((deg % 360) + 360) % 360;
+        thetaInput.value = Math.round(state.thetaDeg);
+        const rad = (state.thetaDeg * Math.PI) / 180;
+        thetaReadout.textContent = `${Math.round(state.thetaDeg)}° (${rad.toFixed(2)} rad)`;
+        renderBoth();
+      }
+
+      eccInput.addEventListener('input', (e) => setEccentricity(parseFloat(e.target.value)));
+      thetaInput.addEventListener('input', (e) => {
+        state.playing = false;
+        toggleBtn.textContent = 'Play Motion';
+        setAngleDeg(parseFloat(e.target.value));
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        state.playing = !state.playing;
+        toggleBtn.textContent = state.playing ? 'Pause Motion' : 'Play Motion';
+      });
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setEccentricity(parseFloat(btn.dataset.preset)));
+      });
+
+      function renderOrbitCanvas() {
+        const { ctx, w, h } = fitCanvas(orbitCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const e = state.e;
+        const theta = (state.thetaDeg * Math.PI) / 180;
+
+        // Dimensionless p = 1; scale so full ellipse fits comfortably inside canvas
+        const aNorm = 1 / (1 - e * e);
+        const maxRadiusPx = Math.min(w * 0.42, h * 0.42);
+        const pPx = maxRadiusPx / (aNorm * (1 + e));
+        const aPx = pPx / (1 - e * e);
+        const cPx = aPx * e;
+
+        // Ellipse center shifted slightly left when e > 0 so Sun sits near focal position
+        const centerX = w * 0.5 - cPx * 0.35;
+        const centerY = h * 0.52;
+        const sunX = centerX + cPx;
+        const sunY = centerY;
+
+        // Subtle axes
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, sunY); ctx.lineTo(w, sunY);
+        ctx.moveTo(sunX, 0); ctx.lineTo(sunX, h);
+        ctx.stroke();
+
+        // Draw ellipse trajectory
+        ctx.strokeStyle = PALETTE.indigo;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const steps = 220;
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / steps) * Math.PI * 2;
+          const rPx = pPx / (1 + e * Math.cos(ang));
+          const px = sunX + rPx * Math.cos(ang);
+          const py = sunY - rPx * Math.sin(ang);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Current planet position
+        const rNorm = 1 / (1 + e * Math.cos(theta));
+        const rPx = rNorm * pPx;
+        const ex = sunX + rPx * Math.cos(theta);
+        const ey = sunY - rPx * Math.sin(theta);
+
+        // Radius vector r from Sun to planet
+        drawArrow(ctx, sunX, sunY, ex, ey, PALETTE.indigo, 2, 7);
+
+        // Velocity vector v = vr * r_hat + vtheta * theta_hat (with p=1, h=1)
+        const vr = e * Math.sin(theta);
+        const vt = 1 + e * Math.cos(theta);
+        const ux = Math.cos(theta);
+        const uy = -Math.sin(theta);
+        const tx = -Math.sin(theta);
+        const ty = -Math.cos(theta);
+
+        const vScale = 36;
+        const vx = (vr * ux + vt * tx) * vScale;
+        const vy = (vr * uy + vt * ty) * vScale;
+        drawArrow(ctx, ex, ey, ex + vx, ey + vy, PALETTE.emerald, 2.2, 7);
+
+        // Gravitational force vector Fg pointing toward Sun (-r_hat), proportional to 1/r^2
+        const fNorm = 1 / (rNorm * rNorm);
+        const fLen = Math.min(54, Math.max(18, fNorm * 30));
+        drawArrow(ctx, ex, ey, ex - ux * fLen, ey - uy * fLen, PALETTE.crimson, 2.2, 7);
+
+        // Draw Sun glow & core
+        const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 20);
+        glow.addColorStop(0, PALETTE.amberGlow);
+        glow.addColorStop(1, 'rgba(217, 119, 6, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = PALETTE.amber;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Earth / orbiting body
+        ctx.fillStyle = PALETTE.indigo;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Update telemetry readouts
+        const uNorm = 1 + e * Math.cos(theta);
+        const vMag = Math.hypot(vr, vt);
+        statR.textContent = rNorm.toFixed(3);
+        statU.textContent = uNorm.toFixed(3);
+        statV.textContent = vMag.toFixed(3);
+        statF.textContent = fNorm.toFixed(3);
+      }
+
+      function renderBinetCanvas() {
+        const { ctx, w, h } = fitCanvas(binetCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const e = state.e;
+        const theta = (state.thetaDeg * Math.PI) / 180;
+
+        const padL = 40, padR = 16, padT = 18, padB = 30;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        // u * p ranges from 0.15 to 1.85 so [0, 2] fits cleanly with margin
+        const uMin = 0.0, uMax = 2.0;
+        const mapX = (th) => padL + (th / (Math.PI * 2)) * plotW;
+        const mapY = (uVal) => padT + ((uMax - uVal) / (uMax - uMin)) * plotH;
+
+        // Horizontal grid & mean line u*p = 1
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 1;
+        [0.5, 1.0, 1.5].forEach((val) => {
+          const y = mapY(val);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+        });
+
+        ctx.strokeStyle = PALETTE.axis;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.stroke();
+
+        // Mean value dashed line u*p = 1 (GM / h^2)
+        ctx.strokeStyle = PALETTE.amber;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, mapY(1.0));
+        ctx.lineTo(padL + plotW, mapY(1.0));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Axis labels
+        ctx.fillStyle = PALETTE.body;
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.fillText('2/p', 8, mapY(2.0) + 4);
+        ctx.fillText('1/p', 8, mapY(1.0) + 4);
+        ctx.fillText('0', 18, mapY(0.0) + 4);
+
+        ctx.fillText('0', padL - 3, padT + plotH + 16);
+        ctx.fillText('π', mapX(Math.PI) - 3, padT + plotH + 16);
+        ctx.fillText('2π', mapX(Math.PI * 2) - 8, padT + plotH + 16);
+
+        // Plot u(theta)*p = 1 + e*cos(theta)
+        ctx.strokeStyle = PALETTE.indigo;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        const steps = 180;
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * Math.PI * 2;
+          const uVal = 1 + e * Math.cos(th);
+          const x = mapX(th);
+          const y = mapY(uVal);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Current angle marker on u(theta)
+        const curU = 1 + e * Math.cos(theta);
+        const curX = mapX(theta);
+        const curY = mapY(curU);
+
+        ctx.strokeStyle = 'rgba(67, 56, 202, 0.35)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(curX, padT + plotH);
+        ctx.lineTo(curX, curY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = PALETTE.indigo;
+        ctx.beginPath();
+        ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      function renderBoth() {
+        renderOrbitCanvas();
+        renderBinetCanvas();
+      }
+
+      // Animation loop (Keplerian angular rate dtheta/dt proportional to 1/r^2)
+      let lastTs = performance.now();
+      function tick(now) {
+        const dt = Math.min((now - lastTs) / 1000, 0.05);
+        lastTs = now;
+
+        if (state.playing) {
+          const thRad = (state.thetaDeg * Math.PI) / 180;
+          const rateBoost = Math.pow(1 + state.e * Math.cos(thRad), 2);
+          state.thetaDeg = (state.thetaDeg + 34 * rateBoost * dt) % 360;
+          thetaInput.value = Math.round(state.thetaDeg);
+          const nextRad = (state.thetaDeg * Math.PI) / 180;
+          thetaReadout.textContent = `${Math.round(state.thetaDeg)}° (${nextRad.toFixed(2)} rad)`;
+          renderBoth();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Scroll progress & active step link highlight
+      const progressBar = document.getElementById('scroll-progress');
+
+      function updateScrollProgress() {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+        progressBar.style.width = `${ratio}%`;
+      }
+
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      window.addEventListener('resize', renderBoth);
+
+      window.onload = function () {
+        setEccentricity(0.0167);
+        setAngleDeg(0);
+        updateScrollProgress();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise().catch(() => {});
+        }
+        requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>

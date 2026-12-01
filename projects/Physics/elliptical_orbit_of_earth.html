@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -60,12 +61,17 @@
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
   <style>
+    html,
+    body {
+      max-width: 100vw;
+      overflow-x: clip;
+    }
+
     body {
       background-color: #F9FAFB;
       color: #374151;
       line-height: 1.75;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
     /* Equation highlight callouts */
@@ -96,14 +102,31 @@
       border: 1px solid #E5E7EB;
       border-radius: 1rem;
       box-shadow: 0 2px 12px -2px rgba(17, 24, 39, 0.04);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .derivation-card > *,
+    .derivation-card .border-l-2 > * {
+      min-width: 0;
+      max-width: 100%;
     }
 
     /* Smooth horizontal scroll for wide display formulas on mobile */
     mjx-container[display="true"] {
+      display: block !important;
       overflow-x: auto;
       overflow-y: hidden;
-      max-width: 100%;
+      max-width: 100% !important;
       padding: 0.25rem 0;
+    }
+
+    mjx-container {
+      max-width: 100%;
+    }
+
+    canvas {
+      max-width: 100%;
     }
 
     /* Custom slider styling */
@@ -1133,9 +1156,11 @@
 
       function fitCanvas(canvas) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
         const rect = canvas.getBoundingClientRect();
-        const w = Math.max(rect.width, 180);
-        const h = Math.max(rect.height, 160);
+        const rawW = parentW > 0 ? Math.min(parentW, rect.width || parentW) : rect.width;
+        const w = Math.max(120, Math.floor(rawW));
+        const h = Math.max(150, Math.floor(rect.height || 180));
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
           canvas.width = Math.round(w * dpr);
           canvas.height = Math.round(h * dpr);

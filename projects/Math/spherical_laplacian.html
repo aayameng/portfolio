@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport configuration for responsive layout across mobile, tablet, and desktop -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8" />
+  <title>Deriving the Laplacian in Spherical Coordinates</title>
+
+  <!-- Load Inter font family -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configure MathJax v3 (SVG output: glyphs are embedded, so no web-font files are fetched) with CDN fallback -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true,
+        processEnvironments: true,
+        macros: {
+          diff: ['\\mathrm{d}#1', 1],
+          pdiff: ['\\frac{\\partial #1}{\\partial #2}', 2],
+          spdiff: ['\\frac{\\partial^2 #1}{\\partial #2^2}', 2],
+          uvec: ['\\hat{\\mathbf{#1}}', 1],
+          bvec: ['\\mathbf{#1}', 1],
+          lap: ['\\nabla^2']
+        }
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'tex2jax_ignore',
+        processHtmlClass: 'tex2jax_process'
+      },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            // Initial typesetting is finished: JS-driven readouts may now be re-typeset.
+            window.__mathReady = true;
+            if (typeof window.__flushMathQueue === 'function') {
+              window.__flushMathQueue();
+            }
+          });
+        }
+      }
+    };
+
+    window.__loadFallbackMathJax = function () {
+      if (window.__mathJaxFallbackLoaded) return;
+      window.__mathJaxFallbackLoaded = true;
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js';
+      s.async = true;
+      s.onerror = function () {
+        console.error('MathJax could not be loaded from either CDN.');
+      };
+      document.head.appendChild(s);
+    };
+  </script>
+  <script
+    id="MathJax-script"
+    async
+    src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js"
+    onerror="window.__loadFallbackMathJax && window.__loadFallbackMathJax()"
+  ></script>
+
+  <style>
+    /* Base typography and smooth light-theme styling */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Ensure canvas elements fit fluidly within containers and respond cleanly */
+    canvas.viz-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      touch-action: none;
+    }
+
+    /* Custom subtle range slider styling */
+    input[type="range"].clean-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].clean-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].clean-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: #1d4ed8;
+    }
+
+    input[type="range"].clean-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* Tailwind's preflight sets svg { display: block }, which pulls every inline MathJax
+       (SVG output) formula onto its own line. Restore normal inline flow so math sits
+       inside the sentence it belongs to. */
+    mjx-container[jax="SVG"] > svg {
+      display: inline-block;
+    }
+
+    /* Inline math: stays within the text line and never exceeds its container */
+    mjx-container[jax="SVG"]:not([display="true"]) {
+      display: inline-block;
+      max-width: 100%;
+      margin: 0 0.08em;
+    }
+
+    /* MathJax display scroll safety on narrow screens */
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
+    /* Slightly smaller math on phones so formulas fit inside paragraphs and aligned lines fit the screen */
+    @media (max-width: 640px) {
+      mjx-container[display="true"] {
+        font-size: 92%;
+      }
+      mjx-container[jax="SVG"]:not([display="true"]) {
+        font-size: 94%;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 font-semibold text-slate-900 text-sm sm:text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 font-serif italic text-sm font-bold" aria-hidden="true">
+          $\nabla^2$
+        </span>
+        <span>Spherical Laplacian</span>
+      </a>
+
+      <a
+        href="/"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 border border-slate-200 transition shrink-0 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span>Back</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Toast / Status Banner (replaces native alert) -->
+  <div id="status-banner" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="status-banner-text">Updated!</span>
+  </div>
+
+  <!-- Main Content Container -->
+  <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-14">
+
+    <!-- Hero Introduction -->
+    <section class="bg-gradient-to-b from-slate-50 to-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-xs">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-4">
+        Complete Step-by-Step Derivation
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
+        How to Derive the Laplacian in Spherical Coordinates
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
+        By definition, the Laplacian of a scalar field $f$ is the divergence of its gradient:
+        $$\nabla^2 f = \nabla \cdot (\nabla f)$$
+        Below is every step from defining spherical coordinates and scale factors to computing gradient, flux, divergence, and simplifying each derivative term into $\nabla^2 f$.
+      </p>
+    </section>
+
+    <!-- STEP 1: Coordinate Transformation & Position Vector -->
+    <section id="step-1" class="scroll-mt-20 space-y-6">
+      <div class="flex items-baseline gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-semibold text-sm shrink-0">1</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Step 1: Write the Position Vector in Spherical Coordinates</h2>
+      </div>
+
+      <p class="text-slate-600 leading-relaxed">
+        Let $r \ge 0$ denote radial distance from the origin, $\theta \in [0, \pi]$ the polar inclination from the $+z$-axis, and $\phi \in [0, 2\pi)$ the azimuthal angle in the $xy$-plane measured from the $+x$-axis.
+      </p>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sub-step 1A: Cartesian coordinate map $(r, \theta, \phi) \mapsto (x, y, z)$</div>
+        $$
+\begin{aligned}
+x &= r\sin\theta\cos\phi \\
+y &= r\sin\theta\sin\phi \\
+z &= r\cos\theta
+\end{aligned}
+$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 1B: Position vector $\mathbf{r}$</div>
+        $$
+\begin{aligned}
+\mathbf{r}(r, \theta, \phi) &= x\,\hat{\mathbf{i}} + y\,\hat{\mathbf{j}} + z\,\hat{\mathbf{k}} \\
+&= r\sin\theta\cos\phi\,\hat{\mathbf{i}} \\
+&\quad + r\sin\theta\sin\phi\,\hat{\mathbf{j}} \\
+&\quad + r\cos\theta\,\hat{\mathbf{k}}
+\end{aligned}
+$$
+      </div>
+    </section>
+
+    <!-- STEP 2: Differential Displacement, Arc Lengths & Scale Factors -->
+    <section id="step-2" class="scroll-mt-20 space-y-6">
+      <div class="flex items-baseline gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-semibold text-sm shrink-0">2</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Step 2: Find Physical Arc Lengths and Scale Factors $(h_r, h_\theta, h_\phi)$</h2>
+      </div>
+
+      <p class="text-slate-600 leading-relaxed">
+        Taking the total differential of $\mathbf{r}$ yields the infinitesimal displacement induced by $(\mathrm{d}r, \mathrm{d}\theta, \mathrm{d}\phi)$:
+        $$\mathrm{d}\mathbf{r} = \frac{\partial \mathbf{r}}{\partial r}\,\mathrm{d}r + \frac{\partial \mathbf{r}}{\partial \theta}\,\mathrm{d}\theta + \frac{\partial \mathbf{r}}{\partial \phi}\,\mathrm{d}\phi$$
+      </p>
+      <!-- Sub-step 2A -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sub-step 2A: Magnitude (arc length) of each basis displacement</div>
+        $$
+\begin{aligned}
+\left\|\frac{\partial \mathbf{r}}{\partial r}\right\| &= 1 \\
+&\implies \mathrm{d}s_r = \mathrm{d}r
+\end{aligned}
+$$
+        $$
+\begin{aligned}
+\left\|\frac{\partial \mathbf{r}}{\partial \theta}\right\| &= r \\
+&\implies \mathrm{d}s_\theta = r\,\mathrm{d}\theta
+\end{aligned}
+$$
+        $$
+\begin{aligned}
+\left\|\frac{\partial \mathbf{r}}{\partial \phi}\right\| &= r\sin\theta \\
+&\implies \mathrm{d}s_\phi = r\sin\theta\,\mathrm{d}\phi
+\end{aligned}
+$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 2B: Scale factors via $\mathrm{d}s_i = h_i\,\mathrm{d}q_i$</div>
+        $$\mathrm{d}\mathbf{r} = h_r\,\mathrm{d}r\,\hat{\mathbf{r}} + h_\theta\,\mathrm{d}\theta\,\hat{\boldsymbol{\theta}} + h_\phi\,\mathrm{d}\phi\,\hat{\boldsymbol{\phi}}$$
+        $$
+\begin{aligned}
+h_r &= 1 \\
+h_\theta &= r \\
+h_\phi &= r\sin\theta
+\end{aligned}
+$$
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+          <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">Radial Step ($\mathrm{d}r$)</div>
+          <p class="text-sm text-slate-600 mb-3">Moving along $\hat{\mathbf{r}}$ increases radius by $\mathrm{d}r$ with unit scale factor.</p>
+          <div class="text-slate-900 font-medium">$$
+\begin{aligned}
+\mathrm{d}s_r &= 1 \cdot \mathrm{d}r \\
+&\implies h_r = 1
+\end{aligned}
+$$</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-1">Polar Step ($\mathrm{d}\theta$)</div>
+          <p class="text-sm text-slate-600 mb-3">At radius $r$, a polar increment $\mathrm{d}\theta$ sweeps an arc of length $r\,\mathrm{d}\theta$.</p>
+          <div class="text-slate-900 font-medium">$$
+\begin{aligned}
+\mathrm{d}s_\theta &= r\,\mathrm{d}\theta \\
+&\implies h_\theta = r
+\end{aligned}
+$$</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1">Azimuthal Step ($\mathrm{d}\phi$)</div>
+          <p class="text-sm text-slate-600 mb-3">The parallel circle has radius $\rho_{xy} = r\sin\theta$, giving arc length $r\sin\theta\,\mathrm{d}\phi$.</p>
+          <div class="text-slate-900 font-medium">$$
+\begin{aligned}
+\mathrm{d}s_\phi &= r\sin\theta\,\mathrm{d}\phi \\
+&\implies h_\phi = r\sin\theta
+\end{aligned}
+$$</div>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas 1: Spherical Geometry & Scale Factors -->
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+        <div class="p-4 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-semibold text-slate-900">Interactive Graph 1: Spherical Geometry &amp; Horizontal Radius</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Adjust $r$, $\theta$, and $\phi$ (or drag directly on the canvas) to see how $\rho_{xy} = r\sin\theta$ controls azimuthal arc length $h_\phi\,\mathrm{d}\phi$.
+            </p>
+          </div>
+          <div id="live-scale-readout" class="text-xs font-mono bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 shrink-0">
+            $h_r = 1.00,\; h_\theta = 1.50,\; h_\phi = 1.30$
+          </div>
+        </div>
+
+        <!-- Canvas Area -->
+        <div class="relative w-full h-80 sm:h-96 min-h-[320px] bg-white">
+          <canvas id="canvas-geometry" class="viz-canvas cursor-grab active:cursor-grabbing" aria-label="Interactive spherical coordinate diagram"></canvas>
+        </div>
+
+        <!-- Interactive Mode & Preset Controls -->
+        <div class="px-4 sm:px-6 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-medium text-slate-600">Drag mode:</span>
+            <button
+              id="mode-angles-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg font-medium bg-blue-600 text-white border border-blue-600 transition cursor-pointer"
+            >
+              Adjust $(\theta, \phi)$
+            </button>
+            <button
+              id="mode-camera-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+            >
+              Orbit Camera
+            </button>
+            <button
+              id="toggle-box-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer"
+            >
+              Show $\mathrm{d}V$ Box: ON
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-slate-500 mr-1">Presets:</span>
+            <button type="button" data-preset="pole" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">Near Pole ($\theta = 20^\circ$)</button>
+            <button type="button" data-preset="equator" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">Equator ($\theta = 90^\circ$)</button>
+            <button id="reset-view-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium transition cursor-pointer">Reset</button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="p-4 sm:p-6 border-t border-slate-200 bg-slate-50/50 grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div>
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+              <label for="slider-r">Radius ($r$)</label>
+              <span id="val-r" class="font-mono text-blue-700">1.50</span>
+            </div>
+            <input id="slider-r" type="range" min="0.6" max="2.2" step="0.05" value="1.5" class="w-full clean-slider" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+              <label for="slider-theta">Polar angle ($\theta$)</label>
+              <span id="val-theta" class="font-mono text-emerald-700">$60^\circ$</span>
+            </div>
+            <input id="slider-theta" type="range" min="10" max="170" step="1" value="60" class="w-full clean-slider" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+              <label for="slider-phi">Azimuthal angle ($\phi$)</label>
+              <span id="val-phi" class="font-mono text-amber-700">$35^\circ$</span>
+            </div>
+            <input id="slider-phi" type="range" min="0" max="360" step="1" value="35" class="w-full clean-slider" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Gradient -->
+    <section id="step-3" class="scroll-mt-20 space-y-6">
+      <div class="flex items-baseline gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-semibold text-sm shrink-0">3</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Step 3: Write the Gradient $\nabla f$ in Spherical Coordinates</h2>
+      </div>
+
+      <p class="text-slate-600 leading-relaxed">
+        From $\mathrm{d}f = \nabla f \cdot \mathrm{d}\mathbf{r}$ and $\mathrm{d}\mathbf{r} = h_r\,\mathrm{d}r\,\hat{\mathbf{r}} + h_\theta\,\mathrm{d}\theta\,\hat{\boldsymbol{\theta}} + h_\phi\,\mathrm{d}\phi\,\hat{\boldsymbol{\phi}}$, each physical gradient component divides $\frac{\partial f}{\partial q_i}$ by its scale factor $h_i$:
+      </p>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sub-step 3A: General orthogonal gradient formula</div>
+        $$\nabla f = \frac{1}{h_r}\frac{\partial f}{\partial r}\hat{\mathbf{r}} + \frac{1}{h_\theta}\frac{\partial f}{\partial \theta}\hat{\boldsymbol{\theta}} + \frac{1}{h_\phi}\frac{\partial f}{\partial \phi}\hat{\boldsymbol{\phi}}$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 3B: Insert $h_r = 1$, $h_\theta = r$, and $h_\phi = r\sin\theta$</div>
+        $$\nabla f = \frac{\partial f}{\partial r}\hat{\mathbf{r}} + \frac{1}{r}\frac{\partial f}{\partial \theta}\hat{\boldsymbol{\theta}} + \frac{1}{r\sin\theta}\frac{\partial f}{\partial \phi}\hat{\boldsymbol{\phi}}$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 3C: Label the vector components $\mathbf{F} = \nabla f = F_r\hat{\mathbf{r}} + F_\theta\hat{\boldsymbol{\theta}} + F_\phi\hat{\boldsymbol{\phi}}$</div>
+        $$
+\begin{aligned}
+F_r &= \frac{\partial f}{\partial r} \\[0.5em]
+F_\theta &= \frac{1}{r}\frac{\partial f}{\partial \theta} \\[0.5em]
+F_\phi &= \frac{1}{r\sin\theta}\frac{\partial f}{\partial \phi}
+\end{aligned}
+$$
+      </div>
+    </section>
+
+    <!-- STEP 4: Volume Element, Face Areas & Outward Flux -->
+    <section id="step-4" class="scroll-mt-20 space-y-6">
+      <div class="flex items-baseline gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-semibold text-sm shrink-0">4</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Step 4: Find Volume $\mathrm{d}V$, Face Areas, and Net Flux of a Vector Field $\mathbf{F}$</h2>
+      </div>
+
+      <p class="text-slate-600 leading-relaxed">
+        Consider an infinitesimal curvilinear cell bounded by coordinate increments $\mathrm{d}r$, $\mathrm{d}\theta$, and $\mathrm{d}\phi$ about $(r, \theta, \phi)$. The net outward flux of $\mathbf{F} = F_r\hat{\mathbf{r}} + F_\theta\hat{\boldsymbol{\theta}} + F_\phi\hat{\boldsymbol{\phi}}$ across each opposite face pair is given by the first-order variation of $\mathbf{F} \cdot \hat{\mathbf{n}}\,\mathrm{d}A$.
+      </p>
+      <!-- Sub-step 4A-4C -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sub-step 4A: Infinitesimal volume element $\mathrm{d}V$</div>
+        $$
+\begin{aligned}
+\mathrm{d}V &= (h_r\,\mathrm{d}r)(h_\theta\,\mathrm{d}\theta)(h_\phi\,\mathrm{d}\phi) \\
+&= (1 \cdot \mathrm{d}r)(r\,\mathrm{d}\theta)(r\sin\theta\,\mathrm{d}\phi) \\
+&= r^2\sin\theta\,\mathrm{d}r\,\mathrm{d}\theta\,\mathrm{d}\phi
+\end{aligned}
+$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 4B: Differential area of each opposite face pair</div>
+        $$
+\begin{aligned}
+\mathrm{d}A_r &= (h_\theta\,\mathrm{d}\theta)(h_\phi\,\mathrm{d}\phi) \\
+&= r^2\sin\theta\,\mathrm{d}\theta\,\mathrm{d}\phi
+\end{aligned}
+$$
+        $$
+\begin{aligned}
+\mathrm{d}A_\theta &= (h_r\,\mathrm{d}r)(h_\phi\,\mathrm{d}\phi) \\
+&= r\sin\theta\,\mathrm{d}r\,\mathrm{d}\phi
+\end{aligned}
+$$
+        $$
+\begin{aligned}
+\mathrm{d}A_\phi &= (h_r\,\mathrm{d}r)(h_\theta\,\mathrm{d}\theta) \\
+&= r\,\mathrm{d}r\,\mathrm{d}\theta
+\end{aligned}
+$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 4C: Net outward flux across all three face pairs</div>
+        $$\Delta \Phi_r \approx \frac{\partial}{\partial r}\!\left(F_r\,r^2\sin\theta\,\mathrm{d}\theta\,\mathrm{d}\phi\right)\mathrm{d}r$$
+        $$\Delta \Phi_\theta \approx \frac{\partial}{\partial \theta}\!\left(F_\theta\,r\sin\theta\,\mathrm{d}r\,\mathrm{d}\phi\right)\mathrm{d}\theta$$
+        $$\Delta \Phi_\phi \approx \frac{\partial}{\partial \phi}\!\left(F_\phi\,r\,\mathrm{d}r\,\mathrm{d}\theta\right)\mathrm{d}\phi$$
+      </div>
+
+      <p class="text-slate-600 leading-relaxed">
+        Consider a small curvilinear box bounded by coordinate intervals $\mathrm{d}r$, $\mathrm{d}\theta$, and $\mathrm{d}\phi$ around $(r, \theta, \phi)$. The net outward flux of a vector field $\mathbf{F} = F_r\hat{\mathbf{r}} + F_\theta\hat{\boldsymbol{\theta}} + F_\phi\hat{\boldsymbol{\phi}}$ across each pair of opposite faces equals the derivative of $\mathbf{F} \cdot \hat{\mathbf{n}}\,dA$ along that coordinate direction times the step size.
+      </p>
+      <!-- Sub-step 4A-4C -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sub-step 4A: Infinitesimal volume element $\mathrm{d}V$</div>
+        $$
+\begin{aligned}
+\mathrm{d}V &= (h_r\,\mathrm{d}r)(h_\theta\,\mathrm{d}\theta)(h_\phi\,\mathrm{d}\phi) \\
+&= (1 \cdot \mathrm{d}r)(r\,\mathrm{d}\theta)(r\sin\theta\,\mathrm{d}\phi) \\
+&= r^2\sin\theta\,\mathrm{d}r\,\mathrm{d}\theta\,\mathrm{d}\phi
+\end{aligned}
+$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 4B: Area of each pair of opposite faces</div>
+        $$
+\begin{aligned}
+\mathrm{d}A_r &= (h_\theta\,\mathrm{d}\theta)(h_\phi\,\mathrm{d}\phi) \\
+&= r^2\sin\theta\,\mathrm{d}\theta\,\mathrm{d}\phi
+\end{aligned}
+$$
+        $$
+\begin{aligned}
+\mathrm{d}A_\theta &= (h_r\,\mathrm{d}r)(h_\phi\,\mathrm{d}\phi) \\
+&= r\sin\theta\,\mathrm{d}r\,\mathrm{d}\phi
+\end{aligned}
+$$
+        $$
+\begin{aligned}
+\mathrm{d}A_\phi &= (h_r\,\mathrm{d}r)(h_\theta\,\mathrm{d}\theta) \\
+&= r\,\mathrm{d}r\,\mathrm{d}\theta
+\end{aligned}
+$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 4C: Net outward flux across all three pairs of faces</div>
+        $$\Delta \Phi_r \approx \frac{\partial}{\partial r}\left(F_r\,r^2\sin\theta\,\mathrm{d}\theta\,\mathrm{d}\phi\right)\mathrm{d}r$$
+        $$\Delta \Phi_\theta \approx \frac{\partial}{\partial \theta}\left(F_\theta\,r\sin\theta\,\mathrm{d}r\,\mathrm{d}\phi\right)\mathrm{d}\theta$$
+        $$\Delta \Phi_\phi \approx \frac{\partial}{\partial \phi}\left(F_\phi\,r\,\mathrm{d}r\,\mathrm{d}\theta\right)\mathrm{d}\phi$$
+      </div>
+
+      <!-- Interactive Canvas 2: Curvilinear Volume Element & Area Scaling -->
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+        <div class="p-4 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-semibold text-slate-900">Interactive Graph 2: How Face Areas Scale with $r$ and $\theta$</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Compare how the radial face factor $r^2\sin\theta$ grows with $r^2$ against the polar factor $\sin\theta$.
+            </p>
+          </div>
+          <div id="live-area-readout" class="text-xs font-mono bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 shrink-0">
+            $r^2\sin(60^\circ) = 1.95$
+          </div>
+        </div>
+
+        <div class="relative w-full h-72 sm:h-80 min-h-[288px] bg-white">
+          <canvas id="canvas-scaling" class="viz-canvas cursor-crosshair" aria-label="Graph of face area scaling with r and theta"></canvas>
+        </div>
+
+        <!-- Interactive Theta Sweep Control for Graph 2 -->
+        <div class="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-3 flex-1 max-w-md">
+            <label for="slider-sweep-theta" class="font-medium text-slate-700 shrink-0">Polar angle ($\theta$) for curve:</label>
+            <input id="slider-sweep-theta" type="range" min="10" max="170" step="1" value="60" class="w-full clean-slider" />
+            <span id="val-sweep-theta" class="font-mono text-teal-700 font-semibold w-12 text-right">$60^\circ$</span>
+          </div>
+          <div id="scaling-hover-info" class="font-mono text-slate-600">
+            Hover or tap curve to inspect $r^2\sin\theta$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: Divergence Formula -->
+    <section id="step-5" class="scroll-mt-20 space-y-6">
+      <div class="flex items-baseline gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-semibold text-sm shrink-0">5</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Step 5: Divide Net Flux by $\mathrm{d}V$ to Get Divergence $\nabla \cdot \mathbf{F}$</h2>
+      </div>
+
+      <p class="text-slate-600 leading-relaxed">
+        Divergence is the net outward flux per unit volume in the limit $\mathrm{d}r, \mathrm{d}\theta, \mathrm{d}\phi \to 0$:
+        $$\nabla \cdot \mathbf{F} = \lim_{\mathrm{d}V \to 0} \frac{\Delta \Phi_r + \Delta \Phi_\theta + \Delta \Phi_\phi}{\mathrm{d}V}$$
+      </p>
+      <!-- Sub-step 5A-5B -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sub-step 5A: Divide each flux contribution by $\mathrm{d}V = r^2\sin\theta\,\mathrm{d}r\,\mathrm{d}\theta\,\mathrm{d}\phi$</div>
+        $$\frac{\Delta \Phi_r}{\mathrm{d}V} = \frac{1}{r^2\sin\theta}\frac{\partial}{\partial r}\!\left(r^2\sin\theta\,F_r\right)$$
+        $$\frac{\Delta \Phi_\theta}{\mathrm{d}V} = \frac{1}{r^2\sin\theta}\frac{\partial}{\partial \theta}\!\left(r\sin\theta\,F_\theta\right)$$
+        $$\frac{\Delta \Phi_\phi}{\mathrm{d}V} = \frac{1}{r^2\sin\theta}\frac{\partial}{\partial \phi}\!\left(r\,F_\phi\right)$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 5B: Sum all three components</div>
+        $$
+\nabla \cdot \mathbf{F} = \frac{1}{r^2\sin\theta}\left[\begin{aligned}
+&\frac{\partial}{\partial r}\!\left(r^2\sin\theta\,F_r\right) \\
+&{}+\frac{\partial}{\partial \theta}\!\left(r\sin\theta\,F_\theta\right) \\
+&{}+\frac{\partial}{\partial \phi}\!\left(r\,F_\phi\right)
+\end{aligned}\right]
+$$
+      </div>
+    </section>
+
+    <!-- STEP 6: Substitute F = grad(f) and Simplify to Get the Laplacian -->
+    <section id="step-6" class="scroll-mt-20 space-y-6">
+      <div class="flex items-baseline gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-semibold text-sm shrink-0">6</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Step 6: Substitute $\mathbf{F} = \nabla f$ and Simplify Term by Term</h2>
+      </div>
+
+      <p class="text-slate-600 leading-relaxed">
+        Now substitute $F_r = \frac{\partial f}{\partial r}$, $F_\theta = \frac{1}{r}\frac{\partial f}{\partial \theta}$, and $F_\phi = \frac{1}{r\sin\theta}\frac{\partial f}{\partial \phi}$ into the divergence formula from Step 5:
+      </p>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sub-step 6A: Unsimplified substitution</div>
+        $$
+\nabla^2 f = \frac{1}{r^2\sin\theta}\left[\begin{aligned}
+&\frac{\partial}{\partial r}\left(r^2\sin\theta\,\frac{\partial f}{\partial r}\right) \\
+&{}+\frac{\partial}{\partial \theta}\left(r\sin\theta\,\frac{1}{r}\frac{\partial f}{\partial \theta}\right) \\
+&{}+\frac{\partial}{\partial \phi}\left(r\,\frac{1}{r\sin\theta}\frac{\partial f}{\partial \phi}\right)
+\end{aligned}\right]
+$$
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm pt-1">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
+            <div class="font-semibold text-slate-900">Sub-step 6B: Radial simplification</div>
+            <p class="text-slate-600">$\sin\theta$ does not depend on $r$, so pull $\sin\theta$ out of $\frac{\partial}{\partial r}$:</p>
+            $$
+\begin{aligned}
+&\frac{\partial}{\partial r}\left(r^2\sin\theta\,\frac{\partial f}{\partial r}\right) \\
+&\qquad= \sin\theta\,\frac{\partial}{\partial r}\left(r^2\frac{\partial f}{\partial r}\right)
+\end{aligned}
+$$
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
+            <div class="font-semibold text-slate-900">Sub-step 6C: Polar simplification</div>
+            <p class="text-slate-600">$r$ and $\frac{1}{r}$ cancel inside $\frac{\partial}{\partial \theta}$:</p>
+            $$
+\begin{aligned}
+&\frac{\partial}{\partial \theta}\left(r\sin\theta\,\frac{1}{r}\frac{\partial f}{\partial \theta}\right) \\
+&\qquad= \frac{\partial}{\partial \theta}\left(\sin\theta\frac{\partial f}{\partial \theta}\right)
+\end{aligned}
+$$
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
+            <div class="font-semibold text-slate-900">Sub-step 6D: Azimuthal simplification</div>
+            <p class="text-slate-600">$r$ cancels and $\frac{1}{\sin\theta}$ is independent of $\phi$:</p>
+            $$
+\begin{aligned}
+&\frac{\partial}{\partial \phi}\left(r\,\frac{1}{r\sin\theta}\frac{\partial f}{\partial \phi}\right) \\
+&\qquad= \frac{1}{\sin\theta}\frac{\partial^2 f}{\partial \phi^2}
+\end{aligned}
+$$
+          </div>
+        </div>
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 6E: Divide each bracketed term by the prefactor $\frac{1}{r^2\sin\theta}$</div>
+        $$
+\nabla^2 f = \frac{1}{r^2\sin\theta}\left[\begin{aligned}
+&\sin\theta\,\frac{\partial}{\partial r}\left(r^2\frac{\partial f}{\partial r}\right) \\
+&{}+\frac{\partial}{\partial \theta}\left(\sin\theta\frac{\partial f}{\partial \theta}\right) \\
+&{}+\frac{1}{\sin\theta}\frac{\partial^2 f}{\partial \phi^2}
+\end{aligned}\right]
+$$
+
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 pt-2">Sub-step 6F: Final spherical Laplacian</div>
+        <div class="bg-white border-2 border-blue-200 rounded-xl p-5 text-slate-900 shadow-2xs">
+          $$
+\begin{aligned}
+\nabla^2 f &= \frac{1}{r^2}\frac{\partial}{\partial r}\left(r^2\frac{\partial f}{\partial r}\right) \\
+&\quad + \frac{1}{r^2\sin\theta}\frac{\partial}{\partial \theta}\left(\sin\theta\frac{\partial f}{\partial \theta}\right) \\
+&\quad + \frac{1}{r^2\sin^2\theta}\frac{\partial^2 f}{\partial \phi^2}
+\end{aligned}
+$$
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * State and Interactive Controller for Spherical Laplacian Visualizations
+     */
+    (function () {
+      // Shared state synchronized across controls and canvases
+      const state = {
+        r: 1.5,
+        thetaDeg: 60,
+        phiDeg: 35,
+        camYaw: 0.52,
+        camPitch: 0.42,
+        dragMode: 'angles', // 'angles' | 'camera'
+        showVolumeBox: true,
+        isDraggingGeometry: false,
+        lastPointerX: 0,
+        lastPointerY: 0,
+        hoverR: null
+      };
+
+      // DOM element references
+      const sliderR = document.getElementById('slider-r');
+      const sliderTheta = document.getElementById('slider-theta');
+      const sliderPhi = document.getElementById('slider-phi');
+      const sliderSweepTheta = document.getElementById('slider-sweep-theta');
+
+      const valR = document.getElementById('val-r');
+      const valTheta = document.getElementById('val-theta');
+      const valPhi = document.getElementById('val-phi');
+      const valSweepTheta = document.getElementById('val-sweep-theta');
+
+      const modeAnglesBtn = document.getElementById('mode-angles-btn');
+      const modeCameraBtn = document.getElementById('mode-camera-btn');
+      const toggleBoxBtn = document.getElementById('toggle-box-btn');
+      const resetViewBtn = document.getElementById('reset-view-btn');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      const scaleReadout = document.getElementById('live-scale-readout');
+      const areaReadout = document.getElementById('live-area-readout');
+      const scalingHoverInfo = document.getElementById('scaling-hover-info');
+
+      const canvasGeom = document.getElementById('canvas-geometry');
+      const canvasScale = document.getElementById('canvas-scaling');
+
+      const statusBanner = document.getElementById('status-banner');
+      const statusBannerText = document.getElementById('status-banner-text');
+
+      let toastTimer = null;
+
+      /**
+       * MathJax bridge for text that JavaScript rewrites at runtime.
+       * Assigning plain textContent would destroy typeset math, so every dynamic label
+       * is written as TeX source (with \( \) delimiters) and re-typeset by MathJax.
+       * Writes are batched per animation frame and wait until MathJax has finished its
+       * initial pass, so they never interfere with it.
+       */
+      const texPending = new Map(); // element -> TeX source waiting to be written
+      let texFlushQueued = false;
+
+      function mathReady() {
+        return window.__mathReady === true &&
+          window.MathJax && typeof window.MathJax.typesetPromise === 'function';
+      }
+
+      function flushMathQueue() {
+        texFlushQueued = false;
+        if (!mathReady() || texPending.size === 0) return;
+
+        const updates = Array.from(texPending.entries())
+          .filter(([el, src]) => el.isConnected && el.dataset.texSrc !== src);
+        texPending.clear();
+        if (updates.length === 0) return;
+
+        const targets = updates.map(([el]) => el);
+        // Forget the old math items in these elements before replacing their content.
+        if (typeof window.MathJax.typesetClear === 'function') {
+          window.MathJax.typesetClear(targets);
+        }
+        updates.forEach(([el, src]) => {
+          el.textContent = src;
+          el.dataset.texSrc = src;
+        });
+
+        // Chain on MathJax's own promise so typesetting calls never overlap.
+        window.MathJax.startup.promise = window.MathJax.startup.promise
+          .then(() => window.MathJax.typesetPromise(targets))
+          .catch((err) => console.error('MathJax typesetting failed:', err));
+      }
+
+      window.__flushMathQueue = flushMathQueue;
+
+      /**
+       * Sets an element's content to TeX source (text with \( ... \) spans) and typesets it.
+       */
+      function setTeX(el, source) {
+        if (!el) return;
+        texPending.set(el, source);
+        if (!texFlushQueued) {
+          texFlushQueued = true;
+          requestAnimationFrame(flushMathQueue);
+        }
+      }
+
+      /**
+       * Shows a temporary status banner without using native alert().
+       */
+      function showStatusBanner(message) {
+        if (!statusBanner || !statusBannerText) return;
+        statusBanner.classList.remove('hidden');
+        if (mathReady()) {
+          setTeX(statusBannerText, message);
+        } else {
+          statusBannerText.textContent = message;
+        }
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(() => {
+          statusBanner.classList.add('hidden');
+        }, 2400);
+      }
+
+      /**
+       * Sizes a canvas's backing store to match its container and devicePixelRatio,
+       * returning CSS logical { width, height } and scaling context transforms.
+       */
+      function fitCanvasToContainer(canvas) {
+        const parent = canvas.parentElement;
+        const rect = parent ? parent.getBoundingClientRect() : canvas.getBoundingClientRect();
+        const fallbackH = canvas.id === 'canvas-geometry' ? 360 : 300;
+        const measuredW = Math.floor((rect && rect.width) || canvas.clientWidth || (parent && parent.clientWidth) || 0);
+        const measuredH = Math.floor((rect && rect.height) || canvas.clientHeight || (parent && parent.clientHeight) || 0);
+        const cssWidth = Math.max(320, measuredW || 720);
+        const cssHeight = Math.max(260, measuredH || fallbackH);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (parent) {
+          parent.style.minWidth = '280px';
+          if (measuredH < 240) {
+            parent.style.minHeight = `${cssHeight}px`;
+          }
+        }
+
+        const targetW = Math.round(cssWidth * dpr);
+        const targetH = Math.round(cssHeight * dpr);
+
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        return { width: cssWidth, height: cssHeight };
+      }
+
+      /**
+       * Projects a 3D point (X, Y, Z) onto 2D canvas coordinates using yaw & pitch camera rotation.
+       */
+      function project3D(x, y, z, cx, cy, scale) {
+        const cosY = Math.cos(state.camYaw);
+        const sinY = Math.sin(state.camYaw);
+        const cosP = Math.cos(state.camPitch);
+        const sinP = Math.sin(state.camPitch);
+
+        const x1 = x * cosY - y * sinY;
+        const y1 = x * sinY + y * cosY;
+        const z1 = z;
+
+        const x2 = x1;
+        const y2 = y1 * cosP - z1 * sinP;
+        const z2 = y1 * sinP + z1 * cosP;
+
+        const depth = 6.5;
+        const persp = depth / Math.max(2.2, depth - y2);
+
+        return {
+          px: cx + x2 * scale * persp,
+          py: cy - z2 * scale * persp,
+          depth: y2
+        };
+      }
+
+      /**
+       * Converts spherical (r, thetaDeg, phiDeg) to Cartesian (X, Y, Z).
+       */
+      function sphericalToCartesian(r, thetaDeg, phiDeg) {
+        const th = (thetaDeg * Math.PI) / 180;
+        const ph = (phiDeg * Math.PI) / 180;
+        return {
+          x: r * Math.sin(th) * Math.cos(ph),
+          y: r * Math.sin(th) * Math.sin(ph),
+          z: r * Math.cos(th)
+        };
+      }
+
+      /**
+       * Draws a clean 2D arrow between two projected canvas points.
+       */
+      function drawArrow2D(ctx, p1, p2, color, lineWidth, headLen) {
+        const dx = p2.px - p1.px;
+        const dy = p2.py - p1.py;
+        const len = Math.hypot(dx, dy);
+        if (len < 1) return;
+
+        const angle = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(p1.px, p1.py);
+        ctx.lineTo(p2.px, p2.py);
+        ctx.stroke();
+
+        const hl = headLen || 8;
+        ctx.beginPath();
+        ctx.moveTo(p2.px, p2.py);
+        ctx.lineTo(p2.px - hl * Math.cos(angle - Math.PI / 6), p2.py - hl * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(p2.px - hl * Math.cos(angle + Math.PI / 6), p2.py - hl * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /**
+       * Draws Interactive Graph 1: Spherical coordinates, horizontal radius rho_xy = r*sin(theta),
+       * unit vectors (r-hat, theta-hat, phi-hat), and optional curvilinear dV box.
+       */
+      function drawGeometryCanvas() {
+        if (!canvasGeom) return;
+        const { width, height } = fitCanvasToContainer(canvasGeom);
+        const ctx = canvasGeom.getContext('2d');
+        if (!ctx) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0, '#f8fafc');
+        bgGrad.addColorStop(1, '#ffffff');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        const cx = width * 0.52;
+        const cy = height * 0.54;
+        const scale = Math.min(width, height) * 0.24;
+
+        const th = (state.thetaDeg * Math.PI) / 180;
+        const ph = (state.phiDeg * Math.PI) / 180;
+        const sinTh = Math.sin(th);
+        const cosTh = Math.cos(th);
+        const sinPh = Math.sin(ph);
+        const cosPh = Math.cos(ph);
+
+        // Reference circle of radius 2.2 in xy-plane
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        const circleSegs = 72;
+        for (let i = 0; i <= circleSegs; i++) {
+          const a = (i / circleSegs) * Math.PI * 2;
+          const pt = project3D(2.2 * Math.cos(a), 2.2 * Math.sin(a), 0, cx, cy, scale);
+          if (i === 0) ctx.moveTo(pt.px, pt.py);
+          else ctx.lineTo(pt.px, pt.py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Cartesian axes (x, y, z)
+        const origin = project3D(0, 0, 0, cx, cy, scale);
+        const xAxisEnd = project3D(2.5, 0, 0, cx, cy, scale);
+        const yAxisEnd = project3D(0, 2.5, 0, cx, cy, scale);
+        const zAxisEnd = project3D(0, 0, 2.5, cx, cy, scale);
+
+        drawArrow2D(ctx, origin, xAxisEnd, '#94a3b8', 1.4, 7);
+        drawArrow2D(ctx, origin, yAxisEnd, '#94a3b8', 1.4, 7);
+        drawArrow2D(ctx, origin, zAxisEnd, '#94a3b8', 1.4, 7);
+
+        ctx.save();
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('x', xAxisEnd.px + 6, xAxisEnd.py + 4);
+        ctx.fillText('y', yAxisEnd.px + 6, yAxisEnd.py + 4);
+        ctx.fillText('z', zAxisEnd.px + 6, zAxisEnd.py - 4);
+        ctx.restore();
+
+        // Target point P(r, theta, phi) and xy-projection P_xy
+        const ptP3D = sphericalToCartesian(state.r, state.thetaDeg, state.phiDeg);
+        const ptPxy3D = { x: ptP3D.x, y: ptP3D.y, z: 0 };
+
+        const pOrigin = origin;
+        const pP = project3D(ptP3D.x, ptP3D.y, ptP3D.z, cx, cy, scale);
+        const pPxy = project3D(ptPxy3D.x, ptPxy3D.y, 0, cx, cy, scale);
+
+        // Horizontal radius circle at z = r*cos(theta) with radius rho_xy = r*sin(theta)
+        const rhoXY = state.r * sinTh;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(13, 148, 136, 0.45)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          const pt = project3D(rhoXY * Math.cos(a), rhoXY * Math.sin(a), ptP3D.z, cx, cy, scale);
+          if (i === 0) ctx.moveTo(pt.px, pt.py);
+          else ctx.lineTo(pt.px, pt.py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Projection drop line and radial line on xy-plane
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(pP.px, pP.py);
+        ctx.lineTo(pPxy.px, pPxy.py);
+        ctx.moveTo(pOrigin.px, pOrigin.py);
+        ctx.lineTo(pPxy.px, pPxy.py);
+        ctx.stroke();
+        ctx.restore();
+
+        // Polar angle arc theta
+        ctx.save();
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const arcR = 0.72;
+        const arcSteps = 28;
+        for (let i = 0; i <= arcSteps; i++) {
+          const a = (i / arcSteps) * th;
+          const pt = project3D(arcR * Math.sin(a) * cosPh, arcR * Math.sin(a) * sinPh, arcR * Math.cos(a), cx, cy, scale);
+          if (i === 0) ctx.moveTo(pt.px, pt.py);
+          else ctx.lineTo(pt.px, pt.py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Azimuthal angle arc phi
+        ctx.save();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const azR = 0.85;
+        const azSteps = Math.max(8, Math.round((state.phiDeg / 360) * 48));
+        for (let i = 0; i <= azSteps; i++) {
+          const a = (i / azSteps) * ph;
+          const pt = project3D(azR * Math.cos(a), azR * Math.sin(a), 0, cx, cy, scale);
+          if (i === 0) ctx.moveTo(pt.px, pt.py);
+          else ctx.lineTo(pt.px, pt.py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Position vector from origin to P
+        ctx.save();
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(pOrigin.px, pOrigin.py);
+        ctx.lineTo(pP.px, pP.py);
+        ctx.stroke();
+        ctx.restore();
+
+        // Optional curvilinear dV volume element around P
+        if (state.showVolumeBox) {
+          const dr = 0.24;
+          const dTh = 0.22;
+          const dPh = 0.26;
+
+          const r0 = Math.max(0.25, state.r - dr * 0.5);
+          const r1 = state.r + dr * 0.5;
+          const t0 = Math.max(0.06, th - dTh * 0.5);
+          const t1 = Math.min(Math.PI - 0.06, th + dTh * 0.5);
+          const p0 = ph - dPh * 0.5;
+          const p1 = ph + dPh * 0.5;
+
+          const corners = [
+            sphericalToCartesian(r0, (t0 * 180) / Math.PI, (p0 * 180) / Math.PI),
+            sphericalToCartesian(r1, (t0 * 180) / Math.PI, (p0 * 180) / Math.PI),
+            sphericalToCartesian(r1, (t1 * 180) / Math.PI, (p0 * 180) / Math.PI),
+            sphericalToCartesian(r0, (t1 * 180) / Math.PI, (p0 * 180) / Math.PI),
+            sphericalToCartesian(r0, (t0 * 180) / Math.PI, (p1 * 180) / Math.PI),
+            sphericalToCartesian(r1, (t0 * 180) / Math.PI, (p1 * 180) / Math.PI),
+            sphericalToCartesian(r1, (t1 * 180) / Math.PI, (p1 * 180) / Math.PI),
+            sphericalToCartesian(r0, (t1 * 180) / Math.PI, (p1 * 180) / Math.PI)
+          ].map((c) => project3D(c.x, c.y, c.z, cx, cy, scale));
+
+          const edges = [
+            [0, 1], [1, 2], [2, 3], [3, 0],
+            [4, 5], [5, 6], [6, 7], [7, 4],
+            [0, 4], [1, 5], [2, 6], [3, 7]
+          ];
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.72)';
+          ctx.lineWidth = 1.4;
+          edges.forEach(([a, b]) => {
+            ctx.beginPath();
+            ctx.moveTo(corners[a].px, corners[a].py);
+            ctx.lineTo(corners[b].px, corners[b].py);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Local orthogonal unit vectors at P
+        const uLen = 0.62;
+        const eR = { x: sinTh * cosPh, y: sinTh * sinPh, z: cosTh };
+        const eTheta = { x: cosTh * cosPh, y: cosTh * sinPh, z: -sinTh };
+        const ePhi = { x: -sinPh, y: cosPh, z: 0 };
+
+        const tipR = project3D(ptP3D.x + eR.x * uLen, ptP3D.y + eR.y * uLen, ptP3D.z + eR.z * uLen, cx, cy, scale);
+        const tipTh = project3D(ptP3D.x + eTheta.x * uLen, ptP3D.y + eTheta.y * uLen, ptP3D.z + eTheta.z * uLen, cx, cy, scale);
+        const tipPh = project3D(ptP3D.x + ePhi.x * uLen, ptP3D.y + ePhi.y * uLen, ptP3D.z + ePhi.z * uLen, cx, cy, scale);
+
+        drawArrow2D(ctx, pP, tipR, '#2563eb', 2.2, 7);
+        drawArrow2D(ctx, pP, tipTh, '#059669', 2.2, 7);
+        drawArrow2D(ctx, pP, tipPh, '#d97706', 2.2, 7);
+
+        // Plot point P and labels
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(pP.px, pP.py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.fillStyle = '#2563eb';
+        ctx.fillText('r̂', tipR.px + 6, tipR.py - 3);
+        ctx.fillStyle = '#059669';
+        ctx.fillText('θ̂', tipTh.px + 6, tipTh.py + 4);
+        ctx.fillStyle = '#d97706';
+        ctx.fillText('φ̂', tipPh.px + 6, tipPh.py + 4);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(`P (r=${state.r.toFixed(2)}, θ=${state.thetaDeg}°, φ=${state.phiDeg}°)`, 14, 22);
+        ctx.fillStyle = '#0f766e';
+        ctx.fillText(`Horizontal radius ρ_xy = r·sin(θ) = ${rhoXY.toFixed(2)}`, 14, 40);
+        ctx.restore();
+      }
+
+      /**
+       * Draws Interactive Graph 2: Face area scaling curves vs radius r for fixed polar angle theta.
+       */
+      function drawScalingCanvas() {
+        if (!canvasScale) return;
+        const { width, height } = fitCanvasToContainer(canvasScale);
+        const ctx = canvasScale.getContext('2d');
+        if (!ctx) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        const padLeft = 56;
+        const padRight = 24;
+        const padTop = 26;
+        const padBottom = 42;
+        const plotW = Math.max(120, width - padLeft - padRight);
+        const plotH = Math.max(100, height - padTop - padBottom);
+
+        const rMin = 0.2;
+        const rMax = 2.4;
+        const thRad = (state.thetaDeg * Math.PI) / 180;
+        const sinTh = Math.max(0.05, Math.sin(thRad));
+        const yMax = Math.max(5.5, Math.ceil((rMax * rMax) * 1.05));
+
+        const toX = (rVal) => padLeft + ((rVal - rMin) / (rMax - rMin)) * plotW;
+        const toY = (yVal) => padTop + plotH - (Math.min(yMax, Math.max(0, yVal)) / yMax) * plotH;
+
+        ctx.save();
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 5; g++) {
+          const yVal = (g / 5) * yMax;
+          const py = toY(yVal);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, py);
+          ctx.lineTo(padLeft + plotW, py);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '11px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(yVal.toFixed(1), padLeft - 8, py + 4);
+        }
+
+        for (let rTick = 0.5; rTick <= 2.2; rTick += 0.5) {
+          const px = toX(rTick);
+          ctx.beginPath();
+          ctx.moveTo(px, padTop);
+          ctx.lineTo(px, padTop + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.fillText(rTick.toFixed(1), px, padTop + plotH + 18);
+        }
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, padTop);
+        ctx.lineTo(padLeft, padTop + plotH);
+        ctx.lineTo(padLeft + plotW, padTop + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Radius r', padLeft + plotW * 0.5, height - 8);
+
+        // Reference r^2 curve
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const rv = rMin + (i / 80) * (rMax - rMin);
+          const px = toX(rv);
+          const py = toY(rv * rv);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Active r^2 * sin(theta) curve
+        ctx.strokeStyle = '#0d9488';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const rv = rMin + (i / 80) * (rMax - rMin);
+          const px = toX(rv);
+          const py = toY(rv * rv * sinTh);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Current radius marker
+        const curAreaFactor = state.r * state.r * sinTh;
+        const markerX = toX(state.r);
+        const markerY = toY(curAreaFactor);
+
+        ctx.fillStyle = '#0d9488';
+        ctx.beginPath();
+        ctx.arc(markerX, markerY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Hover marker
+        if (typeof state.hoverR === 'number' && state.hoverR >= rMin && state.hoverR <= rMax) {
+          const hvVal = state.hoverR * state.hoverR * sinTh;
+          const hx = toX(state.hoverR);
+          const hy = toY(hvVal);
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hx, padTop);
+          ctx.lineTo(hx, padTop + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.textAlign = 'left';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillStyle = '#0d9488';
+        ctx.fillText(`— r²·sin(${state.thetaDeg}°) = ${curAreaFactor.toFixed(2)} at r=${state.r.toFixed(2)}`, padLeft + 10, padTop + 14);
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('-- r² reference curve', padLeft + 10, padTop + 30);
+
+        ctx.restore();
+      }
+
+      /**
+       * Synchronizes numeric labels, readouts, and both interactive graphs.
+       */
+      function renderAll() {
+        const thRad = (state.thetaDeg * Math.PI) / 180;
+        const hR = 1;
+        const hTheta = state.r;
+        const hPhi = state.r * Math.sin(thRad);
+        const areaFactor = state.r * state.r * Math.sin(thRad);
+
+        if (sliderR) sliderR.value = String(state.r);
+        if (sliderTheta) sliderTheta.value = String(state.thetaDeg);
+        if (sliderPhi) sliderPhi.value = String(state.phiDeg);
+        if (sliderSweepTheta) sliderSweepTheta.value = String(state.thetaDeg);
+
+        if (valR) valR.textContent = state.r.toFixed(2);
+        setTeX(valTheta, `\\(${state.thetaDeg}^\\circ\\)`);
+        setTeX(valPhi, `\\(${state.phiDeg}^\\circ\\)`);
+        setTeX(valSweepTheta, `\\(${state.thetaDeg}^\\circ\\)`);
+
+        setTeX(
+          scaleReadout,
+          `\\(h_r = ${hR.toFixed(2)},\\; h_\\theta = ${hTheta.toFixed(2)},\\; h_\\phi = ${hPhi.toFixed(2)}\\)`
+        );
+        setTeX(
+          areaReadout,
+          `\\(r^2\\sin(${state.thetaDeg}^\\circ) = ${areaFactor.toFixed(2)}\\)`
+        );
+
+        drawGeometryCanvas();
+        drawScalingCanvas();
+      }
+
+      /**
+       * Updates drag mode button styles.
+       */
+      function updateModeButtons() {
+        if (!modeAnglesBtn || !modeCameraBtn) return;
+        const activeClass = 'px-3 py-1.5 rounded-lg font-medium bg-blue-600 text-white border border-blue-600 transition cursor-pointer';
+        const inactiveClass = 'px-3 py-1.5 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer';
+        if (state.dragMode === 'angles') {
+          modeAnglesBtn.className = activeClass;
+          modeCameraBtn.className = inactiveClass;
+        } else {
+          modeAnglesBtn.className = inactiveClass;
+          modeCameraBtn.className = activeClass;
+        }
+      }
+
+      /**
+       * Binds all interactive controls, pointer/touch gestures, and resize observers.
+       */
+      function bindEvents() {
+        if (sliderR) {
+          sliderR.addEventListener('input', (e) => {
+            state.r = parseFloat(e.target.value);
+            renderAll();
+          });
+        }
+
+        if (sliderTheta) {
+          sliderTheta.addEventListener('input', (e) => {
+            state.thetaDeg = parseInt(e.target.value, 10);
+            renderAll();
+          });
+        }
+
+        if (sliderPhi) {
+          sliderPhi.addEventListener('input', (e) => {
+            state.phiDeg = parseInt(e.target.value, 10);
+            renderAll();
+          });
+        }
+
+        if (sliderSweepTheta) {
+          sliderSweepTheta.addEventListener('input', (e) => {
+            state.thetaDeg = parseInt(e.target.value, 10);
+            renderAll();
+          });
+        }
+
+        if (modeAnglesBtn) {
+          modeAnglesBtn.addEventListener('click', () => {
+            state.dragMode = 'angles';
+            updateModeButtons();
+            showStatusBanner('Drag mode set to adjust \\((\\theta, \\phi)\\)');
+          });
+        }
+
+        if (modeCameraBtn) {
+          modeCameraBtn.addEventListener('click', () => {
+            state.dragMode = 'camera';
+            updateModeButtons();
+            showStatusBanner('Drag mode set to orbit camera');
+          });
+        }
+
+        if (toggleBoxBtn) {
+          toggleBoxBtn.addEventListener('click', () => {
+            state.showVolumeBox = !state.showVolumeBox;
+            setTeX(toggleBoxBtn, `Show \\(\\mathrm{d}V\\) Box: ${state.showVolumeBox ? 'ON' : 'OFF'}`);
+            renderAll();
+          });
+        }
+
+        if (resetViewBtn) {
+          resetViewBtn.addEventListener('click', () => {
+            state.r = 1.5;
+            state.thetaDeg = 60;
+            state.phiDeg = 35;
+            state.camYaw = 0.52;
+            state.camPitch = 0.42;
+            renderAll();
+            showStatusBanner('Reset spherical angles and view');
+          });
+        }
+
+        presetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const preset = btn.getAttribute('data-preset');
+            if (preset === 'pole') {
+              state.thetaDeg = 20;
+              renderAll();
+              showStatusBanner('Set polar angle near pole \\((\\theta = 20^\\circ)\\)');
+            } else if (preset === 'equator') {
+              state.thetaDeg = 90;
+              renderAll();
+              showStatusBanner('Set polar angle to equator \\((\\theta = 90^\\circ)\\)');
+            }
+          });
+        });
+
+        if (canvasGeom) {
+          canvasGeom.addEventListener('pointerdown', (e) => {
+            state.isDraggingGeometry = true;
+            state.lastPointerX = e.clientX;
+            state.lastPointerY = e.clientY;
+            try {
+              canvasGeom.setPointerCapture(e.pointerId);
+            } catch (_) {
+              // Ignore if pointer capture is unsupported
+            }
+          });
+
+          canvasGeom.addEventListener('pointermove', (e) => {
+            if (!state.isDraggingGeometry) return;
+            const dx = e.clientX - state.lastPointerX;
+            const dy = e.clientY - state.lastPointerY;
+            state.lastPointerX = e.clientX;
+            state.lastPointerY = e.clientY;
+
+            if (state.dragMode === 'camera') {
+              state.camYaw += dx * 0.01;
+              state.camPitch = Math.max(-1.15, Math.min(1.25, state.camPitch + dy * 0.008));
+            } else {
+              state.phiDeg = (state.phiDeg + dx * 0.65 + 360) % 360;
+              state.thetaDeg = Math.max(10, Math.min(170, Math.round(state.thetaDeg + dy * 0.45)));
+            }
+            renderAll();
+          });
+
+          const endGeomDrag = (e) => {
+            if (!state.isDraggingGeometry) return;
+            state.isDraggingGeometry = false;
+            try {
+              if (e && typeof e.pointerId === 'number') {
+                canvasGeom.releasePointerCapture(e.pointerId);
+              }
+            } catch (_) {
+              // Ignore
+            }
+          };
+
+          canvasGeom.addEventListener('pointerup', endGeomDrag);
+          canvasGeom.addEventListener('pointercancel', endGeomDrag);
+        }
+
+        if (canvasScale) {
+          const updateHoverFromClientX = (clientX) => {
+            const rect = canvasScale.getBoundingClientRect();
+            const padLeft = 56;
+            const padRight = 24;
+            const plotW = Math.max(120, rect.width - padLeft - padRight);
+            const rMin = 0.2;
+            const rMax = 2.4;
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left - padLeft) / plotW));
+            const rVal = rMin + ratio * (rMax - rMin);
+            state.hoverR = rVal;
+            const sinTh = Math.max(0.05, Math.sin((state.thetaDeg * Math.PI) / 180));
+            const val = rVal * rVal * sinTh;
+            if (scalingHoverInfo) {
+              setTeX(
+                scalingHoverInfo,
+                `\\(r = ${rVal.toFixed(2)} \\;\\to\\; r^2\\sin(${state.thetaDeg}^\\circ) = ${val.toFixed(2)}\\)`
+              );
+            }
+            drawScalingCanvas();
+          };
+
+          canvasScale.addEventListener('pointermove', (e) => updateHoverFromClientX(e.clientX));
+          canvasScale.addEventListener('pointerdown', (e) => updateHoverFromClientX(e.clientX));
+          canvasScale.addEventListener('pointerleave', () => {
+            state.hoverR = null;
+            if (scalingHoverInfo) {
+              setTeX(scalingHoverInfo, 'Hover or tap curve to inspect \\(r^2\\sin\\theta\\)');
+            }
+            drawScalingCanvas();
+          });
+        }
+
+        window.addEventListener('resize', () => {
+          renderAll();
+        });
+
+        if (typeof ResizeObserver === 'function') {
+          const ro = new ResizeObserver(() => {
+            renderAll();
+          });
+          if (canvasGeom && canvasGeom.parentElement) ro.observe(canvasGeom.parentElement);
+          if (canvasScale && canvasScale.parentElement) ro.observe(canvasScale.parentElement);
+        }
+      }
+
+      function bootVisuals() {
+        bindEvents();
+        renderAll();
+        setTimeout(renderAll, 650);
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bootVisuals);
+      } else {
+        bootVisuals();
+      }
+
+      window.addEventListener('load', () => {
+        renderAll();
+        setTimeout(renderAll, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -285,174 +285,7 @@
                     <button onclick="stepByStepMode('laplace')" class="px-3 py-1 text-xs font-medium rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">Guided Step-by-Step</button>
                 </div>
                 <div class="text-xs font-mono-code text-slate-500 hidden sm:block">
-                    5 Rigorous Steps
-                </div>
-            </div>
-
-            <div id="laplace-steps-container" class="space-y-4">
-
-                <!-- Laplace Step 1 -->
-                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="1">
-                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
-                        <div class="flex items-center space-x-3.5">
-                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
-                            <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Laplace's Equation in Spherical Polar Coordinates</h3>
-                                <p class="text-xs text-slate-500">Expressing the Laplacian $\nabla^2 \Phi(r, \theta, \phi) = 0$</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
-                    </button>
-                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
-                        <p>
-                            In electrostatics, steady-state heat conduction, and incompressible fluid flow, a scalar potential $\Phi(r, \theta, \phi)$ in a source-free region satisfies Laplace's equation $\nabla^2 \Phi = 0$. In spherical coordinates—where $r \ge 0$ is the radial distance, $\theta \in [0, \pi]$ is the polar (colatitude) angle, and $\phi \in [0, 2\pi)$ is the azimuthal angle—the Laplacian is:
-                        </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \nabla^2 \Phi = \frac{1}{r^2}\frac{\partial}{\partial r}\left(r^2 \frac{\partial \Phi}{\partial r}\right) + \frac{1}{r^2 \sin\theta}\frac{\partial}{\partial \theta}\left(\sin\theta \frac{\partial \Phi}{\partial \theta}\right) + \frac{1}{r^2 \sin^2\theta}\frac{\partial^2 \Phi}{\partial \phi^2} = 0 $$
-                        </div>
-                        <p>
-                            When the physical boundary conditions are <strong>azimuthally symmetric</strong> (independent of $\phi$, such as a charged sphere or ring symmetric around the $z$-axis), $\frac{\partial \Phi}{\partial \phi} = 0$, simplifying the PDE to two variables $(r, \theta)$:
-                        </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \frac{\partial}{\partial r}\left(r^2 \frac{\partial \Phi}{\partial r}\right) + \frac{1}{\sin\theta}\frac{\partial}{\partial \theta}\left(\sin\theta \frac{\partial \Phi}{\partial \theta}\right) = 0 $$
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Laplace Step 2 -->
-                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="2">
-                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
-                        <div class="flex items-center space-x-3.5">
-                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
-                            <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Separation of Variables Ansatz</h3>
-                                <p class="text-xs text-slate-500">Factoring $\Phi(r, \theta) = R(r)\Theta(\theta)$ into radial and polar parts</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
-                    </button>
-                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
-                        <p>
-                            Assume a separable product solution of the form $\Phi(r, \theta) = R(r)\Theta(\theta)$. Substituting this ansatz into the azimuthally symmetric Laplace equation gives:
-                        </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \Theta(\theta)\frac{d}{dr}\left(r^2 \frac{dR}{dr}\right) + \frac{R(r)}{\sin\theta}\frac{d}{d\theta}\left(\sin\theta \frac{d\Theta}{d\theta}\right) = 0 $$
-                        </div>
-                        <p>
-                            Divide every term by the product $R(r)\Theta(\theta)$ (where $R \neq 0, \Theta \neq 0$) to isolate the $r$-dependence and $\theta$-dependence on opposite sides:
-                        </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \frac{1}{R(r)}\frac{d}{dr}\left(r^2 \frac{dR}{dr}\right) = -\frac{1}{\Theta(\theta)\sin\theta}\frac{d}{d\theta}\left(\sin\theta \frac{d\Theta}{d\theta}\right) $$
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Laplace Step 3 -->
-                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="3">
-                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
-                        <div class="flex items-center space-x-3.5">
-                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
-                            <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Introducing the Separation Constant $\lambda = n(n+1)$</h3>
-                                <p class="text-xs text-slate-500">Decoupling into radial Euler-Cauchy and polar angular ODEs</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
-                    </button>
-                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
-                        <p>
-                            Because the left-hand side depends solely on $r$ and the right-hand side depends solely on $\theta$, both sides must equal a universal separation constant $\lambda$. Anticipating the eigenvalue spectrum of the polar operator, we parameterize $\lambda = n(n+1)$:
-                        </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
-                            <p class="text-xs font-semibold text-slate-500 uppercase">Radial Equation (Euler–Cauchy ODE):</p>
-                            $$ \frac{d}{dr}\left(r^2 \frac{dR}{dr}\right) - n(n+1)R = 0 \implies R_n(r) = A_n r^n + B_n r^{-(n+1)} $$
-                            <p class="text-xs font-semibold text-slate-500 uppercase pt-2">Polar Angular Equation:</p>
-                            $$ \frac{1}{\sin\theta}\frac{d}{d\theta}\left(\sin\theta \frac{d\Theta}{d\theta}\right) + n(n+1)\Theta = 0 $$
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Laplace Step 4 -->
-                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="4">
-                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
-                        <div class="flex items-center space-x-3.5">
-                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
-                            <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Change of Variable $x = \cos\theta$</h3>
-                                <p class="text-xs text-slate-500">Transforming trigonometric derivatives into algebraic derivatives</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
-                    </button>
-                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
-                        <p>
-                            Introduce the substitution $x = \cos\theta$ and define $y(x) = \Theta(\theta)$. As $\theta$ ranges from $0$ (North Pole) to $\pi$ (South Pole), $x$ spans $[-1, 1]$. By the chain rule:
-                        </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \frac{dx}{d\theta} = -\sin\theta \implies \frac{d}{d\theta} = -\sin\theta \frac{d}{dx} $$
-                        </div>
-                        <p>
-                            Using the Pythagorean identity $\sin^2\theta = 1 - \cos^2\theta = 1 - x^2$, substitute this differential operator directly into the polar angular equation:
-                        </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \frac{1}{\sin\theta}\left(-\sin\theta \frac{d}{dx}\right)\left[\sin\theta \left(-\sin\theta \frac{dy}{dx}\right)\right] + n(n+1)y = 0 $$
-                            $$ \frac{d}{dx}\left[\sin^2\theta \frac{dy}{dx}\right] + n(n+1)y = 0 \implies \frac{d}{dx}\left[(1 - x^2)\frac{dy}{dx}\right] + n(n+1)y = 0 $$
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Laplace Step 5 -->
-                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="5">
-                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
-                        <div class="flex items-center space-x-3.5">
-                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
-                            <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Expanded Standard Form of Legendre's Equation</h3>
-                                <p class="text-xs text-slate-500">Applying the product rule to obtain the canonical second-order ODE</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
-                    </button>
-                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
-                        <p>
-                            Expanding the Sturm–Liouville derivative $\frac{d}{dx}\big[(1 - x^2)\frac{dy}{dx}\big]$ via the product rule yields the standard form of Legendre's differential equation:
-                        </p>
-                        <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 text-slate-900">
-                            $$ (1 - x^2)\frac{d^2y}{dx^2} - 2x\frac{dy}{dx} + n(n+1)y = 0 $$
-                        </div>
-                        <p>
-                            Combining the radial solution from Step 3 with the regular polar solutions $y(x) = P_n(\cos\theta)$ gives the complete general multipole expansion for any azimuthally symmetric harmonic potential:
-                        </p>
-                        <div class="bg-slate-900 text-white p-4 rounded-xl">
-                            $$ \Phi(r, \theta) = \sum_{n=0}^{\infty} \left(A_n r^n + \frac{B_n}{r^{n+1}}\right) P_n(\cos\theta) $$
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 3: Step-by-Step Derivation of Legendre Polynomials -->
-    <section id="legendre-derivation" class="py-12 sm:py-16 border-t border-slate-200/80 bg-slate-50/40">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-10">
-                <span class="text-xs font-mono-code uppercase tracking-wider text-blue-600 font-semibold">03 / Power Series Solution</span>
-                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Step-by-Step Derivation of Legendre Polynomials</h2>
-                <p class="text-sm sm:text-base text-slate-600 mt-2">
-                    Solving Legendre's differential equation via the Frobenius / power series method around the ordinary point $x = 0$, and imposing boundedness at the regular singular points $x = \pm 1$.
-                </p>
-            </div>
-
-            <!-- Interactive Step Navigator Bar -->
-            <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200 mb-6 shadow-sm">
-                <div class="flex items-center space-x-2">
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Derivation View:</span>
-                    <button onclick="expandAllSteps('legendre')" class="px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Expand All</button>
-                    <button onclick="stepByStepMode('legendre')" class="px-3 py-1 text-xs font-medium rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">Guided Step-by-Step</button>
-                </div>
-                <div id="legendre-progress" class="text-xs font-mono-code text-slate-500 hidden sm:block">
-                    6 Rigorous Steps
+                    7 Rigorous Steps
                 </div>
             </div>
 
@@ -610,24 +443,82 @@
                         <div class="flex items-center space-x-3.5">
                             <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">6</span>
                             <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Standard Normalization & Explicit Summation Form</h3>
-                                <p class="text-xs text-slate-500">Enforcing $P_n(1) = 1$ to define the Legendre Polynomials</p>
+                                <h3 class="font-semibold text-slate-900 text-base">Downward Recurrence Induction for $a_{n-2m}$</h3>
+                                <p class="text-xs text-slate-500">Iterating backward from the highest power $x^n$ to find every coefficient in terms of $a_n$</p>
                             </div>
                         </div>
                         <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
                     </button>
                     <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
                         <p>
-                            To express the truncated polynomial starting from its highest power $x^n$ downward, invert the recurrence relation to solve for $a_k$ in terms of $a_{k+2}$:
+                            Since the polynomial stops at degree $n$ ($a_n \neq 0$ and $a_{n+2} = 0$), it is much cleaner to write the polynomial starting from its leading term $a_n x^n$ and stepping downward by $2$ at each step ($x^n, x^{n-2}, x^{n-4}, \dots$). Solve the Step 3 recurrence relation $a_{k+2} = -\frac{(n-k)(n+k+1)}{(k+1)(k+2)} a_k$ backward for $a_k$:
                         </p>
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
                             $$ a_k = -\frac{(k + 1)(k + 2)}{(n - k)(n + k + 1)} a_{k+2} $$
                         </div>
                         <p>
-                            Setting $k = n - 2$ gives $a_{n-2} = -\frac{n(n-1)}{2(2n-1)}a_n$, and repeating $m$ times yields $a_{n-2m} = (-1)^m \frac{n!(2n-2m)!}{2^m m!(n-m)!(n-2m)!(2n)!} a_n$. By international convention, we choose the leading coefficient $a_n = \frac{(2n)!}{2^n (n!)^2}$ so that every polynomial satisfies $P_n(1) = 1$ and $P_n(-1) = (-1)^n$:
+                            Now substitute $k = n - 2$, then $k = n - 4$, and so on, watching how products of consecutive integers and odd numbers emerge:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">1. For $m = 1$ ($k = n - 2$):</p>
+                            $$ a_{n-2} = -\frac{(n - 1)n}{2(2n - 1)} a_n $$
+                            <p class="text-xs font-semibold text-slate-500 uppercase pt-1">2. For $m = 2$ ($k = n - 4$):</p>
+                            $$ a_{n-4} = -\frac{(n - 3)(n - 2)}{4(2n - 3)} a_{n-2} = (-1)^2 \frac{n(n - 1)(n - 2)(n - 3)}{2 \cdot 4 \cdot (2n - 1)(2n - 3)} a_n $$
+                            <p class="text-xs font-semibold text-slate-500 uppercase pt-1">3. Generalizing to step $m$ ($k = n - 2m$):</p>
+                            $$ a_{n-2m} = (-1)^m \frac{n(n - 1)(n - 2)\cdots(n - 2m + 1)}{\big[2 \cdot 4 \cdot 6 \cdots (2m)\big] \big[(2n - 1)(2n - 3)\cdots(2n - 2m + 1)\big]} a_n $$
+                        </div>
+                        <p>
+                            Rewrite each of those three products using standard factorials:
+                        </p>
+                        <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1.5">
+                            <li><strong>Numerator falling product:</strong> $n(n-1)\cdots(n-2m+1) = \dfrac{n!}{(n - 2m)!}$.</li>
+                            <li><strong>Even denominator product:</strong> $2 \cdot 4 \cdot 6 \cdots (2m) = (2\cdot 1)(2\cdot 2)(2\cdot 3)\cdots(2\cdot m) = 2^m m!$.</li>
+                            <li><strong>Odd denominator product:</strong> Multiply top and bottom by the missing even factors $(2n)(2n-2)\cdots(2n-2m+2) = 2^m \frac{n!}{(n-m)!}$:
+                                $$ (2n - 1)(2n - 3)\cdots(2n - 2m + 1) = \frac{(2n)(2n-1)(2n-2)\cdots(2n-2m+1)}{(2n)(2n-2)\cdots(2n-2m+2)} = \frac{(2n)! / (2n - 2m)!}{2^m n! / (n - m)!} $$
+                            </li>
+                        </ul>
+                        <p>
+                            Substituting all three factorial identities into $a_{n-2m}$ cancels the $2^m$ and $(2n-2m)!$ factors cleanly:
+                        </p>
+                        <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-200 text-slate-900">
+                            $$ a_{n-2m} = (-1)^m \frac{\frac{n!}{(n - 2m)!}}{2^m m! \cdot \frac{(2n)!(n - m)!}{2^m n! (2n - 2m)!}} a_n = (-1)^m \frac{(n!)^2 (2n - 2m)!}{m! (n - m)! (n - 2m)! (2n)!} a_n $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 7 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="legendre" data-step="7">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">7</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Choosing $a_n$ for $P_n(1) = 1$ & Explicit Summation Formula</h3>
+                                <p class="text-xs text-slate-500">Obtaining the closed-form sum (plus a 2-line Binomial Theorem cross-check)</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Because $x^{n-2m}$ must have a non-negative exponent ($n - 2m \ge 0$), the summation index $m$ stops at $\lfloor n/2 \rfloor$ (which is $n/2$ if $n$ is even, or $(n-1)/2$ if $n$ is odd). To ensure that $P_n(1) = 1$ (and to match Rodrigues' formula), we choose the leading coefficient $a_n$ to cancel $\frac{(n!)^2}{(2n)!}$ and supply $\frac{1}{2^n}$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ a_n = \frac{(2n)!}{2^n (n!)^2} = \frac{1 \cdot 3 \cdot 5 \cdots (2n - 1)}{n!} $$
+                        </div>
+                        <p>
+                            Multiplying $a_{n-2m}$ from Step 6 by this choice of $a_n$ cancels $(n!)^2$ and $(2n)!$, yielding the explicit closed-form summation formula for $P_n(x)$:
                         </p>
                         <div class="bg-slate-900 text-white p-4 rounded-xl">
-                            $$ P_n(x) = \sum_{m=0}^{\lfloor n/2 \rfloor} \frac{(-1)^m (2n - 2m)!}{2^n m! (n - m)! (n - 2m)!} x^{n - 2m} $$
+                            $$ P_n(x) = \sum_{m=0}^{\lfloor n/2 \rfloor} a_{n-2m} x^{n - 2m} = \sum_{m=0}^{\lfloor n/2 \rfloor} \frac{(-1)^m (2n - 2m)!}{2^n m! (n - m)! (n - 2m)!} x^{n - 2m} $$
+                        </div>
+                        <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 text-xs sm:text-sm text-slate-700 space-y-1.5">
+                            <p class="font-semibold text-blue-900">Direct Verification via Binomial Theorem + Rodrigues' Formula:</p>
+                            <p>
+                                Expand $(x^2 - 1)^n = \sum_{m=0}^{n} \binom{n}{m} (-1)^m x^{2n - 2m}$ and apply $\frac{1}{2^n n!} \frac{d^n}{dx^n}$ term-by-term. Terms with $2n - 2m < n$ (i.e., $m > \lfloor n/2 \rfloor$) vanish under $n$ derivatives, while for $m \le \lfloor n/2 \rfloor$, $\frac{d^n}{dx^n}(x^{2n - 2m}) = \frac{(2n - 2m)!}{(n - 2m)!} x^{n - 2m}$:
+                            </p>
+                            <p>
+                                $$ P_n(x) = \frac{1}{2^n n!} \sum_{m=0}^{\lfloor n/2 \rfloor} \frac{n!}{m!(n - m)!} (-1)^m \frac{(2n - 2m)!}{(n - 2m)!} x^{n - 2m} = \sum_{m=0}^{\lfloor n/2 \rfloor} \frac{(-1)^m (2n - 2m)!}{2^n m!(n - m)!(n - 2m)!} x^{n - 2m} $$
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -655,7 +546,7 @@
                     <button onclick="stepByStepMode('rodrigues')" class="px-3 py-1 text-xs font-medium rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition">Guided Step-by-Step</button>
                 </div>
                 <div class="text-xs font-mono-code text-slate-500 hidden sm:block">
-                    5 Rigorous Steps
+                    8 Rigorous Steps
                 </div>
             </div>
 
@@ -667,24 +558,36 @@
                         <div class="flex items-center space-x-3.5">
                             <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
                             <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Constructing the Generating Auxiliary Function $u(x)$</h3>
-                                <p class="text-xs text-slate-500">Finding a first-order ODE satisfied by $u = (x^2 - 1)^n$</p>
+                                <h3 class="font-semibold text-slate-900 text-base">Defining the Generating Auxiliary Function $u(x) = (x^2 - 1)^n$</h3>
+                                <p class="text-xs text-slate-500">Differentiating once via the chain rule to build a first-order ODE</p>
                             </div>
                         </div>
                         <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
                     </button>
                     <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
                         <p>
-                            Define the auxiliary polynomial $u(x) = (x^2 - 1)^n$ of degree $2n$. Note that $u(x)$ has roots of multiplicity $n$ at $x = 1$ and $x = -1$, so $u$ and its first $(n-1)$ derivatives vanish at both endpoints. Differentiating $u(x)$ once via the chain rule gives:
+                            For any non-negative integer $n \in \{0, 1, 2, \dots\}$, define the auxiliary polynomial $u(x)$ of degree $2n$:
                         </p>
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \frac{du}{dx} = n(x^2 - 1)^{n-1}(2x) = 2nx(x^2 - 1)^{n-1} $$
+                            $$ u(x) = (x^2 - 1)^n $$
                         </div>
                         <p>
-                            Multiply both sides by $(x^2 - 1)$ so that $(x^2 - 1)^{n-1}(x^2 - 1) = (x^2 - 1)^n = u(x)$ appears cleanly on the right-hand side, producing a linear first-order differential equation with polynomial coefficients:
+                            Differentiate $u(x)$ once with respect to $x$ using the power rule and the chain rule $\frac{d}{dx}(x^2 - 1) = 2x$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{du}{dx} = n(x^2 - 1)^{n-1} \cdot \frac{d}{dx}(x^2 - 1) = n(x^2 - 1)^{n-1}(2x) = 2nx(x^2 - 1)^{n-1} $$
+                        </div>
+                        <p>
+                            To eliminate the $(n-1)$ exponent on the right-hand side and express the derivative strictly in terms of $u(x)$ itself, multiply both sides of the equation by $(x^2 - 1)$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ (x^2 - 1)\frac{du}{dx} = 2nx(x^2 - 1)^{n-1}(x^2 - 1)^1 = 2nx(x^2 - 1)^n $$
+                        </div>
+                        <p>
+                            Replacing $(x^2 - 1)^n$ with $u$ gives a clean linear first-order differential equation with polynomial coefficients:
                         </p>
                         <div class="bg-purple-50/60 p-4 rounded-xl border border-purple-200 text-slate-900">
-                            $$ (x^2 - 1)\frac{du}{dx} = 2nx u $$
+                            $$ (x^2 - 1)u' = 2nxu $$
                         </div>
                     </div>
                 </div>
@@ -695,22 +598,33 @@
                         <div class="flex items-center space-x-3.5">
                             <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
                             <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Applying the General Leibniz Rule $(n+1)$ Times</h3>
-                                <p class="text-xs text-slate-500">Differentiating both sides using $D^{n+1}(fg) = \sum \binom{n+1}{r} D^r f \, D^{n+1-r} g$</p>
+                                <h3 class="font-semibold text-slate-900 text-base">Applying the General Leibniz Rule to the Left-Hand Side</h3>
+                                <p class="text-xs text-slate-500">Expanding $\frac{d^{n+1}}{dx^{n+1}}\big[(x^2 - 1)u'\big]$ term by term</p>
                             </div>
                         </div>
                         <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
                     </button>
                     <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
                         <p>
-                            Apply the differential operator $D^{n+1} = \frac{d^{n+1}}{dx^{n+1}}$ to both sides of $(x^2 - 1)u' = 2nxu$. By the General Leibniz Rule, $D^{n+1}(f \cdot g) = \sum_{r=0}^{n+1} \binom{n+1}{r} (D^r f)(D^{n+1-r} g)$:
+                            Recall the <strong>General Leibniz Rule</strong> for the $m$-th derivative of a product of two smooth functions $f(x)$ and $g(x)$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{d^m}{dx^m}\big[f(x)g(x)\big] = \sum_{r=0}^{m} \binom{m}{r} \left(\frac{d^r f}{dx^r}\right)\left(\frac{d^{m-r} g}{dx^{m-r}}\right), \qquad \binom{m}{r} = \frac{m!}{r!(m-r)!} $$
+                        </div>
+                        <p>
+                            We apply $m = n + 1$ derivatives to both sides of $(x^2 - 1)u' = 2nxu$. First, on the <strong>Left-Hand Side</strong>, set $f(x) = x^2 - 1$ and $g(x) = u'(x)$. Compute the successive derivatives of $f(x)$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ f^{(0)}(x) = x^2 - 1, \qquad f^{(1)}(x) = 2x, \qquad f^{(2)}(x) = 2, \qquad f^{(r)}(x) = 0 \;\;\text{for all } r \ge 3 $$
+                        </div>
+                        <p>
+                            Because $f^{(r)}(x) = 0$ for $r \ge 3$, the sum from $r = 0$ to $n + 1$ truncates after just the first three terms ($r = 0, 1, 2$). Also note that the $(n + 1 - r)$-th derivative of $g = u'$ is $u^{(n + 2 - r)}$:
                         </p>
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
-                            <p class="text-xs font-semibold text-slate-500 uppercase">Left-Hand Side ($f = x^2 - 1$, $g = u'$):</p>
-                            $$ \binom{n+1}{0}(x^2 - 1)u^{(n+2)} + \binom{n+1}{1}(2x)u^{(n+1)} + \binom{n+1}{2}(2)u^{(n)} + \underbrace{0 + \cdots}_{D^r(x^2-1)=0 \text{ for } r \ge 3} $$
-                            $$ = (x^2 - 1)u^{(n+2)} + 2(n+1)x u^{(n+1)} + n(n+1)u^{(n)} $$
-                            <p class="text-xs font-semibold text-slate-500 uppercase pt-2">Right-Hand Side ($f = 2nx$, $g = u$):</p>
-                            $$ \binom{n+1}{0}(2nx)u^{(n+1)} + \binom{n+1}{1}(2n)u^{(n)} + \underbrace{0 + \cdots}_{D^r(2nx)=0 \text{ for } r \ge 2} = 2nx\,u^{(n+1)} + 2n(n+1)u^{(n)} $$
+                            $$ \frac{d^{n+1}}{dx^{n+1}}\big[(x^2 - 1)u'\big] = \binom{n+1}{0}(x^2 - 1)u^{(n+2)} + \binom{n+1}{1}(2x)u^{(n+1)} + \binom{n+1}{2}(2)u^{(n)} $$
+                            <p class="text-xs text-slate-500 pt-1">Substitute the explicit binomial coefficients $\binom{n+1}{0} = 1$, $\binom{n+1}{1} = n + 1$, and $\binom{n+1}{2} = \frac{(n+1)n}{2}$:</p>
+                            $$ \text{LHS} = 1 \cdot (x^2 - 1)u^{(n+2)} + (n + 1)(2x)u^{(n+1)} + \frac{(n+1)n}{2}(2)u^{(n)} $$
+                            $$ \text{LHS} = (x^2 - 1)u^{(n+2)} + 2(n + 1)x\,u^{(n+1)} + n(n + 1)u^{(n)} $$
                         </div>
                     </div>
                 </div>
@@ -721,30 +635,26 @@
                         <div class="flex items-center space-x-3.5">
                             <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
                             <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Recovering Legendre's Differential Equation</h3>
-                                <p class="text-xs text-slate-500">Identifying $v(x) = u^{(n)}(x)$ as a solution</p>
+                                <h3 class="font-semibold text-slate-900 text-base">Applying the General Leibniz Rule to the Right-Hand Side</h3>
+                                <p class="text-xs text-slate-500">Expanding $\frac{d^{n+1}}{dx^{n+1}}\big[2nxu\big]$ term by term</p>
                             </div>
                         </div>
                         <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
                     </button>
                     <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
                         <p>
-                            Equating the Left-Hand Side and Right-Hand Side and moving all terms to the left:
+                            Next, apply the same $m = n + 1$ derivative operator to the <strong>Right-Hand Side</strong> $2nxu$, setting $f(x) = 2nx$ and $g(x) = u(x)$. Compute the derivatives of $f(x) = 2nx$:
                         </p>
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ (x^2 - 1)u^{(n+2)} + \big[2(n+1)x - 2nx\big]u^{(n+1)} + \big[n(n+1) - 2n(n+1)\big]u^{(n)} = 0 $$
+                            $$ f^{(0)}(x) = 2nx, \qquad f^{(1)}(x) = 2n, \qquad f^{(r)}(x) = 0 \;\;\text{for all } r \ge 2 $$
                         </div>
                         <p>
-                            Simplifying the brackets ($2(n+1) - 2n = 2$ and $n(n+1) - 2n(n+1) = -n(n+1)$) and multiplying the entire equation by $-1$:
+                            Here, the Leibniz sum truncates after only the first two terms ($r = 0, 1$):
                         </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ (1 - x^2)\frac{d^2}{dx^2}\big(u^{(n)}\big) - 2x\frac{d}{dx}\big(u^{(n)}\big) + n(n+1)\big(u^{(n)}\big) = 0 $$
-                        </div>
-                        <p>
-                            Since $(x^2 - 1)^n$ has $n$-fold roots at $\pm 1$, Rolle's theorem guarantees that its $n$-th derivative $u^{(n)}(x) = \frac{d^n}{dx^n}(x^2 - 1)^n$ has $n$ distinct simple roots strictly inside $(-1, 1)$ and has exact degree $2n - n = n$. Because $P_n(x)$ is the unique polynomial solution of degree $n$ (up to a constant factor), we must have:
-                        </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ P_n(x) = C_n \frac{d^n}{dx^n}(x^2 - 1)^n $$
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
+                            $$ \frac{d^{n+1}}{dx^{n+1}}\big[2nxu\big] = \binom{n+1}{0}(2nx)u^{(n+1)} + \binom{n+1}{1}(2n)u^{(n)} $$
+                            <p class="text-xs text-slate-500 pt-1">Using $\binom{n+1}{0} = 1$ and $\binom{n+1}{1} = n + 1$:</p>
+                            $$ \text{RHS} = 2nx\,u^{(n+1)} + 2n(n + 1)u^{(n)} $$
                         </div>
                     </div>
                 </div>
@@ -755,27 +665,34 @@
                         <div class="flex items-center space-x-3.5">
                             <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
                             <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Determining the Normalization Constant $C_n$</h3>
-                                <p class="text-xs text-slate-500">Evaluating $\frac{d^n}{dx^n}\big[(x-1)^n(x+1)^n\big]$ at $x = 1$</p>
+                                <h3 class="font-semibold text-slate-900 text-base">Equating Both Sides & Recovering Legendre's ODE</h3>
+                                <p class="text-xs text-slate-500">Showing $v(x) = u^{(n)}(x)$ satisfies Legendre's differential equation</p>
                             </div>
                         </div>
                         <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
                     </button>
                     <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
                         <p>
-                            Factor $(x^2 - 1)^n = (x - 1)^n (x + 1)^n$ and apply the Leibniz rule for the $n$-th derivative:
+                            Set $\text{LHS} = \text{RHS}$ from Steps 2 and 3:
                         </p>
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \frac{d^n}{dx^n}\Big[(x - 1)^n(x + 1)^n\Big] = \sum_{k=0}^{n} \binom{n}{k} \frac{d^{n-k}}{dx^{n-k}}(x - 1)^n \cdot \frac{d^k}{dx^k}(x + 1)^n $$
+                            $$ (x^2 - 1)u^{(n+2)} + 2(n + 1)x\,u^{(n+1)} + n(n + 1)u^{(n)} = 2nx\,u^{(n+1)} + 2n(n + 1)u^{(n)} $$
                         </div>
                         <p>
-                            Now evaluate at $x = 1$. Recall that $\frac{d^r}{dx^r}(x - 1)^n = \frac{n!}{(n-r)!}(x - 1)^{n-r}$ for $r \le n$. For every index $k \in \{1, 2, \dots, n\}$, the derivative order $r = n - k$ is strictly less than $n$, leaving a factor of $(x - 1)^k$ which vanishes identically at $x = 1$. Only the $k = 0$ term survives:
+                            Subtract the right-hand side terms from both sides and group like derivative orders $u^{(n+1)}$ and $u^{(n)}$:
                         </p>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
-                            $$ \left. \frac{d^n}{dx^n}(x^2 - 1)^n \right|_{x=1} = \binom{n}{0} \left[\frac{d^n}{dx^n}(x - 1)^n\right]_{x=1} (1 + 1)^n = 1 \cdot (n!) \cdot 2^n = 2^n n! $$
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
+                            $$ (x^2 - 1)u^{(n+2)} + \big[2(n + 1) - 2n\big]x\,u^{(n+1)} + \big[n(n + 1) - 2n(n + 1)\big]u^{(n)} = 0 $$
+                            $$ (x^2 - 1)u^{(n+2)} + 2x\,u^{(n+1)} - n(n + 1)u^{(n)} = 0 $$
                         </div>
-                        <p class="text-xs sm:text-sm text-slate-600">
-                            (Similarly, evaluating at $x = -1$ leaves only the $k = n$ term, yielding $(-2)^n n! = (-1)^n 2^n n!$, which automatically recovers $P_n(-1) = (-1)^n$.)
+                        <p>
+                            Multiply the entire equation through by $-1$ (using $-(x^2 - 1) = 1 - x^2$) and define $v(x) = u^{(n)}(x)$, so that $v'(x) = u^{(n+1)}(x)$ and $v''(x) = u^{(n+2)}(x)$:
+                        </p>
+                        <div class="bg-purple-50/60 p-4 rounded-xl border border-purple-200 text-slate-900">
+                            $$ (1 - x^2)\frac{d^2v}{dx^2} - 2x\frac{dv}{dx} + n(n + 1)v = 0 $$
+                        </div>
+                        <p>
+                            This is <strong>identically Legendre's differential equation</strong>! Therefore, $v(x) = \frac{d^n}{dx^n}(x^2 - 1)^n$ is an exact solution.
                         </p>
                     </div>
                 </div>
@@ -786,23 +703,144 @@
                         <div class="flex items-center space-x-3.5">
                             <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
                             <div>
-                                <h3 class="font-semibold text-slate-900 text-base">Final Statement of Rodrigues' Formula</h3>
-                                <p class="text-xs text-slate-500">Combining normalization $P_n(1) = 1$ with the differential operator</p>
+                                <h3 class="font-semibold text-slate-900 text-base">Degree & Uniqueness Proportionality: $P_n(x) = C_n u^{(n)}(x)$</h3>
+                                <p class="text-xs text-slate-500">Verifying polynomial degree $n$ and ruling out $Q_n(x)$ contamination</p>
                             </div>
                         </div>
                         <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
                     </button>
                     <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
                         <p>
-                            Imposing the standard boundary condition $P_n(1) = C_n (2^n n!) = 1$ uniquely determines $C_n = \frac{1}{2^n n!}$, completing the proof of Rodrigues' formula:
+                            Legendre's differential equation is a second-order linear ODE, so its general solution is a linear combination $v(x) = c_1 P_n(x) + c_2 Q_n(x)$, where $P_n(x)$ is a polynomial of degree $n$ and $Q_n(x)$ is the second-kind solution (which has logarithmic singularities at $x = \pm 1$).
+                        </p>
+                        <p>
+                            Examine the algebraic structure of $v(x) = \frac{d^n}{dx^n}(x^2 - 1)^n$:
+                        </p>
+                        <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1.5">
+                            <li><strong>Exact Degree $n$:</strong> Expanding $(x^2 - 1)^n = x^{2n} - nx^{2n-2} + \cdots + (-1)^n$ shows a polynomial of degree $2n$. Differentiating $n$ times lowers the leading power from $x^{2n}$ to $x^{2n - n} = x^n$, with non-zero leading coefficient $(2n)(2n-1)\cdots(n+1) = \frac{(2n)!}{n!}$.</li>
+                            <li><strong>Regularity at $x = \pm 1$:</strong> Since $v(x)$ is a polynomial, it is finite everywhere on $[-1, 1]$, which forces $c_2 = 0$ (no $Q_n(x)$ component).</li>
+                        </ul>
+                        <p>
+                            Consequently, $P_n(x)$ and $\frac{d^n}{dx^n}(x^2 - 1)^n$ must be constant multiples of one another for some normalization constant $C_n$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ P_n(x) = C_n \frac{d^n}{dx^n}(x^2 - 1)^n $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodrigues Step 6 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="rodrigues" data-step="6">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">6</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Factoring $(x^2 - 1)^n$ & Leibniz Expansion for $u^{(n)}(x)$</h3>
+                                <p class="text-xs text-slate-500">Splitting into $(x - 1)^n (x + 1)^n$ to prepare boundary evaluation</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            To find $C_n$ using the standard normalization condition $P_n(1) = 1$, we need to evaluate $\left.\frac{d^n}{dx^n}(x^2 - 1)^n\right|_{x=1}$. First, factor the difference of squares inside the $n$-th power:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ (x^2 - 1)^n = \big[(x - 1)(x + 1)\big]^n = (x - 1)^n (x + 1)^n $$
+                        </div>
+                        <p>
+                            Now apply the General Leibniz Rule for $n$ derivatives to the product $f(x)g(x)$ where $f(x) = (x - 1)^n$ and $g(x) = (x + 1)^n$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{d^n}{dx^n}\Big[(x - 1)^n(x + 1)^n\Big] = \sum_{k=0}^{n} \binom{n}{k} \left[\frac{d^{n-k}}{dx^{n-k}}(x - 1)^n\right] \left[\frac{d^k}{dx^k}(x + 1)^n\right] $$
+                        </div>
+                        <p>
+                            Write out the first two terms ($k = 0$ and $k = 1$) and the general term explicitly so we can inspect every factor of $(x - 1)$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{d^n}{dx^n}(x^2 - 1)^n = \binom{n}{0}\left[\frac{d^n}{dx^n}(x - 1)^n\right](x + 1)^n + \binom{n}{1}\left[\frac{d^{n-1}}{dx^{n-1}}(x - 1)^n\right]\left[\frac{d}{dx}(x + 1)^n\right] + \sum_{k=2}^{n} \binom{n}{k} \left[\frac{d^{n-k}}{dx^{n-k}}(x - 1)^n\right]\left[\frac{d^k}{dx^k}(x + 1)^n\right] $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodrigues Step 7 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="rodrigues" data-step="7">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">7</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Evaluating at $x = 1$ (and Checking Parity at $x = -1$)</h3>
+                                <p class="text-xs text-slate-500">Showing why every term with $k \ge 1$ vanishes at $x = 1$</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            For any integer $r \in \{0, 1, \dots, n\}$, differentiating $(x - 1)^n$ a total of $r$ times yields:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{d^r}{dx^r}(x - 1)^n = n(n - 1)\cdots(n - r + 1)(x - 1)^{n - r} = \frac{n!}{(n - r)!}(x - 1)^{n - r} $$
+                        </div>
+                        <p>
+                            Setting $r = n - k$, we have $n - r = k$, so:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{d^{n-k}}{dx^{n-k}}(x - 1)^n = \frac{n!}{k!}(x - 1)^k $$
+                        </div>
+                        <p>
+                            Now substitute $x = 1$:
+                        </p>
+                        <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1.5">
+                            <li><strong>For every $k \in \{1, 2, \dots, n\}$:</strong> $(x - 1)^k\big|_{x=1} = (1 - 1)^k = 0^k = 0$, so every single term in the sum with $k \ge 1$ vanishes identically!</li>
+                            <li><strong>For $k = 0$:</strong> $\left.\frac{d^n}{dx^n}(x - 1)^n\right|_{x=1} = \frac{n!}{0!}(x - 1)^0 = n!$, while $(x + 1)^n\big|_{x=1} = (1 + 1)^n = 2^n$ and $\binom{n}{0} = 1$.</li>
+                        </ul>
+                        <p>
+                            Combining the surviving $k = 0$ term gives:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \left. \frac{d^n}{dx^n}(x^2 - 1)^n \right|_{x=1} = 1 \cdot (n!) \cdot 2^n = 2^n n! $$
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            <em>Bonus check at $x = -1$:</em> At $x = -1$, the factor $(x + 1)^{n-k}$ vanishes for all $k < n$, leaving only the $k = n$ term: $\binom{n}{n}\big[\frac{d^n}{dx^n}(x+1)^n\big]_{x=-1}(x - 1)^n\big|_{x=-1} = 1 \cdot (n!) \cdot (-2)^n = (-1)^n 2^n n!$.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Rodrigues Step 8 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="rodrigues" data-step="8">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">8</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Solving for $C_n$ & Final Rodrigues' Formula</h3>
+                                <p class="text-xs text-slate-500">Enforcing $P_n(1) = 1$ and verifying with explicit examples ($n = 2, 3$)</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Substitute $x = 1$ into $P_n(x) = C_n \frac{d^n}{dx^n}(x^2 - 1)^n$ and enforce the standard Legendre normalization $P_n(1) = 1$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ P_n(1) = C_n (2^n n!) = 1 \quad \Longrightarrow \quad C_n = \frac{1}{2^n n!} $$
+                        </div>
+                        <p>
+                            Substituting $C_n$ back into $P_n(x)$ completes the derivation of <strong>Rodrigues' Formula</strong>:
                         </p>
                         <div class="bg-slate-900 text-white p-5 rounded-xl">
                             $$ P_n(x) = \frac{1}{2^n n!} \frac{d^n}{dx^n} (x^2 - 1)^n $$
                         </div>
-                        <div class="bg-purple-50/50 p-4 rounded-xl border border-purple-100 text-xs sm:text-sm text-slate-700 space-y-1.5">
-                            <p class="font-semibold text-purple-900">Worked Verification for $n = 2$:</p>
+                        <div class="bg-purple-50/50 p-4 rounded-xl border border-purple-100 text-xs sm:text-sm text-slate-700 space-y-2">
+                            <p class="font-semibold text-purple-900">Step-by-Step Worked Verification for $n = 2$ and $n = 3$:</p>
                             <p>
-                                $$ P_2(x) = \frac{1}{2^2 \cdot 2!} \frac{d^2}{dx^2}(x^2 - 1)^2 = \frac{1}{8} \frac{d^2}{dx^2}(x^4 - 2x^2 + 1) = \frac{1}{8} \frac{d}{dx}(4x^3 - 4x) = \frac{1}{8}(12x^2 - 4) = \frac{1}{2}(3x^2 - 1) $$
+                                <strong>1. For $n = 2$:</strong> $(x^2 - 1)^2 = x^4 - 2x^2 + 1$, and $2^2 \cdot 2! = 8$:
+                                $$ P_2(x) = \frac{1}{8} \frac{d^2}{dx^2}(x^4 - 2x^2 + 1) = \frac{1}{8} \frac{d}{dx}(4x^3 - 4x) = \frac{1}{8}(12x^2 - 4) = \frac{1}{2}(3x^2 - 1) $$
+                            </p>
+                            <p>
+                                <strong>2. For $n = 3$:</strong> $(x^2 - 1)^3 = x^6 - 3x^4 + 3x^2 - 1$, and $2^3 \cdot 3! = 48$:
+                                $$ P_3(x) = \frac{1}{48} \frac{d^3}{dx^3}(x^6 - 3x^4 + 3x^2 - 1) = \frac{1}{48} \frac{d^2}{dx^2}(6x^5 - 12x^3 + 6x) = \frac{1}{48} \frac{d}{dx}(30x^4 - 36x^2 + 6) = \frac{1}{48}(120x^3 - 72x) = \frac{1}{2}(5x^3 - 3x) $$
                             </p>
                         </div>
                         <p class="text-xs text-slate-500">

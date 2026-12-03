@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leibniz Rule — Step-by-Step Mathematical Derivation</title>
+    
+    <!-- Google Fonts: Inter & Playfair Display for Editorial Elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        paper: '#FFFFFF',
+                        offwhite: '#FAFAFC',
+                        ink: '#111827',
+                        muted: '#4B5563',
+                        accent: '#2563EB',
+                        accentSoft: '#EFF6FF',
+                        borderLight: '#E5E7EB',
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(0, 0, 0, 0.05)',
+                        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax Configuration & Script -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        mjx-container {
+            max-width: 100% !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+        }
+        mjx-container[display="true"] {
+            display: block !important;
+            width: 100% !important;
+            padding: 0.25rem 0;
+        }
+    </style>
+</head>
+<body class="bg-paper text-ink antialiased selection:bg-accentSoft selection:text-accent overflow-x-hidden w-full">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-borderLight">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center space-x-2.5 shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-accentSoft border border-blue-200 flex items-center justify-center text-accent font-serif font-bold text-lg">
+                    &part;
+                </div>
+                <span class="font-semibold tracking-tight text-ink">Leibniz<span class="text-accent font-normal">Theorem</span></span>
+            </div>
+
+            <nav class="hidden md:flex items-center space-x-6 lg:space-x-8 text-sm font-medium text-muted">
+                <a href="#theorem" class="hover:text-ink transition-colors">The Theorem</a>
+                <a href="#visual-intuition" class="hover:text-ink transition-colors">Visual Intuition</a>
+                <a href="#derivation" class="hover:text-ink transition-colors">Proof by Induction</a>
+                <a href="#interactive-explorer" class="hover:text-ink transition-colors">Interactive Graphs</a>
+                <a href="#example" class="hover:text-ink transition-colors">Worked Example</a>
+            </nav>
+
+            <a href="/" class="inline-flex items-center space-x-1.5 text-xs sm:text-sm font-medium bg-ink text-white px-4 py-2 rounded-full hover:bg-gray-800 transition-all shadow-sm shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <span>Back</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section with Geometric Vector Backdrop -->
+    <section class="relative overflow-hidden border-b border-borderLight bg-gradient-to-b from-offwhite to-white pt-16 pb-20 sm:pt-24 sm:pb-28">
+        <!-- Subtle Architectural Grid SVG Background -->
+        <div class="absolute inset-0 pointer-events-none opacity-40" aria-hidden="true">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="math-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+                        <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#E5E7EB" stroke-width="0.75"/>
+                        <circle cx="48" cy="48" r="1.2" fill="#CBD5E1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#math-grid)" />
+            </svg>
+        </div>
+
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center space-x-2 bg-white border border-borderLight rounded-full px-3.5 py-1.5 mb-6 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-accent"></span>
+                <span class="text-xs font-medium uppercase tracking-wider text-muted">Differential Calculus &bull; Higher-Order Derivatives</span>
+            </div>
+            
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink mb-6 leading-tight">
+                General Leibniz Rule
+            </h1>
+            
+            <p class="text-lg sm:text-xl text-muted max-w-2xl mx-auto font-light leading-relaxed mb-10">
+                A complete, rigorous, step-by-step derivation of the $n^{\text{th}}$ order derivative of the product of two differentiable functions, illuminated by combinatorial geometry.
+            </p>
+
+            <!-- Hero Theorem Showcase Card -->
+            <div id="theorem" class="bg-white rounded-2xl border border-borderLight p-6 sm:p-10 shadow-soft text-left relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-accent"></div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-accent">Statement of the Theorem</span>
+                    <button onclick="copyFormula()" id="copyBtn" class="self-start sm:self-auto text-xs font-medium text-muted hover:text-ink bg-offwhite hover:bg-gray-100 border border-borderLight px-3 py-1.5 rounded-lg transition-colors flex items-center space-x-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span id="copyText">Copy LaTeX</span>
+                    </button>
+                </div>
+                
+                <p class="text-sm sm:text-base text-muted mb-6 leading-relaxed">
+                    Let $u(x)$ and $v(x)$ be two functions possessing continuous derivatives up to the $n^{\text{th}}$ order. Then the $n^{\text{th}}$ derivative of their product $u(x) \cdot v(x)$ is given by:
+                </p>
+
+                <div class="bg-offwhite rounded-xl p-5 sm:p-8 border border-borderLight overflow-x-auto text-center">
+                    <div class="text-lg sm:text-2xl text-ink">
+                        $$ \frac{d^n}{dx^n}\big[u(x)v(x)\big] = \sum_{k=0}^{n} \binom{n}{k} u^{(n-k)}(x) \, v^{(k)}(x) $$
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-borderLight flex flex-wrap gap-4 justify-between items-center text-xs text-muted">
+                    <div>Where $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ denotes the binomial coefficient.</div>
+                    <div>Convention: $u^{(0)}(x) = u(x)$ and $v^{(0)}(x) = v(x)$.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visual Intuition Section: Custom Vector Graphics -->
+    <section id="visual-intuition" class="py-20 bg-white border-b border-borderLight">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl mb-12">
+                <span class="text-xs font-semibold uppercase tracking-widest text-accent">Geometric &amp; Combinatorial Insight</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mt-2 mb-4">Why Binomial Coefficients Appear</h2>
+                <p class="text-muted leading-relaxed">
+                    Each application of the differential operator $D = \frac{d}{dx}$ acts on a product $uv$ by splitting into two branches: differentiating $u$ (left branch) or differentiating $v$ (right branch). Click or hover over any node below to trace its combinatorial paths.
+                </p>
+            </div>
+
+            <!-- Beautiful Custom Vector Diagram Card -->
+            <div class="bg-offwhite rounded-2xl border border-borderLight p-6 sm:p-10 shadow-card">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- SVG Binary Differentiation Tree -->
+                    <div class="lg:col-span-7 bg-white rounded-xl border border-borderLight p-4 sm:p-6 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-medium text-muted uppercase tracking-wider">Interactive Operator Tree ($n = 0 \to 3$)</span>
+                            <span id="tree-node-info" class="text-xs font-medium text-accent bg-accentSoft px-2.5 py-0.5 rounded-full">Click a node to inspect</span>
+                        </div>
+                        <svg id="operator-tree-svg" viewBox="0 0 600 350" class="w-full h-auto select-none" role="img" aria-label="Interactive Binary Differentiation Tree illustrating Pascal's Triangle in Leibniz Rule">
+                            <defs>
+                                <linearGradient id="blueFade" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#2563EB" stop-opacity="0.15"/>
+                                    <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.03"/>
+                                </linearGradient>
+                                <filter id="nodeShadow" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+                                </filter>
+                            </defs>
+
+                            <!-- Level Horizontal Guidelines -->
+                            <line x1="20" y1="45" x2="580" y2="45" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 4"/>
+                            <line x1="20" y1="130" x2="580" y2="130" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 4"/>
+                            <line x1="20" y1="215" x2="580" y2="215" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 4"/>
+                            <line x1="20" y1="300" x2="580" y2="300" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 4"/>
+
+                            <!-- Level Labels -->
+                            <text x="16" y="40" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif" font-weight="600">n = 0</text>
+                            <text x="16" y="125" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif" font-weight="600">n = 1</text>
+                            <text x="16" y="210" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif" font-weight="600">n = 2</text>
+                            <text x="16" y="295" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif" font-weight="600">n = 3</text>
+
+                            <!-- Connecting Edges: n=0 to n=1 -->
+                            <path data-edge="n0_0-n1_0" d="M 300 45 C 260 80, 240 95, 220 130" fill="none" stroke="#2563EB" stroke-width="2" stroke-opacity="0.45" class="tree-edge transition-all duration-200"/>
+                            <path data-edge="n0_0-n1_1" d="M 300 45 C 340 80, 360 95, 380 130" fill="none" stroke="#64748B" stroke-width="2" stroke-opacity="0.35" class="tree-edge transition-all duration-200"/>
+
+                            <!-- Connecting Edges: n=1 to n=2 -->
+                            <path data-edge="n1_0-n2_0" d="M 220 130 C 185 165, 165 180, 140 215" fill="none" stroke="#2563EB" stroke-width="2" stroke-opacity="0.45" class="tree-edge transition-all duration-200"/>
+                            <path data-edge="n1_0-n2_1" d="M 220 130 C 255 165, 275 180, 300 215" fill="none" stroke="#64748B" stroke-width="2" stroke-opacity="0.35" class="tree-edge transition-all duration-200"/>
+                            <path data-edge="n1_1-n2_1" d="M 380 130 C 345 165, 325 180, 300 215" fill="none" stroke="#2563EB" stroke-width="2" stroke-opacity="0.45" class="tree-edge transition-all duration-200"/>
+                            <path data-edge="n1_1-n2_2" d="M 380 130 C 415 165, 435 180, 460 215" fill="none" stroke="#64748B" stroke-width="2" stroke-opacity="0.35" class="tree-edge transition-all duration-200"/>
+
+                            <!-- Connecting Edges: n=2 to n=3 -->
+                            <path data-edge="n2_0-n3_0" d="M 140 215 C 110 250, 95 265, 80 300" fill="none" stroke="#2563EB" stroke-width="2" stroke-opacity="0.45" class="tree-edge transition-all duration-200"/>
+                            <path data-edge="n2_0-n3_1" d="M 140 215 C 175 250, 195 265, 225 300" fill="none" stroke="#64748B" stroke-width="2" stroke-opacity="0.35" class="tree-edge transition-all duration-200"/>
+                            
+                            <path data-edge="n2_1-n3_1" d="M 300 215 C 270 250, 250 265, 225 300" fill="none" stroke="#2563EB" stroke-width="2" stroke-opacity="0.45" class="tree-edge transition-all duration-200"/>
+                            <path data-edge="n2_1-n3_2" d="M 300 215 C 330 250, 350 265, 375 300" fill="none" stroke="#64748B" stroke-width="2" stroke-opacity="0.35" class="tree-edge transition-all duration-200"/>
+                            
+                            <path data-edge="n2_2-n3_2" d="M 460 215 C 425 250, 405 265, 375 300" fill="none" stroke="#2563EB" stroke-width="2" stroke-opacity="0.45" class="tree-edge transition-all duration-200"/>
+                            <path data-edge="n2_2-n3_3" d="M 460 215 C 490 250, 505 265, 520 300" fill="none" stroke="#64748B" stroke-width="2" stroke-opacity="0.35" class="tree-edge transition-all duration-200"/>
+
+                            <!-- Edge Legend Pills -->
+                            <rect x="445" y="16" width="135" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+                            <line x1="455" y1="30" x2="475" y2="30" stroke="#2563EB" stroke-width="2"/>
+                            <text x="482" y="34" fill="#334155" font-size="10" font-family="Inter, sans-serif">Differentiate u</text>
+                            <line x1="455" y1="48" x2="475" y2="48" stroke="#64748B" stroke-width="2" stroke-opacity="0.5"/>
+                            <text x="482" y="52" fill="#334155" font-size="10" font-family="Inter, sans-serif">Differentiate v</text>
+
+                            <!-- NODES: n = 0 -->
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n0_0', 'C(0,0) = 1 path: Initial product uv', [])">
+                                <rect x="268" y="29" width="64" height="32" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+                                <text x="300" y="49" text-anchor="middle" fill="#111827" font-size="13" font-family="Playfair Display, serif" font-weight="700">1 &middot; uv</text>
+                            </g>
+
+                            <!-- NODES: n = 1 -->
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n1_0', 'C(1,0) = 1 path: D(u)·v', ['n0_0-n1_0'])">
+                                <rect x="184" y="114" width="72" height="32" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                                <text x="220" y="134" text-anchor="middle" fill="#111827" font-size="13" font-family="Playfair Display, serif" font-weight="600">1 &middot; u'v</text>
+                            </g>
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n1_1', 'C(1,1) = 1 path: u·D(v)', ['n0_0-n1_1'])">
+                                <rect x="344" y="114" width="72" height="32" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                                <text x="380" y="134" text-anchor="middle" fill="#111827" font-size="13" font-family="Playfair Display, serif" font-weight="600">1 &middot; uv'</text>
+                            </g>
+
+                            <!-- NODES: n = 2 -->
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n2_0', 'C(2,0) = 1 path: u differentiated twice', ['n0_0-n1_0', 'n1_0-n2_0'])">
+                                <rect x="102" y="199" width="76" height="32" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                                <text x="140" y="219" text-anchor="middle" fill="#111827" font-size="13" font-family="Playfair Display, serif" font-weight="600">1 &middot; u''v</text>
+                            </g>
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n2_1', 'C(2,1) = 2 paths: (u\'v)\' + (uv\')\' → 2u\'v\'', ['n0_0-n1_0', 'n1_0-n2_1', 'n0_0-n1_1', 'n1_1-n2_1'])">
+                                <rect x="260" y="199" width="80" height="32" rx="16" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+                                <text x="300" y="219" text-anchor="middle" fill="#1D4ED8" font-size="13" font-family="Playfair Display, serif" font-weight="700">2 &middot; u'v'</text>
+                            </g>
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n2_2', 'C(2,2) = 1 path: v differentiated twice', ['n0_0-n1_1', 'n1_1-n2_2'])">
+                                <rect x="422" y="199" width="76" height="32" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                                <text x="460" y="219" text-anchor="middle" fill="#111827" font-size="13" font-family="Playfair Display, serif" font-weight="600">1 &middot; uv''</text>
+                            </g>
+
+                            <!-- NODES: n = 3 -->
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n3_0', 'C(3,0) = 1 path: u differentiated 3 times', ['n0_0-n1_0', 'n1_0-n2_0', 'n2_0-n3_0'])">
+                                <rect x="40" y="284" width="80" height="32" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                                <text x="80" y="304" text-anchor="middle" fill="#111827" font-size="12.5" font-family="Playfair Display, serif" font-weight="600">1 &middot; u'''v</text>
+                            </g>
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n3_1', 'C(3,1) = 3 paths: C(2,0) + C(2,1) = 1 + 2 = 3', ['n0_0-n1_0', 'n1_0-n2_0', 'n2_0-n3_1', 'n1_0-n2_1', 'n0_0-n1_1', 'n1_1-n2_1', 'n2_1-n3_1'])">
+                                <rect x="182" y="284" width="86" height="32" rx="16" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+                                <text x="225" y="304" text-anchor="middle" fill="#1D4ED8" font-size="12.5" font-family="Playfair Display, serif" font-weight="700">3 &middot; u''v'</text>
+                            </g>
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n3_2', 'C(3,2) = 3 paths: C(2,1) + C(2,2) = 2 + 1 = 3', ['n0_0-n1_0', 'n1_0-n2_1', 'n0_0-n1_1', 'n1_1-n2_1', 'n2_1-n3_2', 'n1_1-n2_2', 'n2_2-n3_2'])">
+                                <rect x="332" y="284" width="86" height="32" rx="16" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+                                <text x="375" y="304" text-anchor="middle" fill="#1D4ED8" font-size="12.5" font-family="Playfair Display, serif" font-weight="700">3 &middot; u'v''</text>
+                            </g>
+                            <g filter="url(#nodeShadow)" class="cursor-pointer tree-node" onclick="inspectTreeNode('n3_3', 'C(3,3) = 1 path: v differentiated 3 times', ['n0_0-n1_1', 'n1_1-n2_2', 'n2_2-n3_3'])">
+                                <rect x="480" y="284" width="80" height="32" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                                <text x="520" y="304" text-anchor="middle" fill="#111827" font-size="12.5" font-family="Playfair Display, serif" font-weight="600">1 &middot; uv'''</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Explanation Column -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div class="bg-white p-5 rounded-xl border border-borderLight shadow-sm">
+                            <div class="flex items-center space-x-2.5 mb-2">
+                                <span class="w-6 h-6 rounded-full bg-accentSoft text-accent font-semibold text-xs flex items-center justify-center">1</span>
+                                <h3 class="font-semibold text-ink text-sm">Analogy to Binomial Expansion</h3>
+                            </div>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Notice the structural isomorphism between $(a + b)^n$ and $(uv)^{(n)}$. Replacing powers $a^{n-k}b^k$ with derivative orders $u^{(n-k)}v^{(k)}$ preserves the exact Pascal identity:
+                            </p>
+                            <div class="mt-3 text-sm text-center bg-offwhite py-2 rounded-lg border border-borderLight">
+                                $$\binom{m}{k-1} + \binom{m}{k} = \binom{m+1}{k}$$
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-xl border border-borderLight shadow-sm">
+                            <div class="flex items-center space-x-2.5 mb-2">
+                                <span class="w-6 h-6 rounded-full bg-accentSoft text-accent font-semibold text-xs flex items-center justify-center">2</span>
+                                <h3 class="font-semibold text-ink text-sm">Conservation of Derivative Order</h3>
+                            </div>
+                            <p class="text-sm text-muted leading-relaxed">
+                                In every single term $\binom{n}{k} u^{(n-k)} v^{(k)}$, the sum of the derivative orders is strictly conserved:
+                                $$(n - k) + k = n$$
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step-by-Step Mathematical Proof Section -->
+    <section id="derivation" class="py-20 bg-offwhite border-b border-borderLight">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-semibold uppercase tracking-widest text-accent">Rigorous Proof</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mt-2 mb-4">Step-by-Step Derivation via Mathematical Induction</h2>
+                <p class="text-muted">
+                    We prove Leibniz's formula holds for all positive integers $n \ge 1$ by establishing the base case, stating the inductive hypothesis, and performing index shifting on the inductive step.
+                </p>
+            </div>
+
+            <!-- Vertical Timeline of Derivation Steps -->
+            <div class="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:ml-7 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-accent before:via-gray-300 before:to-transparent">
+                
+                <!-- STEP 1: Base Case -->
+                <div class="relative flex items-start space-x-4 sm:space-x-8">
+                    <div class="flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-white border-2 border-accent text-accent font-serif font-bold text-lg sm:text-xl shadow-sm shrink-0 z-10">
+                        01
+                    </div>
+                    <div class="flex-1 min-w-0 bg-white rounded-2xl border border-borderLight p-5 sm:p-8 shadow-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="font-serif text-xl font-bold text-ink">Base Case ($n = 1$)</h3>
+                            <span class="text-xs font-medium bg-accentSoft text-accent px-2.5 py-1 rounded-md">Standard Product Rule</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed mb-4">
+                            For $n = 1$, the left-hand side is simply the first derivative of the product $u(x)v(x)$, which is given by the elementary product rule of differential calculus:
+                        </p>
+                        <div class="bg-offwhite rounded-xl p-4 border border-borderLight overflow-x-auto text-sm sm:text-base">
+                            $$ \text{LHS} = \frac{d}{dx}\big[u(x)v(x)\big] = u'(x)v(x) + u(x)v'(x) $$
+                        </div>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed my-4">
+                            Evaluating the right-hand side of Leibniz's formula for $n = 1$:
+                        </p>
+                        <div class="bg-offwhite rounded-xl p-4 border border-borderLight overflow-x-auto text-sm sm:text-base">
+                            $$ \begin{aligned}
+                            \text{RHS} &= \sum_{k=0}^{1} \binom{1}{k} u^{(1-k)}(x)v^{(k)}(x) \\
+                            &= \binom{1}{0} u^{(1)}(x)v^{(0)}(x) + \binom{1}{1} u^{(0)}(x)v^{(1)}(x) \\
+                            &= 1 \cdot u'(x)v(x) + 1 \cdot u(x)v'(x) = u'(x)v(x) + u(x)v'(x)
+                            \end{aligned} $$
+                        </div>
+                        <p class="text-sm text-ink font-medium mt-4 flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Since $\text{LHS} = \text{RHS}$, the base case $n = 1$ holds true.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Inductive Hypothesis -->
+                <div class="relative flex items-start space-x-4 sm:space-x-8">
+                    <div class="flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-white border border-borderLight text-ink font-serif font-bold text-lg sm:text-xl shadow-sm shrink-0 z-10">
+                        02
+                    </div>
+                    <div class="flex-1 min-w-0 bg-white rounded-2xl border border-borderLight p-5 sm:p-8 shadow-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="font-serif text-xl font-bold text-ink">Inductive Hypothesis ($n = m$)</h3>
+                            <span class="text-xs font-medium bg-gray-100 text-muted px-2.5 py-1 rounded-md">Assumption</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed mb-4">
+                            Assume that the theorem is valid for some arbitrary positive integer $n = m \ge 1$. That is, we assume:
+                        </p>
+                        <div class="bg-offwhite rounded-xl p-4 border border-borderLight overflow-x-auto text-sm sm:text-base">
+                            $$ (uv)^{(m)} = \sum_{k=0}^{m} \binom{m}{k} u^{(m-k)} v^{(k)} $$
+                        </div>
+                        <p class="text-xs text-muted mt-3 italic">
+                            (Here, the explicit dependence on $x$ is suppressed for notational clarity, writing $u^{(r)}$ for $u^{(r)}(x)$.)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Differentiating Both Sides -->
+                <div class="relative flex items-start space-x-4 sm:space-x-8">
+                    <div class="flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-white border border-borderLight text-ink font-serif font-bold text-lg sm:text-xl shadow-sm shrink-0 z-10">
+                        03
+                    </div>
+                    <div class="flex-1 min-w-0 bg-white rounded-2xl border border-borderLight p-5 sm:p-8 shadow-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="font-serif text-xl font-bold text-ink">Differentiating for $n = m + 1$</h3>
+                            <span class="text-xs font-medium bg-accentSoft text-accent px-2.5 py-1 rounded-md">Inductive Step</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed mb-4">
+                            Differentiating both sides of the inductive hypothesis with respect to $x$ and applying the linearity of differentiation along with the product rule to each summand:
+                        </p>
+                        <div class="bg-offwhite rounded-xl p-4 border border-borderLight overflow-x-auto text-sm sm:text-base">
+                            $$ \begin{aligned}
+                            (uv)^{(m+1)} &= \frac{d}{dx} \left[ \sum_{k=0}^{m} \binom{m}{k} u^{(m-k)} v^{(k)} \right] \\
+                            &= \sum_{k=0}^{m} \binom{m}{k} \frac{d}{dx}\Big(u^{(m-k)} v^{(k)}\Big) \\
+                            &= \sum_{k=0}^{m} \binom{m}{k} \Big( u^{(m+1-k)} v^{(k)} + u^{(m-k)} v^{(k+1)} \Big) \\
+                            &= \underbrace{\sum_{k=0}^{m} \binom{m}{k} u^{(m+1-k)} v^{(k)}}_{S_1} + \underbrace{\sum_{k=0}^{m} \binom{m}{k} u^{(m-k)} v^{(k+1)}}_{S_2}
+                            \end{aligned} $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Index Shifting & Boundary Isolation -->
+                <div class="relative flex items-start space-x-4 sm:space-x-8">
+                    <div class="flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-white border border-borderLight text-ink font-serif font-bold text-lg sm:text-xl shadow-sm shrink-0 z-10">
+                        04
+                    </div>
+                    <div class="flex-1 min-w-0 bg-white rounded-2xl border border-borderLight p-5 sm:p-8 shadow-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="font-serif text-xl font-bold text-ink">Index Shifting &amp; Boundary Isolation</h3>
+                            <span class="text-xs font-medium bg-gray-100 text-muted px-2.5 py-1 rounded-md">Re-indexing</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed mb-4">
+                            In sum $S_2$, substitute $j = k + 1$ (so $k = j - 1$, running from $j = 1$ to $m + 1$), then relabel $j \to k$. Next, isolate the $k = 0$ boundary term from $S_1$ and the $k = m + 1$ boundary term from $S_2$:
+                        </p>
+                        <div class="bg-offwhite rounded-xl p-4 border border-borderLight overflow-x-auto text-sm sm:text-base">
+                            $$ \begin{aligned}
+                            S_1 &= \binom{m}{0} u^{(m+1)} v^{(0)} + \sum_{k=1}^{m} \binom{m}{k} u^{(m+1-k)} v^{(k)} \\
+                            S_2 &= \sum_{k=1}^{m} \binom{m}{k-1} u^{(m+1-k)} v^{(k)} + \binom{m}{m} u^{(0)} v^{(m+1)}
+                            \end{aligned} $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 5: Pascal's Identity & Conclusion -->
+                <div class="relative flex items-start space-x-4 sm:space-x-8">
+                    <div class="flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-accent text-white font-serif font-bold text-lg sm:text-xl shadow-sm shrink-0 z-10">
+                        05
+                    </div>
+                    <div class="flex-1 min-w-0 bg-white rounded-2xl border border-borderLight p-5 sm:p-8 shadow-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="font-serif text-xl font-bold text-ink">Pascal's Identity &amp; Completion</h3>
+                            <span class="text-xs font-medium bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md">Q.E.D.</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed mb-4">
+                            Combine the two middle sums over $1 \le k \le m$ and apply Pascal's Rule $\binom{m}{k} + \binom{m}{k-1} = \binom{m+1}{k}$, noting also that $\binom{m}{0} = \binom{m+1}{0} = 1$ and $\binom{m}{m} = \binom{m+1}{m+1} = 1$:
+                        </p>
+                        <div class="bg-offwhite rounded-xl p-4 border border-borderLight overflow-x-auto text-sm sm:text-base">
+                            $$ \begin{aligned}
+                            (uv)^{(m+1)} &= \binom{m+1}{0} u^{(m+1)} v^{(0)} + \sum_{k=1}^{m} \left[ \binom{m}{k} + \binom{m}{k-1} \right] u^{(m+1-k)} v^{(k)} + \binom{m+1}{m+1} u^{(0)} v^{(m+1)} \\
+                            &= \sum_{k=0}^{m+1} \binom{m+1}{k} u^{(m+1-k)} v^{(k)}
+                            \end{aligned} $$
+                        </div>
+                        <p class="text-sm text-ink font-medium mt-4 flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>By the Principle of Mathematical Induction, Leibniz's Rule holds for all $n \in \mathbb{N}$.</span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Order Explorer & Multi-Graph Suite -->
+    <section id="interactive-explorer" class="py-20 bg-white border-b border-borderLight">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            
+            <!-- PART A: Expansion Explorer & Pascal Triangle Graph -->
+            <div class="min-w-0">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-accent">Interactive Graphs &bull; 01</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mt-2">Combinatorial Weight &amp; Pascal Graph</h2>
+                        <p class="text-muted mt-2 max-w-xl">
+                            Select derivative order $n$ (or click any row in Pascal's Triangle) to inspect the expansion formula, coefficient distribution, and Pascal recurrence $\binom{n-1}{k-1} + \binom{n-1}{k} = \binom{n}{k}$.
+                        </p>
+                    </div>
+
+                    <!-- Order Selector Pills -->
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-offwhite p-1.5 rounded-xl border border-borderLight self-start max-w-full" role="group" aria-label="Select derivative order n">
+                        <button onclick="setOrder(1)" id="btn-n-1" class="order-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all">n = 1</button>
+                        <button onclick="setOrder(2)" id="btn-n-2" class="order-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all">n = 2</button>
+                        <button onclick="setOrder(3)" id="btn-n-3" class="order-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all bg-ink text-white shadow-sm">n = 3</button>
+                        <button onclick="setOrder(4)" id="btn-n-4" class="order-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all">n = 4</button>
+                        <button onclick="setOrder(5)" id="btn-n-5" class="order-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all">n = 5</button>
+                        <button onclick="setOrder(6)" id="btn-n-6" class="order-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all">n = 6</button>
+                    </div>
+                </div>
+
+                <div class="bg-offwhite rounded-2xl border border-borderLight p-4 sm:p-8 shadow-card space-y-6">
+                    <!-- Dynamic MathJax Output -->
+                    <div class="bg-white rounded-xl border border-borderLight p-4 sm:p-6 overflow-x-auto">
+                        <div class="text-xs font-medium text-muted uppercase tracking-wider mb-3">Expanded Formula for <span id="order-label" class="text-accent font-bold">n = 3</span></div>
+                        <div id="dynamic-formula" class="text-base sm:text-lg text-ink py-2">
+                            $$ \frac{d^3}{dx^3}(uv) = u^{(3)}v + 3u^{(2)}v^{(1)} + 3u^{(1)}v^{(2)} + uv^{(3)} $$
+                        </div>
+                    </div>
+
+                    <!-- Dual Interactive Graphs Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
+                        <!-- Graph 1: Binomial Bar Chart -->
+                        <div class="bg-white rounded-xl border border-borderLight p-4 sm:p-6 flex flex-col justify-between min-w-0 overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <span class="text-xs font-medium text-muted uppercase tracking-wider">Binomial Weight Distribution $\binom{n}{k}$</span>
+                                <span id="total-terms-label" class="text-xs text-muted">4 terms &bull; Sum = $2^3 = 8$</span>
+                            </div>
+                            <div id="coefficient-bars" class="grid grid-cols-4 gap-1.5 sm:gap-4 items-end h-44 pt-6 px-1 min-w-0">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Graph 2: Interactive Pascal's Triangle Lattice -->
+                        <div class="bg-white rounded-xl border border-borderLight p-4 sm:p-6 flex flex-col justify-between min-w-0 overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-medium text-muted uppercase tracking-wider">Interactive Pascal Lattice ($n = 0 \dots 6$)</span>
+                                <span id="pascal-hover-info" class="text-xs font-medium text-accent">Hover any cell to see Pascal sum</span>
+                            </div>
+                            <div id="pascal-lattice" class="flex flex-col items-center justify-center py-2 space-y-1.5 w-full overflow-x-auto">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PART B: Interactive Function & Derivative Curve Visualizer -->
+            <div class="min-w-0">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                    <div class="min-w-0">
+                        <span class="text-xs font-semibold uppercase tracking-widest text-accent">Interactive Graphs &bull; 02</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mt-2 break-words">Live $n^{\text{th}}$-Derivative Curve &amp; Term Decomposition</h2>
+                        <p class="text-muted mt-2 max-w-2xl">
+                            Choose a product $u(x)\cdot v(x)$ and vary the derivative order $n$ to visualize how individual Leibniz terms $\binom{n}{k} u^{(n-k)}(x)v^{(k)}(x)$ sum together to form the exact $n^{\text{th}}$ derivative curve.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-offwhite rounded-2xl border border-borderLight p-4 sm:p-8 shadow-card space-y-6 min-w-0 overflow-hidden">
+                    <!-- Controls Toolbar -->
+                    <div class="bg-white rounded-xl border border-borderLight p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-w-0">
+                        <!-- Function Preset Selector -->
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-muted mr-1">Product $u(x)v(x)$:</span>
+                            <button onclick="setFunctionPreset('polyExp')" id="fn-btn-polyExp" class="fn-preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-ink text-white shadow-sm transition-all">$x^2 e^{0.8x}$</button>
+                            <button onclick="setFunctionPreset('dampedWave')" id="fn-btn-dampedWave" class="fn-preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink border border-borderLight transition-all">$e^{-0.4x}\sin(2x)$</button>
+                            <button onclick="setFunctionPreset('polyTrig')" id="fn-btn-polyTrig" class="fn-preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink border border-borderLight transition-all">$x^2 \cos(1.5x)$</button>
+                        </div>
+
+                        <!-- Interactive Order Slider -->
+                        <div class="flex flex-wrap items-center gap-3 min-w-0">
+                            <label for="curve-order-slider" class="text-xs font-semibold uppercase tracking-wider text-muted">
+                                Derivative Order: <span id="curve-n-badge" class="text-accent font-bold text-sm ml-1">n = 2</span>
+                            </label>
+                            <input id="curve-order-slider" type="range" min="0" max="5" value="2" oninput="updateCurvePlot()" class="w-32 sm:w-44 max-w-full accent-blue-600 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Interactive SVG Plot Area -->
+                    <div class="bg-white rounded-xl border border-borderLight p-4 sm:p-6 min-w-0 overflow-hidden space-y-4">
+                        <!-- Symbolic Formula Banner for Current Selection -->
+                        <div class="bg-offwhite rounded-lg border border-borderLight px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div id="active-symbolic-breakdown" class="text-xs sm:text-sm text-ink overflow-x-auto">
+                                <!-- Populated dynamically with symbolic Leibniz sum -->
+                            </div>
+                            <label class="inline-flex items-center space-x-2 text-xs text-muted cursor-pointer select-none shrink-0">
+                                <input type="checkbox" id="toggle-orig-curve" checked onchange="updateCurvePlot()" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span>Show original $u(x)v(x)$</span>
+                            </label>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 text-xs min-w-0">
+                            <div class="flex flex-wrap items-center gap-3 sm:gap-4 min-w-0">
+                                <span class="inline-flex items-center space-x-1.5 font-semibold text-ink">
+                                    <span class="w-4 h-1 rounded-full bg-blue-600 inline-block shrink-0"></span>
+                                    <span id="legend-main-curve">$\frac{d^2}{dx^2}[u(x)v(x)]$ (Total Sum)</span>
+                                </span>
+                                <span class="inline-flex items-center space-x-1.5 text-muted">
+                                    <span class="w-4 h-0.5 border-t-2 border-dashed border-gray-400 inline-block shrink-0"></span>
+                                    <span>$u(x)v(x)$ ($n=0$)</span>
+                                </span>
+                                <span class="inline-flex items-center space-x-1.5 text-emerald-700 font-medium">
+                                    <span class="w-3 h-3 rounded-sm bg-emerald-500/20 border border-emerald-500 inline-block shrink-0"></span>
+                                    <span>Click/hover term pills below to isolate</span>
+                                </span>
+                            </div>
+                            <span id="hover-readout" class="font-mono text-muted bg-offwhite px-2.5 py-1 rounded border border-borderLight max-w-full truncate">Move cursor over graph to inspect values</span>
+                        </div>
+
+                        <!-- Responsive SVG Graph Container -->
+                        <div class="relative w-full">
+                            <svg id="function-plot-svg" viewBox="0 0 720 320" class="w-full h-auto cursor-crosshair select-none" role="img" aria-label="Interactive plot of nth derivative and Leibniz component terms">
+                                <!-- Grid & Axes injected via JS -->
+                            </svg>
+                        </div>
+
+                        <!-- Interactive Term-by-Term Contribution Cards -->
+                        <div class="pt-3 border-t border-borderLight">
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="inspection-x-label" class="text-xs font-semibold text-ink">Vertical Sum Breakdown at x = 0.00:</span>
+                                <button type="button" id="reset-term-focus-btn" onclick="setFocusedTerm(null)" class="hidden text-xs text-accent hover:underline font-medium">Show all terms</button>
+                            </div>
+                            <div id="term-breakdown-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Worked Concrete Example Section -->
+    <section id="example" class="py-20 bg-offwhite">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <span class="text-xs font-semibold uppercase tracking-widest text-accent">Practical Application</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mt-2 mb-3 break-words">Worked Example: Polynomial $\times$ Exponential</h2>
+                <p class="text-muted">
+                    Leibniz's Rule shines brightest when one factor is a polynomial of low degree, because all derivatives beyond its degree vanish identically!
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-borderLight p-5 sm:p-10 shadow-card space-y-6 min-w-0 overflow-hidden">
+                <div class="border-b border-borderLight pb-5 min-w-0">
+                    <span class="text-xs font-bold uppercase tracking-wider text-ink bg-offwhite border border-borderLight px-3 py-1 rounded-md">Problem</span>
+                    <p class="text-base sm:text-lg text-ink mt-3 font-medium break-words">
+                        Find the $n^{\text{th}}$ derivative of $f(x) = x^2 e^{3x}$ for $n \ge 2$.
+                    </p>
+                </div>
+
+                <div class="space-y-4 text-sm sm:text-base text-muted leading-relaxed min-w-0">
+                    <p class="break-words">
+                        <strong class="text-ink">1. Choose $u(x)$ and $v(x)$ strategically:</strong><br>
+                        Set $v(x) = x^2$ (so its derivatives terminate quickly) and $u(x) = e^{3x}$ (whose $r^{\text{th}}$ derivative is effortless to compute).
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 min-w-0">
+                        <div class="bg-offwhite p-4 rounded-xl border border-borderLight overflow-x-auto min-w-0">
+                            <div class="text-xs font-semibold text-accent uppercase mb-2">Derivatives of $u(x) = e^{3x}$</div>
+                            <div class="min-w-0">
+                                $$ \begin{aligned}
+                                u^{(n)}(x) &= 3^n e^{3x} \\
+                                u^{(n-1)}(x) &= 3^{n-1} e^{3x} \\
+                                u^{(n-2)}(x) &= 3^{n-2} e^{3x}
+                                \end{aligned} $$
+                            </div>
+                        </div>
+                        <div class="bg-offwhite p-4 rounded-xl border border-borderLight overflow-x-auto min-w-0">
+                            <div class="text-xs font-semibold text-accent uppercase mb-2">Derivatives of $v(x) = x^2$</div>
+                            <div class="min-w-0">
+                                $$ \begin{aligned}
+                                v^{(0)}(x) &= x^2 \\
+                                v^{(1)}(x) &= 2x \\
+                                v^{(2)}(x) &= 2, \\
+                                v^{(k)}(x) &= 0 \;\forall k \ge 3
+                                \end{aligned} $$
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="break-words">
+                        <strong class="text-ink">2. Substitute into Leibniz's Formula:</strong><br>
+                        Because $v^{(k)}(x) = 0$ for all $k \ge 3$, the general sum truncates cleanly to just the first three terms ($k = 0, 1, 2$):
+                    </p>
+
+                    <div class="bg-offwhite p-4 sm:p-5 rounded-xl border border-borderLight overflow-x-auto min-w-0 max-w-full">
+                        $$ \begin{aligned}
+                        \frac{d^n}{dx^n}\big(x^2 e^{3x}\big) &= \binom{n}{0} u^{(n)} v^{(0)} + \binom{n}{1} u^{(n-1)} v^{(1)} + \binom{n}{2} u^{(n-2)} v^{(2)} \\[6pt]
+                        &= 1 \cdot \big(3^n e^{3x}\big)(x^2) + n \cdot \big(3^{n-1} e^{3x}\big)(2x) + \frac{n(n-1)}{2} \cdot \big(3^{n-2} e^{3x}\big)(2) \\[6pt]
+                        &= 3^{n-2} e^{3x} \Big[ 9x^2 + 6nx + n(n-1) \Big]
+                        \end{aligned} $$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Logic Script -->
+    <script>
+        // Helper: Compute binomial coefficient nCr
+        function binomial(n, k) {
+            if (k < 0 || k > n) return 0;
+            if (k === 0 || k === n) return 1;
+            let res = 1;
+            for (let i = 1; i <= k; i++) {
+                res = res * (n - i + 1) / i;
+            }
+            return Math.round(res);
+        }
+
+        // Format derivative notation cleanly
+        function formatDeriv(symbol, order) {
+            if (order === 0) return symbol;
+            if (order === 1) return `${symbol}'`;
+            if (order === 2) return `${symbol}''`;
+            return `${symbol}^{(${order})}`;
+        }
+
+        // Update Interactive Expansion Explorer
+        function setOrder(n) {
+            // Update active button styles
+            document.querySelectorAll('.order-btn').forEach(btn => {
+                btn.classList.remove('bg-ink', 'text-white', 'shadow-sm');
+                btn.classList.add('text-muted', 'hover:text-ink');
+            });
+            const activeBtn = document.getElementById(`btn-n-${n}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-ink', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-muted', 'hover:text-ink');
+            }
+
+            // Update labels
+            document.getElementById('order-label').textContent = `n = ${n}`;
+            document.getElementById('total-terms-label').innerHTML = `${n + 1} terms &bull; Sum = $2^{${n}} = ${Math.pow(2, n)}$`;
+
+            // Build LaTeX string
+            let terms = [];
+            let coeffs = [];
+            for (let k = 0; k <= n; k++) {
+                const c = binomial(n, k);
+                coeffs.push({ k, c });
+                const coeffStr = c === 1 ? '' : c;
+                const uStr = formatDeriv('u', n - k);
+                const vStr = formatDeriv('v', k);
+                terms.push(`${coeffStr}${uStr}${vStr}`);
+            }
+
+            const latex = `$$ \\frac{d^{${n}}}{dx^{${n}}}(uv) = ${terms.join(' + ')} $$`;
+            const formulaContainer = document.getElementById('dynamic-formula');
+            formulaContainer.innerHTML = latex;
+
+            // Render Bar Chart Graphics
+            const maxCoeff = Math.max(...coeffs.map(item => item.c));
+            const barsContainer = document.getElementById('coefficient-bars');
+            barsContainer.style.gridTemplateColumns = `repeat(${n + 1}, minmax(0, 1fr))`;
+            
+            barsContainer.innerHTML = coeffs.map(item => {
+                const heightPct = Math.max(18, Math.round((item.c / maxCoeff) * 100));
+                return `
+                    <div class="flex flex-col items-center justify-end h-full group">
+                        <span class="text-xs font-bold text-ink mb-1.5 transition-transform group-hover:-translate-y-0.5">${item.c}</span>
+                        <div class="w-full max-w-[44px] bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-lg transition-all duration-300 shadow-sm group-hover:from-ink group-hover:to-gray-700" style="height: ${heightPct}%"></div>
+                        <span class="text-[11px] text-muted mt-2 font-mono">k=${item.k}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Pascal's Triangle Lattice highlighting row n
+            renderPascalLattice(n);
+
+            // Sync curve slider if within range
+            const slider = document.getElementById('curve-order-slider');
+            if (slider && n <= 5) {
+                slider.value = n;
+                updateCurvePlot();
+            }
+
+            // Re-typeset MathJax safely
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([formulaContainer, document.getElementById('total-terms-label')]).catch(err => console.error(err));
+            }
+        }
+
+        // Interactive Pascal's Triangle Lattice Renderer
+        function renderPascalLattice(selectedRow) {
+            const container = document.getElementById('pascal-lattice');
+            if (!container) return;
+            let html = '';
+            for (let r = 0; r <= 6; r++) {
+                const isSelected = r === selectedRow;
+                html += `<div class="flex items-center justify-center gap-1 sm:gap-2 max-w-full">`;
+                html += `<span class="text-[10px] font-mono w-6 sm:w-7 text-right mr-0.5 sm:mr-1 shrink-0 ${isSelected ? 'text-accent font-bold' : 'text-gray-400'}">n=${r}</span>`;
+                for (let k = 0; k <= r; k++) {
+                    const val = binomial(r, k);
+                    const cellId = `pascal-${r}-${k}`;
+                    const baseClasses = isSelected
+                        ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-sm'
+                        : 'bg-offwhite text-ink border-borderLight hover:border-blue-400';
+                    html += `
+                        <button type="button"
+                            id="${cellId}"
+                            onclick="${r >= 1 ? `setOrder(${r})` : ''}"
+                            onmouseenter="highlightPascalParents(${r}, ${k})"
+                            onmouseleave="clearPascalParents()"
+                            class="pascal-cell w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg border text-[10px] sm:text-xs font-mono flex items-center justify-center shrink-0 transition-all ${baseClasses}">
+                            ${val}
+                        </button>
+                    `;
+                }
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function highlightPascalParents(r, k) {
+            const info = document.getElementById('pascal-hover-info');
+            const val = binomial(r, k);
+            if (r === 0) {
+                info.textContent = `C(0,0) = 1 (Base product uv)`;
+                return;
+            }
+            const leftVal = k > 0 ? binomial(r - 1, k - 1) : 0;
+            const rightVal = k < r ? binomial(r - 1, k) : 0;
+            info.textContent = `C(${r},${k}) = ${leftVal} + ${rightVal} = ${val}`;
+
+            if (k > 0) {
+                const leftEl = document.getElementById(`pascal-${r - 1}-${k - 1}`);
+                if (leftEl) leftEl.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+            }
+            if (k < r) {
+                const rightEl = document.getElementById(`pascal-${r - 1}-${k}`);
+                if (rightEl) rightEl.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+            }
+        }
+
+        function clearPascalParents() {
+            const info = document.getElementById('pascal-hover-info');
+            if (info) info.textContent = 'Hover any cell to see Pascal sum';
+            document.querySelectorAll('.pascal-cell').forEach(el => {
+                el.classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+            });
+        }
+
+        // Interactive Operator Tree Node Inspector
+        function inspectTreeNode(nodeId, description, edgeIds) {
+            const info = document.getElementById('tree-node-info');
+            if (info) info.textContent = description;
+
+            document.querySelectorAll('.tree-edge').forEach(edge => {
+                const id = edge.getAttribute('data-edge');
+                if (edgeIds.includes(id)) {
+                    edge.setAttribute('stroke-width', '3.5');
+                    edge.setAttribute('stroke-opacity', '1');
+                } else {
+                    edge.setAttribute('stroke-width', '2');
+                    edge.setAttribute('stroke-opacity', '0.25');
+                }
+            });
+        }
+
+        // ==========================================
+        // PART B: Live Function & Derivative Plotter
+        // ==========================================
+        let currentPreset = 'polyExp';
+        let lastInspectedX = null;
+        let focusedTermK = null;
+        const termColors = ['#10B981', '#8B5CF6', '#F59E0B', '#EC4899', '#06B6D4', '#6366F1'];
+
+        const functionPresets = {
+            polyExp: {
+                domain: [-1.8, 2.0],
+                uLabel: 'e^{0.8x}',
+                vLabel: 'x^2',
+                uDeriv: (r, x) => Math.pow(0.8, r) * Math.exp(0.8 * x),
+                vDeriv: (r, x) => {
+                    if (r === 0) return x * x;
+                    if (r === 1) return 2 * x;
+                    if (r === 2) return 2;
+                    return 0;
+                },
+                termFormula: (n, k) => {
+                    const uPart = n - k === 0 ? 'e^{0.8x}' : `0.8^{${n - k}}e^{0.8x}`;
+                    const vPart = k === 0 ? 'x^2' : (k === 1 ? '2x' : (k === 2 ? '2' : '0'));
+                    return `${uPart} \\cdot ${vPart}`;
+                }
+            },
+            dampedWave: {
+                domain: [0, 6.28],
+                uLabel: 'e^{-0.4x}',
+                vLabel: '\\sin(2x)',
+                uDeriv: (r, x) => Math.pow(-0.4, r) * Math.exp(-0.4 * x),
+                vDeriv: (r, x) => Math.pow(2, r) * Math.sin(2 * x + (r * Math.PI) / 2),
+                termFormula: (n, k) => {
+                    const uPart = n - k === 0 ? 'e^{-0.4x}' : `(-0.4)^{${n - k}}e^{-0.4x}`;
+                    const trigMap = ['\\sin(2x)', '2\\cos(2x)', '-4\\sin(2x)', '-8\\cos(2x)', '16\\sin(2x)', '32\\cos(2x)'];
+                    return `${uPart} \\cdot ${trigMap[k % 6]}`;
+                }
+            },
+            polyTrig: {
+                domain: [-2.4, 2.4],
+                uLabel: 'x^2',
+                vLabel: '\\cos(1.5x)',
+                uDeriv: (r, x) => {
+                    if (r === 0) return x * x;
+                    if (r === 1) return 2 * x;
+                    if (r === 2) return 2;
+                    return 0;
+                },
+                vDeriv: (r, x) => Math.pow(1.5, r) * Math.cos(1.5 * x + (r * Math.PI) / 2),
+                termFormula: (n, k) => {
+                    const uOrder = n - k;
+                    const uPart = uOrder === 0 ? 'x^2' : (uOrder === 1 ? '2x' : (uOrder === 2 ? '2' : '0'));
+                    const trigMap = ['\\cos(1.5x)', '-1.5\\sin(1.5x)', '-2.25\\cos(1.5x)', '3.375\\sin(1.5x)', '5.06\\cos(1.5x)', '-7.59\\sin(1.5x)'];
+                    return `${uPart} \\cdot ${trigMap[k % 6]}`;
+                }
+            }
+        };
+
+        function setFunctionPreset(presetKey) {
+            currentPreset = presetKey;
+            focusedTermK = null;
+            lastInspectedX = null;
+            document.querySelectorAll('.fn-preset-btn').forEach(btn => {
+                btn.classList.remove('bg-ink', 'text-white', 'shadow-sm');
+                btn.classList.add('text-muted', 'border', 'border-borderLight');
+            });
+            const active = document.getElementById(`fn-btn-${presetKey}`);
+            if (active) {
+                active.classList.add('bg-ink', 'text-white', 'shadow-sm');
+                active.classList.remove('text-muted', 'border', 'border-borderLight');
+            }
+            updateCurvePlot();
+        }
+
+        function setFocusedTerm(k) {
+            focusedTermK = (focusedTermK === k) ? null : k;
+            const resetBtn = document.getElementById('reset-term-focus-btn');
+            if (resetBtn) {
+                if (focusedTermK !== null) resetBtn.classList.remove('hidden');
+                else resetBtn.classList.add('hidden');
+            }
+            updateCurvePlot();
+        }
+
+        function evaluateLeibnizAt(preset, n, x) {
+            let total = 0;
+            const terms = [];
+            for (let k = 0; k <= n; k++) {
+                const c = binomial(n, k);
+                const val = c * preset.uDeriv(n - k, x) * preset.vDeriv(k, x);
+                terms.push({ k, c, val });
+                total += val;
+            }
+            return { total, terms };
+        }
+
+        function updateCurvePlot() {
+            const svg = document.getElementById('function-plot-svg');
+            const slider = document.getElementById('curve-order-slider');
+            if (!svg || !slider) return;
+
+            const n = parseInt(slider.value, 10);
+            if (focusedTermK !== null && focusedTermK > n) {
+                focusedTermK = null;
+            }
+
+            document.getElementById('curve-n-badge').textContent = `n = ${n}`;
+            const legendMain = document.getElementById('legend-main-curve');
+            if (legendMain) {
+                legendMain.innerHTML = `$\\frac{d^{${n}}}{dx^{${n}}}[u(x)v(x)]$ (Total Sum)`;
+            }
+
+            const preset = functionPresets[currentPreset];
+            const showOrig = document.getElementById('toggle-orig-curve')?.checked ?? true;
+
+            // Update symbolic formula banner
+            const symBanner = document.getElementById('active-symbolic-breakdown');
+            if (symBanner) {
+                const symTerms = [];
+                for (let k = 0; k <= n; k++) {
+                    const c = binomial(n, k);
+                    symTerms.push(`\\binom{${n}}{${k}}\\big(${preset.termFormula(n, k)}\\big)`);
+                }
+                symBanner.innerHTML = `$\\frac{d^{${n}}}{dx^{${n}}}[${preset.uLabel}\\cdot ${preset.vLabel}] = ${symTerms.join(' + ')}$`;
+            }
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([legendMain, symBanner].filter(Boolean)).catch(() => {});
+            }
+
+            const [xMin, xMax] = preset.domain;
+            const samples = 150;
+            const W = 720, H = 320;
+            const pad = { top: 22, right: 24, bottom: 32, left: 50 };
+            const plotW = W - pad.left - pad.right;
+            const plotH = H - pad.top - pad.bottom;
+
+            const dataPoints = [];
+            let yMin = Infinity, yMax = -Infinity;
+
+            for (let i = 0; i <= samples; i++) {
+                const x = xMin + (i / samples) * (xMax - xMin);
+                const orig = preset.uDeriv(0, x) * preset.vDeriv(0, x);
+                const { total, terms } = evaluateLeibnizAt(preset, n, x);
+                dataPoints.push({ x, orig, total, terms });
+                if (showOrig) {
+                    yMin = Math.min(yMin, orig);
+                    yMax = Math.max(yMax, orig);
+                }
+                yMin = Math.min(yMin, total);
+                yMax = Math.max(yMax, total);
+                terms.forEach(t => {
+                    yMin = Math.min(yMin, t.val);
+                    yMax = Math.max(yMax, t.val);
+                });
+            }
+
+            if (Math.abs(yMax - yMin) < 1e-6) {
+                yMin -= 1;
+                yMax += 1;
+            }
+            const yMargin = (yMax - yMin) * 0.12;
+            yMin -= yMargin;
+            yMax += yMargin;
+
+            const mapX = x => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+            const mapY = y => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+            const yZeroClamped = Math.max(pad.top, Math.min(H - pad.bottom, mapY(0)));
+
+            let svgContent = '';
+
+            // Horizontal Grid Lines & Y-Axis Ticks
+            const yTicks = 5;
+            for (let i = 0; i <= yTicks; i++) {
+                const yVal = yMin + (i / yTicks) * (yMax - yMin);
+                const py = mapY(yVal);
+                svgContent += `<line x1="${pad.left}" y1="${py}" x2="${W - pad.right}" y2="${py}" stroke="#F1F5F9" stroke-width="1"/>`;
+                svgContent += `<text x="${pad.left - 8}" y="${py + 4}" text-anchor="end" fill="#94A3B8" font-size="10" font-family="Inter, sans-serif">${yVal.toFixed(1)}</text>`;
+            }
+
+            // Zero Axes
+            if (yMin < 0 && yMax > 0) {
+                const yZero = mapY(0);
+                svgContent += `<line x1="${pad.left}" y1="${yZero}" x2="${W - pad.right}" y2="${yZero}" stroke="#CBD5E1" stroke-width="1.25"/>`;
+            }
+            if (xMin < 0 && xMax > 0) {
+                const xZero = mapX(0);
+                svgContent += `<line x1="${xZero}" y1="${pad.top}" x2="${xZero}" y2="${H - pad.bottom}" stroke="#CBD5E1" stroke-width="1.25"/>`;
+            }
+
+            // X-Axis Ticks
+            const xTicks = 6;
+            for (let i = 0; i <= xTicks; i++) {
+                const xVal = xMin + (i / xTicks) * (xMax - xMin);
+                const px = mapX(xVal);
+                svgContent += `<text x="${px}" y="${H - 10}" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="Inter, sans-serif">${xVal.toFixed(1)}</text>`;
+            }
+
+            // Plot Individual Leibniz Component Curves (k = 0..n)
+            for (let k = 0; k <= n; k++) {
+                const color = termColors[k % termColors.length];
+                const isFocused = focusedTermK === k;
+                const isDimmed = focusedTermK !== null && !isFocused;
+                const strokeW = isFocused ? '3' : '1.6';
+                const strokeOp = isDimmed ? '0.15' : (isFocused ? '1' : '0.6');
+
+                const pathD = dataPoints.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapX(pt.x).toFixed(1)} ${mapY(pt.terms[k].val).toFixed(1)}`).join(' ');
+
+                // Shaded area under focused term curve for intuitive visual weight
+                if (isFocused) {
+                    const firstX = mapX(dataPoints[0].x).toFixed(1);
+                    const lastX = mapX(dataPoints[dataPoints.length - 1].x).toFixed(1);
+                    const areaD = `${pathD} L ${lastX} ${yZeroClamped.toFixed(1)} L ${firstX} ${yZeroClamped.toFixed(1)} Z`;
+                    svgContent += `<path d="${areaD}" fill="${color}" fill-opacity="0.12"/>`;
+                }
+
+                svgContent += `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="${strokeW}" stroke-opacity="${strokeOp}"/>`;
+            }
+
+            // Plot Original Function u(x)v(x) Dashed (if toggled on)
+            if (showOrig) {
+                const origPathD = dataPoints.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapX(pt.x).toFixed(1)} ${mapY(pt.orig).toFixed(1)}`).join(' ');
+                svgContent += `<path d="${origPathD}" fill="none" stroke="#94A3B8" stroke-width="1.75" stroke-dasharray="5 4" stroke-opacity="${focusedTermK !== null ? '0.3' : '0.9'}"/>`;
+            }
+
+            // Plot Total nth Derivative Curve
+            const totalPathD = dataPoints.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapX(pt.x).toFixed(1)} ${mapY(pt.total).toFixed(1)}`).join(' ');
+            svgContent += `<path d="${totalPathD}" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-opacity="${focusedTermK !== null ? '0.35' : '1'}"/>`;
+
+            // Interactive Crosshair & Multi-Point Dots
+            const activeX = (lastInspectedX !== null && lastInspectedX >= xMin && lastInspectedX <= xMax)
+                ? lastInspectedX
+                : (xMin + xMax) / 2;
+            const activeSvgX = mapX(activeX);
+            const activeEval = evaluateLeibnizAt(preset, n, activeX);
+
+            let termDotsSvg = '';
+            activeEval.terms.forEach((t, idx) => {
+                const col = termColors[idx % termColors.length];
+                const ty = mapY(t.val);
+                termDotsSvg += `<circle id="term-dot-${idx}" cx="${activeSvgX}" cy="${ty}" r="3.5" fill="${col}" stroke="#FFFFFF" stroke-width="1.2"/>`;
+            });
+
+            svgContent += `
+                <g id="plot-crosshair" class="pointer-events-none">
+                    <line id="crosshair-line" x1="${activeSvgX}" y1="${pad.top}" x2="${activeSvgX}" y2="${H - pad.bottom}" stroke="#111827" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+                    ${termDotsSvg}
+                    <circle id="crosshair-dot" cx="${activeSvgX}" cy="${mapY(activeEval.total)}" r="5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.75"/>
+                </g>
+            `;
+
+            svg.innerHTML = svgContent;
+
+            const renderInspection = (xVal) => {
+                lastInspectedX = xVal;
+                const clampedSvgX = mapX(xVal);
+                const { total, terms } = evaluateLeibnizAt(preset, n, xVal);
+
+                const line = document.getElementById('crosshair-line');
+                const dot = document.getElementById('crosshair-dot');
+                if (line && dot) {
+                    line.setAttribute('x1', clampedSvgX);
+                    line.setAttribute('x2', clampedSvgX);
+                    line.setAttribute('opacity', '0.55');
+                    dot.setAttribute('cx', clampedSvgX);
+                    dot.setAttribute('cy', mapY(total));
+                }
+
+                terms.forEach((t, idx) => {
+                    const tDot = document.getElementById(`term-dot-${idx}`);
+                    if (tDot) {
+                        tDot.setAttribute('cx', clampedSvgX);
+                        tDot.setAttribute('cy', mapY(t.val));
+                    }
+                });
+
+                const readout = document.getElementById('hover-readout');
+                if (readout) {
+                    readout.textContent = `x = ${xVal.toFixed(2)} | Total D^${n}(uv) = ${total.toFixed(2)}`;
+                }
+
+                updateTermBreakdownStrip(xVal, terms, total, n);
+            };
+
+            const inspectAtClientX = (clientX) => {
+                const rect = svg.getBoundingClientRect();
+                const svgX = ((clientX - rect.left) / rect.width) * W;
+                const clampedSvgX = Math.max(pad.left, Math.min(W - pad.right, svgX));
+                const xVal = xMin + ((clampedSvgX - pad.left) / plotW) * (xMax - xMin);
+                renderInspection(xVal);
+            };
+
+            svg.onmousemove = (e) => inspectAtClientX(e.clientX);
+            svg.ontouchmove = (e) => {
+                if (e.touches && e.touches[0]) inspectAtClientX(e.touches[0].clientX);
+            };
+
+            renderInspection(activeX);
+        }
+
+        function updateTermBreakdownStrip(xVal, terms, total, n) {
+            const label = document.getElementById('inspection-x-label');
+            if (label) {
+                label.textContent = `Vertical Sum Breakdown at x = ${xVal.toFixed(2)} (Total = ${total.toFixed(2)}):`;
+            }
+            const strip = document.getElementById('term-breakdown-strip');
+            if (!strip) return;
+
+            const cards = terms.map((t, idx) => {
+                const color = termColors[idx % termColors.length];
+                const isFocused = focusedTermK === t.k;
+                const sharePct = Math.abs(total) > 1e-4 ? Math.round((t.val / total) * 100) : 0;
+                return `
+                    <button type="button"
+                        onclick="setFocusedTerm(${t.k})"
+                        class="text-left p-2.5 rounded-lg border transition-all flex items-center justify-between gap-2 ${isFocused ? 'bg-accentSoft border-blue-500 ring-1 ring-blue-500' : 'bg-offwhite border-borderLight hover:border-gray-400'}">
+                        <div class="flex items-center space-x-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color}"></span>
+                            <div class="truncate">
+                                <div class="font-semibold text-ink">Term k=${t.k} <span class="text-muted font-normal">(C(${n},${t.k}) = ${t.c})</span></div>
+                                <div class="text-[11px] text-muted font-mono">u^{(${n - t.k})} &middot; v^{(${t.k})}</div>
+                            </div>
+                        </div>
+                        <div class="text-right font-mono shrink-0">
+                            <div class="font-bold text-ink">${t.val >= 0 ? '+' : ''}${t.val.toFixed(2)}</div>
+                            <div class="text-[10px] text-muted">${sharePct}% of sum</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+            strip.innerHTML = cards;
+        }
+
+        // Copy LaTeX to Clipboard using execCommand fallback
+        function copyFormula() {
+            const latexString = "\\frac{d^n}{dx^n}[u(x)v(x)] = \\sum_{k=0}^{n} \\binom{n}{k} u^{(n-k)}(x) v^{(k)}(x)";
+            const tempInput = document.createElement("textarea");
+            tempInput.value = latexString;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                const copyText = document.getElementById("copyText");
+                copyText.textContent = "Copied!";
+                setTimeout(() => {
+                    copyText.textContent = "Copy LaTeX";
+                }, 2000);
+            } catch (err) {
+                console.error("Copy failed", err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Initialize default state on load
+        window.addEventListener('DOMContentLoaded', () => {
+            setOrder(3);
+            updateCurvePlot();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legendre Polynomials & Rodrigues' Formula — Interactive Derivation</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for crisp, publication-grade LaTeX math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- D3.js for high-precision interactive mathematical plots -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-serif-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Subtle card elevation in pure white theme */
+        .paper-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.03), 0 1px 3px 0 rgba(15, 23, 42, 0.02);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .paper-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.02);
+        }
+        .step-active {
+            border-left: 3px solid #2563eb;
+            background-color: #f8fafc;
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.5rem 0;
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-serif-display italic text-lg shadow-sm">
+                    P<sub class="text-xs not-italic ml-0.5">n</sub>
+                </div>
+                <div>
+                    <span class="font-semibold text-slate-900 tracking-tight text-sm sm:text-base">Legendre & Rodrigues</span>
+                    <span class="hidden sm:inline-block text-xs text-slate-400 ml-2 font-mono-code">Interactive Monograph</span>
+                </div>
+            </div>
+            <a href="/" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-sm transition">
+                <i data-lucide="arrow-left" class="w-4 h-4 text-slate-500"></i>
+                <span>Back</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative pt-12 pb-10 sm:pt-16 sm:pb-14 border-b border-slate-100 bg-gradient-to-b from-slate-50/60 to-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-medium mb-6">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Mathematical Physics & Orthogonal Functions</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 mb-4 leading-tight">
+                Legendre Polynomials & <span class="font-serif-display italic font-normal text-blue-600">Rodrigues' Formula</span>
+            </h1>
+            <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 leading-relaxed mb-8">
+                Explore the complete step-by-step analytical derivations from Legendre's differential equation to explicit polynomial representations, accompanied by real-time interactive geometry.
+            </p>
+            <div class="inline-block px-6 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm text-slate-800 text-sm sm:text-base overflow-x-auto max-w-full">
+                $$ (1 - x^2)\frac{d^2y}{dx^2} - 2x\frac{dy}{dx} + n(n+1)y = 0 \quad \Longleftrightarrow \quad P_n(x) = \frac{1}{2^n n!} \frac{d^n}{dx^n}(x^2 - 1)^n $$
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Interactive Graphics Section -->
+    <section id="visualizer" class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div>
+                <span class="text-xs font-mono-code uppercase tracking-wider text-blue-600 font-semibold">01 / Interactive Laboratory</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Geometric & Analytic Explorer</h2>
+                <p class="text-sm text-slate-500 mt-1">Inspect $P_n(x)$ behavior on $[-1, 1]$, roots, orthogonality, and Rodrigues' $n$-th derivative construction.</p>
+            </div>
+            
+            <!-- Mode Switcher for Graphic -->
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 self-start">
+                <button id="btn-mode-poly" onclick="setGraphMode('polynomials')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+                    Legendre Family $P_n(x)$
+                </button>
+                <button id="btn-mode-rodrigues" onclick="setGraphMode('rodrigues')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                    Rodrigues Derivative Cascade
+                </button>
+                <button id="btn-mode-ortho" onclick="setGraphMode('orthogonality')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                    Orthogonality $\int P_n P_m$
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Interactive Canvas / SVG Plot -->
+            <div class="lg:col-span-8 paper-card rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div class="flex items-center space-x-2">
+                        <span id="plot-badge" class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                        <h3 id="plot-title" class="text-sm font-semibold text-slate-800">Legendre Polynomials $P_0(x)$ through $P_5(x)$</h3>
+                    </div>
+                    <div id="cursor-readout" class="text-xs font-mono-code text-slate-500 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/70">
+                        Hover plot to inspect coordinates
+                    </div>
+                </div>
+
+                <!-- D3 Plot Container -->
+                <div id="d3-plot-container" class="w-full h-[360px] sm:h-[420px] my-2 relative select-none"></div>
+
+                <!-- Bottom Legend / Dynamic Info -->
+                <div id="plot-footer" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+                    <div class="flex items-center space-x-4">
+                        <span>Boundary values: $P_n(1) = 1$, $P_n(-1) = (-1)^n$</span>
+                    </div>
+                    <div class="font-mono-code text-slate-600" id="active-formula-display">
+                        P₃(x) = ½(5x³ - 3x)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Controls Sidebar -->
+            <div class="lg:col-span-4 paper-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between bg-slate-50/40">
+                <div>
+                    <h4 class="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-blue-600"></i>
+                        Parameters & Controls
+                    </h4>
+
+                    <!-- Control Group 1: Order n -->
+                    <div class="mb-6 bg-white p-4 rounded-xl border border-slate-200/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-n" class="text-xs font-semibold text-slate-700">Degree / Order ($n$)</label>
+                            <span id="label-n" class="px-2 py-0.5 text-xs font-mono-code font-bold bg-blue-50 text-blue-700 rounded-md border border-blue-200">n = 3</span>
+                        </div>
+                        <input type="range" id="slider-n" min="0" max="7" value="3" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono-code text-slate-400 mt-1">
+                            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+                        </div>
+                    </div>
+
+                    <!-- Control Group 2: Second Order m (Visible in Orthogonality Mode) -->
+                    <div id="control-m-box" class="hidden mb-6 bg-white p-4 rounded-xl border border-slate-200/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-m" class="text-xs font-semibold text-slate-700">Comparison Order ($m$)</label>
+                            <span id="label-m" class="px-2 py-0.5 text-xs font-mono-code font-bold bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200">m = 2</span>
+                        </div>
+                        <input type="range" id="slider-m" min="0" max="7" value="2" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono-code text-slate-400 mt-1">
+                            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+                        </div>
+                    </div>
+
+                    <!-- Control Group 3: Derivative Step k (Visible in Rodrigues Mode) -->
+                    <div id="control-k-box" class="hidden mb-6 bg-white p-4 rounded-xl border border-slate-200/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-k" class="text-xs font-semibold text-slate-700">Differentiation Step ($k \le n$)</label>
+                            <span id="label-k" class="px-2 py-0.5 text-xs font-mono-code font-bold bg-purple-50 text-purple-700 rounded-md border border-purple-200">k = 3 / 3</span>
+                        </div>
+                        <input type="range" id="slider-k" min="0" max="3" value="3" class="w-full">
+                        <p class="text-[11px] text-slate-500 mt-2">
+                            Step $k=0$ shows $(x^2-1)^n$. Sliding to $k=n$ applies $\frac{d^k}{dx^k}$ and scales by $\frac{1}{2^n n!}$ to reveal $P_n(x)$.
+                        </p>
+                    </div>
+
+                    <!-- Control Group 4: Probe x -->
+                    <div class="mb-6 bg-white p-4 rounded-xl border border-slate-200/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="slider-x" class="text-xs font-semibold text-slate-700">Evaluation Point ($x$)</label>
+                            <span id="label-x" class="px-2 py-0.5 text-xs font-mono-code font-bold bg-slate-100 text-slate-800 rounded-md">x = 0.50</span>
+                        </div>
+                        <input type="range" id="slider-x" min="-1" max="1" step="0.01" value="0.5" class="w-full">
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
+                            <span class="text-slate-500">Evaluated Value:</span>
+                            <span id="eval-output" class="font-mono-code font-semibold text-blue-600">$P_3(0.50) = -0.4375$</span>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Overlay Curves -->
+                    <div id="toggle-all-box" class="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200/80">
+                        <span class="text-xs font-medium text-slate-700">Show background family ($P_0 \dots P_5$)</span>
+                        <input type="checkbox" id="checkbox-family" checked class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <!-- Live Polynomial Card -->
+                <div class="mt-6 p-4 rounded-xl bg-slate-900 text-white">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono-code mb-1">
+                        <span>EXPLICIT POLYNOMIAL</span>
+                        <span id="parity-badge" class="text-blue-400">ODD FUNCTION</span>
+                    </div>
+                    <div id="latex-live-poly" class="text-sm sm:text-base overflow-x-auto py-1 text-center">
+                        $$P_3(x) = \frac{1}{2}(5x^3 - 3x)$$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Step-by-Step Derivation of Legendre Polynomials -->
+    <section id="legendre-derivation" class="py-12 sm:py-16 border-t border-slate-200/80 bg-slate-50/40">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <span class="text-xs font-mono-code uppercase tracking-wider text-blue-600 font-semibold">02 / Power Series Solution</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Step-by-Step Derivation of Legendre Polynomials</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-2">
+                    Solving Legendre's differential equation via the Frobenius / power series method around the ordinary point $x = 0$, and imposing boundedness at the regular singular points $x = \pm 1$.
+                </p>
+            </div>
+
+            <!-- Interactive Step Navigator Bar -->
+            <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200 mb-6 shadow-sm">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Derivation View:</span>
+                    <button onclick="expandAllSteps('legendre')" class="px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Expand All</button>
+                    <button onclick="stepByStepMode('legendre')" class="px-3 py-1 text-xs font-medium rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">Guided Step-by-Step</button>
+                </div>
+                <div id="legendre-progress" class="text-xs font-mono-code text-slate-500 hidden sm:block">
+                    6 Rigorous Steps
+                </div>
+            </div>
+
+            <!-- Steps Container -->
+            <div id="legendre-steps-container" class="space-y-4">
+                
+                <!-- Step 1 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="legendre" data-step="1">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Legendre's Differential Equation & Power Series Ansatz</h3>
+                                <p class="text-xs text-slate-500">Expanding $y(x)$ around the ordinary point $x_0 = 0$</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Legendre's differential equation arises naturally when separating variables for Laplace's equation $\nabla^2 \Phi = 0$ (or the Schrödinger equation for central potentials) in spherical polar coordinates $(r, \theta, \phi)$. Setting $x = \cos\theta \in [-1, 1]$ transforms the polar angular equation into:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ (1 - x^2)\frac{d^2y}{dx^2} - 2x\frac{dy}{dx} + n(n+1)y = 0 \quad \Longleftrightarrow \quad \frac{d}{dx}\left[(1 - x^2)\frac{dy}{dx}\right] + n(n+1)y = 0 $$
+                        </div>
+                        <p>
+                            Notice that the points $x = \pm 1$ (corresponding to the north and south poles $\theta = 0, \pi$) are <strong>regular singular points</strong> because the leading coefficient $(1 - x^2)$ vanishes there. However, $x_0 = 0$ (the equator $\theta = \pi/2$) is an <strong>ordinary point</strong> since $1 - 0^2 = 1 \neq 0$. By Fuchs' theorem, we are guaranteed two linearly independent analytic power series solutions valid for $|x| < 1$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ y(x) = \sum_{k=0}^{\infty} a_k x^k, \qquad y'(x) = \sum_{k=1}^{\infty} k a_k x^{k-1}, \qquad y''(x) = \sum_{k=2}^{\infty} k(k-1) a_k x^{k-2} $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="legendre" data-step="2">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Substitution & Index Shifting</h3>
+                                <p class="text-xs text-slate-500">Aligning powers of $x^k$ across all terms</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Substitute the series derivatives into the differential equation and distribute $(1 - x^2)$ across the second derivative sum:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \sum_{k=2}^{\infty} k(k-1)a_k x^{k-2} - \sum_{k=2}^{\infty} k(k-1)a_k x^k - 2\sum_{k=1}^{\infty} k a_k x^k + n(n+1)\sum_{k=0}^{\infty} a_k x^k = 0 $$
+                        </div>
+                        <p>
+                            In the first summation, perform the index substitution $m = k - 2$ (so $k = m + 2$, and as $k$ goes from $2 \to \infty$, $m$ runs from $0 \to \infty$), then relabel dummy index $m \to k$. Furthermore, observe the boundary terms of the remaining sums:
+                        </p>
+                        <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1">
+                            <li>For $k=0$ and $k=1$, the factor $k(k-1)$ equals $0$, so $\sum_{k=2}^{\infty} k(k-1)a_k x^k = \sum_{k=0}^{\infty} k(k-1)a_k x^k$.</li>
+                            <li>For $k=0$, the factor $k$ equals $0$, so $\sum_{k=1}^{\infty} k a_k x^k = \sum_{k=0}^{\infty} k a_k x^k$.</li>
+                        </ul>
+                        <p>
+                            Combining all four sums under a single summation starting at $k = 0$ gives:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \sum_{k=0}^{\infty} \Big[ (k+2)(k+1)a_{k+2} - \big(k(k-1) + 2k - n(n+1)\big)a_k \Big] x^k = 0 $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="legendre" data-step="3">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Deriving the Two-Term Recurrence Relation</h3>
+                                <p class="text-xs text-slate-500">Equating coefficients of $x^k$ to zero</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Expand and factor the quadratic polynomial in $k$ multiplying $a_k$ by grouping terms cleanly:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ k^2 - k + 2k - n^2 - n = (k^2 - n^2) + (k - n) = (k - n)(k + n) + (k - n) = -(n - k)(n + k + 1) $$
+                        </div>
+                        <p>
+                            Since a power series vanishes identically on $(-1, 1)$ if and only if every coefficient of $x^k$ is zero, we obtain $(k+2)(k+1)a_{k+2} + (n-k)(n+k+1)a_k = 0$, which yields the two-step recurrence relation:
+                        </p>
+                        <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-200 text-slate-900">
+                            $$ a_{k+2} = -\frac{(n - k)(n + k + 1)}{(k + 1)(k + 2)} a_k \qquad (k = 0, 1, 2, \dots) $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="legendre" data-step="4">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Even & Odd Independent Solutions</h3>
+                                <p class="text-xs text-slate-500">Separating $y(x) = a_0 y_1(x) + a_1 y_2(x)$</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Because the recurrence links $a_{k+2}$ directly to $a_k$, the even-indexed coefficients $\{a_0, a_2, a_4, \dots\}$ and odd-indexed coefficients $\{a_1, a_3, a_5, \dots\}$ decouple completely:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
+                            $$ y_1(x) = 1 - \frac{n(n+1)}{2!}x^2 + \frac{n(n-2)(n+1)(n+3)}{4!}x^4 - \frac{n(n-2)(n-4)(n+1)(n+3)(n+5)}{6!}x^6 + \cdots $$
+                            $$ y_2(x) = x - \frac{(n-1)(n+2)}{3!}x^3 + \frac{(n-1)(n-3)(n+2)(n+4)}{5!}x^5 - \frac{(n-1)(n-3)(n-5)(n+2)(n+4)(n+6)}{7!}x^7 + \cdots $$
+                        </div>
+                        <p>
+                            Notice that $y_1(-x) = y_1(x)$ is strictly an <strong>even function</strong> ($y_1(0)=1, y_1'(0)=0$), while $y_2(-x) = -y_2(x)$ is strictly an <strong>odd function</strong> ($y_2(0)=0, y_2'(0)=1$). Their Wronskian at $x=0$ is $W(y_1, y_2)(0) = 1 \neq 0$, confirming that $y(x) = a_0 y_1(x) + a_1 y_2(x)$ is the complete general solution on $(-1, 1)$.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="legendre" data-step="5">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Series Truncation & Quantization Condition</h3>
+                                <p class="text-xs text-slate-500">Requiring finite solutions at the poles $x = \pm 1$</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Consider the radius of convergence of $y_1(x)$ and $y_2(x)$ when neither series terminates. Applying D'Alembert's ratio test to successive terms:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \lim_{k \to \infty} \left| \frac{a_{k+2} x^{k+2}}{a_k x^k} \right| = \lim_{k \to \infty} \frac{(k - n)(k + n + 1)}{(k + 1)(k + 2)} |x|^2 = |x|^2 $$
+                        </div>
+                        <p>
+                            Thus both infinite series converge for $|x| < 1$. At the endpoints $x = \pm 1$, $|a_{k+2}/a_k| \sim 1 - \frac{2}{k}$, which by Gauss's test behaves asymptotically like the harmonic series $\sum \frac{1}{m}$, causing a logarithmic divergence $\ln(1 - x^2) \to -\infty$ (these non-terminating solutions form the <em>Legendre functions of the second kind</em>, $Q_n(x)$).
+                        </p>
+                        <p>
+                            In physical applications (such as electrostatic potentials or quantum angular momentum), the solution must remain finite at the poles $x = \cos\theta = \pm 1$. Therefore, the series <strong>must truncate into a polynomial</strong>. Looking at $(n - k)(n + k + 1)$, truncation occurs if and only if $n \in \{0, 1, 2, \dots\}$ is a non-negative integer, setting $a_{n+2} = a_{n+4} = \dots = 0$ (while the other linearly independent series is discarded by setting its arbitrary constant to zero).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="legendre" data-step="6">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">6</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Standard Normalization & Explicit Summation Form</h3>
+                                <p class="text-xs text-slate-500">Enforcing $P_n(1) = 1$ to define the Legendre Polynomials</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            To express the truncated polynomial starting from its highest power $x^n$ downward, invert the recurrence relation to solve for $a_k$ in terms of $a_{k+2}$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ a_k = -\frac{(k + 1)(k + 2)}{(n - k)(n + k + 1)} a_{k+2} $$
+                        </div>
+                        <p>
+                            Setting $k = n - 2$ gives $a_{n-2} = -\frac{n(n-1)}{2(2n-1)}a_n$, and repeating $m$ times yields $a_{n-2m} = (-1)^m \frac{n!(2n-2m)!}{2^m m!(n-m)!(n-2m)!(2n)!} a_n$. By international convention, we choose the leading coefficient $a_n = \frac{(2n)!}{2^n (n!)^2}$ so that every polynomial satisfies $P_n(1) = 1$ and $P_n(-1) = (-1)^n$:
+                        </p>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl">
+                            $$ P_n(x) = \sum_{m=0}^{\lfloor n/2 \rfloor} \frac{(-1)^m (2n - 2m)!}{2^n m! (n - m)! (n - 2m)!} x^{n - 2m} $$
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Step-by-Step Derivation of Rodrigues' Formula -->
+    <section id="rodrigues-derivation" class="py-12 sm:py-16 border-t border-slate-200/80 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <span class="text-xs font-mono-code uppercase tracking-wider text-purple-600 font-semibold">03 / Differential Operator Identity</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Step-by-Step Derivation of Rodrigues' Formula</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-2">
+                    Proving that $P_n(x) = \frac{1}{2^n n!} \frac{d^n}{dx^n}(x^2 - 1)^n$ satisfies Legendre's differential equation via the General Leibniz Rule and obeys the normalization $P_n(1) = 1$.
+                </p>
+            </div>
+
+            <!-- Interactive Step Navigator Bar -->
+            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200 mb-6">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Derivation View:</span>
+                    <button onclick="expandAllSteps('rodrigues')" class="px-3 py-1 text-xs font-medium rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition">Expand All</button>
+                    <button onclick="stepByStepMode('rodrigues')" class="px-3 py-1 text-xs font-medium rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition">Guided Step-by-Step</button>
+                </div>
+                <div class="text-xs font-mono-code text-slate-500 hidden sm:block">
+                    5 Rigorous Steps
+                </div>
+            </div>
+
+            <div id="rodrigues-steps-container" class="space-y-4">
+                
+                <!-- Rodrigues Step 1 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="rodrigues" data-step="1">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Constructing the Generating Auxiliary Function $u(x)$</h3>
+                                <p class="text-xs text-slate-500">Finding a first-order ODE satisfied by $u = (x^2 - 1)^n$</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Define the auxiliary polynomial $u(x) = (x^2 - 1)^n$ of degree $2n$. Note that $u(x)$ has roots of multiplicity $n$ at $x = 1$ and $x = -1$, so $u$ and its first $(n-1)$ derivatives vanish at both endpoints. Differentiating $u(x)$ once via the chain rule gives:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{du}{dx} = n(x^2 - 1)^{n-1}(2x) = 2nx(x^2 - 1)^{n-1} $$
+                        </div>
+                        <p>
+                            Multiply both sides by $(x^2 - 1)$ so that $(x^2 - 1)^{n-1}(x^2 - 1) = (x^2 - 1)^n = u(x)$ appears cleanly on the right-hand side, producing a linear first-order differential equation with polynomial coefficients:
+                        </p>
+                        <div class="bg-purple-50/60 p-4 rounded-xl border border-purple-200 text-slate-900">
+                            $$ (x^2 - 1)\frac{du}{dx} = 2nx u $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodrigues Step 2 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="rodrigues" data-step="2">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Applying the General Leibniz Rule $(n+1)$ Times</h3>
+                                <p class="text-xs text-slate-500">Differentiating both sides using $D^{n+1}(fg) = \sum \binom{n+1}{r} D^r f \, D^{n+1-r} g$</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Apply the differential operator $D^{n+1} = \frac{d^{n+1}}{dx^{n+1}}$ to both sides of $(x^2 - 1)u' = 2nxu$. By the General Leibniz Rule, $D^{n+1}(f \cdot g) = \sum_{r=0}^{n+1} \binom{n+1}{r} (D^r f)(D^{n+1-r} g)$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Left-Hand Side ($f = x^2 - 1$, $g = u'$):</p>
+                            $$ \binom{n+1}{0}(x^2 - 1)u^{(n+2)} + \binom{n+1}{1}(2x)u^{(n+1)} + \binom{n+1}{2}(2)u^{(n)} + \underbrace{0 + \cdots}_{D^r(x^2-1)=0 \text{ for } r \ge 3} $$
+                            $$ = (x^2 - 1)u^{(n+2)} + 2(n+1)x u^{(n+1)} + n(n+1)u^{(n)} $$
+                            <p class="text-xs font-semibold text-slate-500 uppercase pt-2">Right-Hand Side ($f = 2nx$, $g = u$):</p>
+                            $$ \binom{n+1}{0}(2nx)u^{(n+1)} + \binom{n+1}{1}(2n)u^{(n)} + \underbrace{0 + \cdots}_{D^r(2nx)=0 \text{ for } r \ge 2} = 2nx\,u^{(n+1)} + 2n(n+1)u^{(n)} $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodrigues Step 3 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="rodrigues" data-step="3">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Recovering Legendre's Differential Equation</h3>
+                                <p class="text-xs text-slate-500">Identifying $v(x) = u^{(n)}(x)$ as a solution</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Equating the Left-Hand Side and Right-Hand Side and moving all terms to the left:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ (x^2 - 1)u^{(n+2)} + \big[2(n+1)x - 2nx\big]u^{(n+1)} + \big[n(n+1) - 2n(n+1)\big]u^{(n)} = 0 $$
+                        </div>
+                        <p>
+                            Simplifying the brackets ($2(n+1) - 2n = 2$ and $n(n+1) - 2n(n+1) = -n(n+1)$) and multiplying the entire equation by $-1$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ (1 - x^2)\frac{d^2}{dx^2}\big(u^{(n)}\big) - 2x\frac{d}{dx}\big(u^{(n)}\big) + n(n+1)\big(u^{(n)}\big) = 0 $$
+                        </div>
+                        <p>
+                            Since $(x^2 - 1)^n$ has $n$-fold roots at $\pm 1$, Rolle's theorem guarantees that its $n$-th derivative $u^{(n)}(x) = \frac{d^n}{dx^n}(x^2 - 1)^n$ has $n$ distinct simple roots strictly inside $(-1, 1)$ and has exact degree $2n - n = n$. Because $P_n(x)$ is the unique polynomial solution of degree $n$ (up to a constant factor), we must have:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ P_n(x) = C_n \frac{d^n}{dx^n}(x^2 - 1)^n $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodrigues Step 4 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="rodrigues" data-step="4">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Determining the Normalization Constant $C_n$</h3>
+                                <p class="text-xs text-slate-500">Evaluating $\frac{d^n}{dx^n}\big[(x-1)^n(x+1)^n\big]$ at $x = 1$</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Factor $(x^2 - 1)^n = (x - 1)^n (x + 1)^n$ and apply the Leibniz rule for the $n$-th derivative:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{d^n}{dx^n}\Big[(x - 1)^n(x + 1)^n\Big] = \sum_{k=0}^{n} \binom{n}{k} \frac{d^{n-k}}{dx^{n-k}}(x - 1)^n \cdot \frac{d^k}{dx^k}(x + 1)^n $$
+                        </div>
+                        <p>
+                            Now evaluate at $x = 1$. Recall that $\frac{d^r}{dx^r}(x - 1)^n = \frac{n!}{(n-r)!}(x - 1)^{n-r}$ for $r \le n$. For every index $k \in \{1, 2, \dots, n\}$, the derivative order $r = n - k$ is strictly less than $n$, leaving a factor of $(x - 1)^k$ which vanishes identically at $x = 1$. Only the $k = 0$ term survives:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \left. \frac{d^n}{dx^n}(x^2 - 1)^n \right|_{x=1} = \binom{n}{0} \left[\frac{d^n}{dx^n}(x - 1)^n\right]_{x=1} (1 + 1)^n = 1 \cdot (n!) \cdot 2^n = 2^n n! $$
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            (Similarly, evaluating at $x = -1$ leaves only the $k = n$ term, yielding $(-2)^n n! = (-1)^n 2^n n!$, which automatically recovers $P_n(-1) = (-1)^n$.)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Rodrigues Step 5 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="rodrigues" data-step="5">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Final Statement of Rodrigues' Formula</h3>
+                                <p class="text-xs text-slate-500">Combining normalization $P_n(1) = 1$ with the differential operator</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Imposing the standard boundary condition $P_n(1) = C_n (2^n n!) = 1$ uniquely determines $C_n = \frac{1}{2^n n!}$, completing the proof of Rodrigues' formula:
+                        </p>
+                        <div class="bg-slate-900 text-white p-5 rounded-xl">
+                            $$ P_n(x) = \frac{1}{2^n n!} \frac{d^n}{dx^n} (x^2 - 1)^n $$
+                        </div>
+                        <div class="bg-purple-50/50 p-4 rounded-xl border border-purple-100 text-xs sm:text-sm text-slate-700 space-y-1.5">
+                            <p class="font-semibold text-purple-900">Worked Verification for $n = 2$:</p>
+                            <p>
+                                $$ P_2(x) = \frac{1}{2^2 \cdot 2!} \frac{d^2}{dx^2}(x^2 - 1)^2 = \frac{1}{8} \frac{d^2}{dx^2}(x^4 - 2x^2 + 1) = \frac{1}{8} \frac{d}{dx}(4x^3 - 4x) = \frac{1}{8}(12x^2 - 4) = \frac{1}{2}(3x^2 - 1) $$
+                            </p>
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            *Tip: Switch the interactive visualizer above to <strong>"Rodrigues Derivative Cascade"</strong> to watch $(x^2-1)^n$ transform step-by-step into $P_n(x)$ as you differentiate!*
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Reference Table of First 6 Polynomials -->
+    <section class="py-12 border-t border-slate-200/80 bg-slate-50/60">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Quick Reference: First Six Legendre Polynomials</h3>
+            <div class="paper-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-mono-code uppercase text-slate-500">
+                                <th class="py-3.5 px-5">Order $n$</th>
+                                <th class="py-3.5 px-5">Rodrigues Operator</th>
+                                <th class="py-3.5 px-5">Explicit Polynomial $P_n(x)$</th>
+                                <th class="py-3.5 px-5">Roots in $(-1, 1)$</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            <tr class="hover:bg-blue-50/30 transition cursor-pointer" onclick="selectOrderFromTable(0)">
+                                <td class="py-3 px-5 font-mono-code font-semibold text-blue-600">n = 0</td>
+                                <td class="py-3 px-5 text-slate-600">$\frac{1}{1} \frac{d^0}{dx^0}(x^2-1)^0$</td>
+                                <td class="py-3 px-5 font-medium text-slate-900">$1$</td>
+                                <td class="py-3 px-5 text-xs text-slate-500">None</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50/30 transition cursor-pointer" onclick="selectOrderFromTable(1)">
+                                <td class="py-3 px-5 font-mono-code font-semibold text-blue-600">n = 1</td>
+                                <td class="py-3 px-5 text-slate-600">$\frac{1}{2} \frac{d}{dx}(x^2-1)$</td>
+                                <td class="py-3 px-5 font-medium text-slate-900">$x$</td>
+                                <td class="py-3 px-5 text-xs font-mono-code text-slate-500">$0$</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50/30 transition cursor-pointer" onclick="selectOrderFromTable(2)">
+                                <td class="py-3 px-5 font-mono-code font-semibold text-blue-600">n = 2</td>
+                                <td class="py-3 px-5 text-slate-600">$\frac{1}{8} \frac{d^2}{dx^2}(x^2-1)^2$</td>
+                                <td class="py-3 px-5 font-medium text-slate-900">$\frac{1}{2}(3x^2 - 1)$</td>
+                                <td class="py-3 px-5 text-xs font-mono-code text-slate-500">$\pm 0.5774$</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50/30 transition cursor-pointer" onclick="selectOrderFromTable(3)">
+                                <td class="py-3 px-5 font-mono-code font-semibold text-blue-600">n = 3</td>
+                                <td class="py-3 px-5 text-slate-600">$\frac{1}{48} \frac{d^3}{dx^3}(x^2-1)^3$</td>
+                                <td class="py-3 px-5 font-medium text-slate-900">$\frac{1}{2}(5x^3 - 3x)$</td>
+                                <td class="py-3 px-5 text-xs font-mono-code text-slate-500">$0, \pm 0.7746$</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50/30 transition cursor-pointer" onclick="selectOrderFromTable(4)">
+                                <td class="py-3 px-5 font-mono-code font-semibold text-blue-600">n = 4</td>
+                                <td class="py-3 px-5 text-slate-600">$\frac{1}{384} \frac{d^4}{dx^4}(x^2-1)^4$</td>
+                                <td class="py-3 px-5 font-medium text-slate-900">$\frac{1}{8}(35x^4 - 30x^2 + 3)$</td>
+                                <td class="py-3 px-5 text-xs font-mono-code text-slate-500">$\pm 0.3400, \pm 0.8611$</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50/30 transition cursor-pointer" onclick="selectOrderFromTable(5)">
+                                <td class="py-3 px-5 font-mono-code font-semibold text-blue-600">n = 5</td>
+                                <td class="py-3 px-5 text-slate-600">$\frac{1}{3840} \frac{d^5}{dx^5}(x^2-1)^5$</td>
+                                <td class="py-3 px-5 font-medium text-slate-900">$\frac{1}{8}(63x^5 - 70x^3 + 15x)$</td>
+                                <td class="py-3 px-5 text-xs font-mono-code text-slate-500">$0, \pm 0.5385, \pm 0.9062$</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="py-8 border-t border-slate-200/80 bg-white text-center text-xs text-slate-400">
+        <div class="max-w-5xl mx-auto px-4">
+            Interactive Mathematical Monograph &bull; Legendre Polynomials & Rodrigues' Formula
+        </div>
+    </footer>
+
+    <!-- Application Logic & Interactive D3 Visualization -->
+    <script>
+        // ==========================================
+        // 1. MATHEMATICAL ENGINE (Exact Polynomials & Derivatives)
+        // ==========================================
+        
+        // Factorial helper
+        function factorial(num) {
+            if (num <= 1) return 1;
+            let res = 1;
+            for (let i = 2; i <= num; i++) res *= i;
+            return res;
+        }
+
+        // Evaluate Legendre Polynomial P_n(x) via Bonnet's stable recurrence
+        function evalLegendre(n, x) {
+            if (n === 0) return 1;
+            if (n === 1) return x;
+            let p0 = 1;
+            let p1 = x;
+            let pn = 0;
+            for (let k = 1; k < n; k++) {
+                pn = ((2 * k + 1) * x * p1 - k * p0) / (k + 1);
+                p0 = p1;
+                p1 = pn;
+            }
+            return pn;
+        }
+
+        // Compute polynomial coefficients of (x^2 - 1)^n
+        // Returns array where index i is coefficient of x^i
+        function getBaseRodriguesCoeffs(n) {
+            let coeffs = new Array(2 * n + 1).fill(0);
+            for (let k = 0; k <= n; k++) {
+                // Binomial(n, k) * (-1)^(n-k) * x^(2k)
+                const binom = factorial(n) / (factorial(k) * factorial(n - k));
+                const sign = ((n - k) % 2 === 0) ? 1 : -1;
+                coeffs[2 * k] = sign * binom;
+            }
+            return coeffs;
+        }
+
+        // Differentiate a polynomial coefficient array k times
+        function differentiateCoeffs(coeffs, k) {
+            let current = [...coeffs];
+            for (let step = 0; step < k; step++) {
+                if (current.length <= 1) return [0];
+                let next = new Array(current.length - 1).fill(0);
+                for (let i = 1; i < current.length; i++) {
+                    next[i - 1] = current[i] * i;
+                }
+                current = next;
+            }
+            return current;
+        }
+
+        // Evaluate polynomial given coefficient array
+        function evalPolyCoeffs(coeffs, x) {
+            let sum = 0;
+            for (let i = coeffs.length - 1; i >= 0; i--) {
+                sum = sum * x + coeffs[i];
+            }
+            return sum;
+        }
+
+        // Explicit LaTeX strings for P_0 through P_7
+        const explicitLatexMap = {
+            0: "P_0(x) = 1",
+            1: "P_1(x) = x",
+            2: "P_2(x) = \\frac{1}{2}(3x^2 - 1)",
+            3: "P_3(x) = \\frac{1}{2}(5x^3 - 3x)",
+            4: "P_4(x) = \\frac{1}{8}(35x^4 - 30x^2 + 3)",
+            5: "P_5(x) = \\frac{1}{8}(63x^5 - 70x^3 + 15x)",
+            6: "P_6(x) = \\frac{1}{16}(231x^6 - 315x^4 + 105x^2 - 5)",
+            7: "P_7(x) = \\frac{1}{16}(429x^7 - 693x^5 + 315x^3 - 35x)"
+        };
+
+        const plainFormulaMap = {
+            0: "P₀(x) = 1",
+            1: "P₁(x) = x",
+            2: "P₂(x) = ½(3x² - 1)",
+            3: "P₃(x) = ½(5x³ - 3x)",
+            4: "P₄(x) = ⅛(35x⁴ - 30x² + 3)",
+            5: "P₅(x) = ⅛(63x⁵ - 70x³ + 15x)",
+            6: "P₆(x) = ¹⁄₁₆(231x⁶ - 315x⁴ + 105x² - 5)",
+            7: "P₇(x) = ¹⁄₁₆(429x⁷ - 693x⁵ + 315x³ - 35x)"
+        };
+
+        // Approximate roots of P_n(x) on [-1, 1] using numerical bisection
+        function findLegendreRoots(n) {
+            if (n === 0) return [];
+            const roots = [];
+            const samples = 400;
+            let prevX = -1;
+            let prevY = evalLegendre(n, prevX);
+            for (let i = 1; i <= samples; i++) {
+                const x = -1 + (2 * i) / samples;
+                const y = evalLegendre(n, x);
+                if (prevY * y <= 0) {
+                    // Refine via bisection
+                    let a = prevX, b = x;
+                    for (let iter = 0; iter < 25; iter++) {
+                        const mid = 0.5 * (a + b);
+                        if (evalLegendre(n, a) * evalLegendre(n, mid) <= 0) b = mid;
+                        else a = mid;
+                    }
+                    roots.push(0.5 * (a + b));
+                }
+                prevX = x;
+                prevY = y;
+            }
+            return roots;
+        }
+
+        // ==========================================
+        // 2. INTERACTIVE STATE & D3 GRAPHICS ENGINE
+        // ==========================================
+        const state = {
+            mode: 'polynomials', // 'polynomials' | 'rodrigues' | 'orthogonality'
+            n: 3,
+            m: 2,
+            k: 3,
+            probeX: 0.5,
+            showFamily: true
+        };
+
+        const familyColors = [
+            "#94a3b8", // P0
+            "#64748b", // P1
+            "#0ea5e9", // P2
+            "#2563eb", // P3
+            "#8b5cf6", // P4
+            "#ec4899", // P5
+            "#f59e0b", // P6
+            "#10b981"  // P7
+        ];
+
+        function setGraphMode(newMode) {
+            state.mode = newMode;
+
+            // Update mode buttons UI
+            const buttons = {
+                polynomials: document.getElementById('btn-mode-poly'),
+                rodrigues: document.getElementById('btn-mode-rodrigues'),
+                orthogonality: document.getElementById('btn-mode-ortho')
+            };
+
+            Object.entries(buttons).forEach(([key, btn]) => {
+                if (key === newMode) {
+                    btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition";
+                } else {
+                    btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+                }
+            });
+
+            // Toggle visibility of mode-specific sidebar controls
+            document.getElementById('control-m-box').classList.toggle('hidden', newMode !== 'orthogonality');
+            document.getElementById('control-k-box').classList.toggle('hidden', newMode !== 'rodrigues');
+            document.getElementById('toggle-all-box').classList.toggle('hidden', newMode !== 'polynomials');
+
+            // Sync k slider max with n
+            const kSlider = document.getElementById('slider-k');
+            kSlider.max = state.n;
+            if (state.k > state.n) state.k = state.n;
+            kSlider.value = state.k;
+
+            updateControlsUI();
+            renderPlot();
+        }
+
+        function updateControlsUI() {
+            document.getElementById('label-n').textContent = `n = ${state.n}`;
+            document.getElementById('label-m').textContent = `m = ${state.m}`;
+            document.getElementById('label-k').textContent = `k = ${state.k} / ${state.n}`;
+            document.getElementById('label-x').textContent = `x = ${state.probeX.toFixed(2)}`;
+
+            // Update parity badge
+            const parityBadge = document.getElementById('parity-badge');
+            parityBadge.textContent = (state.n % 2 === 0) ? "EVEN FUNCTION" : "ODD FUNCTION";
+
+            // Update plain formula display
+            document.getElementById('active-formula-display').textContent = plainFormulaMap[state.n];
+
+            // Update live KaTeX formula card
+            const latexContainer = document.getElementById('latex-live-poly');
+            if (window.katex) {
+                katex.render(explicitLatexMap[state.n], latexContainer, { displayMode: true, throwOnError: false });
+            } else {
+                latexContainer.textContent = `$$${explicitLatexMap[state.n]}$$`;
+            }
+
+            // Update Evaluated Value
+            const evalOut = document.getElementById('eval-output');
+            if (state.mode === 'polynomials') {
+                const val = evalLegendre(state.n, state.probeX);
+                renderInlineMath(evalOut, `$P_${state.n}(${state.probeX.toFixed(2)}) = ${val.toFixed(4)}$`);
+            } else if (state.mode === 'rodrigues') {
+                const base = getBaseRodriguesCoeffs(state.n);
+                const deriv = differentiateCoeffs(base, state.k);
+                // Normalized gradually or scaled at final step
+                const scale = (state.k === state.n) ? (1 / (Math.pow(2, state.n) * factorial(state.n))) : (1 / Math.pow(2, state.k) / factorial(Math.max(1, state.k)));
+                const val = evalPolyCoeffs(deriv, state.probeX) * scale;
+                renderInlineMath(evalOut, `$\\text{Scaled } D^{${state.k}}(${state.probeX.toFixed(2)}) = ${val.toFixed(4)}$`);
+            } else if (state.mode === 'orthogonality') {
+                const prod = evalLegendre(state.n, state.probeX) * evalLegendre(state.m, state.probeX);
+                renderInlineMath(evalOut, `$P_${state.n} \\cdot P_${state.m} = ${prod.toFixed(4)}$`);
+            }
+        }
+
+        function renderInlineMath(element, textWithDelimiters) {
+            if (!element) return;
+            element.textContent = textWithDelimiters;
+            if (window.renderMathInElement) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function renderPlot() {
+            const container = document.getElementById('d3-plot-container');
+            container.innerHTML = '';
+
+            const rect = container.getBoundingClientRect();
+            const width = rect.width || 650;
+            const height = rect.height || 380;
+            const margin = { top: 20, right: 28, bottom: 36, left: 46 };
+            const innerW = width - margin.left - margin.right;
+            const innerH = height - margin.top - margin.bottom;
+
+            const svg = d3.select(container)
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height)
+                .attr('class', 'overflow-visible');
+
+            const g = svg.append('g')
+                .attr('transform', `translate(${margin.left},${margin.top})`);
+
+            // Scales
+            const xScale = d3.scaleLinear().domain([-1.05, 1.05]).range([0, innerW]);
+            let yDomain = [-1.25, 1.25];
+
+            if (state.mode === 'rodrigues' && state.n > 0 && state.k < state.n) {
+                // Adjust y-domain nicely for intermediate derivatives
+                yDomain = [-1.35, 1.35];
+            }
+
+            const yScale = d3.scaleLinear().domain(yDomain).range([innerH, 0]);
+
+            // Subtle Grid Lines
+            const xTicks = [-1, -0.5, 0, 0.5, 1];
+            const yTicks = [-1, -0.5, 0, 0.5, 1];
+
+            g.append('g')
+                .selectAll('line.v-grid')
+                .data(xTicks)
+                .enter()
+                .append('line')
+                .attr('x1', d => xScale(d))
+                .attr('x2', d => xScale(d))
+                .attr('y1', 0)
+                .attr('y2', innerH)
+                .attr('stroke', d => d === 0 ? '#94a3b8' : '#f1f5f9')
+                .attr('stroke-width', d => d === 0 ? 1.5 : 1);
+
+            g.append('g')
+                .selectAll('line.h-grid')
+                .data(yTicks)
+                .enter()
+                .append('line')
+                .attr('x1', 0)
+                .attr('x2', innerW)
+                .attr('y1', d => yScale(d))
+                .attr('y2', d => yScale(d))
+                .attr('stroke', d => d === 0 ? '#94a3b8' : '#f1f5f9')
+                .attr('stroke-width', d => d === 0 ? 1.5 : 1);
+
+            // Domain boundary shading [-1, 1]
+            g.append('line')
+                .attr('x1', xScale(-1)).attr('x2', xScale(-1))
+                .attr('y1', 0).attr('y2', innerH)
+                .attr('stroke', '#cbd5e1').attr('stroke-dasharray', '4,4');
+
+            g.append('line')
+                .attr('x1', xScale(1)).attr('x2', xScale(1))
+                .attr('y1', 0).attr('y2', innerH)
+                .attr('stroke', '#cbd5e1').attr('stroke-dasharray', '4,4');
+
+            // Axes
+            const xAxis = d3.axisBottom(xScale).tickValues(xTicks).tickFormat(d3.format('.1f'));
+            const yAxis = d3.axisLeft(yScale).tickValues(yTicks).tickFormat(d3.format('.1f'));
+
+            g.append('g')
+                .attr('transform', `translate(0,${innerH})`)
+                .call(xAxis)
+                .call(g => g.select('.domain').attr('stroke', '#cbd5e1'))
+                .call(g => g.selectAll('text').attr('fill', '#64748b').attr('font-family', 'JetBrains Mono').attr('font-size', '11px'));
+
+            g.append('g')
+                .call(yAxis)
+                .call(g => g.select('.domain').attr('stroke', '#cbd5e1'))
+                .call(g => g.selectAll('text').attr('fill', '#64748b').attr('font-family', 'JetBrains Mono').attr('font-size', '11px'));
+
+            // Generate dense x samples on [-1, 1]
+            const numPoints = 240;
+            const xs = d3.range(numPoints + 1).map(i => -1 + (2 * i) / numPoints);
+
+            const lineGenerator = d3.line()
+                .x(d => xScale(d.x))
+                .y(d => yScale(d.y))
+                .curve(d3.curveMonotoneX);
+
+            const plotTitle = document.getElementById('plot-title');
+            const plotBadge = document.getElementById('plot-badge');
+
+            // ==========================================
+            // MODE A: LEGENDRE FAMILY P_n(x)
+            // ==========================================
+            if (state.mode === 'polynomials') {
+                plotBadge.className = "w-2.5 h-2.5 rounded-full bg-blue-600";
+                renderInlineMath(plotTitle, `Legendre Polynomial $P_${state.n}(x)$ & Roots on $[-1, 1]$`);
+
+                // Background family curves
+                if (state.showFamily) {
+                    for (let ord = 0; ord <= 5; ord++) {
+                        if (ord === state.n) continue;
+                        const data = xs.map(x => ({ x, y: evalLegendre(ord, x) }));
+                        g.append('path')
+                            .datum(data)
+                            .attr('fill', 'none')
+                            .attr('stroke', familyColors[ord])
+                            .attr('stroke-width', 1.4)
+                            .attr('stroke-opacity', 0.32)
+                            .attr('d', lineGenerator);
+                    }
+                }
+
+                // Highlighted P_n(x) curve
+                const activeData = xs.map(x => ({ x, y: evalLegendre(state.n, x) }));
+                g.append('path')
+                    .datum(activeData)
+                    .attr('fill', 'none')
+                    .attr('stroke', '#2563eb')
+                    .attr('stroke-width', 3)
+                    .attr('d', lineGenerator);
+
+                // Plot exact roots of P_n(x) as hollow white-centered circles
+                const roots = findLegendreRoots(state.n);
+                g.selectAll('circle.root-dot')
+                    .data(roots)
+                    .enter()
+                    .append('circle')
+                    .attr('cx', d => xScale(d))
+                    .attr('cy', yScale(0))
+                    .attr('r', 4.5)
+                    .attr('fill', '#ffffff')
+                    .attr('stroke', '#0f172a')
+                    .attr('stroke-width', 2);
+
+                // Plot evaluation probe point
+                const py = evalLegendre(state.n, state.probeX);
+                g.append('line')
+                    .attr('x1', xScale(state.probeX)).attr('x2', xScale(state.probeX))
+                    .attr('y1', yScale(0)).attr('y2', yScale(py))
+                    .attr('stroke', '#2563eb').attr('stroke-dasharray', '3,3').attr('stroke-width', 1.5);
+
+                g.append('circle')
+                    .attr('cx', xScale(state.probeX))
+                    .attr('cy', yScale(py))
+                    .attr('r', 6)
+                    .attr('fill', '#2563eb')
+                    .attr('stroke', '#ffffff')
+                    .attr('stroke-width', 2);
+            }
+
+            // ==========================================
+            // MODE B: RODRIGUES DERIVATIVE CASCADE
+            // ==========================================
+            else if (state.mode === 'rodrigues') {
+                plotBadge.className = "w-2.5 h-2.5 rounded-full bg-purple-600";
+                renderInlineMath(plotTitle, `Rodrigues Construction: Step $k = ${state.k}$ of $n = ${state.n}$`);
+
+                // Target P_n(x) ghost curve for reference
+                const targetData = xs.map(x => ({ x, y: evalLegendre(state.n, x) }));
+                g.append('path')
+                    .datum(targetData)
+                    .attr('fill', 'none')
+                    .attr('stroke', '#94a3b8')
+                    .attr('stroke-width', 1.8)
+                    .attr('stroke-dasharray', '5,5')
+                    .attr('d', lineGenerator);
+
+                // Compute intermediate derivative curve
+                const baseCoeffs = getBaseRodriguesCoeffs(state.n);
+                const derivCoeffs = differentiateCoeffs(baseCoeffs, state.k);
+                
+                // Normalize cleanly so amplitude stays viewable in [-1.2, 1.2], matching exact 1/(2^n n!) at k = n
+                let normFactor = 1;
+                if (state.n > 0) {
+                    if (state.k === state.n) {
+                        normFactor = 1 / (Math.pow(2, state.n) * factorial(state.n));
+                    } else {
+                        // Peak-normalized scale for intermediate visualization
+                        const rawVals = xs.map(x => Math.abs(evalPolyCoeffs(derivCoeffs, x)));
+                        const maxVal = d3.max(rawVals) || 1;
+                        normFactor = 1 / maxVal;
+                    }
+                }
+
+                const stepData = xs.map(x => ({
+                    x,
+                    y: evalPolyCoeffs(derivCoeffs, x) * normFactor
+                }));
+
+                g.append('path')
+                    .datum(stepData)
+                    .attr('fill', 'none')
+                    .attr('stroke', state.k === state.n ? '#2563eb' : '#9333ea')
+                    .attr('stroke-width', 3)
+                    .attr('d', lineGenerator);
+
+                // Probe dot
+                const probeY = evalPolyCoeffs(derivCoeffs, state.probeX) * normFactor;
+                g.append('circle')
+                    .attr('cx', xScale(state.probeX))
+                    .attr('cy', yScale(probeY))
+                    .attr('r', 6)
+                    .attr('fill', state.k === state.n ? '#2563eb' : '#9333ea')
+                    .attr('stroke', '#ffffff')
+                    .attr('stroke-width', 2);
+            }
+
+            // ==========================================
+            // MODE C: ORTHOGONALITY INTEGRAL VISUALIZER
+            // ==========================================
+            else if (state.mode === 'orthogonality') {
+                plotBadge.className = "w-2.5 h-2.5 rounded-full bg-emerald-600";
+                const isEqual = state.n === state.m;
+                const exactIntegral = isEqual ? `\\frac{2}{${2 * state.n + 1}} \\approx ${(2 / (2 * state.n + 1)).toFixed(4)}` : "0";
+                renderInlineMath(plotTitle, `Product $P_${state.n}(x)P_${state.m}(x)$ &nbsp;|&nbsp; $\\int_{-1}^{1} P_${state.n}(x)P_${state.m}(x)\\,dx = ${exactIntegral}$`);
+
+                const prodData = xs.map(x => ({
+                    x,
+                    y: evalLegendre(state.n, x) * evalLegendre(state.m, x)
+                }));
+
+                // Positive area fill (above y = 0)
+                const areaPos = d3.area()
+                    .x(d => xScale(d.x))
+                    .y0(yScale(0))
+                    .y1(d => yScale(Math.max(0, d.y)))
+                    .curve(d3.curveMonotoneX);
+
+                // Negative area fill (below y = 0)
+                const areaNeg = d3.area()
+                    .x(d => xScale(d.x))
+                    .y0(yScale(0))
+                    .y1(d => yScale(Math.min(0, d.y)))
+                    .curve(d3.curveMonotoneX);
+
+                g.append('path')
+                    .datum(prodData)
+                    .attr('fill', 'rgba(16, 185, 129, 0.22)')
+                    .attr('d', areaPos);
+
+                g.append('path')
+                    .datum(prodData)
+                    .attr('fill', 'rgba(244, 63, 94, 0.20)')
+                    .attr('d', areaNeg);
+
+                // Product curve
+                g.append('path')
+                    .datum(prodData)
+                    .attr('fill', 'none')
+                    .attr('stroke', '#059669')
+                    .attr('stroke-width', 2.8)
+                    .attr('d', lineGenerator);
+
+                // Probe dot
+                const py = evalLegendre(state.n, state.probeX) * evalLegendre(state.m, state.probeX);
+                g.append('circle')
+                    .attr('cx', xScale(state.probeX))
+                    .attr('cy', yScale(py))
+                    .attr('r', 6)
+                    .attr('fill', '#059669')
+                    .attr('stroke', '#ffffff')
+                    .attr('stroke-width', 2);
+            }
+
+            // Interactive Hover Crosshair Overlay
+            const hoverLine = g.append('line')
+                .attr('y1', 0).attr('y2', innerH)
+                .attr('stroke', '#64748b')
+                .attr('stroke-width', 1)
+                .attr('stroke-dasharray', '2,2')
+                .style('opacity', 0);
+
+            const readout = document.getElementById('cursor-readout');
+
+            svg.append('rect')
+                .attr('transform', `translate(${margin.left},${margin.top})`)
+                .attr('width', innerW)
+                .attr('height', innerH)
+                .attr('fill', 'transparent')
+                .style('cursor', 'crosshair')
+                .on('mousemove', function(event) {
+                    const [mx] = d3.pointer(event);
+                    let xVal = xScale.invert(mx);
+                    xVal = Math.max(-1, Math.min(1, xVal));
+                    hoverLine.attr('x1', xScale(xVal)).attr('x2', xScale(xVal)).style('opacity', 1);
+                    const pVal = evalLegendre(state.n, xVal);
+                    readout.innerHTML = `x = ${xVal.toFixed(3)} &nbsp;|&nbsp; P<sub>${state.n}</sub>(x) = ${pVal.toFixed(4)}`;
+                })
+                .on('mouseleave', () => {
+                    hoverLine.style('opacity', 0);
+                    readout.textContent = 'Hover plot to inspect coordinates';
+                })
+                .on('click', function(event) {
+                    const [mx] = d3.pointer(event);
+                    let xVal = xScale.invert(mx);
+                    xVal = Math.max(-1, Math.min(1, xVal));
+                    state.probeX = Number(xVal.toFixed(2));
+                    document.getElementById('slider-x').value = state.probeX;
+                    updateControlsUI();
+                    renderPlot();
+                });
+        }
+
+        // ==========================================
+        // 3. DERIVATION ACCORDION & STEPPER LOGIC
+        // ==========================================
+        function toggleStep(buttonEl) {
+            const card = buttonEl.closest('.derivation-step');
+            const body = card.querySelector('.step-body');
+            const icon = buttonEl.querySelector('svg');
+            
+            const isHidden = body.classList.contains('hidden');
+            if (isHidden) {
+                body.classList.remove('hidden');
+                if (icon) icon.classList.add('rotate-180');
+            } else {
+                body.classList.add('hidden');
+                if (icon) icon.classList.remove('rotate-180');
+            }
+        }
+
+        function expandAllSteps(group) {
+            const steps = document.querySelectorAll(`.derivation-step[data-group="${group}"]`);
+            steps.forEach(card => {
+                card.querySelector('.step-body').classList.remove('hidden');
+                const icon = card.querySelector('button svg');
+                if (icon) icon.classList.add('rotate-180');
+            });
+        }
+
+        const stepProgress = { legendre: 1, rodrigues: 1 };
+
+        function stepByStepMode(group) {
+            const steps = Array.from(document.querySelectorAll(`.derivation-step[data-group="${group}"]`));
+            stepProgress[group] = (stepProgress[group] % steps.length) + 1;
+            const limit = stepProgress[group];
+
+            steps.forEach((card, idx) => {
+                const body = card.querySelector('.step-body');
+                const icon = card.querySelector('button svg');
+                if (idx < limit) {
+                    body.classList.remove('hidden');
+                    if (icon) icon.classList.add('rotate-180');
+                } else {
+                    body.classList.add('hidden');
+                    if (icon) icon.classList.remove('rotate-180');
+                }
+            });
+
+            // Scroll smoothly to the newly revealed step
+            const targetCard = steps[limit - 1];
+            if (targetCard) {
+                targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function selectOrderFromTable(n) {
+            state.n = n;
+            state.k = n;
+            document.getElementById('slider-n').value = n;
+            const kSlider = document.getElementById('slider-k');
+            kSlider.max = n;
+            kSlider.value = n;
+            updateControlsUI();
+            renderPlot();
+            document.getElementById('visualizer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 4. INITIALIZATION & EVENT LISTENERS
+        // ==========================================
+        function runMathRender() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+                    throwOnError: false
+                });
+            }
+            updateControlsUI();
+            renderPlot();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Initialize Lucide icons
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            // Ensure deferred KaTeX auto-render runs reliably even if scripts finish loading slightly after DOMContentLoaded
+            if (window.renderMathInElement) {
+                runMathRender();
+            } else {
+                window.addEventListener('load', runMathRender);
+            }
+
+            // Slider Listeners
+            document.getElementById('slider-n').addEventListener('input', (e) => {
+                state.n = parseInt(e.target.value, 10);
+                const kSlider = document.getElementById('slider-k');
+                kSlider.max = state.n;
+                state.k = state.n;
+                kSlider.value = state.n;
+                updateControlsUI();
+                renderPlot();
+            });
+
+            document.getElementById('slider-m').addEventListener('input', (e) => {
+                state.m = parseInt(e.target.value, 10);
+                updateControlsUI();
+                renderPlot();
+            });
+
+            document.getElementById('slider-k').addEventListener('input', (e) => {
+                state.k = parseInt(e.target.value, 10);
+                updateControlsUI();
+                renderPlot();
+            });
+
+            document.getElementById('slider-x').addEventListener('input', (e) => {
+                state.probeX = parseFloat(e.target.value);
+                updateControlsUI();
+                renderPlot();
+            });
+
+            document.getElementById('checkbox-family').addEventListener('change', (e) => {
+                state.showFamily = e.target.checked;
+                renderPlot();
+            });
+
+            // Responsive resize handler
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => renderPlot(), 120);
+            });
+
+            // Initial render
+            updateControlsUI();
+            renderPlot();
+        });
+    </script>
+</body>
+</html>

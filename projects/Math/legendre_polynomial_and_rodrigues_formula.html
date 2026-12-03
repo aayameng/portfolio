@@ -141,139 +141,303 @@
         </div>
     </section>
 
-    <!-- Main Interactive Graphics Section -->
-    <section id="visualizer" class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-                <span class="text-xs font-mono-code uppercase tracking-wider text-blue-600 font-semibold">01 / Interactive Laboratory</span>
-                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Geometric & Analytic Explorer</h2>
-                <p class="text-sm text-slate-500 mt-1">Inspect $P_n(x)$ behavior on $[-1, 1]$, roots, orthogonality, and Rodrigues' $n$-th derivative construction.</p>
-            </div>
-            
-            <!-- Mode Switcher for Graphic -->
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 self-start">
-                <button id="btn-mode-poly" onclick="setGraphMode('polynomials')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
-                    Legendre Family $P_n(x)$
-                </button>
-                <button id="btn-mode-rodrigues" onclick="setGraphMode('rodrigues')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-                    Rodrigues Derivative Cascade
-                </button>
-                <button id="btn-mode-ortho" onclick="setGraphMode('orthogonality')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-                    Orthogonality $\int P_n P_m$
-                </button>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <!-- Interactive Canvas / SVG Plot -->
-            <div class="lg:col-span-8 paper-card rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                    <div class="flex items-center space-x-2">
-                        <span id="plot-badge" class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                        <h3 id="plot-title" class="text-sm font-semibold text-slate-800">Legendre Polynomials $P_0(x)$ through $P_5(x)$</h3>
-                    </div>
-                    <div id="cursor-readout" class="text-xs font-mono-code text-slate-500 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/70">
-                        Hover plot to inspect coordinates
-                    </div>
-                </div>
-
-                <!-- D3 Plot Container -->
-                <div id="d3-plot-container" class="w-full h-[360px] sm:h-[420px] my-2 relative select-none"></div>
-
-                <!-- Bottom Legend / Dynamic Info -->
-                <div id="plot-footer" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-                    <div class="flex items-center space-x-4">
-                        <span>Boundary values: $P_n(1) = 1$, $P_n(-1) = (-1)^n$</span>
-                    </div>
-                    <div class="font-mono-code text-slate-600" id="active-formula-display">
-                        P₃(x) = ½(5x³ - 3x)
-                    </div>
-                </div>
-            </div>
-
-            <!-- Interactive Controls Sidebar -->
-            <div class="lg:col-span-4 paper-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between bg-slate-50/40">
+    <!-- Section 1: Interactive D3.js Mathematical Laboratory -->
+    <section id="visualizer" class="py-12 sm:py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
                 <div>
-                    <h4 class="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                        <i data-lucide="sliders" class="w-4 h-4 text-blue-600"></i>
-                        Parameters & Controls
-                    </h4>
+                    <span class="text-xs font-mono-code uppercase tracking-wider text-blue-600 font-semibold">01 / Interactive Laboratory</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Dynamic Visualization & Derivative Cascade</h2>
+                </div>
+                
+                <!-- Mode Switcher Tabs -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start">
+                    <button id="btn-mode-poly" onclick="setGraphMode('polynomials')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+                        Legendre Family $P_n(x)$
+                    </button>
+                    <button id="btn-mode-rodrigues" onclick="setGraphMode('rodrigues')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        Rodrigues Derivative Cascade
+                    </button>
+                    <button id="btn-mode-ortho" onclick="setGraphMode('orthogonality')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        Orthogonality $\int P_n P_m$
+                    </button>
+                </div>
+            </div>
 
-                    <!-- Control Group 1: Order n -->
-                    <div class="mb-6 bg-white p-4 rounded-xl border border-slate-200/80">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="slider-n" class="text-xs font-semibold text-slate-700">Degree / Order ($n$)</label>
-                            <span id="label-n" class="px-2 py-0.5 text-xs font-mono-code font-bold bg-blue-50 text-blue-700 rounded-md border border-blue-200">n = 3</span>
+            <!-- Main Interactive Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+                <!-- Left Control Panel -->
+                <div class="lg:col-span-4 paper-card rounded-2xl p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-6">
+                        <!-- Order n Control -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="slider-n" class="text-sm font-semibold text-slate-800">Polynomial Order ($n$)</label>
+                                <span id="label-n" class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono-code text-xs font-bold">n = 3</span>
+                            </div>
+                            <input id="slider-n" type="range" min="0" max="7" value="3" class="w-full">
+                            <div class="flex justify-between text-[11px] font-mono-code text-slate-400 mt-1">
+                                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+                            </div>
                         </div>
-                        <input type="range" id="slider-n" min="0" max="7" value="3" class="w-full">
-                        <div class="flex justify-between text-[10px] font-mono-code text-slate-400 mt-1">
-                            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+
+                        <!-- Secondary Order m Control (Visible in Orthogonality Mode) -->
+                        <div id="control-m-box" class="hidden">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="slider-m" class="text-sm font-semibold text-slate-800">Second Order ($m$)</label>
+                                <span id="label-m" class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-mono-code text-xs font-bold">m = 2</span>
+                            </div>
+                            <input id="slider-m" type="range" min="0" max="7" value="2" class="w-full">
+                            <div class="flex justify-between text-[11px] font-mono-code text-slate-400 mt-1">
+                                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+                            </div>
+                        </div>
+
+                        <!-- Derivative Step k Control (Visible in Rodrigues Mode) -->
+                        <div id="control-k-box" class="hidden">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="slider-k" class="text-sm font-semibold text-slate-800">Derivative Order ($k$ of $n$)</label>
+                                <span id="label-k" class="px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 font-mono-code text-xs font-bold">k = 3 / 3</span>
+                            </div>
+                            <input id="slider-k" type="range" min="0" max="3" value="3" class="w-full">
+                            <p class="text-xs text-slate-500 mt-1.5">
+                                Scrub $k$ from $0 \to n$ to watch $\frac{d^k}{dx^k}(x^2-1)^n$ morph into $P_n(x)$.
+                            </p>
+                        </div>
+
+                        <!-- Evaluation Point Probe x -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="slider-x" class="text-sm font-semibold text-slate-800">Evaluation Probe ($x \in [-1, 1]$)</label>
+                                <span id="label-x" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono-code text-xs font-bold">x = 0.50</span>
+                            </div>
+                            <input id="slider-x" type="range" min="-1" max="1" step="0.01" value="0.5" class="w-full">
+                        </div>
+
+                        <!-- Show All Curves Toggle -->
+                        <div id="toggle-all-box" class="flex items-center justify-between pt-2 border-t border-slate-100">
+                            <span class="text-xs font-medium text-slate-600">Overlay background family ($P_0 \dots P_5$)</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input id="checkbox-family" type="checkbox" checked class="sr-only peer">
+                                <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
                         </div>
                     </div>
 
-                    <!-- Control Group 2: Second Order m (Visible in Orthogonality Mode) -->
-                    <div id="control-m-box" class="hidden mb-6 bg-white p-4 rounded-xl border border-slate-200/80">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="slider-m" class="text-xs font-semibold text-slate-700">Comparison Order ($m$)</label>
-                            <span id="label-m" class="px-2 py-0.5 text-xs font-mono-code font-bold bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200">m = 2</span>
+                    <!-- Live Mathematical Readout Card -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono-code uppercase tracking-wider text-slate-400">Active Expression</span>
+                            <span id="parity-badge" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">ODD FUNCTION</span>
                         </div>
-                        <input type="range" id="slider-m" min="0" max="7" value="2" class="w-full">
-                        <div class="flex justify-between text-[10px] font-mono-code text-slate-400 mt-1">
-                            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+                        <div id="active-formula-display" class="text-sm font-medium text-slate-900 overflow-x-auto py-1">
+                            P₃(x) = ½(5x³ - 3x)
                         </div>
-                    </div>
-
-                    <!-- Control Group 3: Derivative Step k (Visible in Rodrigues Mode) -->
-                    <div id="control-k-box" class="hidden mb-6 bg-white p-4 rounded-xl border border-slate-200/80">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="slider-k" class="text-xs font-semibold text-slate-700">Differentiation Step ($k \le n$)</label>
-                            <span id="label-k" class="px-2 py-0.5 text-xs font-mono-code font-bold bg-purple-50 text-purple-700 rounded-md border border-purple-200">k = 3 / 3</span>
-                        </div>
-                        <input type="range" id="slider-k" min="0" max="3" value="3" class="w-full">
-                        <p class="text-[11px] text-slate-500 mt-2">
-                            Step $k=0$ shows $(x^2-1)^n$. Sliding to $k=n$ applies $\frac{d^k}{dx^k}$ and scales by $\frac{1}{2^n n!}$ to reveal $P_n(x)$.
-                        </p>
-                    </div>
-
-                    <!-- Control Group 4: Probe x -->
-                    <div class="mb-6 bg-white p-4 rounded-xl border border-slate-200/80">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="slider-x" class="text-xs font-semibold text-slate-700">Evaluation Point ($x$)</label>
-                            <span id="label-x" class="px-2 py-0.5 text-xs font-mono-code font-bold bg-slate-100 text-slate-800 rounded-md">x = 0.50</span>
-                        </div>
-                        <input type="range" id="slider-x" min="-1" max="1" step="0.01" value="0.5" class="w-full">
-                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <div class="pt-2 border-t border-slate-200/70 flex justify-between items-center text-xs">
                             <span class="text-slate-500">Evaluated Value:</span>
                             <span id="eval-output" class="font-mono-code font-semibold text-blue-600">$P_3(0.50) = -0.4375$</span>
                         </div>
                     </div>
-
-                    <!-- Toggle Overlay Curves -->
-                    <div id="toggle-all-box" class="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200/80">
-                        <span class="text-xs font-medium text-slate-700">Show background family ($P_0 \dots P_5$)</span>
-                        <input type="checkbox" id="checkbox-family" checked class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
-                    </div>
                 </div>
 
-                <!-- Live Polynomial Card -->
-                <div class="mt-6 p-4 rounded-xl bg-slate-900 text-white">
-                    <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono-code mb-1">
-                        <span>EXPLICIT POLYNOMIAL</span>
-                        <span id="parity-badge" class="text-blue-400">ODD FUNCTION</span>
+                <!-- Right Interactive SVG Canvas -->
+                <div class="lg:col-span-8 paper-card rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span id="plot-badge" class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                            <span id="plot-title" class="text-sm font-semibold text-slate-800">Legendre Polynomial $P_3(x)$ on $[-1, 1]$</span>
+                        </div>
+                        <div id="cursor-readout" class="text-xs font-mono-code text-slate-500 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/60">
+                            Hover plot to inspect coordinates
+                        </div>
                     </div>
-                    <div id="latex-live-poly" class="text-sm sm:text-base overflow-x-auto py-1 text-center">
-                        $$P_3(x) = \frac{1}{2}(5x^3 - 3x)$$
+
+                    <!-- D3 Graph Container -->
+                    <div id="d3-plot-container" class="w-full h-[340px] sm:h-[390px] relative select-none"></div>
+
+                    <!-- Bottom Legend / Info Strip -->
+                    <div id="plot-caption" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
+                        <span>Boundary Normalization: $P_n(1) = 1$, $P_n(-1) = (-1)^n$</span>
+                        <span class="font-mono-code text-[11px] text-slate-400">Click anywhere on graph to move probe $x$</span>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Section 2: Step-by-Step Derivation of Legendre Polynomials -->
+    <!-- Section 2: Deriving Legendre's Differential Equation from Laplace's Equation -->
+    <section id="laplace-derivation" class="py-12 sm:py-16 border-t border-slate-200/80 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <span class="text-xs font-mono-code uppercase tracking-wider text-emerald-600 font-semibold">02 / Physical Origin in Spherical Coordinates</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Deriving Legendre's Equation from Laplace's Equation</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-2">
+                    Starting from the three-dimensional Laplace equation $\nabla^2 \Phi = 0$ in spherical polar coordinates $(r, \theta, \phi)$ and applying separation of variables under azimuthal symmetry.
+                </p>
+            </div>
+
+            <!-- Interactive Step Navigator Bar -->
+            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200 mb-6">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Derivation View:</span>
+                    <button onclick="expandAllSteps('laplace')" class="px-3 py-1 text-xs font-medium rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition">Expand All</button>
+                    <button onclick="stepByStepMode('laplace')" class="px-3 py-1 text-xs font-medium rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">Guided Step-by-Step</button>
+                </div>
+                <div class="text-xs font-mono-code text-slate-500 hidden sm:block">
+                    5 Rigorous Steps
+                </div>
+            </div>
+
+            <div id="laplace-steps-container" class="space-y-4">
+
+                <!-- Laplace Step 1 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="1">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Laplace's Equation in Spherical Polar Coordinates</h3>
+                                <p class="text-xs text-slate-500">Expressing the Laplacian $\nabla^2 \Phi(r, \theta, \phi) = 0$</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            In electrostatics, steady-state heat conduction, and incompressible fluid flow, a scalar potential $\Phi(r, \theta, \phi)$ in a source-free region satisfies Laplace's equation $\nabla^2 \Phi = 0$. In spherical coordinates—where $r \ge 0$ is the radial distance, $\theta \in [0, \pi]$ is the polar (colatitude) angle, and $\phi \in [0, 2\pi)$ is the azimuthal angle—the Laplacian is:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \nabla^2 \Phi = \frac{1}{r^2}\frac{\partial}{\partial r}\left(r^2 \frac{\partial \Phi}{\partial r}\right) + \frac{1}{r^2 \sin\theta}\frac{\partial}{\partial \theta}\left(\sin\theta \frac{\partial \Phi}{\partial \theta}\right) + \frac{1}{r^2 \sin^2\theta}\frac{\partial^2 \Phi}{\partial \phi^2} = 0 $$
+                        </div>
+                        <p>
+                            When the physical boundary conditions are <strong>azimuthally symmetric</strong> (independent of $\phi$, such as a charged sphere or ring symmetric around the $z$-axis), $\frac{\partial \Phi}{\partial \phi} = 0$, simplifying the PDE to two variables $(r, \theta)$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{\partial}{\partial r}\left(r^2 \frac{\partial \Phi}{\partial r}\right) + \frac{1}{\sin\theta}\frac{\partial}{\partial \theta}\left(\sin\theta \frac{\partial \Phi}{\partial \theta}\right) = 0 $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laplace Step 2 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="2">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Separation of Variables Ansatz</h3>
+                                <p class="text-xs text-slate-500">Factoring $\Phi(r, \theta) = R(r)\Theta(\theta)$ into radial and polar parts</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Assume a separable product solution of the form $\Phi(r, \theta) = R(r)\Theta(\theta)$. Substituting this ansatz into the azimuthally symmetric Laplace equation gives:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \Theta(\theta)\frac{d}{dr}\left(r^2 \frac{dR}{dr}\right) + \frac{R(r)}{\sin\theta}\frac{d}{d\theta}\left(\sin\theta \frac{d\Theta}{d\theta}\right) = 0 $$
+                        </div>
+                        <p>
+                            Divide every term by the product $R(r)\Theta(\theta)$ (where $R \neq 0, \Theta \neq 0$) to isolate the $r$-dependence and $\theta$-dependence on opposite sides:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{1}{R(r)}\frac{d}{dr}\left(r^2 \frac{dR}{dr}\right) = -\frac{1}{\Theta(\theta)\sin\theta}\frac{d}{d\theta}\left(\sin\theta \frac{d\Theta}{d\theta}\right) $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laplace Step 3 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="3">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Introducing the Separation Constant $\lambda = n(n+1)$</h3>
+                                <p class="text-xs text-slate-500">Decoupling into radial Euler-Cauchy and polar angular ODEs</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Because the left-hand side depends solely on $r$ and the right-hand side depends solely on $\theta$, both sides must equal a universal separation constant $\lambda$. Anticipating the eigenvalue spectrum of the polar operator, we parameterize $\lambda = n(n+1)$:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Radial Equation (Euler–Cauchy ODE):</p>
+                            $$ \frac{d}{dr}\left(r^2 \frac{dR}{dr}\right) - n(n+1)R = 0 \implies R_n(r) = A_n r^n + B_n r^{-(n+1)} $$
+                            <p class="text-xs font-semibold text-slate-500 uppercase pt-2">Polar Angular Equation:</p>
+                            $$ \frac{1}{\sin\theta}\frac{d}{d\theta}\left(\sin\theta \frac{d\Theta}{d\theta}\right) + n(n+1)\Theta = 0 $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laplace Step 4 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="4">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Change of Variable $x = \cos\theta$</h3>
+                                <p class="text-xs text-slate-500">Transforming trigonometric derivatives into algebraic derivatives</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Introduce the substitution $x = \cos\theta$ and define $y(x) = \Theta(\theta)$. As $\theta$ ranges from $0$ (North Pole) to $\pi$ (South Pole), $x$ spans $[-1, 1]$. By the chain rule:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{dx}{d\theta} = -\sin\theta \implies \frac{d}{d\theta} = -\sin\theta \frac{d}{dx} $$
+                        </div>
+                        <p>
+                            Using the Pythagorean identity $\sin^2\theta = 1 - \cos^2\theta = 1 - x^2$, substitute this differential operator directly into the polar angular equation:
+                        </p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            $$ \frac{1}{\sin\theta}\left(-\sin\theta \frac{d}{dx}\right)\left[\sin\theta \left(-\sin\theta \frac{dy}{dx}\right)\right] + n(n+1)y = 0 $$
+                            $$ \frac{d}{dx}\left[\sin^2\theta \frac{dy}{dx}\right] + n(n+1)y = 0 \implies \frac{d}{dx}\left[(1 - x^2)\frac{dy}{dx}\right] + n(n+1)y = 0 $$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laplace Step 5 -->
+                <div class="paper-card rounded-2xl overflow-hidden derivation-step" data-group="laplace" data-step="5">
+                    <button onclick="toggleStep(this)" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-slate-50/80 transition">
+                        <div class="flex items-center space-x-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-base">Expanded Standard Form of Legendre's Equation</h3>
+                                <p class="text-xs text-slate-500">Applying the product rule to obtain the canonical second-order ODE</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div class="step-body px-6 pb-6 pt-2 border-t border-slate-100 text-sm sm:text-base text-slate-700 space-y-3">
+                        <p>
+                            Expanding the Sturm–Liouville derivative $\frac{d}{dx}\big[(1 - x^2)\frac{dy}{dx}\big]$ via the product rule yields the standard form of Legendre's differential equation:
+                        </p>
+                        <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 text-slate-900">
+                            $$ (1 - x^2)\frac{d^2y}{dx^2} - 2x\frac{dy}{dx} + n(n+1)y = 0 $$
+                        </div>
+                        <p>
+                            Combining the radial solution from Step 3 with the regular polar solutions $y(x) = P_n(\cos\theta)$ gives the complete general multipole expansion for any azimuthally symmetric harmonic potential:
+                        </p>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl">
+                            $$ \Phi(r, \theta) = \sum_{n=0}^{\infty} \left(A_n r^n + \frac{B_n}{r^{n+1}}\right) P_n(\cos\theta) $$
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Step-by-Step Derivation of Legendre Polynomials -->
     <section id="legendre-derivation" class="py-12 sm:py-16 border-t border-slate-200/80 bg-slate-50/40">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="mb-10">
-                <span class="text-xs font-mono-code uppercase tracking-wider text-blue-600 font-semibold">02 / Power Series Solution</span>
+                <span class="text-xs font-mono-code uppercase tracking-wider text-blue-600 font-semibold">03 / Power Series Solution</span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Step-by-Step Derivation of Legendre Polynomials</h2>
                 <p class="text-sm sm:text-base text-slate-600 mt-2">
                     Solving Legendre's differential equation via the Frobenius / power series method around the ordinary point $x = 0$, and imposing boundedness at the regular singular points $x = \pm 1$.
@@ -472,11 +636,11 @@
         </div>
     </section>
 
-    <!-- Section 3: Step-by-Step Derivation of Rodrigues' Formula -->
+    <!-- Section 4: Step-by-Step Derivation of Rodrigues' Formula -->
     <section id="rodrigues-derivation" class="py-12 sm:py-16 border-t border-slate-200/80 bg-white">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="mb-10">
-                <span class="text-xs font-mono-code uppercase tracking-wider text-purple-600 font-semibold">03 / Differential Operator Identity</span>
+                <span class="text-xs font-mono-code uppercase tracking-wider text-purple-600 font-semibold">04 / Differential Operator Identity</span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Step-by-Step Derivation of Rodrigues' Formula</h2>
                 <p class="text-sm sm:text-base text-slate-600 mt-2">
                     Proving that $P_n(x) = \frac{1}{2^n n!} \frac{d^n}{dx^n}(x^2 - 1)^n$ satisfies Legendre's differential equation via the General Leibniz Rule and obeys the normalization $P_n(1) = 1$.
@@ -888,28 +1052,42 @@
         }
 
         function updateControlsUI() {
-            document.getElementById('label-n').textContent = `n = ${state.n}`;
-            document.getElementById('label-m').textContent = `m = ${state.m}`;
-            document.getElementById('label-k').textContent = `k = ${state.k} / ${state.n}`;
-            document.getElementById('label-x').textContent = `x = ${state.probeX.toFixed(2)}`;
+            const labelN = document.getElementById('label-n');
+            if (!labelN) return;
+
+            labelN.textContent = `n = ${state.n}`;
+            const labelM = document.getElementById('label-m');
+            if (labelM) labelM.textContent = `m = ${state.m}`;
+            const labelK = document.getElementById('label-k');
+            if (labelK) labelK.textContent = `k = ${state.k} / ${state.n}`;
+            const labelX = document.getElementById('label-x');
+            if (labelX) labelX.textContent = `x = ${state.probeX.toFixed(2)}`;
 
             // Update parity badge
             const parityBadge = document.getElementById('parity-badge');
-            parityBadge.textContent = (state.n % 2 === 0) ? "EVEN FUNCTION" : "ODD FUNCTION";
+            if (parityBadge) {
+                parityBadge.textContent = (state.n % 2 === 0) ? "EVEN FUNCTION" : "ODD FUNCTION";
+            }
 
             // Update plain formula display
-            document.getElementById('active-formula-display').textContent = plainFormulaMap[state.n];
+            const activeFormula = document.getElementById('active-formula-display');
+            if (activeFormula) {
+                activeFormula.textContent = plainFormulaMap[state.n];
+            }
 
-            // Update live KaTeX formula card
+            // Update live KaTeX formula card if present
             const latexContainer = document.getElementById('latex-live-poly');
-            if (window.katex) {
-                katex.render(explicitLatexMap[state.n], latexContainer, { displayMode: true, throwOnError: false });
-            } else {
-                latexContainer.textContent = `$$${explicitLatexMap[state.n]}$$`;
+            if (latexContainer) {
+                if (window.katex) {
+                    katex.render(explicitLatexMap[state.n], latexContainer, { displayMode: true, throwOnError: false });
+                } else {
+                    latexContainer.textContent = `$$${explicitLatexMap[state.n]}$$`;
+                }
             }
 
             // Update Evaluated Value
             const evalOut = document.getElementById('eval-output');
+            if (!evalOut) return;
             if (state.mode === 'polynomials') {
                 const val = evalLegendre(state.n, state.probeX);
                 renderInlineMath(evalOut, `$P_${state.n}(${state.probeX.toFixed(2)}) = ${val.toFixed(4)}$`);
@@ -942,6 +1120,7 @@
 
         function renderPlot() {
             const container = document.getElementById('d3-plot-container');
+            if (!container) return;
             container.innerHTML = '';
 
             const rect = container.getBoundingClientRect();
@@ -1277,7 +1456,7 @@
             });
         }
 
-        const stepProgress = { legendre: 1, rodrigues: 1 };
+        const stepProgress = { laplace: 1, legendre: 1, rodrigues: 1 };
 
         function stepByStepMode(group) {
             const steps = Array.from(document.querySelectorAll(`.derivation-step[data-group="${group}"]`));
@@ -1347,38 +1526,55 @@
             }
 
             // Slider Listeners
-            document.getElementById('slider-n').addEventListener('input', (e) => {
-                state.n = parseInt(e.target.value, 10);
-                const kSlider = document.getElementById('slider-k');
-                kSlider.max = state.n;
-                state.k = state.n;
-                kSlider.value = state.n;
-                updateControlsUI();
-                renderPlot();
-            });
+            const sliderN = document.getElementById('slider-n');
+            if (sliderN) {
+                sliderN.addEventListener('input', (e) => {
+                    state.n = parseInt(e.target.value, 10);
+                    const kSlider = document.getElementById('slider-k');
+                    if (kSlider) {
+                        kSlider.max = state.n;
+                        state.k = state.n;
+                        kSlider.value = state.n;
+                    }
+                    updateControlsUI();
+                    renderPlot();
+                });
+            }
 
-            document.getElementById('slider-m').addEventListener('input', (e) => {
-                state.m = parseInt(e.target.value, 10);
-                updateControlsUI();
-                renderPlot();
-            });
+            const sliderM = document.getElementById('slider-m');
+            if (sliderM) {
+                sliderM.addEventListener('input', (e) => {
+                    state.m = parseInt(e.target.value, 10);
+                    updateControlsUI();
+                    renderPlot();
+                });
+            }
 
-            document.getElementById('slider-k').addEventListener('input', (e) => {
-                state.k = parseInt(e.target.value, 10);
-                updateControlsUI();
-                renderPlot();
-            });
+            const sliderK = document.getElementById('slider-k');
+            if (sliderK) {
+                sliderK.addEventListener('input', (e) => {
+                    state.k = parseInt(e.target.value, 10);
+                    updateControlsUI();
+                    renderPlot();
+                });
+            }
 
-            document.getElementById('slider-x').addEventListener('input', (e) => {
-                state.probeX = parseFloat(e.target.value);
-                updateControlsUI();
-                renderPlot();
-            });
+            const sliderX = document.getElementById('slider-x');
+            if (sliderX) {
+                sliderX.addEventListener('input', (e) => {
+                    state.probeX = parseFloat(e.target.value);
+                    updateControlsUI();
+                    renderPlot();
+                });
+            }
 
-            document.getElementById('checkbox-family').addEventListener('change', (e) => {
-                state.showFamily = e.target.checked;
-                renderPlot();
-            });
+            const checkboxFamily = document.getElementById('checkbox-family');
+            if (checkboxFamily) {
+                checkboxFamily.addEventListener('change', (e) => {
+                    state.showFamily = e.target.checked;
+                    renderPlot();
+                });
+            }
 
             // Responsive resize handler
             let resizeTimer;

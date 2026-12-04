@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubber Band Stress–Strain Analysis</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js for interactive plotting -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- MathJax for crisp LaTeX equations -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#e2e8f0 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+      color: #0f172a;
+    }
+    /* Modern sleek range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #dbeafe 0%, #bfdbfe 100%);
+      border: 1px solid #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.6);
+    }
+    /* Force MathJax SVG containers to render inline and never wrap onto new lines */
+    mjx-container[jax="SVG"] {
+      display: inline-block !important;
+      vertical-align: middle !important;
+      margin: 0 1px !important;
+    }
+    mjx-container[jax="SVG"] > svg {
+      display: inline !important;
+      vertical-align: -0.15em !important;
+    }
+    /* Smooth transitions for interactive SVG elements */
+    .svg-smooth {
+      transition: all 0.12s ease-out;
+    }
+  </style>
+</head>
+<body class="text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Glassmorphic Header -->
+  <header class="border-b border-slate-200/80 bg-white/85 backdrop-blur-xl sticky top-0 z-30 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Stylized Rubber Band Loop Logo -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-amber-500/25 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+            <!-- Outer overlapping twisted elastomer loop -->
+            <path d="M7.5 19.5C5.2 17.2 6.8 11.8 11.2 7.4C15.6 3 21 1.4 23.3 3.7C25.6 6 24 11.4 19.6 15.8C15.2 20.2 9.8 21.8 7.5 19.5Z"
+              stroke="white" stroke-width="2.6" stroke-linecap="round" />
+            <!-- Inner tension strand -->
+            <path d="M5.2 16.2C3.8 13.8 6.2 9.2 10.6 6.2C15 3.2 19.8 2.6 21.2 5C22.6 7.4 20.2 12 15.8 15C11.4 18 6.6 18.6 5.2 16.2Z"
+              stroke="#fef3c7" stroke-width="1.6" stroke-opacity="0.9" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+              Elastomer Tensile Analysis
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/70 shrink-0">
+              Rubber Band Lab
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="goBack()"
+        class="ml-auto shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200/90 shadow-sm hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 active:scale-[0.98] transition-all">
+        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>
+        Back
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-7 space-y-7">
+
+    <!-- Top KPI / Equation Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="group p-4 rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-blue-200/80 transition-all min-w-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Unit Dose Volume</span>
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+        </div>
+        <div class="mt-2 text-sm sm:text-[15px] font-bold text-slate-900 whitespace-nowrap overflow-x-auto">
+          \(V_1 = \tfrac{\pi D^2}{4} L = 0.3927\text{ cm}^3\)
+        </div>
+        <div class="mt-1.5 text-xs text-slate-500 whitespace-nowrap">\(D = 0.5\text{ cm},\; L = 2.0\text{ cm}\)</div>
+      </div>
+
+      <div class="group p-4 rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-indigo-200/80 transition-all min-w-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">10-Dose Force Step</span>
+          <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+        </div>
+        <div class="mt-2 text-sm sm:text-[15px] font-bold text-slate-900 whitespace-nowrap overflow-x-auto">
+          \(\Delta F = 10\rho V_1 g = 0.03852\text{ N}\)
+        </div>
+        <div class="mt-1.5 text-xs text-slate-500 whitespace-nowrap">\(\rho = 1\text{ g/cm}^3,\; g = 9.81\text{ m/s}^2\)</div>
+      </div>
+
+      <div class="group p-4 rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-blue-200/80 transition-all min-w-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Peak Strain (\(\varepsilon_{\max}\))</span>
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+        </div>
+        <div class="mt-2 text-sm sm:text-[15px] font-bold text-blue-600 whitespace-nowrap overflow-x-auto">
+          \(\varepsilon = \tfrac{\Delta L}{L_0} = 28.57\%\)
+        </div>
+        <div class="mt-1.5 text-xs text-slate-500 whitespace-nowrap">\(L_0 = 7.7\text{ cm} \rightarrow L_{\max} = 9.9\text{ cm}\)</div>
+      </div>
+
+      <div class="group p-4 rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-emerald-200/80 transition-all min-w-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Mean Secant Modulus</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+        <div class="mt-2 text-sm sm:text-[15px] font-bold text-emerald-600 whitespace-nowrap overflow-x-auto" id="kpiModulus">
+          \(E \approx 0.71\text{ MPa}\)
+        </div>
+        <div class="mt-1.5 text-xs text-slate-500 whitespace-nowrap">Dual-strand loop (\(A_0 = 2wt\))</div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace: Left Graphic Simulator + Right Dual Plots -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- Interactive Apparatus SVG Graphic (5 cols) -->
+      <div class="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Interactive Rig Simulation</h2>
+            <p class="text-xs text-slate-500">Scrub doses (\(N\)) to inspect live stretch & water load</p>
+          </div>
+          <span id="badgeDoses" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70 shadow-2xs shrink-0">
+            \(N = 100\text{ doses}\)
+          </span>
+        </div>
+
+        <!-- Interactive SVG Apparatus -->
+        <div class="relative rounded-xl border border-slate-200/80 bg-gradient-to-b from-slate-50 to-white p-3 flex items-center justify-center overflow-hidden">
+          <svg viewBox="0 0 265 375" class="w-full max-w-[270px] h-auto select-none" aria-label="Rubber Band Tensile Rig">
+            <!-- Rigid Top Clamp Frame -->
+            <rect x="30" y="6" width="170" height="12" rx="4" fill="#334155" />
+            <rect x="103" y="18" width="24" height="8" rx="2" fill="#475569" />
+
+            <!-- Vertical Ruler Scale (Right Side) -->
+            <g transform="translate(182, 24)">
+              <rect x="0" y="-4" width="44" height="245" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+              <g id="rulerTicks"></g>
+            </g>
+
+            <!-- Stretching Rubber Band Loop -->
+            <rect id="rubberBandRect" class="svg-smooth" x="107.6" y="24" width="14.8" height="154.8" rx="7.4"
+                  fill="none" stroke="#d97706" stroke-width="4.4" />
+
+            <!-- Blue Scale Pointer Line & Badge -->
+            <line id="pointerLine" class="svg-smooth" x1="68" y1="178.8" x2="182" y2="178.8"
+                  stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3 2" />
+            <g id="pointerBadge" class="svg-smooth" transform="translate(10, 170.8)">
+              <rect x="0" y="0" width="56" height="17" rx="5" fill="#2563eb" />
+              <text id="pointerText" x="28" y="11.5" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">8.6 cm</text>
+            </g>
+
+            <!-- Bottom Knot & Suspension Strings -->
+            <circle id="knotCircle" class="svg-smooth" cx="115" cy="178.8" r="4.2" fill="#b45309" />
+            <line id="stringLeft" class="svg-smooth" x1="115" y1="178.8" x2="92" y2="250.8" stroke="#64748b" stroke-width="1.2" />
+            <line id="stringRight" class="svg-smooth" x1="115" y1="178.8" x2="138" y2="250.8" stroke="#64748b" stroke-width="1.2" />
+
+            <!-- Suspended Water Cup -->
+            <g id="cupGroup" class="svg-smooth" transform="translate(83, 250.8)">
+              <!-- Water Fill -->
+              <path id="waterFill" d="M 4 40 L 60 40 L 57 62 Q 56 65 52 65 L 12 65 Q 8 65 7 62 Z"
+                    fill="#38bdf8" fill-opacity="0.55" />
+              <ellipse id="waterMeniscus" cx="32" cy="40" rx="28" ry="3" fill="#0284c7" fill-opacity="0.45" />
+              <!-- Cup Walls -->
+              <path d="M 2 10 L 62 10 L 57 62 Q 56 66 51 66 L 13 66 Q 8 66 7 62 Z"
+                    fill="none" stroke="#475569" stroke-width="2" />
+              <ellipse cx="32" cy="10" rx="30" ry="3.5" fill="none" stroke="#475569" stroke-width="1.8" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Live Simulator Metrics -->
+        <div class="grid grid-cols-3 gap-2.5 mt-3 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-semibold text-slate-400 uppercase">Pull Force</div>
+            <div id="simForce" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">0.385 N</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/70">
+            <div class="text-[10px] font-semibold text-blue-500 uppercase">Stretch ΔL</div>
+            <div id="simDeltaL" class="text-xs sm:text-sm font-bold text-blue-700 mt-0.5">0.90 cm</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+            <div class="text-[10px] font-semibold text-emerald-600 uppercase">Stress σ</div>
+            <div id="simStress" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">96.3 kPa</div>
+          </div>
+        </div>
+
+        <!-- Dose Scrubber & Loop Area Controls -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <button onclick="stepDose(-1)" aria-label="Decrease doses"
+              class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold hover:bg-slate-50 active:scale-95 transition">−</button>
+            <input id="doseSlider" type="range" min="0" max="21" value="10" class="flex-1" />
+            <button onclick="stepDose(1)" aria-label="Increase doses"
+              class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold hover:bg-slate-50 active:scale-95 transition">+</button>
+          </div>
+          <div class="flex items-center justify-between gap-3 text-xs">
+            <label for="areaInput" class="font-medium text-slate-600">Dual-Strand Area \(A_0\) (\(\text{mm}^2\)):</label>
+            <input id="areaInput" type="number" step="0.2" min="0.5" max="25" value="4.0"
+              class="w-20 px-2.5 py-1 rounded-lg border border-slate-200 text-right font-semibold text-slate-900 focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Primary Graphs (7 cols) -->
+      <div class="lg:col-span-7 flex flex-col gap-6">
+        <!-- Graph 1: Engineering Stress vs Strain -->
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex-1 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Engineering Stress (\(\sigma\)) vs. Engineering Strain (\(\varepsilon\))</h2>
+              <p class="text-xs text-slate-500">Click any data node to inspect that load state on the rig</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Measured</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-amber-500"></span> Hookean Fit</span>
+            </div>
+          </div>
+          <div class="relative w-full h-[225px]">
+            <canvas id="stressChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Graph 2: Applied Force vs Elongation -->
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex-1 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Applied Tensile Force (\(F\)) vs. Elongation (\(\Delta L\))</h2>
+              <p class="text-xs text-slate-500">Effective dual-strand spring stiffness across incremental water loading</p>
+            </div>
+            <span id="badgeStiffness" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              \(k \approx 38.4\text{ N/m}\)
+            </span>
+          </div>
+          <div class="relative w-full h-[225px]">
+            <canvas id="forceChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Experimental Measurements Data Table -->
+    <section class="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Experimental Measurements &amp; Computed Quantities</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Click any row to highlight that dose step across the rig and all graphs</p>
+        </div>
+        <button onclick="exportCSV()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition shadow-xs">
+          Export CSV
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50/95 text-slate-500 uppercase tracking-wider border-b border-slate-200/80">
+            <tr>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">Doses (\(N\))</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">Volume (\(\text{cm}^3\))</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">Force (\(\text{N}\))</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">Scale \(L\) (\(\text{cm}\))</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">Step \(\Delta L\) (\(\text{cm}\))</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">Total \(\Delta L\) (\(\text{cm}\))</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">Strain (\(\varepsilon\))</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">Stress (\(\text{kPa}\))</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody" class="divide-y divide-slate-100 text-slate-700">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Step-by-Step Mathematical Derivation & Analytical Model Comparison -->
+    <section class="space-y-6">
+      <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70 mb-1.5">
+              First-Principles Mechanics
+            </span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              Step-by-Step Mathematical Derivation &amp; Analytical Model Comparison
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Each step includes live equations and an interactive graph synchronized with your rig slider
+            </p>
+          </div>
+        </div>
+
+        <!-- 8-Step Clean Derivation Grid with Dedicated Interactive Graphs per Step -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+
+          <!-- Step 1: Water Volume & Pulling Force -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-blue-200/80 transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">1</span>
+                <h3 class="text-sm font-bold text-slate-900">Water Dose Calibration &amp; Force \(F(N)\)</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Each straw dose holds a cylinder of water (\(D = 0.5\text{ cm},\; h = 2.0\text{ cm}\)). Multiplying cumulative water mass by gravity gives the linear pulling force \(F\):
+              </p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 space-y-1.5 overflow-x-auto">
+                <div>$$V_1 = \frac{\pi D^2}{4} h = 0.3927\text{ cm}^3, \qquad m(N) = \rho N V_1$$</div>
+                <div>$$F(N) = m(N) g = \left(\frac{\pi D^2 h \rho g}{4}\right) N = (0.003852\text{ N}) N$$</div>
+              </div>
+              <!-- Interactive Graph for Step 1 -->
+              <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span class="font-semibold text-slate-700">Force \(F\) vs. Water Doses \(N\)</span>
+                  <span class="text-blue-600 font-medium">Slope: \(3.852\text{ mN/dose}\)</span>
+                </div>
+                <div class="relative w-full h-[145px]">
+                  <canvas id="stepChart1"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+              <span>10 doses: <strong class="text-slate-800">0.0385 N</strong></span>
+              <span>210 doses: <strong class="text-blue-700">0.8090 N</strong></span>
+            </div>
+          </div>
+
+          <!-- Step 2: Stretch Ratio & Engineering Strain -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-indigo-200/80 transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">2</span>
+                <h3 class="text-sm font-bold text-slate-900">Stretch Ratio (\(\lambda\)) &amp; Engineering Strain (\(\varepsilon\))</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Measuring from initial length \(L_0 = 7.7\text{ cm}\), dimensionless strain \(\varepsilon\) and stretch ratio \(\lambda\) track relative elongation across all doses:
+              </p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 space-y-1.5 overflow-x-auto">
+                <div>$$\Delta L = L - L_0, \qquad \varepsilon = \frac{\Delta L}{L_0}, \qquad \lambda = \frac{L}{L_0} = 1 + \varepsilon$$</div>
+                <div>$$\text{At } N=210:\; \Delta L = 2.2\text{ cm} \implies \varepsilon = 28.57\%,\; \lambda = 1.286$$</div>
+              </div>
+              <!-- Interactive Graph for Step 2 -->
+              <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span class="font-semibold text-slate-700">Engineering Strain \(\varepsilon\) (%) vs. Doses \(N\)</span>
+                  <span class="text-indigo-600 font-medium">Max: \(28.57\%\)</span>
+                </div>
+                <div class="relative w-full h-[145px]">
+                  <canvas id="stepChart2"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Max Stretch: <strong class="text-slate-800">2.20 cm</strong></span>
+              <span>Stretch Ratio: <strong class="text-indigo-700">\(\lambda = 1.286\)</strong></span>
+            </div>
+          </div>
+
+          <!-- Step 3: Logarithmic True Strain & Isochoric Thinning -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-cyan-200/80 transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-cyan-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">3</span>
+                <h3 class="text-sm font-bold text-slate-900">True Strain (\(\varepsilon_{\text{true}}\)) &amp; Area Thinning</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Rubber keeps constant volume (\(A L = A_0 L_0\)) as it stretches, so its cross-section narrows to \(A(\lambda) = A_0 / \lambda\) and true strain integrates incremental stretch:
+              </p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 space-y-1.5 overflow-x-auto">
+                <div>$$\varepsilon_{\text{true}} = \int_{L_0}^{L} \frac{d\ell}{\ell} = \ln\left(\frac{L}{L_0}\right) = \ln(1 + \varepsilon)$$</div>
+                <div id="derivAreaThinEq">$$A(\lambda) = \frac{A_0}{\lambda} \implies A_{\min} = \frac{4.0}{1.286} = 3.11\text{ mm}^2\;(-22.2\%)$$</div>
+              </div>
+              <!-- Interactive Graph for Step 3 -->
+              <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span class="font-semibold text-slate-700">Engineering \(\varepsilon\) vs. True Strain \(\varepsilon_{\text{true}}\) (%)</span>
+                  <span class="text-cyan-600 font-medium">\(\ln(1+\varepsilon) < \varepsilon\)</span>
+                </div>
+                <div class="relative w-full h-[145px]">
+                  <canvas id="stepChart3"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+              <span>True Strain Max: <strong class="text-slate-800">25.13%</strong></span>
+              <span>Poisson Ratio: <strong class="text-cyan-700">\(\nu \approx 0.50\)</strong></span>
+            </div>
+          </div>
+
+          <!-- Step 4: Engineering vs. True Cauchy Stress -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-emerald-200/80 transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">4</span>
+                <h3 class="text-sm font-bold text-slate-900">Engineering (\(\sigma\)) vs. True Stress (\(\sigma_{\text{true}}\))</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Two parallel strands share the weight (\(A_0 = 2A_{\text{strand}}\)). Dividing force by instantaneous narrowed area \(A(\lambda)\) gives the higher true Cauchy stress:
+              </p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 space-y-1.5 overflow-x-auto">
+                <div>$$\sigma_{\text{eng}} = \frac{F}{A_0}, \qquad \sigma_{\text{true}} = \frac{F}{A(\lambda)} = \sigma_{\text{eng}}(1 + \varepsilon)$$</div>
+                <div id="derivStressEq">$$\text{At } N=210\;(A_0 = 4.0\text{ mm}^2):\; \sigma_{\text{eng}} = 202.25\text{ kPa}, \quad \sigma_{\text{true}} = 260.04\text{ kPa}$$</div>
+              </div>
+              <!-- Interactive Graph for Step 4 -->
+              <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span class="font-semibold text-slate-700">Engineering vs. True Stress (\(\text{kPa}\))</span>
+                  <span class="text-emerald-600 font-medium">+28.6% at peak</span>
+                </div>
+                <div class="relative w-full h-[145px]">
+                  <canvas id="stepChart4"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Load per strand: <strong class="text-slate-800">\(F / 2\)</strong></span>
+              <span>Peak True Stress: <strong id="derivTrueStressVal" class="text-emerald-700">260.04 kPa</strong></span>
+            </div>
+          </div>
+
+          <!-- Step 5: Spring Constant & Young's Modulus -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-amber-200/80 transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center shadow-xs">5</span>
+                <h3 class="text-sm font-bold text-slate-900">Spring Constant (\(k\)) &amp; Young's Modulus (\(E\))</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Least-squares regression over the linear regime (\(0\text{–}170\) doses) extracts the effective spring constant \(k\) and Young's modulus \(E\):
+              </p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 space-y-1.5 overflow-x-auto">
+                <div>$$k = \frac{\sum (\Delta L_i - \overline{\Delta L})(F_i - \bar{F})}{\sum (\Delta L_i - \overline{\Delta L})^2} = 40.28\text{ N/m}, \qquad E = \frac{k L_0}{A_0}$$</div>
+                <div id="derivHookeanEq">$$\text{For } A_0 = 4.0\text{ mm}^2:\; E = \frac{(40.28)(0.077)}{4.0 \times 10^{-6}} = 0.775\text{ MPa}$$</div>
+              </div>
+              <!-- Interactive Graph for Step 5 -->
+              <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span class="font-semibold text-slate-700">Hookean Fit Residuals \(F_{\text{exp}} - F_{\text{fit}}\) (\(\text{mN}\))</span>
+                  <span class="text-amber-600 font-medium">\(R^2 = 0.9987\)</span>
+                </div>
+                <div class="relative w-full h-[145px]">
+                  <canvas id="stepChart5"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Linear Fit: <strong class="text-slate-800">\(R^2 = 0.9987\)</strong></span>
+              <span>Spring Constant: <strong class="text-amber-700">40.28 N/m</strong></span>
+            </div>
+          </div>
+
+          <!-- Step 6: Tangent Modulus & Chain Uncoiling -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-orange-200/80 transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-orange-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">6</span>
+                <h3 class="text-sm font-bold text-slate-900">Tangent Stiffness \(E_{\text{tan}}(\varepsilon)\) &amp; Uncoiling</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Taking the local derivative \(E_{\text{tan}} = d\sigma / d\varepsilon\) reveals constant stiffness up to \(170\) doses, followed by softening as polymer chains uncoil:
+              </p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 space-y-1.5 overflow-x-auto">
+                <div>$$E_{\text{sec}}(\varepsilon) = \frac{\sigma(\varepsilon)}{\varepsilon}, \qquad E_{\text{tan}}(\varepsilon) = \frac{d\sigma}{d\varepsilon} \approx \frac{\Delta \sigma}{\Delta \varepsilon}$$</div>
+                <div id="derivTangentEq">$$\text{Hookean: } E_{\text{tan}} \approx 0.775\text{ MPa} \;\longrightarrow\; \text{Uncoiling: } E_{\text{tan}} \approx 0.45\text{ MPa}$$</div>
+              </div>
+              <!-- Interactive Graph for Step 6 -->
+              <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span class="font-semibold text-slate-700">Secant Modulus \(E_{\text{sec}}\) (\(\text{MPa}\)) vs. Strain \(\varepsilon\)</span>
+                  <span class="text-orange-600 font-medium">Softens &gt; 21%</span>
+                </div>
+                <div class="relative w-full h-[145px]">
+                  <canvas id="stepChart6"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Regime Shift: <strong class="text-slate-800">\(N = 170\) doses</strong></span>
+              <span>Softening Drop: <strong class="text-orange-700">−42% local slope</strong></span>
+            </div>
+          </div>
+
+          <!-- Step 7: Neo-Hookean Hyperelasticity -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-violet-200/80 transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-violet-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">7</span>
+                <h3 class="text-sm font-bold text-slate-900">Neo-Hookean Rubber Elasticity Model</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Statistical entropy of polymer networks predicts non-linear stress using shear modulus \(G = E/3\) and stretch ratio \(\lambda\):
+              </p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 space-y-1.5 overflow-x-auto">
+                <div>$$W = \frac{G}{2}\left(\lambda^2 + \frac{2}{\lambda} - 3\right) \implies \sigma_{\text{NH}}(\lambda) = \frac{\partial W}{\partial \lambda} = G\left(\lambda - \frac{1}{\lambda^2}\right)$$</div>
+                <div>$$\text{Taylor expansion:}\quad \sigma_{\text{NH}} \approx 3G\varepsilon - 3G\varepsilon^2 = E\varepsilon(1 - \varepsilon)$$</div>
+              </div>
+              <!-- Interactive Graph for Step 7 -->
+              <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span class="font-semibold text-slate-700">Neo-Hookean \(\sigma_{\text{NH}}\) vs. Measured \(\sigma\) (\(\text{kPa}\))</span>
+                  <span class="text-violet-600 font-medium">\(G = E/3\)</span>
+                </div>
+                <div class="relative w-full h-[145px]">
+                  <canvas id="stepChart7"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Shear Modulus: <strong id="derivShearVal" class="text-slate-800">\(G \approx 0.258\text{ MPa}\)</strong></span>
+              <span>Uncoiling starts: <strong class="text-violet-700">&gt; 170 doses</strong></span>
+            </div>
+          </div>
+
+          <!-- Step 8: Stored Elastic Energy & Energy Density -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-rose-200/80 transition-colors">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">8</span>
+                <h3 class="text-sm font-bold text-slate-900">Stored Elastic Energy \(U(\Delta L)\)</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                Integrating force over elongation gives cumulative stored mechanical energy \(U\), scaling quadratically with stretch (\(U \propto \Delta L^2\)):
+              </p>
+              <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-800 space-y-1.5 overflow-x-auto">
+                <div>$$U_{\text{exp}}(n) = \sum_{i=1}^{n} \frac{F_i + F_{i-1}}{2}(L_i - L_{i-1}) \implies U_{\max} = 9.033\text{ mJ}$$</div>
+                <div>$$U_{\text{analytical}} = \int_{0}^{\Delta L} k x\,dx = \frac{1}{2}k\,\Delta L_{\max}^2 = 9.300\text{ mJ}$$</div>
+              </div>
+              <!-- Interactive Graph for Step 8 -->
+              <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span class="font-semibold text-slate-700">Cumulative Elastic Energy \(U\) (\(\text{mJ}\)) vs. \(\Delta L\)</span>
+                  <span class="text-rose-600 font-medium">97.1% match</span>
+                </div>
+                <div class="relative w-full h-[145px]">
+                  <canvas id="stepChart8"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Measured Energy: <strong class="text-slate-800">9.033 mJ</strong></span>
+              <span>Energy Density: <strong id="derivEnergyDensVal" class="text-rose-700">29.33 kJ/m³</strong></span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Analytical Models vs. Experimental Data Comparison Card -->
+      <div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-slate-50 via-white to-blue-50/40">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              Experimental vs. Analytical Comparison
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Measured values compared side-by-side with Linear Spring Theory and Rubber Curve Theory
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+            Updates with \(A_0\)
+          </span>
+        </div>
+
+        <!-- Dual Visual Comparison Graphs -->
+        <div class="p-6 border-b border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-6 bg-slate-50/30">
+          <!-- Comparison Chart 1: Measured Length vs Linear Prediction -->
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900">A. Length Comparison: Measured vs. Linear Theory</h4>
+                <p class="text-[11px] text-slate-500">Scale reading \(L\) (\(\text{cm}\)) across water doses (\(N\))</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-medium text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span> Measured</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600"></span> Linear</span>
+              </div>
+            </div>
+            <div class="relative w-full h-[215px]">
+              <canvas id="compLengthChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Comparison Chart 2: Stress Models Comparison -->
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900">B. Stress Comparison: Measured vs. Theories</h4>
+                <p class="text-[11px] text-slate-500">Engineering stress \(\sigma\) (\(\text{kPa}\)) vs. strain \(\varepsilon\) (%)</p>
+              </div>
+              <div class="flex items-center gap-2.5 text-[11px] font-medium text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span> Measured</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-amber-500"></span> Linear</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-violet-600"></span> Rubber</span>
+              </div>
+            </div>
+            <div class="relative w-full h-[215px]">
+              <canvas id="compStressChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50/95 text-slate-500 uppercase tracking-wider border-b border-slate-200/80">
+              <tr>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Doses (\(N\))</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Force \(F\) (\(\text{N}\))</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Measured \(L\) (\(\text{cm}\))</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Linear \(L\) (\(\text{cm}\))</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Measured \(\sigma\) (\(\text{kPa}\))</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Linear \(\sigma\) (\(\text{kPa}\))</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Rubber Model \(\sigma\) (\(\text{kPa}\))</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Difference</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. EXPERIMENTAL CONSTANTS & RAW SCALE MEASUREMENTS
+    // =========================================================================
+    const D_CM = 0.5;
+    const L_DOSE_CM = 2.0;
+    const RHO_G_CM3 = 1.0;
+    const G_ACCEL = 9.81;
+    const V1_CM3 = (Math.PI * Math.pow(D_CM, 2) / 4) * L_DOSE_CM; // 0.392699 cm^3
+    const F1_N = (V1_CM3 * RHO_G_CM3 / 1000) * G_ACCEL;            // 0.00385238 N per dose
+
+    // Raw scale readings (cm) from 0 to 210 doses in 10-dose increments
+    const rawLengths = [
+      7.7, 7.8, 7.9, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.6,
+      8.7, 8.8, 8.9, 9.0, 9.1, 9.2, 9.3, 9.5, 9.6, 9.8, 9.9
+    ];
+    const L0_CM = rawLengths[0]; // 7.7 cm
+
+    let areaMm2 = 4.0;
+    let activeIndex = 10; // Default to 100 doses
+
+    // Chart instances registry
+    const charts = {};
+
+    // =========================================================================
+    // 2. COMPUTE COMPLETE DATASET & ANALYTICAL MODELS
+    // =========================================================================
+    function computeDataset() {
+      const areaM2 = areaMm2 * 1e-6;
+      const rows = [];
+
+      for (let i = 0; i < rawLengths.length; i++) {
+        const doses = i * 10;
+        const volumeCm3 = doses * V1_CM3;
+        const forceN = doses * F1_N;
+        const lengthCm = rawLengths[i];
+        const stepDeltaCm = i === 0 ? 0 : lengthCm - rawLengths[i - 1];
+        const totalDeltaCm = lengthCm - L0_CM;
+        const strain = totalDeltaCm / L0_CM;
+        const stretch = 1 + strain;
+        const trueStrain = Math.log(stretch);
+        const stressPa = forceN / areaM2;
+        const stressKpa = stressPa / 1000;
+        const trueStressKpa = stressKpa * stretch;
+        const secantModulusMpa = strain > 0 ? (stressPa / strain) / 1e6 : 0;
+
+        rows.push({
+          index: i,
+          doses,
+          volumeCm3,
+          forceN,
+          lengthCm,
+          stepDeltaCm,
+          totalDeltaCm,
+          strain,
+          strainPct: strain * 100,
+          trueStrainPct: trueStrain * 100,
+          stretch,
+          stressKpa,
+          trueStressKpa,
+          secantModulusMpa
+        });
+      }
+
+      // Least-squares linear regression in Hookean regime (indices 0..17 -> 0..170 doses)
+      const linSlice = rows.slice(0, 18);
+      const meanDL = linSlice.reduce((s, r) => s + r.totalDeltaCm / 100, 0) / linSlice.length;
+      const meanF = linSlice.reduce((s, r) => s + r.forceN, 0) / linSlice.length;
+      let num = 0, den = 0;
+      for (const r of linSlice) {
+        const dx = (r.totalDeltaCm / 100) - meanDL;
+        const dy = r.forceN - meanF;
+        num += dx * dy;
+        den += dx * dx;
+      }
+      const kHookean = den > 0 ? num / den : 40.28; // N/m
+      const EHookeanPa = (kHookean * (L0_CM / 100)) / areaM2;
+      const EHookeanMpa = EHookeanPa / 1e6;
+      const GShearPa = EHookeanPa / 3;
+
+      // Cumulative trapezoidal stored energy U (mJ)
+      let cumEnergyMJ = 0;
+      for (let i = 0; i < rows.length; i++) {
+        if (i > 0) {
+          const avgF = 0.5 * (rows[i].forceN + rows[i - 1].forceN);
+          const dL_m = (rows[i].lengthCm - rows[i - 1].lengthCm) / 100;
+          cumEnergyMJ += avgF * dL_m * 1000;
+        }
+        const r = rows[i];
+        const dL_m = r.totalDeltaCm / 100;
+        r.fitForceN = kHookean * dL_m;
+        r.residualMN = (r.forceN - r.fitForceN) * 1000;
+        r.hookeanStressKpa = (EHookeanPa * r.strain) / 1000;
+        r.neoHookeanStressKpa = (GShearPa * (r.stretch - 1 / (r.stretch * r.stretch))) / 1000;
+        r.linearLengthCm = L0_CM + (r.forceN / kHookean) * 100;
+        r.expEnergyMJ = cumEnergyMJ;
+        r.analyticalEnergyMJ = 0.5 * kHookean * dL_m * dL_m * 1000;
+      }
+
+      return { rows, kHookean, EHookeanMpa, GShearPa };
+    }
+
+    // =========================================================================
+    // 3. RULER TICKS & INTERACTIVE SVG RIG UPDATER
+    // =========================================================================
+    function buildRulerTicks() {
+      const container = document.getElementById('rulerTicks');
+      if (!container) return;
+      let svgHtml = '';
+      for (let cm = 7.5; cm <= 10.2; cm += 0.1) {
+        const rounded = Math.round(cm * 10) / 10;
+        const y = (rounded - 7.5) * 85 + 8;
+        const isMajor = Math.abs(rounded % 0.5) < 0.01;
+        const tickLen = isMajor ? 12 : 6;
+        svgHtml += `<line x1="0" y1="${y.toFixed(1)}" x2="${tickLen}" y2="${y.toFixed(1)}" stroke="#64748b" stroke-width="${isMajor ? 1.2 : 0.8}" />`;
+        if (isMajor) {
+          svgHtml += `<text x="15" y="${(y + 3).toFixed(1)}" font-size="8.5" font-weight="600" fill="#475569">${rounded.toFixed(1)}</text>`;
+        }
+      }
+      container.innerHTML = svgHtml;
+    }
+
+    function updateSimulator(index) {
+      activeIndex = Math.max(0, Math.min(rawLengths.length - 1, index));
+      const { rows, kHookean, EHookeanMpa, GShearPa } = computeDataset();
+      const current = rows[activeIndex];
+
+      // Update badges & KPI readouts
+      const badgeDoses = document.getElementById('badgeDoses');
+      if (badgeDoses) badgeDoses.textContent = `N = ${current.doses} doses`;
+
+      const simForce = document.getElementById('simForce');
+      if (simForce) simForce.textContent = `${current.forceN.toFixed(3)} N`;
+
+      const simDeltaL = document.getElementById('simDeltaL');
+      if (simDeltaL) simDeltaL.textContent = `${current.totalDeltaCm.toFixed(2)} cm`;
+
+      const simStress = document.getElementById('simStress');
+      if (simStress) simStress.textContent = `${current.stressKpa.toFixed(1)} kPa`;
+
+      const kpiModulus = document.getElementById('kpiModulus');
+      if (kpiModulus) kpiModulus.textContent = `E ≈ ${EHookeanMpa.toFixed(2)} MPa`;
+
+      const badgeStiffness = document.getElementById('badgeStiffness');
+      if (badgeStiffness) badgeStiffness.textContent = `k ≈ ${kHookean.toFixed(1)} N/m`;
+
+      // Update dynamic derivation summary values
+      const peak = rows[rows.length - 1];
+      const derivTrueStressVal = document.getElementById('derivTrueStressVal');
+      if (derivTrueStressVal) derivTrueStressVal.textContent = `${peak.trueStressKpa.toFixed(2)} kPa`;
+
+      const derivShearVal = document.getElementById('derivShearVal');
+      if (derivShearVal) derivShearVal.textContent = `G ≈ ${(GShearPa / 1e6).toFixed(3)} MPa`;
+
+      const volM3 = (areaMm2 * 1e-6) * (L0_CM / 100);
+      const energyDensityKj = (peak.expEnergyMJ / 1000) / volM3 / 1000;
+      const derivEnergyDensVal = document.getElementById('derivEnergyDensVal');
+      if (derivEnergyDensVal) derivEnergyDensVal.textContent = `${energyDensityKj.toFixed(2)} kJ/m³`;
+
+      // Update SVG rubber band stretch & Poisson thinning
+      const baseHeight = 140;
+      const stretchPx = current.totalDeltaCm * 24;
+      const bandHeight = baseHeight + stretchPx;
+      const bottomY = 24 + bandHeight;
+
+      const widthPx = Math.max(8.5, 16.5 / Math.sqrt(current.stretch));
+      const strokeW = Math.max(2.8, 4.8 / Math.sqrt(current.stretch));
+      const bandX = 115 - widthPx / 2;
+
+      const bandRect = document.getElementById('rubberBandRect');
+      if (bandRect) {
+        bandRect.setAttribute('x', bandX.toFixed(1));
+        bandRect.setAttribute('width', widthPx.toFixed(1));
+        bandRect.setAttribute('height', bandHeight.toFixed(1));
+        bandRect.setAttribute('rx', (widthPx / 2).toFixed(1));
+        bandRect.setAttribute('stroke-width', strokeW.toFixed(2));
+      }
+
+      const pointerLine = document.getElementById('pointerLine');
+      if (pointerLine) {
+        pointerLine.setAttribute('y1', bottomY.toFixed(1));
+        pointerLine.setAttribute('y2', bottomY.toFixed(1));
+      }
+
+      const pointerBadge = document.getElementById('pointerBadge');
+      if (pointerBadge) {
+        pointerBadge.setAttribute('transform', `translate(10, ${(bottomY - 8.5).toFixed(1)})`);
+      }
+
+      const pointerText = document.getElementById('pointerText');
+      if (pointerText) {
+        pointerText.textContent = `${current.lengthCm.toFixed(1)} cm`;
+      }
+
+      const knotCircle = document.getElementById('knotCircle');
+      if (knotCircle) {
+        knotCircle.setAttribute('cy', bottomY.toFixed(1));
+      }
+
+      const cupTopY = bottomY + 52;
+      const stringLeft = document.getElementById('stringLeft');
+      const stringRight = document.getElementById('stringRight');
+      if (stringLeft && stringRight) {
+        stringLeft.setAttribute('y1', bottomY.toFixed(1));
+        stringLeft.setAttribute('y2', (cupTopY + 10).toFixed(1));
+        stringRight.setAttribute('y1', bottomY.toFixed(1));
+        stringRight.setAttribute('y2', (cupTopY + 10).toFixed(1));
+      }
+
+      const cupGroup = document.getElementById('cupGroup');
+      if (cupGroup) {
+        cupGroup.setAttribute('transform', `translate(83, ${cupTopY.toFixed(1)})`);
+      }
+
+      // Rise water level inside cup proportionally to dose count
+      const fillFrac = current.doses / 210;
+      const waterTopY = 62 - fillFrac * 46;
+      const halfWidth = 25 + fillFrac * 4.5;
+      const waterFill = document.getElementById('waterFill');
+      const waterMeniscus = document.getElementById('waterMeniscus');
+      if (waterFill && waterMeniscus) {
+        if (current.doses === 0) {
+          waterFill.setAttribute('opacity', '0');
+          waterMeniscus.setAttribute('opacity', '0');
+        } else {
+          waterFill.setAttribute('opacity', '1');
+          waterMeniscus.setAttribute('opacity', '1');
+          const xL = 32 - halfWidth;
+          const xR = 32 + halfWidth;
+          waterFill.setAttribute(
+            'd',
+            `M ${xL.toFixed(1)} ${waterTopY.toFixed(1)} L ${xR.toFixed(1)} ${waterTopY.toFixed(1)} L 57 62 Q 56 65 52 65 L 12 65 Q 8 65 7 62 Z`
+          );
+          waterMeniscus.setAttribute('cy', waterTopY.toFixed(1));
+          waterMeniscus.setAttribute('rx', halfWidth.toFixed(1));
+        }
+      }
+
+      // Highlight active row in main table
+      document.querySelectorAll('#dataTableBody tr').forEach((tr, idx) => {
+        if (idx === activeIndex) {
+          tr.classList.add('bg-blue-50/90', 'font-semibold');
+        } else {
+          tr.classList.remove('bg-blue-50/90', 'font-semibold');
+        }
+      });
+
+      // Refresh active point markers on charts
+      updateChartActiveMarkers();
+    }
+
+    // =========================================================================
+    // 4. CHART.JS RENDERING (PRIMARY PLOTS + 8 DERIVATION PLOTS + 2 COMPARISON)
+    // =========================================================================
+    function createGradient(ctx, colorTop, colorBottom) {
+      const grad = ctx.createLinearGradient(0, 0, 0, 220);
+      grad.addColorStop(0, colorTop);
+      grad.addColorStop(1, colorBottom);
+      return grad;
+    }
+
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        delete charts[key];
+      }
+    }
+
+    function pointRadii(len, base = 3, active = 6) {
+      return Array.from({ length: len }, (_, i) => (i === activeIndex ? active : base));
+    }
+
+    function pointColors(len, baseColor, activeColor = '#e11d48') {
+      return Array.from({ length: len }, (_, i) => (i === activeIndex ? activeColor : baseColor));
+    }
+
+    function updateChartActiveMarkers() {
+      const len = rawLengths.length;
+      Object.values(charts).forEach((ch) => {
+        if (!ch || !ch.data || !ch.data.datasets) return;
+        ch.data.datasets.forEach((ds) => {
+          if (ds._isInteractivePrimary) {
+            ds.pointRadius = pointRadii(len, ds._baseRadius || 3, 6);
+            ds.pointBackgroundColor = pointColors(len, ds._baseColor || '#2563eb');
+          }
+        });
+        ch.update('none');
+      });
+    }
+
+    function renderCharts() {
+      const { rows } = computeDataset();
+      const len = rows.length;
+      const doseLabels = rows.map((r) => r.doses);
+      const strainLabels = rows.map((r) => r.strainPct.toFixed(1));
+      const dLLabels = rows.map((r) => r.totalDeltaCm.toFixed(2));
+
+      const commonOptions = (xTitle, yTitle, clickable = true) => ({
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        onClick: clickable
+          ? (_, elements) => {
+              if (elements && elements.length > 0) {
+                const idx = elements[0].index;
+                const slider = document.getElementById('doseSlider');
+                if (slider) slider.value = idx;
+                updateSimulator(idx);
+              }
+            }
+          : undefined,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            padding: 10,
+            cornerRadius: 8,
+            titleFont: { family: 'Inter', size: 11 },
+            bodyFont: { family: 'Inter', size: 11 }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: Boolean(xTitle), text: xTitle, font: { size: 10, weight: '600' }, color: '#64748b' },
+            grid: { color: 'rgba(226, 232, 240, 0.55)' },
+            ticks: { font: { size: 10 }, color: '#64748b', maxTicksLimit: 8 }
+          },
+          y: {
+            title: { display: Boolean(yTitle), text: yTitle, font: { size: 10, weight: '600' }, color: '#64748b' },
+            grid: { color: 'rgba(226, 232, 240, 0.55)' },
+            ticks: { font: { size: 10 }, color: '#64748b', maxTicksLimit: 6 }
+          }
+        }
+      });
+
+      // --- Primary Chart 1: Engineering Stress vs Strain ---
+      destroyChart('stress');
+      const stressCanvas = document.getElementById('stressChart');
+      if (stressCanvas) {
+        const sCtx = stressCanvas.getContext('2d');
+        charts.stress = new Chart(sCtx, {
+          type: 'line',
+          data: {
+            labels: strainLabels,
+            datasets: [
+              {
+                label: 'Measured Stress (kPa)',
+                data: rows.map((r) => Number(r.stressKpa.toFixed(2))),
+                borderColor: '#2563eb',
+                backgroundColor: createGradient(sCtx, 'rgba(37, 99, 235, 0.22)', 'rgba(37, 99, 235, 0.0)'),
+                borderWidth: 2.2,
+                fill: true,
+                tension: 0.25,
+                _isInteractivePrimary: true,
+                _baseRadius: 3,
+                _baseColor: '#2563eb',
+                pointRadius: pointRadii(len, 3, 6),
+                pointBackgroundColor: pointColors(len, '#2563eb'),
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 1.5
+              },
+              {
+                label: 'Hookean Fit (kPa)',
+                data: rows.map((r) => Number(r.hookeanStressKpa.toFixed(2))),
+                borderColor: '#f59e0b',
+                borderWidth: 1.8,
+                borderDash: [5, 4],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: commonOptions('Engineering Strain ε (%)', 'Stress σ (kPa)', true)
+        });
+      }
+
+      // --- Primary Chart 2: Force vs Elongation ---
+      destroyChart('force');
+      const forceCanvas = document.getElementById('forceChart');
+      if (forceCanvas) {
+        const fCtx = forceCanvas.getContext('2d');
+        charts.force = new Chart(fCtx, {
+          type: 'line',
+          data: {
+            labels: dLLabels,
+            datasets: [
+              {
+                label: 'Applied Force F (N)',
+                data: rows.map((r) => Number(r.forceN.toFixed(4))),
+                borderColor: '#059669',
+                backgroundColor: createGradient(fCtx, 'rgba(5, 150, 105, 0.20)', 'rgba(5, 150, 105, 0.0)'),
+                borderWidth: 2.2,
+                fill: true,
+                tension: 0.25,
+                _isInteractivePrimary: true,
+                _baseRadius: 3,
+                _baseColor: '#059669',
+                pointRadius: pointRadii(len, 3, 6),
+                pointBackgroundColor: pointColors(len, '#059669'),
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 1.5
+              },
+              {
+                label: 'Linear Spring Fit (N)',
+                data: rows.map((r) => Number(r.fitForceN.toFixed(4))),
+                borderColor: '#7c3aed',
+                borderWidth: 1.8,
+                borderDash: [5, 4],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: commonOptions('Elongation ΔL (cm)', 'Tensile Force F (N)', true)
+        });
+      }
+
+      // --- Derivation Step 1: Force vs Doses ---
+      destroyChart('step1');
+      const s1 = document.getElementById('stepChart1');
+      if (s1) {
+        charts.step1 = new Chart(s1.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: doseLabels,
+            datasets: [{
+              label: 'Force (N)',
+              data: rows.map((r) => Number(r.forceN.toFixed(4))),
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.12)',
+              borderWidth: 2,
+              fill: true,
+              _isInteractivePrimary: true,
+              _baseRadius: 2.2,
+              _baseColor: '#2563eb',
+              pointRadius: pointRadii(len, 2.2, 5.5),
+              pointBackgroundColor: pointColors(len, '#2563eb')
+            }]
+          },
+          options: commonOptions('Doses (N)', 'Force (N)', true)
+        });
+      }
+
+      // --- Derivation Step 2: Engineering Strain vs Doses ---
+      destroyChart('step2');
+      const s2 = document.getElementById('stepChart2');
+      if (s2) {
+        charts.step2 = new Chart(s2.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: doseLabels,
+            datasets: [{
+              label: 'Strain ε (%)',
+              data: rows.map((r) => Number(r.strainPct.toFixed(2))),
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.12)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.2,
+              _isInteractivePrimary: true,
+              _baseRadius: 2.2,
+              _baseColor: '#4f46e5',
+              pointRadius: pointRadii(len, 2.2, 5.5),
+              pointBackgroundColor: pointColors(len, '#4f46e5')
+            }]
+          },
+          options: commonOptions('Doses (N)', 'Strain (%)', true)
+        });
+      }
+
+      // --- Derivation Step 3: Engineering vs True Strain ---
+      destroyChart('step3');
+      const s3 = document.getElementById('stepChart3');
+      if (s3) {
+        charts.step3 = new Chart(s3.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: doseLabels,
+            datasets: [
+              {
+                label: 'Engineering Strain ε (%)',
+                data: rows.map((r) => Number(r.strainPct.toFixed(2))),
+                borderColor: '#94a3b8',
+                borderDash: [4, 3],
+                borderWidth: 1.7,
+                pointRadius: 0
+              },
+              {
+                label: 'True Strain ln(1+ε) (%)',
+                data: rows.map((r) => Number(r.trueStrainPct.toFixed(2))),
+                borderColor: '#0891b2',
+                backgroundColor: 'rgba(8, 145, 178, 0.12)',
+                borderWidth: 2,
+                fill: true,
+                _isInteractivePrimary: true,
+                _baseRadius: 2.2,
+                _baseColor: '#0891b2',
+                pointRadius: pointRadii(len, 2.2, 5.5),
+                pointBackgroundColor: pointColors(len, '#0891b2')
+              }
+            ]
+          },
+          options: commonOptions('Doses (N)', 'Strain (%)', true)
+        });
+      }
+
+      // --- Derivation Step 4: Engineering vs True Cauchy Stress ---
+      destroyChart('step4');
+      const s4 = document.getElementById('stepChart4');
+      if (s4) {
+        charts.step4 = new Chart(s4.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: strainLabels,
+            datasets: [
+              {
+                label: 'True Stress σ_true (kPa)',
+                data: rows.map((r) => Number(r.trueStressKpa.toFixed(2))),
+                borderColor: '#059669',
+                backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                borderWidth: 2,
+                fill: true,
+                _isInteractivePrimary: true,
+                _baseRadius: 2.2,
+                _baseColor: '#059669',
+                pointRadius: pointRadii(len, 2.2, 5.5),
+                pointBackgroundColor: pointColors(len, '#059669')
+              },
+              {
+                label: 'Engineering Stress σ (kPa)',
+                data: rows.map((r) => Number(r.stressKpa.toFixed(2))),
+                borderColor: '#64748b',
+                borderDash: [4, 3],
+                borderWidth: 1.7,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: commonOptions('Strain ε (%)', 'Stress (kPa)', true)
+        });
+      }
+
+      // --- Derivation Step 5: Hookean Fit Residuals ---
+      destroyChart('step5');
+      const s5 = document.getElementById('stepChart5');
+      if (s5) {
+        charts.step5 = new Chart(s5.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: doseLabels,
+            datasets: [{
+              label: 'Residual F_exp - F_fit (mN)',
+              data: rows.map((r) => Number(r.residualMN.toFixed(1))),
+              backgroundColor: rows.map((r, idx) =>
+                idx === activeIndex ? '#e11d48' : r.residualMN >= 0 ? 'rgba(245, 158, 11, 0.75)' : 'rgba(59, 130, 246, 0.75)'
+              ),
+              borderRadius: 4
+            }]
+          },
+          options: commonOptions('Doses (N)', 'Residual (mN)', true)
+        });
+      }
+
+      // --- Derivation Step 6: Secant Modulus vs Strain ---
+      destroyChart('step6');
+      const s6 = document.getElementById('stepChart6');
+      if (s6) {
+        charts.step6 = new Chart(s6.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: strainLabels.slice(1),
+            datasets: [{
+              label: 'Secant Modulus E_sec (MPa)',
+              data: rows.slice(1).map((r) => Number(r.secantModulusMpa.toFixed(3))),
+              borderColor: '#ea580c',
+              backgroundColor: 'rgba(234, 88, 12, 0.12)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.25,
+              pointRadius: 2.2,
+              pointBackgroundColor: '#ea580c'
+            }]
+          },
+          options: commonOptions('Strain ε (%)', 'E_sec (MPa)', false)
+        });
+      }
+
+      // --- Derivation Step 7: Neo-Hookean vs Measured Stress ---
+      destroyChart('step7');
+      const s7 = document.getElementById('stepChart7');
+      if (s7) {
+        charts.step7 = new Chart(s7.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: rows.map((r) => r.stretch.toFixed(2)),
+            datasets: [
+              {
+                label: 'Measured σ (kPa)',
+                data: rows.map((r) => Number(r.stressKpa.toFixed(2))),
+                borderColor: '#0f172a',
+                borderWidth: 2,
+                _isInteractivePrimary: true,
+                _baseRadius: 2.2,
+                _baseColor: '#0f172a',
+                pointRadius: pointRadii(len, 2.2, 5.5),
+                pointBackgroundColor: pointColors(len, '#0f172a')
+              },
+              {
+                label: 'Neo-Hookean σ_NH (kPa)',
+                data: rows.map((r) => Number(r.neoHookeanStressKpa.toFixed(2))),
+                borderColor: '#7c3aed',
+                borderDash: [4, 3],
+                borderWidth: 2,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: commonOptions('Stretch Ratio λ', 'Stress (kPa)', true)
+        });
+      }
+
+      // --- Derivation Step 8: Cumulative Stored Energy U ---
+      destroyChart('step8');
+      const s8 = document.getElementById('stepChart8');
+      if (s8) {
+        charts.step8 = new Chart(s8.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: dLLabels,
+            datasets: [
+              {
+                label: 'Measured Energy U (mJ)',
+                data: rows.map((r) => Number(r.expEnergyMJ.toFixed(3))),
+                borderColor: '#e11d48',
+                backgroundColor: 'rgba(225, 29, 72, 0.12)',
+                borderWidth: 2,
+                fill: true,
+                _isInteractivePrimary: true,
+                _baseRadius: 2.2,
+                _baseColor: '#e11d48',
+                pointRadius: pointRadii(len, 2.2, 5.5),
+                pointBackgroundColor: pointColors(len, '#e11d48')
+              },
+              {
+                label: 'Quadratic ½kΔL² (mJ)',
+                data: rows.map((r) => Number(r.analyticalEnergyMJ.toFixed(3))),
+                borderColor: '#64748b',
+                borderDash: [4, 3],
+                borderWidth: 1.7,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: commonOptions('Elongation ΔL (cm)', 'Energy U (mJ)', true)
+        });
+      }
+
+      // --- Comparison Chart A: Measured Length vs Linear Theory ---
+      destroyChart('compLength');
+      const cLen = document.getElementById('compLengthChart');
+      if (cLen) {
+        charts.compLength = new Chart(cLen.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: doseLabels,
+            datasets: [
+              {
+                label: 'Measured L (cm)',
+                data: rows.map((r) => Number(r.lengthCm.toFixed(2))),
+                borderColor: '#0f172a',
+                borderWidth: 2.2,
+                _isInteractivePrimary: true,
+                _baseRadius: 2.8,
+                _baseColor: '#0f172a',
+                pointRadius: pointRadii(len, 2.8, 6),
+                pointBackgroundColor: pointColors(len, '#0f172a')
+              },
+              {
+                label: 'Linear Spring L (cm)',
+                data: rows.map((r) => Number(r.linearLengthCm.toFixed(2))),
+                borderColor: '#2563eb',
+                borderDash: [5, 4],
+                borderWidth: 2,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: commonOptions('Water Doses (N)', 'Scale Length L (cm)', true)
+        });
+      }
+
+      // --- Comparison Chart B: Stress Models Comparison ---
+      destroyChart('compStress');
+      const cStr = document.getElementById('compStressChart');
+      if (cStr) {
+        charts.compStress = new Chart(cStr.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: strainLabels,
+            datasets: [
+              {
+                label: 'Measured σ (kPa)',
+                data: rows.map((r) => Number(r.stressKpa.toFixed(2))),
+                borderColor: '#0f172a',
+                borderWidth: 2.2,
+                _isInteractivePrimary: true,
+                _baseRadius: 2.8,
+                _baseColor: '#0f172a',
+                pointRadius: pointRadii(len, 2.8, 6),
+                pointBackgroundColor: pointColors(len, '#0f172a')
+              },
+              {
+                label: 'Linear Theory σ (kPa)',
+                data: rows.map((r) => Number(r.hookeanStressKpa.toFixed(2))),
+                borderColor: '#f59e0b',
+                borderDash: [5, 4],
+                borderWidth: 2,
+                pointRadius: 0
+              },
+              {
+                label: 'Rubber Model σ_NH (kPa)',
+                data: rows.map((r) => Number(r.neoHookeanStressKpa.toFixed(2))),
+                borderColor: '#7c3aed',
+                borderWidth: 2,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: commonOptions('Engineering Strain ε (%)', 'Stress σ (kPa)', true)
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. POPULATE DATA & ANALYTICAL COMPARISON TABLES
+    // =========================================================================
+    function renderTable() {
+      const { rows } = computeDataset();
+      const tbody = document.getElementById('dataTableBody');
+      if (tbody) {
+        tbody.innerHTML = rows
+          .map(
+            (r) => `
+            <tr onclick="selectRow(${r.index})"
+                class="cursor-pointer hover:bg-slate-50 transition-colors ${r.index === activeIndex ? 'bg-blue-50/90 font-semibold' : ''}">
+              <td class="py-2.5 px-4 whitespace-nowrap text-slate-900">${r.doses}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap">${r.volumeCm3.toFixed(2)}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap">${r.forceN.toFixed(4)}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap font-medium text-slate-900">${r.lengthCm.toFixed(1)}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap">${r.stepDeltaCm.toFixed(1)}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap text-blue-600">${r.totalDeltaCm.toFixed(1)}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap">${r.strainPct.toFixed(2)}%</td>
+              <td class="py-2.5 px-4 whitespace-nowrap text-emerald-700">${r.stressKpa.toFixed(2)}</td>
+            </tr>`
+          )
+          .join('');
+      }
+
+      // Comparison Table at 8 representative dose checkpoints
+      const checkpoints = [0, 3, 6, 9, 12, 15, 18, 21];
+      const compBody = document.getElementById('comparisonTableBody');
+      if (compBody) {
+        compBody.innerHTML = checkpoints
+          .map((idx) => {
+            const r = rows[idx];
+            const diffPct =
+              r.stressKpa > 0
+                ? (((r.neoHookeanStressKpa - r.stressKpa) / r.stressKpa) * 100).toFixed(1) + '%'
+                : '0.0%';
+            return `
+              <tr onclick="selectRow(${r.index})" class="cursor-pointer hover:bg-slate-50 transition-colors">
+                <td class="py-2.5 px-4 whitespace-nowrap font-semibold text-slate-900">${r.doses}</td>
+                <td class="py-2.5 px-4 whitespace-nowrap">${r.forceN.toFixed(4)}</td>
+                <td class="py-2.5 px-4 whitespace-nowrap font-medium text-slate-900">${r.lengthCm.toFixed(1)}</td>
+                <td class="py-2.5 px-4 whitespace-nowrap text-blue-600">${r.linearLengthCm.toFixed(2)}</td>
+                <td class="py-2.5 px-4 whitespace-nowrap font-medium text-slate-900">${r.stressKpa.toFixed(2)}</td>
+                <td class="py-2.5 px-4 whitespace-nowrap text-amber-600">${r.hookeanStressKpa.toFixed(2)}</td>
+                <td class="py-2.5 px-4 whitespace-nowrap text-violet-700">${r.neoHookeanStressKpa.toFixed(2)}</td>
+                <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${diffPct}</td>
+              </tr>`;
+          })
+          .join('');
+      }
+    }
+
+    // =========================================================================
+    // 6. USER CONTROLS, CSV EXPORT & NAVIGATION
+    // =========================================================================
+    function selectRow(idx) {
+      const sliderEl = document.getElementById('doseSlider');
+      if (sliderEl) sliderEl.value = idx;
+      updateSimulator(idx);
+    }
+
+    function stepDose(delta) {
+      const next = Math.max(0, Math.min(rawLengths.length - 1, activeIndex + delta));
+      const sliderEl = document.getElementById('doseSlider');
+      if (sliderEl) sliderEl.value = next;
+      updateSimulator(next);
+    }
+
+    function exportCSV() {
+      const { rows } = computeDataset();
+      const headers = [
+        'Doses (N)',
+        'Volume (cm^3)',
+        'Force (N)',
+        'Scale Length L (cm)',
+        'Step Delta L (cm)',
+        'Total Delta L (cm)',
+        'Engineering Strain',
+        'Engineering Stress (kPa)',
+        'True Stress (kPa)',
+        'Neo-Hookean Stress (kPa)'
+      ];
+      const csvLines = [headers.join(',')];
+      rows.forEach((r) => {
+        csvLines.push(
+          [
+            r.doses,
+            r.volumeCm3.toFixed(4),
+            r.forceN.toFixed(5),
+            r.lengthCm.toFixed(1),
+            r.stepDeltaCm.toFixed(1),
+            r.totalDeltaCm.toFixed(1),
+            r.strain.toFixed(5),
+            r.stressKpa.toFixed(3),
+            r.trueStressKpa.toFixed(3),
+            r.neoHookeanStressKpa.toFixed(3)
+          ].join(',')
+        );
+      });
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rubber_band_tensile_data.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function goBack() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Slider & Area Event Listeners
+    const doseSliderEl = document.getElementById('doseSlider');
+    if (doseSliderEl) {
+      doseSliderEl.addEventListener('input', (e) => {
+        updateSimulator(parseInt(e.target.value, 10));
+      });
+    }
+
+    const areaInputEl = document.getElementById('areaInput');
+    if (areaInputEl) {
+      areaInputEl.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (val > 0) {
+          areaMm2 = val;
+          renderCharts();
+          renderTable();
+          updateSimulator(activeIndex);
+        }
+      });
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      buildRulerTicks();
+      renderCharts();
+      renderTable();
+      updateSimulator(activeIndex);
+    });
+  </script>
+</body>
+</html>

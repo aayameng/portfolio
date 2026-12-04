@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Derivation: lim (n → ∞) n / ⁿ√(n!) = e</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+    <!-- Chart.js for interactive visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Annotation plugin for Chart.js to show the asymptote y = e -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ensure KaTeX display formulas scroll internally on narrow screens without pushing page width */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* Prevent any flex/grid child from causing horizontal page overflow */
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
+
+    <!-- Top Navigation / Header -->
+    <header class="border-b border-slate-100 bg-white/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-serif italic font-bold text-lg shadow-sm">
+                    e
+                </div>
+                <span class="font-semibold text-slate-900 tracking-tight text-sm sm:text-base">Calculus & Asymptotics</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
+
+        <!-- Hero Section -->
+        <section class="text-center max-w-3xl mx-auto space-y-5">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-medium tracking-wide uppercase">
+                <span>Beginner-Friendly Visual Guide</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 leading-tight break-words">
+                Why does $\frac{n}{\sqrt[n]{n!}}$ equal $e$?
+            </h1>
+            <p class="text-base sm:text-lg text-slate-500 leading-relaxed font-normal">
+                No advanced math background needed. We will build the intuition from scratch—starting with simple numbers, visual graphs, and plain-English steps—to see why this ratio settles at Euler's number ($e \approx 2.718$).
+            </p>
+        </section>
+
+        <!-- Section 0: Building Intuition From Scratch -->
+        <section class="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-6 sm:p-8 space-y-6">
+            <div class="space-y-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Start Here • Zero Prerequisites</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">What is this formula actually asking?</h2>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Before doing any algebra, let's translate the math symbols into everyday words:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Card 1 -->
+                <div class="bg-white rounded-xl p-5 border border-slate-200/70 space-y-2 shadow-2xs">
+                    <div class="text-xs font-mono font-semibold text-blue-600 bg-blue-50 inline-block px-2 py-0.5 rounded">Top: n</div>
+                    <h3 class="font-semibold text-slate-900 text-base">Just a counting number</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Pick any whole number $n$ (like $n = 4$). The top of the fraction is simply that number itself: <strong>4</strong>.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white rounded-xl p-5 border border-slate-200/70 space-y-2 shadow-2xs">
+                    <div class="text-xs font-mono font-semibold text-purple-600 bg-purple-50 inline-block px-2 py-0.5 rounded">Bottom: ⁿ√(n!)</div>
+                    <h3 class="font-semibold text-slate-900 text-base">The "multiplicative average"</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        $n!$ ("$n$ factorial") multiplies $1 \times 2 \times \dots \times n$. Taking the $n$-th root ($\sqrt[n]{\cdot}$) finds the middle-ground number that multiplies by itself $n$ times to give the same product.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white rounded-xl p-5 border border-slate-200/70 space-y-2 shadow-2xs">
+                    <div class="text-xs font-mono font-semibold text-emerald-600 bg-emerald-50 inline-block px-2 py-0.5 rounded">Limit: n → ∞</div>
+                    <h3 class="font-semibold text-slate-900 text-base">Zooming out forever</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        If $n$ is huge (like $1,000,000$), how many times bigger is $n$ compared to that average? Surprisingly, the ratio doesn't grow forever—it freezes right at <strong>$e \approx 2.718$</strong>!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Concrete Example Box -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Try plugging in n = 4 by hand</div>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Top = $4$. Bottom = $\sqrt[4]{1 \times 2 \times 3 \times 4} = \sqrt[4]{24} \approx 2.213$.
+                        <br>Divide them: $\frac{4}{2.213} \approx \mathbf{1.807}$. As you make $n$ larger below, watch this number climb steadily toward $2.718$!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Visualization Dashboard -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-8 space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-semibold text-slate-900">See It Happen: Interactive Graph</h2>
+                    <p class="text-sm text-slate-500 mt-1">Slide $n$ to test bigger numbers and watch the blue curve approach the green target line ($e$).</p>
+                </div>
+
+                <!-- Mode Switcher for Graph -->
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start md:self-auto">
+                    <button id="btnViewConvergence" onclick="switchChartView('convergence')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-slate-900 shadow-sm">
+                        1. Climbing to $e$
+                    </button>
+                    <button id="btnViewRiemann" onclick="switchChartView('riemann')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                        2. Area Under Curve
+                    </button>
+                </div>
+            </div>
+
+            <!-- Slider & Live Metrics Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-slate-50/70 rounded-xl p-4 sm:p-5 border border-slate-100">
+                <!-- Slider Control -->
+                <div class="lg:col-span-5 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="nSlider" class="text-sm font-medium text-slate-700">Pick a number ($n$)</label>
+                        <span id="nDisplay" class="font-mono text-sm font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">n = 25</span>
+                    </div>
+                    <input type="range" id="nSlider" min="1" max="150" value="25" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                    <div class="flex justify-between text-xs text-slate-400 font-mono">
+                        <span>1</span>
+                        <span>50</span>
+                        <span>100</span>
+                        <span>150</span>
+                    </div>
+                </div>
+
+                <!-- Live Calculated Values -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-white p-3 rounded-xl border border-slate-200/60 shadow-2xs min-w-0">
+                    <div class="text-xs text-slate-400 font-medium truncate">Our Ratio ($a_n$)</div>
+                    <div id="valAn" class="font-mono text-sm sm:text-base font-semibold text-slate-900 mt-1">2.46621</div>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200/60 shadow-2xs min-w-0">
+                    <div class="text-xs text-slate-400 font-medium truncate">Final Target ($e$)</div>
+                    <div class="font-mono text-sm sm:text-base font-semibold text-emerald-600 mt-1">2.71828</div>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200/60 shadow-2xs min-w-0">
+                    <div class="text-xs text-slate-400 font-medium truncate">Remaining Gap</div>
+                    <div id="valError" class="font-mono text-sm sm:text-base font-semibold text-amber-600 mt-1">0.25207</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Responsive Chart Container -->
+        <div class="relative w-full h-64 sm:h-80 md:h-96 min-w-0">
+            <canvas id="mathChart"></canvas>
+        </div>
+
+        <!-- Dynamic Caption under Graph -->
+            <div id="chartCaption" class="text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-4 border border-slate-100 leading-relaxed">
+                <strong>What you are seeing:</strong> Each dot shows the value of $\frac{n}{\sqrt[n]{n!}}$ for that step. Notice how the blue line climbs smoothly and levels off right under the green dashed line at $y = e \approx 2.71828$.
+            </div>
+        </section>
+
+        <!-- Quick 3-Rule Cheat Sheet -->
+        <section class="bg-blue-50/40 rounded-2xl border border-blue-100 p-6 sm:p-8 space-y-4">
+            <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold flex items-center justify-center">?</span>
+                <h2 class="text-lg font-bold text-slate-900">3 Simple Rules We Use Below (Cheat Sheet)</h2>
+            </div>
+            <p class="text-sm text-slate-600">
+                Multiplying $1 \times 2 \times 3 \cdots n$ is messy, so mathematicians use <strong>natural logarithms ($\ln$)</strong> as a "translator" that turns multiplication into simple addition:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+            <div class="bg-white p-4 rounded-xl border border-blue-100/80 space-y-1 min-w-0 overflow-x-auto">
+                <div class="text-xs font-semibold text-blue-700 uppercase">Rule 1: Products → Sums</div>
+                <div class="font-mono text-xs sm:text-sm text-slate-900">$\ln(A \times B) = \ln(A) + \ln(B)$</div>
+                <p class="text-xs text-slate-500">Multiplying inside $\ln$ becomes adding outside.</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-blue-100/80 space-y-1 min-w-0 overflow-x-auto">
+                <div class="text-xs font-semibold text-blue-700 uppercase">Rule 2: Division → Subtraction</div>
+                <div class="font-mono text-xs sm:text-sm text-slate-900">$\ln(A / B) = \ln(A) - \ln(B)$</div>
+                <p class="text-xs text-slate-500">Dividing inside $\ln$ becomes subtracting outside.</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-blue-100/80 space-y-1 min-w-0 overflow-x-auto">
+                <div class="text-xs font-semibold text-blue-700 uppercase">Rule 3: Undo $\ln$ with $e$</div>
+                <div class="font-mono text-xs sm:text-sm text-slate-900">If $\ln(L) = 1$, then $L = e^1 = e$</div>
+                <p class="text-xs text-slate-500">$e$ and $\ln$ are opposites—they cancel each other out.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step-by-Step Derivation Section -->
+        <section class="space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Step-by-Step Proof (Plain English)</h2>
+                    <p class="text-sm text-slate-500 mt-1">Follow the 5 short steps below, or explore two bonus proofs if you're curious.</p>
+                </div>
+
+                <!-- Proof Method Selector -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="selectMethod('riemann')" id="tab-riemann" class="method-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 text-white shadow-xs transition-all">
+                        Main Proof: Area Under a Curve
+                    </button>
+                    <button onclick="selectMethod('ratio')" id="tab-ratio" class="method-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all">
+                        Bonus 1: Step-by-Step Ratio
+                    </button>
+                    <button onclick="selectMethod('stirling')" id="tab-stirling" class="method-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all">
+                        Bonus 2: Shortcut Formula
+                    </button>
+                </div>
+            </div>
+
+            <!-- METHOD 1: RIEMANN SUM -->
+        <div id="method-riemann" class="method-content space-y-5">
+            <!-- Step 1 -->
+            <div class="step-card group bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 hover:border-blue-300 transition-all shadow-2xs">
+                <div class="flex items-start gap-3 sm:gap-4">
+                    <span class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs sm:text-sm flex items-center justify-center border border-blue-100">1</span>
+                    <div class="space-y-3 flex-1 min-w-0">
+                        <h3 class="text-base sm:text-lg font-semibold text-slate-900">Give our target answer a name ($L$) and apply $\ln$</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Let's call the final answer $L$. Right now, $L$ is trapped inside an $n$-th root and a huge multiplication ($n!$). Taking the natural log ($\ln$) of both sides unlocks those operations so we can work with simple addition instead.
+                        </p>
+                        <div class="bg-slate-50/80 rounded-xl p-3 sm:p-4 border border-slate-100 text-slate-800 text-xs sm:text-base overflow-x-auto">
+                            $$\text{If } L = \lim_{n \to \infty} \frac{n}{\sqrt[n]{n!}}, \quad \text{then } \ln(L) = \lim_{n \to \infty} \ln\left( \frac{n}{\sqrt[n]{n!}} \right)$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-card group bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 hover:border-blue-300 transition-all shadow-2xs">
+                <div class="flex items-start gap-3 sm:gap-4">
+                    <span class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs sm:text-sm flex items-center justify-center border border-blue-100">2</span>
+                    <div class="space-y-3 flex-1 min-w-0">
+                        <h3 class="text-base sm:text-lg font-semibold text-slate-900">Break the big fraction into simple fractions</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Notice that $n$ is the same as $\sqrt[n]{n^n}$ (multiplying $n$ by itself $n$ times, then taking the $n$-th root). Putting both top and bottom under one root lets us pair up every number from $1$ to $n$ with an $n$ underneath it: $\frac{1}{n}, \frac{2}{n}, \dots, \frac{n}{n}$.
+                        </p>
+                        <div class="bg-slate-50/80 rounded-xl p-3 sm:p-4 border border-slate-100 text-slate-800 text-xs sm:text-base overflow-x-auto">
+                            $$\begin{aligned}
+                            \ln\left( \frac{n}{\sqrt[n]{n!}} \right) &= \frac{1}{n} \ln\left( \frac{n \cdot n \cdot n \cdots n}{1 \cdot 2 \cdot 3 \cdots n} \right) \\
+                            &= -\frac{1}{n} \ln\left( \frac{1}{n} \cdot \frac{2}{n} \cdot \frac{3}{n} \cdots \frac{n}{n} \right) \quad \text{(flipping adds a minus)} \\
+                            &= -\frac{1}{n} \left[ \ln\left(\frac{1}{n}\right) + \ln\left(\frac{2}{n}\right) + \dots + \ln\left(\frac{n}{n}\right) \right]
+                            \end{aligned}$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-card group bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 hover:border-blue-300 transition-all shadow-2xs">
+                <div class="flex items-start gap-3 sm:gap-4">
+                    <span class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs sm:text-sm flex items-center justify-center border border-blue-100">3</span>
+                    <div class="space-y-3 flex-1 min-w-0">
+                        <h3 class="text-base sm:text-lg font-semibold text-slate-900">Picture this sum as the area of thin rectangles</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Look at what we just wrote: we have $n$ rectangles, each with width $\frac{1}{n}$, and heights given by $-\ln\left(\frac{1}{n}\right), -\ln\left(\frac{2}{n}\right), \dots, -\ln\left(\frac{n}{n}\right)$ across the interval from $0$ to $1$.
+                            <br>As $n \to \infty$, those rectangles become infinitely thin and perfectly fill the smooth area under the curve $y = -\ln(x)$ between $0$ and $1$:
+                        </p>
+                        <div class="bg-slate-50/80 rounded-xl p-3 sm:p-4 border border-slate-100 text-slate-800 text-xs sm:text-base overflow-x-auto">
+                            $$\ln(L) = \text{Area under } y = -\ln(x) \text{ on } (0,1] = -\int_{0}^{1} \ln(x)\,dx$$
+                        </div>
+                        <p class="text-xs text-blue-700 font-medium">
+                            Tip: Click "2. Area Under Curve" in the interactive graph above to see these exact rectangles!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="step-card group bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 hover:border-blue-300 transition-all shadow-2xs">
+                <div class="flex items-start gap-3 sm:gap-4">
+                    <span class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs sm:text-sm flex items-center justify-center border border-blue-100">4</span>
+                    <div class="space-y-3 flex-1 min-w-0">
+                        <h3 class="text-base sm:text-lg font-semibold text-slate-900">Measure that exact area (it equals 1!)</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            In calculus, the formula whose rate of change is $\ln(x)$ is $x\ln(x) - x$. Plugging in the endpoints $x = 1$ and $x \to 0$ gives the signed area $-1$. Since our curve $-\ln(x)$ sits above the axis, flipping the sign gives an area of <strong>exactly $+1$</strong>:
+                        </p>
+                        <div class="bg-slate-50/80 rounded-xl p-3 sm:p-4 border border-slate-100 text-slate-800 text-xs sm:text-base overflow-x-auto">
+                            $$\begin{aligned}
+                            \int_{0}^{1} \ln(x)\,dx &= \Big[ x\ln(x) - x \Big]_{0}^{1} \\
+                            &= (1 \cdot \ln(1) - 1) - (0 - 0) \\
+                            &= (0 - 1) - 0 = -1
+                            \end{aligned}$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="step-card group bg-emerald-50/40 rounded-2xl border border-emerald-200 p-4 sm:p-6 shadow-2xs">
+                <div class="flex items-start gap-3 sm:gap-4">
+                    <span class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-600 text-white font-semibold text-xs sm:text-sm flex items-center justify-center">✓</span>
+                    <div class="space-y-3 flex-1 min-w-0">
+                        <h3 class="text-base sm:text-lg font-semibold text-slate-900">Translate back from $\ln(L)$ to $L$</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Remember in Step 1 we took $\ln(L)$ to make the math easier. Now we found that $\ln(L) = -(-1) = 1$. Using Rule 3 from our cheat sheet, we undo $\ln$ using $e$:
+                        </p>
+                        <div class="bg-white rounded-xl p-3 sm:p-4 border border-emerald-200/80 text-slate-900 text-xs sm:text-base overflow-x-auto">
+                            $$\ln(L) = 1 \implies L = e^1 = e \approx 2.71828$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- METHOD 2: RATIO TO ROOT THEOREM -->
+        <div id="method-ratio" class="method-content hidden space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 space-y-4">
+                <h3 class="text-lg font-semibold text-slate-900">Bonus 1: Looking at How Each Step Grows</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Imagine a sequence of positive numbers $x_1, x_2, x_3, \dots$ that multiplies by roughly the same factor $R$ at every single step. Then after $n$ steps, the $n$-th root $(x_n)^{1/n}$ will naturally equal that growth factor $R$!
+                </p>
+                <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100 space-y-3 text-xs sm:text-base overflow-x-auto">
+                    <p><strong>1. Put everything inside one $n$-th root:</strong> $$\frac{n}{\sqrt[n]{n!}} = \left( \frac{n^n}{n!} \right)^{1/n}$$</p>
+                    <p><strong>2. Check how much $x_n = \frac{n^n}{n!}$ grows from step $n$ to step $n+1$:</strong></p>
+                    $$\frac{x_{n+1}}{x_n} = \frac{(n+1)^{n+1}}{(n+1)!} \div \frac{n^n}{n!} = \left(\frac{n+1}{n}\right)^n = \left(1 + \frac{1}{n}\right)^n$$
+                    <p><strong>3. Recognize the classic definition of $e$:</strong></p>
+                    $$\text{As } n \to \infty, \quad \left(1 + \frac{1}{n}\right)^n \to e \implies \lim_{n \to \infty} \frac{n}{\sqrt[n]{n!}} = e$$
+                </div>
+            </div>
+        </div>
+
+        <!-- METHOD 3: STIRLING'S APPROXIMATION -->
+        <div id="method-stirling" class="method-content hidden space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 space-y-4">
+                <h3 class="text-lg font-semibold text-slate-900">Bonus 2: Stirling's Famous Factorial Shortcut</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Factorials grow astronomically fast, so mathematicians use <strong>Stirling's formula</strong> as an accurate shortcut when $n$ is large: $n! \approx \sqrt{2\pi n} \left(\frac{n}{e}\right)^n$.
+                </p>
+                <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100 space-y-3 text-xs sm:text-base overflow-x-auto">
+                    <p><strong>1. Take the $n$-th root of Stirling's formula:</strong></p>
+                    $$\sqrt[n]{n!} \approx \sqrt[n]{\sqrt{2\pi n}} \cdot \frac{n}{e} = (2\pi n)^{\frac{1}{2n}} \cdot \frac{n}{e}$$
+                    <p><strong>2. Plug this into our fraction:</strong></p>
+                    $$\frac{n}{\sqrt[n]{n!}} \approx \frac{n}{(2\pi n)^{\frac{1}{2n}} \cdot \frac{n}{e}} = \frac{e}{(2\pi n)^{\frac{1}{2n}}}$$
+                    <p><strong>3. Watch the bottom shrink to $1$:</strong> Any number raised to a tiny power $\frac{1}{2n} \to 0$ approaches $1$, leaving simply $\frac{e}{1} = e$.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Application Logic -->
+    <script>
+        // Mathematical constant e
+        const EULER_E = Math.E;
+
+        // State variables
+        let currentN = 25;
+        let currentView = 'convergence'; // 'convergence' or 'riemann'
+        let mathChart = null;
+
+        /**
+         * Computes a_n = n / (n!)^(1/n) safely without factorial overflow
+         * using log-gamma / sum of logs:
+         * ln(a_n) = ln(n) - (1/n) * sum_{k=1}^n ln(k)
+         */
+        function computeAn(n) {
+            if (n <= 0) return 0;
+            let sumLn = 0;
+            for (let k = 1; k <= n; k++) {
+                sumLn += Math.log(k);
+            }
+            const lnAn = Math.log(n) - (sumLn / n);
+            return Math.exp(lnAn);
+        }
+
+        /**
+         * Precomputes sequence values from 1 to maxN for smooth plotting
+         */
+        function generateSequenceData(maxN) {
+            const labels = [];
+            const values = [];
+            let runningSumLn = 0;
+
+            for (let k = 1; k <= maxN; k++) {
+                runningSumLn += Math.log(k);
+                const an = Math.exp(Math.log(k) - runningSumLn / k);
+                labels.push(k);
+                values.push(an);
+            }
+            return { labels, values };
+        }
+
+        /**
+         * Generates Riemann Sum rectangle data for f(x) = -ln(x) on (0, 1]
+         * Area of rectangles = - (1/n) * sum_{k=1}^n ln(k/n) = ln(a_n) -> 1
+         */
+        function generateRiemannData(n) {
+            const labels = [];
+            const rectHeights = [];
+            const curvePoints = [];
+
+            for (let k = 1; k <= n; k++) {
+                const x = k / n;
+                labels.push(x.toFixed(3));
+                // Right Riemann height for -ln(x)
+                const h = -Math.log(x);
+                rectHeights.push(h);
+                curvePoints.push(h);
+            }
+            return { labels, rectHeights, curvePoints };
+        }
+
+        /**
+         * Initializes or updates the Chart.js canvas
+         */
+        function renderChart() {
+            const ctx = document.getElementById('mathChart').getContext('2d');
+
+            if (mathChart) {
+                mathChart.destroy();
+            }
+
+            if (currentView === 'convergence') {
+                const { labels, values } = generateSequenceData(currentN);
+
+                mathChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'aₙ = n / ⁿ√(n!)',
+                                data: values,
+                                borderColor: '#2563eb',
+                                backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                                borderWidth: 2.5,
+                                pointRadius: currentN <= 40 ? 3.5 : (currentN <= 80 ? 2 : 0),
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#ffffff',
+                                pointBorderColor: '#2563eb',
+                                pointBorderWidth: 2,
+                                fill: true,
+                                tension: 0.25
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 150 },
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    font: { family: 'Inter', size: 12 },
+                                    usePointStyle: true
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleFont: { family: 'JetBrains Mono', size: 12 },
+                                bodyFont: { family: 'JetBrains Mono', size: 12 },
+                                padding: 10,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    title: (items) => `n = ${items[0].label}`,
+                                    label: (item) => `aₙ = ${Number(item.raw).toFixed(6)} (e - aₙ = ${(EULER_E - item.raw).toFixed(5)})`
+                                }
+                            },
+                            annotation: {
+                                annotations: {
+                                    asymptoteE: {
+                                        type: 'line',
+                                        yMin: EULER_E,
+                                        yMax: EULER_E,
+                                        borderColor: '#10b981',
+                                        borderWidth: 2,
+                                        borderDash: [6, 6],
+                                        label: {
+                                            display: true,
+                                            content: 'Asymptote y = e ≈ 2.71828',
+                                            position: 'end',
+                                            backgroundColor: '#ecfdf5',
+                                            color: '#047857',
+                                            font: { family: 'JetBrains Mono', size: 11, weight: '600' },
+                                            padding: 6,
+                                            borderRadius: 6
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'n (Term Index)',
+                                    font: { family: 'Inter', size: 12, weight: '500' },
+                                    color: '#64748b'
+                                },
+                                grid: { color: '#f1f5f9' },
+                                ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: '#64748b' }
+                            },
+                            y: {
+                                min: 0.8,
+                                max: 3.0,
+                                title: {
+                                    display: true,
+                                    text: 'Value of aₙ',
+                                    font: { family: 'Inter', size: 12, weight: '500' },
+                                    color: '#64748b'
+                                },
+                                grid: { color: '#f1f5f9' },
+                                ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: '#64748b' }
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Riemann Sum View: f(x) = -ln(x) on (0, 1]
+                const { labels, rectHeights, curvePoints } = generateRiemannData(currentN);
+
+                mathChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                type: 'line',
+                                label: 'Curve y = -ln(x)',
+                                data: curvePoints,
+                                borderColor: '#0f172a',
+                                borderWidth: 2,
+                                pointRadius: 0,
+                                tension: 0.3
+                            },
+                            {
+                                type: 'bar',
+                                label: `Right Riemann Sum (n = ${currentN})`,
+                                data: rectHeights,
+                                backgroundColor: 'rgba(37, 99, 235, 0.22)',
+                                borderColor: '#2563eb',
+                                borderWidth: 1,
+                                barPercentage: 1.0,
+                                categoryPercentage: 1.0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 150 },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: { font: { family: 'Inter', size: 12 } }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleFont: { family: 'JetBrains Mono', size: 12 },
+                                bodyFont: { family: 'JetBrains Mono', size: 12 },
+                                callbacks: {
+                                    title: (items) => `x = k/n = ${items[0].label}`,
+                                    label: (item) => `-ln(x) = ${Number(item.raw).toFixed(4)}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'x = k / n  ∈ (0, 1]',
+                                    font: { family: 'Inter', size: 12, weight: '500' },
+                                    color: '#64748b'
+                                },
+                                grid: { display: false },
+                                ticks: {
+                                    maxTicksLimit: 10,
+                                    font: { family: 'JetBrains Mono', size: 11 },
+                                    color: '#64748b'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                max: 5.2,
+                                title: {
+                                    display: true,
+                                    text: '-ln(x)',
+                                    font: { family: 'Inter', size: 12, weight: '500' },
+                                    color: '#64748b'
+                                },
+                                grid: { color: '#f1f5f9' },
+                                ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: '#64748b' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        /**
+         * Updates UI metrics and chart when slider moves
+         */
+        function updateDashboard(n) {
+            currentN = parseInt(n, 10);
+            const an = computeAn(currentN);
+            const err = Math.abs(EULER_E - an);
+
+            document.getElementById('nDisplay').textContent = `n = ${currentN}`;
+            document.getElementById('valAn').textContent = an.toFixed(5);
+            document.getElementById('valError').textContent = err.toFixed(5);
+
+            renderChart();
+        }
+
+        /**
+         * Switches between Sequence Convergence chart and Riemann Integral chart
+         */
+        function switchChartView(view) {
+            currentView = view;
+            const btnConv = document.getElementById('btnViewConvergence');
+            const btnRiem = document.getElementById('btnViewRiemann');
+            const caption = document.getElementById('chartCaption');
+
+            if (view === 'convergence') {
+                btnConv.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-slate-900 shadow-sm';
+                btnRiem.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+                caption.innerHTML = `<strong>What you are seeing:</strong> Each dot shows the value of $\\frac{n}{\\sqrt[n]{n!}}$ for that step. Notice how the blue line climbs smoothly and levels off right under the green dashed line at $y = e \\approx 2.71828$.`;
+            } else {
+                btnRiem.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-slate-900 shadow-sm';
+                btnConv.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+                const area = Math.log(computeAn(currentN)).toFixed(5);
+                caption.innerHTML = `<strong>Why area = 1 gives e:</strong> The combined area of these ${currentN} blue rectangles equals $\\ln(a_{${currentN}}) \\approx ${area}$. As you slide $n$ higher, the rectangles hug the black curve $y = -\\ln(x)$ and their total area reaches <strong>1</strong>—meaning our answer is $e^1 = e$!`;
+            }
+
+            if (window.renderMathInElement) {
+                renderMathInElement(caption, {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+
+            renderChart();
+        }
+
+        /**
+         * Switches between the three proof methods
+         */
+        function selectMethod(methodId) {
+            // Hide all contents
+            document.querySelectorAll('.method-content').forEach(el => el.classList.add('hidden'));
+            // Reset all tabs
+            document.querySelectorAll('.method-tab').forEach(btn => {
+                btn.className = 'method-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all';
+            });
+
+            // Activate selected
+            document.getElementById(`method-${methodId}`).classList.remove('hidden');
+            document.getElementById(`tab-${methodId}`).className = 'method-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 text-white shadow-xs transition-all';
+        }
+
+        // Event Listeners
+        window.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('nSlider');
+            slider.addEventListener('input', (e) => {
+                updateDashboard(e.target.value);
+                if (currentView === 'riemann') {
+                    // Refresh dynamic area readout in caption
+                    switchChartView('riemann');
+                }
+            });
+
+            // Initial render
+            updateDashboard(25);
+        });
+    </script>
+</body>
+</html>

@@ -292,37 +292,90 @@
             <div class="step-card group bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 hover:border-blue-300 transition-all shadow-2xs">
                 <div class="flex items-start gap-3 sm:gap-4">
                     <span class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs sm:text-sm flex items-center justify-center border border-blue-100">3</span>
-                    <div class="space-y-3 flex-1 min-w-0">
+                    <div class="space-y-4 flex-1 min-w-0">
                         <h3 class="text-base sm:text-lg font-semibold text-slate-900">Picture this sum as the area of thin rectangles</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
-                            Look at what we just wrote: we have $n$ rectangles, each with width $\frac{1}{n}$, and heights given by $-\ln\left(\frac{1}{n}\right), -\ln\left(\frac{2}{n}\right), \dots, -\ln\left(\frac{n}{n}\right)$ across the interval from $0$ to $1$.
-                            <br>As $n \to \infty$, those rectangles become infinitely thin and perfectly fill the smooth area under the curve $y = -\ln(x)$ between $0$ and $1$:
+                            Right now, our formula looks like a scary list of logarithms. Let's turn it into simple geometry—just finding the area of rectangles ($\text{Area} = \text{width} \times \text{height}$):
                         </p>
-                        <div class="bg-slate-50/80 rounded-xl p-3 sm:p-4 border border-slate-100 text-slate-800 text-xs sm:text-base overflow-x-auto">
-                            $$\ln(L) = \text{Area under } y = -\ln(x) \text{ on } (0,1] = -\int_{0}^{1} \ln(x)\,dx$$
-                        </div>
-                        <p class="text-xs text-blue-700 font-medium">
-                            Tip: Click "2. Area Under Curve" in the interactive graph above to see these exact rectangles!
-                        </p>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Step 4 -->
-            <div class="step-card group bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 hover:border-blue-300 transition-all shadow-2xs">
-                <div class="flex items-start gap-3 sm:gap-4">
-                    <span class="flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-50 text-blue-600 font-semibold text-xs sm:text-sm flex items-center justify-center border border-blue-100">4</span>
-                    <div class="space-y-3 flex-1 min-w-0">
-                        <h3 class="text-base sm:text-lg font-semibold text-slate-900">Measure that exact area (it equals 1!)</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            In calculus, the formula whose rate of change is $\ln(x)$ is $x\ln(x) - x$. Plugging in the endpoints $x = 1$ and $x \to 0$ gives the signed area $-1$. Since our curve $-\ln(x)$ sits above the axis, flipping the sign gives an area of <strong>exactly $+1$</strong>:
-                        </p>
+                        <!-- Sub-steps breakdown -->
+                        <div class="space-y-2.5 text-sm text-slate-700 bg-slate-50/60 rounded-xl p-3.5 sm:p-4 border border-slate-200/60">
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-mono text-xs font-bold text-blue-600 bg-blue-100/70 px-1.5 py-0.5 rounded mt-0.5">3a</span>
+                                <p class="leading-relaxed">
+                                    <strong>Slice the number line from $0$ to $1$ into $n$ equal pieces:</strong> Each slice has the exact same tiny width: $\text{width} = \frac{1}{n}$. The right edges of these slices sit at $x = \frac{1}{n}, \frac{2}{n}, \frac{3}{n}, \dots, \frac{n}{n}$.
+                                </p>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-mono text-xs font-bold text-blue-600 bg-blue-100/70 px-1.5 py-0.5 rounded mt-0.5">3b</span>
+                                <p class="leading-relaxed">
+                                    <strong>Give each slice a height using $y = -\ln(x)$:</strong> Because every fraction $\frac{k}{n}$ is between $0$ and $1$, $\ln\left(\frac{k}{n}\right)$ is negative—putting a minus sign in front makes every height positive: $\text{height}_k = -\ln\left(\frac{k}{n}\right)$.
+                                </p>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-mono text-xs font-bold text-blue-600 bg-blue-100/70 px-1.5 py-0.5 rounded mt-0.5">3c</span>
+                                <p class="leading-relaxed">
+                                    <strong>Multiply $\text{width} \times \text{height}$ for every rectangle and add them up:</strong> Look at our formula from Step 2—it is literally the sum of $n$ rectangle areas!
+                                </p>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="font-mono text-xs font-bold text-blue-600 bg-blue-100/70 px-1.5 py-0.5 rounded mt-0.5">3d</span>
+                                <p class="leading-relaxed">
+                                    <strong>Make the rectangles infinitely thin ($n \to \infty$):</strong> As $n$ grows huge, the jagged staircase of rectangles smooths out and fills the exact area under the curve $y = -\ln(x)$ from $0$ to $1$ (which calculus writes with an integral sign $\int_0^1$):
+                                </p>
+                            </div>
+                        </div>
+
                         <div class="bg-slate-50/80 rounded-xl p-3 sm:p-4 border border-slate-100 text-slate-800 text-xs sm:text-base overflow-x-auto">
-                            $$\begin{aligned}
-                            \int_{0}^{1} \ln(x)\,dx &= \Big[ x\ln(x) - x \Big]_{0}^{1} \\
-                            &= (1 \cdot \ln(1) - 1) - (0 - 0) \\
-                            &= (0 - 1) - 0 = -1
-                            \end{aligned}$$
+                            $$\underbrace{\frac{1}{n}}_{\text{width}} \cdot \underbrace{\left[-\ln\left(\frac{1}{n}\right)\right]}_{\text{height 1}} + \underbrace{\frac{1}{n}}_{\text{width}} \cdot \underbrace{\left[-\ln\left(\frac{2}{n}\right)\right]}_{\text{height 2}} + \dots + \underbrace{\frac{1}{n}}_{\text{width}} \cdot \underbrace{\left[-\ln\left(\frac{n}{n}\right)\right]}_{\text{height } n} \xrightarrow{n \to \infty} \int_{0}^{1} -\ln(x)\,dx$$
+                        </div>
+
+                        <!-- Interactive Step 3 Visual Widget: Rectangle Inspector -->
+                        <div class="bg-blue-50/30 rounded-xl border border-blue-200/70 p-4 sm:p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 pb-3">
+                                <div>
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">Interactive Visual • Try It Yourself</div>
+                                    <h4 class="text-sm sm:text-base font-semibold text-slate-900 mt-0.5">Inspect Every Rectangle on $y = -\ln(x)$</h4>
+                                </div>
+                                <div class="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg border border-blue-100 shadow-2xs">
+                                    <label for="step3NSlider" class="text-xs font-medium text-slate-600 whitespace-nowrap">Slices ($n$):</label>
+                                    <input type="range" id="step3NSlider" min="3" max="30" value="6" class="w-24 sm:w-28 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                    <span id="step3NVal" class="font-mono text-xs font-bold text-blue-700 w-6 text-right">6</span>
+                                </div>
+                            </div>
+
+                            <!-- SVG Interactive Canvas -->
+                            <div class="bg-white rounded-xl border border-slate-200/80 p-3 sm:p-4">
+                                <div class="w-full overflow-hidden">
+                                    <svg id="riemannStepSvg" viewBox="0 0 600 290" class="w-full h-auto select-none" aria-label="Interactive Riemann rectangles under y = -ln(x)"></svg>
+                                </div>
+                                <p class="text-[11px] sm:text-xs text-slate-400 text-center mt-1">
+                                    Tap or hover over any blue rectangle to inspect its exact width, height, and area.
+                                </p>
+                            </div>
+
+                            <!-- Live Selected Rectangle Inspector & Total Area Readout -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div id="rectInspectorBox" class="bg-white rounded-xl p-3.5 border border-blue-100 space-y-1">
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-600">Selected Slice (<span id="inspSliceLabel">k = 1 of 6</span>)</div>
+                                    <div id="inspFormula" class="font-mono text-xs sm:text-sm text-slate-800">
+                                        Width: 1/6 × Height: -ln(1/6)
+                                    </div>
+                                    <div id="inspArea" class="text-xs text-slate-500">
+                                        Area = 0.1667 × 1.7918 = <strong class="text-slate-900">0.2986</strong>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white rounded-xl p-3.5 border border-emerald-100 space-y-1">
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Sum of All <span id="inspTotalN">6</span> Rectangles</div>
+                                    <div class="font-mono text-xs sm:text-sm text-slate-800">
+                                        Total Area = <strong id="inspTotalArea" class="text-emerald-700">0.7618</strong> <span class="text-slate-400">(Target: 1.0000)</span>
+                                    </div>
+                                    <div class="text-xs text-slate-500">
+                                        Increase $n$ to shrink the white gaps under the black curve!
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -707,7 +760,168 @@
 
             // Initial render
             updateDashboard(25);
+            initStep3Graphic();
         });
+
+        /**
+         * Interactive SVG Graphic inside Step 3:
+         * Draws y = -ln(x) on [0, 1] with n clickable/hoverable right-endpoint rectangles
+         */
+        let step3N = 6;
+        let selectedK = 1;
+
+        function initStep3Graphic() {
+            const slider = document.getElementById('step3NSlider');
+            const valLabel = document.getElementById('step3NVal');
+            if (!slider) return;
+
+            slider.addEventListener('input', (e) => {
+                step3N = parseInt(e.target.value, 10);
+                valLabel.textContent = step3N;
+                if (selectedK > step3N) selectedK = 1;
+                renderStep3Svg();
+            });
+
+            renderStep3Svg();
+        }
+
+        function selectStep3Rect(k) {
+            selectedK = k;
+            renderStep3Svg();
+        }
+
+        function renderStep3Svg() {
+            const svg = document.getElementById('riemannStepSvg');
+            if (!svg) return;
+
+            const W = 600;
+            const H = 290;
+            const padL = 48;
+            const padR = 24;
+            const padT = 22;
+            const padB = 38;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            // Y-axis max fixed so curve shape stays stable as n changes
+            const maxY = 3.6;
+
+            const toPxX = (x) => padL + x * plotW;
+            const toPxY = (y) => padT + plotH - (Math.min(y, maxY) / maxY) * plotH;
+
+            let html = '';
+
+            // Subtle horizontal gridlines (y = 1, 2, 3)
+            for (let yTick = 1; yTick <= 3; yTick++) {
+                const py = toPxY(yTick);
+                html += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#f1f5f9" stroke-width="1" />`;
+                html += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="11">${yTick}</text>`;
+            }
+
+            // Shaded region under the true curve y = -ln(x) to highlight the "gap" between rectangles and curve
+            let areaPath = `M ${toPxX(0.025)} ${toPxY(0)} `;
+            const curveSteps = 120;
+            for (let i = 0; i <= curveSteps; i++) {
+                const x = 0.025 + (0.975 * i) / curveSteps;
+                const y = -Math.log(x);
+                areaPath += `L ${toPxX(x).toFixed(1)} ${toPxY(y).toFixed(1)} `;
+            }
+            areaPath += `L ${toPxX(1)} ${toPxY(0)} Z`;
+            html += `<path d="${areaPath}" fill="rgba(16, 185, 129, 0.08)" />`;
+
+            // Draw n Riemann rectangles (right-endpoint at x = k/n)
+            let totalArea = 0;
+            for (let k = 1; k <= step3N; k++) {
+                const xLeft = (k - 1) / step3N;
+                const xRight = k / step3N;
+                const height = -Math.log(xRight); // note: height = 0 when k === n
+                totalArea += (1 / step3N) * height;
+
+                const rx = toPxX(xLeft);
+                const rw = toPxX(xRight) - rx;
+                const ry = toPxY(height);
+                const rh = Math.max(toPxY(0) - ry, 2); // minimum 2px hit target when k = n (height = 0)
+
+                const isSelected = (k === selectedK);
+                const fill = isSelected ? 'rgba(37, 99, 235, 0.45)' : 'rgba(59, 130, 246, 0.18)';
+                const stroke = isSelected ? '#1d4ed8' : '#3b82f6';
+                const strokeW = isSelected ? 2 : 1;
+
+                html += `
+                    <rect
+                        x="${rx.toFixed(2)}"
+                        y="${(height === 0 ? toPxY(0) - 4 : ry).toFixed(2)}"
+                        width="${Math.max(rw, 1).toFixed(2)}"
+                        height="${(height === 0 ? 4 : rh).toFixed(2)}"
+                        fill="${fill}"
+                        stroke="${stroke}"
+                        stroke-width="${strokeW}"
+                        class="cursor-pointer transition-colors"
+                        onmouseenter="selectStep3Rect(${k})"
+                        onclick="selectStep3Rect(${k})"
+                    />
+                `;
+
+                // Dot on the curve at the top-right corner of the rectangle (x = k/n, y = -ln(k/n))
+                if (height <= maxY) {
+                    html += `<circle cx="${toPxX(xRight).toFixed(2)}" cy="${toPxY(height).toFixed(2)}" r="${isSelected ? 4.5 : 2.5}" fill="${isSelected ? '#1d4ed8' : '#0f172a'}" pointer-events="none" />`;
+                }
+            }
+
+            // Draw the smooth curve y = -ln(x) on top
+            let curvePath = '';
+            for (let i = 0; i <= curveSteps; i++) {
+                const x = 0.027 + (0.973 * i) / curveSteps;
+                const y = -Math.log(x);
+                const cmd = i === 0 ? 'M' : 'L';
+                curvePath += `${cmd} ${toPxX(x).toFixed(1)} ${toPxY(y).toFixed(1)} `;
+            }
+            html += `<path d="${curvePath}" fill="none" stroke="#0f172a" stroke-width="2.2" pointer-events="none" />`;
+
+            // Visual dimension callout for the selected rectangle (width & height brackets)
+            const selXLeft = (selectedK - 1) / step3N;
+            const selXRight = selectedK / step3N;
+            const selHeight = -Math.log(selXRight);
+            const selPxMidX = (toPxX(selXLeft) + toPxX(selXRight)) / 2;
+
+            // Width highlight bar along x-axis
+            html += `<line x1="${toPxX(selXLeft)}" y1="${toPxY(0) + 5}" x2="${toPxX(selXRight)}" y2="${toPxY(0) + 5}" stroke="#2563eb" stroke-width="3" />`;
+            html += `<text x="${selPxMidX}" y="${toPxY(0) + 19}" text-anchor="middle" fill="#1d4ed8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">w=1/${step3N}</text>`;
+
+            // Height label if tall enough
+            if (selHeight > 0.25 && selHeight <= maxY) {
+                const labelY = (toPxY(0) + toPxY(selHeight)) / 2;
+                const placeRight = selXRight < 0.75;
+                const labelX = placeRight ? toPxX(selXRight) + 6 : toPxX(selXLeft) - 6;
+                const anchor = placeRight ? 'start' : 'end';
+                html += `<rect x="${placeRight ? labelX - 2 : labelX - 78}" y="${labelY - 9}" width="80" height="16" rx="4" fill="rgba(255,255,255,0.9)" />`;
+                html += `<text x="${labelX}" y="${labelY + 3}" text-anchor="${anchor}" fill="#1e3a8a" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">h=${selHeight.toFixed(2)}</text>`;
+            }
+
+            // Axes lines
+            html += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${toPxY(0)}" stroke="#64748b" stroke-width="1.5" />`;
+            html += `<line x1="${padL}" y1="${toPxY(0)}" x2="${W - padR}" y2="${toPxY(0)}" stroke="#64748b" stroke-width="1.5" />`;
+
+            // X-axis endpoints 0 and 1
+            html += `<text x="${padL}" y="${toPxY(0) + 18}" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11">0</text>`;
+            html += `<text x="${toPxX(1)}" y="${toPxY(0) + 18}" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11">1</text>`;
+
+            // Curve label
+            html += `<text x="${toPxX(0.14)}" y="${padT + 14}" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">y = -ln(x)</text>`;
+
+            svg.innerHTML = html;
+
+            // Update Inspector Readouts
+            const wVal = 1 / step3N;
+            const hVal = -Math.log(selectedK / step3N);
+            const rectArea = wVal * hVal;
+
+            document.getElementById('inspSliceLabel').textContent = `k = ${selectedK} of ${step3N}`;
+            document.getElementById('inspFormula').textContent = `Width: 1/${step3N} × Height: -ln(${selectedK}/${step3N})`;
+            document.getElementById('inspArea').innerHTML = `Area = ${wVal.toFixed(4)} × ${hVal.toFixed(4)} = <strong class="text-slate-900">${rectArea.toFixed(4)}</strong>`;
+            document.getElementById('inspTotalN').textContent = step3N;
+            document.getElementById('inspTotalArea').textContent = totalArea.toFixed(4);
+        }
     </script>
 </body>
 </html>

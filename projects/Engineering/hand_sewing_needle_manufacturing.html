@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Precision Metallurgy: How Sewing Needles Are Made</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Three.js for interactive 3D engineering visualizations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Load Google Fonts: Inter & JetBrains Mono for technical specs -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              600: '#475569',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Subtle smooth animations for interactive SVG components */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    @keyframes spinWheel {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @keyframes pulseGlow {
+      0%, 100% {
+        opacity: 0.75;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+    .animate-flow {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+    .animate-wheel {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinWheel 4s linear infinite;
+    }
+    .animate-heat {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Precision Needle Logo Icon -->
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 5L5 19" />
+            <ellipse cx="16.5" cy="7.5" rx="1.2" ry="2.6" transform="rotate(45 16.5 7.5)" />
+            <path d="M5 19l-1.5 1.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-900 leading-tight">
+            Hand-Sewing Needle Engineering
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">12-Stage Precision Double-Blank Manufacturing Workflow</p>
+        </div>
+      </div>
+
+      <!-- Mode Toggle & Progress Indicator -->
+      <div class="flex items-center gap-3">
+        <a href="/" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200/80 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Thin Top Scroll Progress Bar -->
+    <div class="w-full h-1 bg-slate-100">
+      <div id="top-progress-bar" class="h-full bg-sky-600 transition-all duration-150 ease-out" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Collapsible Interactive Full Needle Anatomy Blueprint Panel -->
+    <section id="anatomy-drawer" class="mb-8 bg-slate-50/70 border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-slate-200/80 pb-4">
+        <div>
+          <span class="inline-block font-mono text-[11px] uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full mb-1">Interactive Blueprint</span>
+          <h2 class="text-lg sm:text-xl font-semibold text-slate-900">Anatomy of a Long-Eye Hand-Sewing Needle</h2>
+          <p class="text-sm text-slate-500">Click or tap any labeled zone on the hand needle blueprint to inspect its geometric purpose and manufacturing tolerance.</p>
+        </div>
+        <button id="close-anatomy-btn" type="button" class="self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">
+          Toggle Blueprint
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Interactive 3D & Schematic Blueprint Viewport -->
+        <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-[11px] text-slate-500 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              3D INTERACTIVE MODEL • DRAG TO ORBIT • CLICK PINS BELOW
+            </span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="anatomy-part px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-slate-100 hover:bg-sky-50 text-slate-700 border border-slate-200 transition" data-part="crown">1. Crown</button>
+              <button type="button" class="anatomy-part px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-sky-600 text-white border border-sky-600 transition" data-part="eye">2. Long Eye</button>
+              <button type="button" class="anatomy-part px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-slate-100 hover:bg-sky-50 text-slate-700 border border-slate-200 transition" data-part="gutter">3. Gutter</button>
+              <button type="button" class="anatomy-part px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-slate-100 hover:bg-sky-50 text-slate-700 border border-slate-200 transition" data-part="shoulder">4. Neck</button>
+              <button type="button" class="anatomy-part px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-slate-100 hover:bg-sky-50 text-slate-700 border border-slate-200 transition" data-part="shaft">5. Shaft</button>
+              <button type="button" class="anatomy-part px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-slate-100 hover:bg-sky-50 text-slate-700 border border-slate-200 transition" data-part="taper">6. Taper</button>
+              <button type="button" class="anatomy-part px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-slate-100 hover:bg-sky-50 text-slate-700 border border-slate-200 transition" data-part="point">7. Point</button>
+            </div>
+          </div>
+          <div id="anatomy-3d-canvas" class="w-full h-[250px] sm:h-[280px] rounded-xl bg-slate-50/70 border border-slate-200/70 cursor-grab active:cursor-grabbing overflow-hidden relative"></div>
+        </div>
+
+        <!-- Selected Anatomy Part Info Card -->
+        <div class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span id="anatomy-part-num" class="font-mono text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200">PART 02</span>
+              <span id="anatomy-part-stage" class="text-xs text-slate-400 font-mono">Formed in Step 5 &amp; 8</span>
+            </div>
+            <h3 id="anatomy-part-title" class="text-lg font-semibold text-slate-900 mb-2">Elongated Long Eye</h3>
+            <p id="anatomy-part-desc" class="text-sm text-slate-600 leading-relaxed mb-4">
+              The long oval eye accommodates multiple strands of embroidery floss, yarn, or thick hand-sewing thread effortlessly. Its inner walls are scoured with abrasive cords to prevent fraying.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-mono">
+            <span>Eye Length: 6–12 mm</span>
+            <span id="anatomy-part-tol">Ra &le; 0.04 &mu;m</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 12 Steps Rendered Vertically -->
+    <div id="all-steps-container" class="space-y-12 sm:space-y-16">
+      <!-- All 12 interactive stage sections injected here -->
+    </div>
+  </main>
+
+  <!-- Interactive Application Script -->
+  <script>
+    /**
+     * Hand-Sewing Needle Anatomy Blueprint Data
+     */
+    const ANATOMY_PARTS = {
+      crown: {
+        num: "PART 01",
+        stage: "Formed in Step 6 & 9",
+        title: "Smooth Rounded Crown (Head)",
+        desc: "After two needles are split apart from a double-length blank, the top head is ground and tumbled to a smooth dome so it never snags fabric or pricks the sewer's fingers when pushing the needle through.",
+        tol: "Burr-free radius"
+      },
+      eye: {
+        num: "PART 02",
+        stage: "Formed in Step 5 & 8",
+        title: "Elongated Long Eye",
+        desc: "The long oval eye accommodates multiple strands of embroidery floss, yarn, or thick hand-sewing thread effortlessly. Its inner walls are scoured with abrasive cords to prevent fraying.",
+        tol: "Surface Ra ≤ 0.04 µm"
+      },
+      gutter: {
+        num: "PART 03",
+        stage: "Stamped in Step 4",
+        title: "Stamped Thread Gutter (Eye Seat)",
+        desc: "A shallow recessed groove stamped on both sides of the eye. When pulled through tight cloth, the doubled thread nestles inside these gutters so the eye glides through without dragging.",
+        tol: "Recess: 0.08–0.12 mm"
+      },
+      shoulder: {
+        num: "PART 04",
+        stage: "Stamped in Step 4",
+        title: "Forged Eye-to-Shaft Neck",
+        desc: "During eye stamping, displaced metal spreads slightly wider around the eye and tapers smoothly back into the round shaft, reinforcing the eye walls against bending or splitting.",
+        tol: "Width +12% over shaft"
+      },
+      shaft: {
+        num: "PART 05",
+        stage: "Drawn in Step 1",
+        title: "Tempered Spring-Steel Shaft",
+        desc: "Unlike machine needles, a hand-sewing needle has a uniform cylindrical shaft from neck to taper. Hardened and tempered high-carbon steel allows it to flex slightly under finger pressure and spring back dead straight.",
+        tol: "Ø 0.60–1.10 mm (±0.005)"
+      },
+      taper: {
+        num: "PART 06",
+        stage: "Ground in Step 3",
+        title: "Conical Blade Taper",
+        desc: "A long, gradual conical taper spanning the front third of the needle gently parts woven yarns apart rather than punching an abrupt hole in the textile.",
+        tol: "Taper length: 10–15 mm"
+      },
+      point: {
+        num: "PART 07",
+        stage: "Ground & Honed in Step 3 & 11",
+        title: "Fine Conical Point",
+        desc: "Ground on rotating stones and micro-buffed with jeweler's rouge to a surgical point (for sharp/crewel needles) or a slightly rounded tip (for tapestry/darning needles).",
+        tol: "Tip radius: 15–40 µm"
+      }
+    };
+
+    /**
+     * 12-Step Complete Hand-Sewing Needle Manufacturing Dataset (Double-Blank Method)
+     */
+    const STEPS = [
+      {
+        id: 1,
+        phase: "Phase 1 • Wire Preparation",
+        shortTitle: "Wire Drawing",
+        title: "Draw and Straighten High-Carbon Steel Wire",
+        subtitle: "Material: 0.75%–0.85% Carbon Steel Rod (5.5 mm → 0.75 mm)",
+        temp: "22 °C (Cold Drawn)",
+        tol: "±0.005 mm Diameter",
+        action: "Tungsten Die Reduction",
+        paragraphs: [
+          "Hand-sewing needles start as coils of high-carbon steel wire rod (0.75%–0.85% carbon). The rod is acid-pickled to remove dark mill scale, rinsed, and coated with a dry stearate soap lubricant.",
+          "The steel is pulled through a series of progressively smaller tungsten carbide dies. Cold-drawing compresses the steel's grain structure and reduces the wire to the exact gauge of the hand needle—such as 0.60 mm for fine Sharps or 0.90 mm for heavy Embroidery/Crewel needles.",
+          "Next, the wire passes through high-speed rotary straightening rollers to remove all coil memory, yielding dead-straight steel wire."
+        ],
+        checkpoints: [
+          "High carbon content (0.75%–0.85%) ensures spring elasticity so hand needles flex rather than permanently bend.",
+          "Laser micrometers monitor wire roundness continuously."
+        ],
+        controls: [
+          { id: "gauge-fine", label: "Fine Sharp (0.60 mm)", active: false },
+          { id: "gauge-crewel", label: "Long-Eye Crewel (0.85 mm)", active: true }
+        ],
+        use3D: true,
+        renderSVG: (state) => {
+          const isFine = state.variant === "gauge-fine";
+          const labelOut = isFine ? "0.60 mm (Fine Hand Sharp)" : "0.85 mm (Long-Eye Crewel / Embroidery)";
+          return `<div class="text-center font-mono text-xs text-slate-500">3D Wire Drawing &amp; Straightening (${labelOut})</div>`;
+        }
+      },
+      {
+        id: 2,
+        phase: "Phase 1 • Wire Preparation",
+        shortTitle: "Double-Blank Cutting",
+        title: "Cut Wire into Double-Length Needle Blanks",
+        subtitle: "2-in-1 Symmetrical Blank Strategy (Two Needles per Wire Segment)",
+        temp: "25 °C (Ambient)",
+        tol: "±0.05 mm Total Length",
+        action: "Rotary Shear Cutting",
+        paragraphs: [
+          "Unlike sewing machine needles, hand-sewing needles are manufactured in pairs using a classic 2-in-1 double-blank method.",
+          "High-speed rotary cutters shear the straightened wire into segments equal to exactly twice the length of a single finished needle (for example, an 84 mm blank to produce two 42 mm long-eye needles).",
+          "Keeping two needles joined head-to-head during the early stages makes it far easier for automated machinery to grip, roll, stamp, and punch both ends symmetrically before splitting them apart in Step 6."
+        ],
+        checkpoints: [
+          "Double-length blanks double production speed across pointing, stamping, and punching stations.",
+          "Exact center midpoint marks where the two needle heads will later separate."
+        ],
+        controls: [
+          { id: "shear-cut", label: "Cut Double Blank (84 mm)", active: true },
+          { id: "show-symmetry", label: "Show 2-Needle Layout", active: false }
+        ],
+        use3D: false,
+        renderSVG: (state) => {
+          const showSym = state.variant === "show-symmetry";
+          return `
+            <div class="w-full flex flex-col gap-3">
+              <svg viewBox="0 0 680 265" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="wireSteel2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#64748b"/>
+                    <stop offset="45%" stop-color="#f8fafc"/>
+                    <stop offset="100%" stop-color="#334155"/>
+                  </linearGradient>
+                  <linearGradient id="bladeGrad2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#334155"/>
+                    <stop offset="100%" stop-color="#0f172a"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Header Annotation -->
+                <text x="340" y="24" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#64748b">
+                  ${showSym ? '2-IN-1 SYMMETRICAL BLANK ARCHITECTURE (HEAD-TO-HEAD LAYOUT)' : 'HIGH-SPEED ROTARY SHEAR & HARDENED QUILL CUTTING STATION'}
+                </text>
+
+                <!-- Feed Rollers & Carbide Shear Quill (Left) -->
+                <g>
+                  <circle cx="92" cy="96" r="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" class="animate-wheel"/>
+                  <circle cx="92" cy="96" r="7" fill="#0284c7"/>
+                  <circle cx="92" cy="158" r="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" class="animate-wheel"/>
+                  <circle cx="92" cy="158" r="7" fill="#0284c7"/>
+                  <text x="92" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#475569">FEED ROLLERS</text>
+
+                  <!-- Hardened Shear Quill Bushing -->
+                  <rect x="132" y="112" width="64" height="30" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+                  <rect x="184" y="110" width="12" height="34" rx="2" fill="#1e293b"/>
+                  <text x="164" y="100" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#475569">SHEAR QUILL</text>
+                </g>
+
+                <!-- Incoming Continuous Steel Wire -->
+                <rect x="34" y="122" width="162" height="10" fill="url(#wireSteel2)" stroke="#1e293b" stroke-width="1.4"/>
+                <line x1="42" y1="127" x2="124" y2="127" stroke="#0284c7" stroke-width="1.8" class="animate-flow"/>
+
+                <!-- Upper & Lower Carbide Shear Blades at x = 204 -->
+                <g>
+                  <polygon points="196,62 214,62 214,116 196,106" fill="url(#bladeGrad2)" stroke="#0284c7" stroke-width="1.5"/>
+                  <polygon points="196,192 214,192 214,138 196,148" fill="url(#bladeGrad2)" stroke="#0284c7" stroke-width="1.5"/>
+                  <line x1="205" y1="54" x2="205" y2="200" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="4 3"/>
+                  <text x="205" y="45" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#0369a1">SHEAR PLANE</text>
+                </g>
+
+                <!-- Sheared Double-Length Steel Blank (84.00 mm) -->
+                <g transform="translate(226, 122)">
+                  <rect x="0" y="0" width="368" height="10" rx="2" fill="url(#wireSteel2)" stroke="#1e293b" stroke-width="1.5"/>
+
+                  ${showSym ? `
+                    <!-- Left & Right Conical Point Zones -->
+                    <rect x="0" y="-4" width="68" height="18" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#059669" stroke-width="1.4"/>
+                    <text x="34" y="-11" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#047857">POINT A</text>
+
+                    <rect x="300" y="-4" width="68" height="18" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#059669" stroke-width="1.4"/>
+                    <text x="334" y="-11" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#047857">POINT B</text>
+
+                    <!-- Center Head-to-Head Eye Zones -->
+                    <rect x="122" y="-4" width="56" height="18" rx="4" fill="#0284c7" fill-opacity="0.2" stroke="#0284c7" stroke-width="1.4"/>
+                    <text x="150" y="-11" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#0369a1">EYE A</text>
+
+                    <rect x="190" y="-4" width="56" height="18" rx="4" fill="#0284c7" fill-opacity="0.2" stroke="#0284c7" stroke-width="1.4"/>
+                    <text x="218" y="-11" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#0369a1">EYE B</text>
+                  ` : ''}
+
+                  <!-- Center Midpoint Split Line (42 mm + 42 mm) -->
+                  <line x1="184" y1="-22" x2="184" y2="34" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 3"/>
+                  <text x="184" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#be123c">
+                    CENTER SPLIT (42 mm + 42 mm)
+                  </text>
+
+                  <!-- Total Blank Length Dimension Line -->
+                  <line x1="0" y1="68" x2="368" y2="68" stroke="#475569" stroke-width="1.4"/>
+                  <line x1="0" y1="60" x2="0" y2="76" stroke="#475569" stroke-width="1.4"/>
+                  <line x1="368" y1="60" x2="368" y2="76" stroke="#475569" stroke-width="1.4"/>
+                  <rect x="108" y="57" width="152" height="22" rx="6" fill="#f0f9ff" stroke="#bae6fd"/>
+                  <text x="184" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="#0369a1">
+                    84.00 mm DOUBLE BLANK
+                  </text>
+                </g>
+
+                <!-- Length-Stop Gauge Anvil (Right) -->
+                <g>
+                  <rect x="602" y="102" width="16" height="50" rx="3" fill="#1e293b"/>
+                  <rect x="618" y="121" width="32" height="12" rx="2" fill="#0284c7"/>
+                  <text x="624" y="92" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#475569">STOP ANVIL</text>
+                </g>
+              </svg>
+            </div>
+          `;
+        }
+      },
+      {
+        id: 3,
+        phase: "Phase 2 • Mechanical Forming",
+        shortTitle: "Double-End Pointing",
+        title: "Grind Conical Points on Both Ends of the Double Blank",
+        subtitle: "Twin Opposing Abrasive Grinding Wheels (Pointing Both Tips)",
+        temp: "80–110 °C (Coolant Cooled)",
+        tol: "±15 µm Tip Concentricity",
+        action: "Dual-End Taper Grinding",
+        paragraphs: [
+          "The double-length wire blanks drop onto a rubber-rimmed feed wheel that rolls them continuously across two opposing high-speed abrasive grinding stones positioned at the left and right ends.",
+          "Because each blank rotates steadily on its own axis while passing the stones, both ends are ground into perfectly symmetrical, concentric conical tapers.",
+          "Depending on the needle type, the stones shape either an acute sharp point (for Sharps and Embroidery/Crewel needles) or a slightly rounded blunt tip (for Tapestry and Darning needles that slip between yarn fibers without splitting them)."
+        ],
+        checkpoints: [
+          "Continuous rotation during grinding guarantees zero off-center tip wobble.",
+          "Water-soluble coolant prevents tip overheating and preserves steel hardness."
+        ],
+        controls: [
+          { id: "point-sharp", label: "Sharp / Crewel Point", active: true },
+          { id: "point-tapestry", label: "Rounded Tapestry Tip", active: false }
+        ],
+        use3D: false,
+        renderSVG: (state) => {
+          const isBlunt = state.variant === "point-tapestry";
+          return `
+            <div class="w-full flex flex-col gap-3">
+              <svg viewBox="0 0 680 215" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="blankSteel3" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#64748b"/>
+                    <stop offset="45%" stop-color="#f8fafc"/>
+                    <stop offset="100%" stop-color="#334155"/>
+                  </linearGradient>
+                  <radialGradient id="stoneGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="55%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </radialGradient>
+                </defs>
+
+                <text x="340" y="24" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#64748b">
+                  TWIN OPPOSING ABRASIVE GRINDING STONES (CONTINUOUS BLANK ROTATION)
+                </text>
+
+                <!-- Left Abrasive Grinding Wheel -->
+                <g>
+                  <circle cx="135" cy="108" r="56" fill="url(#stoneGrad)" stroke="#475569" stroke-width="2" stroke-dasharray="14 6" class="animate-wheel"/>
+                  <circle cx="135" cy="108" r="18" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                  <text x="135" y="44" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#475569">LEFT GRINDING STONE</text>
+                </g>
+
+                <!-- Right Abrasive Grinding Wheel -->
+                <g>
+                  <circle cx="545" cy="108" r="56" fill="url(#stoneGrad)" stroke="#475569" stroke-width="2" stroke-dasharray="14 6" class="animate-wheel"/>
+                  <circle cx="545" cy="108" r="18" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                  <text x="545" y="44" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#475569">RIGHT GRINDING STONE</text>
+                </g>
+
+                <!-- Double-Length Blank Being Ground on Both Ends -->
+                ${isBlunt ? `
+                  <!-- Rounded Tapestry Tips -->
+                  <path d="M112 164 Q112 156 175 156 L505 156 Q568 156 568 164 Q568 172 505 172 L175 172 Q112 172 112 164 Z" fill="url(#blankSteel3)" stroke="#1e293b" stroke-width="1.6"/>
+                ` : `
+                  <!-- Acute Sharp Conical Points -->
+                  <polygon points="95,164 185,156 495,156 585,164 495,172 185,172" fill="url(#blankSteel3)" stroke="#1e293b" stroke-width="1.6"/>
+                `}
+
+                <!-- Rotation & Center Split Indicators -->
+                <line x1="340" y1="138" x2="340" y2="190" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <path d="M322 145 A 18 18 0 0 1 358 145" stroke="#0284c7" stroke-width="2" fill="none"/>
+                <polygon points="358,145 352,141 354,148" fill="#0284c7"/>
+                <text x="340" y="130" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#0284c7">SPINNING BLANK</text>
+
+                <!-- Grinding Sparks -->
+                <g stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="125" y1="162" x2="92" y2="188"/>
+                  <line x1="138" y1="163" x2="112" y2="196"/>
+                  <line x1="555" y1="162" x2="588" y2="188"/>
+                  <line x1="542" y1="163" x2="568" y2="196"/>
+                </g>
+              </svg>
+
+              <!-- Responsive 40x Tip Geometry Profile Card -->
+              <div class="w-full rounded-xl bg-slate-50 border border-slate-200/90 p-3.5 sm:p-4">
+                <div class="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                  40x Tip Geometry Profile
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                  <div class="shrink-0 w-36 sm:w-44 bg-white border border-slate-200/80 rounded-lg p-2 flex items-center justify-center">
+                    <svg viewBox="0 0 175 40" class="w-full h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      ${isBlunt ? `
+                        <path d="M12 20 L135 6 Q162 6 162 20 Q162 34 135 34 Z" fill="#cbd5e1" stroke="#0284c7" stroke-width="2.2"/>
+                      ` : `
+                        <polygon points="8,20 162,4 162,36" fill="#cbd5e1" stroke="#0284c7" stroke-width="2.2"/>
+                      `}
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-mono text-xs sm:text-sm font-semibold text-sky-700 leading-snug">
+                      ${isBlunt ? 'Rounded Tapestry / Darning Tip' : 'Acute Conical Sharp / Crewel Point'}
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mt-1">
+                      ${isBlunt
+                        ? 'Parts knit &amp; canvas yarns cleanly without splitting fibers.'
+                        : '15°–18° taper pierces tightly woven cotton, linen &amp; silk.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        id: 4,
+        phase: "Phase 2 • Mechanical Forming",
+        shortTitle: "Twin-Gutter Stamping",
+        title: "Stamp Twin Eye Gutters in the Center of the Blank",
+        subtitle: "Cold Coining Press Forms Two Head-to-Head Eye Pockets",
+        temp: "28 °C (Cold Coining)",
+        tol: "±0.015 mm Gutter Depth",
+        action: "Twin-Die Stamping",
+        paragraphs: [
+          "Before punching the needle holes, the center section of the double-pointed blank must be flattened slightly and embossed with twin recessed eye pockets (gutters).",
+          "A high-tonnage eccentric coining press brings precision-ground upper and lower steel dies together at the exact midpoint of the double blank, cold-forging two symmetrical head-to-head eye impressions separated by a thin center bridge.",
+          "This cold-forging step compresses the steel grain for extra strength around the eye and creates recessed thread channels so doubled thread glides smoothly through fabric."
+        ],
+        checkpoints: [
+          "Upper and lower dies align within 0.01 mm so both sides of the eye are symmetrical.",
+          "Displaced metal spreads neatly into the forged eye-to-shaft neck shoulders."
+        ],
+        controls: [
+          { id: "die-stamp", label: "Stamp Twin Gutters", active: true },
+          { id: "die-open", label: "Inspect Open Dies", active: false }
+        ],
+        use3D: true,
+        renderSVG: (state) => {
+          const isOpen = state.variant === "die-open";
+          return `<div class="text-center font-mono text-xs text-slate-500">3D Twin-Gutter Coining Press (${isOpen ? 'Open Dies' : 'Stamping Action'})</div>`;
+        }
+      },
+      {
+        id: 5,
+        phase: "Phase 2 • Mechanical Forming",
+        shortTitle: "Dual Eye Punching",
+        title: "Micro-Punch Both Elongated Eyes Simultaneously",
+        subtitle: "Twin Tungsten-Carbide Punches Pierce the Stamped Eye Pockets",
+        temp: "30 °C (High-Speed Press)",
+        tol: "±0.01 mm Eye Symmetry",
+        action: "Dual Micro-Punching",
+        paragraphs: [
+          "Immediately after stamping the gutters, the blank indexes into the eye-piercing station where two elongated tungsten-carbide micro-punches pierce through the center of both stamped pockets at once.",
+          "As the punches descend into the lower die matrix, two tiny oval steel slugs ('wad' or 'chit') are cleanly sheared out and dropped through the die chute below.",
+          "Piercing both elongated eyes while the two needles are still joined guarantees identical eye length, width, and wall thickness on every pair."
+        ],
+        checkpoints: [
+          "Twin carbide punches pierce both elongated eyes in a single stroke.",
+          "Sheared metal slugs evacuate cleanly through lower die ports."
+        ],
+        controls: [
+          { id: "punch-cycle", label: "Animate Dual Punching", active: true },
+          { id: "punch-inspect", label: "Inspect Pierced Eyes", active: false }
+        ],
+        use3D: true,
+        renderSVG: (state) => {
+          const isInspect = state.variant === "punch-inspect";
+          return `<div class="text-center font-mono text-xs text-slate-500">3D Dual Carbide Eye Punching (${isInspect ? 'Pierced Eyes' : 'Punching Cycle'})</div>`;
+        }
+      },
+      {
+        id: 6,
+        phase: "Phase 2 • Mechanical Forming",
+        shortTitle: "Parting & Head Rounding",
+        title: "Split the Double Blank and Grind Smooth Rounded Crowns",
+        subtitle: "Center Bridge Separation & Crown Dome Profiling",
+        temp: "45 °C (Abrasive Wheel)",
+        tol: "Burr-Free Crown Radius",
+        action: "Parting & Head Grinding",
+        paragraphs: [
+          "With both tips ground and both elongated eyes punched, the double-length blank is finally separated into two individual hand-sewing needles.",
+          "The blanks are clamped on wire carriers and flexed or sheared right across the thin stamped bridge between the two eyes, breaking the pair cleanly apart.",
+          "While still clamped side-by-side in a row, the newly separated needle heads pass across a fine grinding wheel that shapes each crown into a smooth, rounded dome with zero sharp corners."
+        ],
+        checkpoints: [
+          "Clean separation at the center web leaves equal crown thickness above both eyes.",
+          "Crown dome grinding ensures comfortable finger pushing without snagging thread."
+        ],
+        controls: [
+          { id: "split-pair", label: "1. Split Center Bridge", active: true },
+          { id: "round-crown", label: "2. Grind Rounded Crown", active: false }
+        ],
+        renderSVG: (state) => {
+          const isRounded = state.variant === "round-crown";
+          return `
+            <svg viewBox="0 0 680 310" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="needleSteel6" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#64748b"/>
+                  <stop offset="45%" stop-color="#f8fafc"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+              </defs>
+              <text x="340" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#64748b">
+                ${isRounded ? 'STEP 6B: ABRASIVE WHEEL PROFILES SMOOTH ROUNDED CROWNS' : 'STEP 6A: SNAPPING CENTER BRIDGE INTO TWO INDIVIDUAL NEEDLES'}
+              </text>
+
+              <!-- Left Separated Hand Needle -->
+              <g transform="translate(${isRounded ? -12 : -18}, 0)">
+                <path d="M55 155 L135 147 L305 147 ${isRounded ? 'Q326 147 326 155 Q326 163 305 163' : 'L320 147 L320 163 L305 163'} L135 163 Z" fill="url(#needleSteel6)" stroke="#1e293b" stroke-width="1.6"/>
+                <rect x="252" y="151" width="52" height="8" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+              </g>
+
+              <!-- Right Separated Hand Needle -->
+              <g transform="translate(${isRounded ? 12 : 18}, 0)">
+                <path d="M625 155 L545 147 L375 147 ${isRounded ? 'Q354 147 354 155 Q354 163 375 163' : 'L360 147 L360 163 L375 163'} L545 163 Z" fill="url(#needleSteel6)" stroke="#1e293b" stroke-width="1.6"/>
+                <rect x="376" y="151" width="52" height="8" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+              </g>
+
+              ${isRounded ? `
+                <!-- Crown Grinding Wheel in Center -->
+                <circle cx="340" cy="155" r="24" fill="#e2e8f0" stroke="#0284c7" stroke-width="2" stroke-dasharray="8 4" class="animate-wheel"/>
+                <circle cx="340" cy="155" r="7" fill="#0284c7"/>
+              ` : `
+                <!-- Center Separation Line & Force Arrows -->
+                <line x1="340" y1="112" x2="340" y2="198" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4"/>
+                <text x="340" y="102" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#be123c">BRIDGE SEPARATED</text>
+              `}
+
+              <rect x="135" y="238" width="410" height="36" rx="8" fill="#f0f9ff" stroke="#bae6fd"/>
+              <text x="340" y="260" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#0369a1">
+                ${isRounded ? 'SMOOTH ROUNDED CROWNS READY FOR HEAT TREATMENT' : '1 DOUBLE BLANK → 2 SYMMETRICAL LONG-EYE NEEDLES'}
+              </text>
+            </svg>
+          `;
+        }
+      },
+      {
+        id: 7,
+        phase: "Phase 3 • Metallurgy & Heat Treatment",
+        shortTitle: "Hardening & Tempering",
+        title: "Furnace Hardening, Oil Quenching, and Spring Tempering",
+        subtitle: "820 °C Controlled Atmosphere → Oil Quench → 330 °C Spring Temper",
+        temp: "820 °C → 60 °C → 330 °C",
+        tol: "54–57 HRC Spring Hardness",
+        action: "Martensitic Heat Treat",
+        paragraphs: [
+          "Soft steel wire would bend permanently the first time you push a hand needle through heavy denim, canvas, or wool felt. To gain strength and springiness, the needles undergo a three-stage thermal cycle.",
+          "First, a protective-atmosphere furnace heats the needles to 820 °C, dissolving carbon evenly into an austenitic crystal structure. They are then dropped rapidly into quenching oil to lock in extreme martensitic hardness.",
+          "Finally, the needles are tempered at 330 °C. Tempering relieves internal brittleness so a hand needle bends slightly under heavy thumb pressure and springs right back to dead straight—or snaps cleanly under extreme overload rather than bending dangerously."
+        ],
+        checkpoints: [
+          "Controlled gas atmosphere prevents surface scale and carbon loss.",
+          "Spring-temper calibration is tested via standardized 15° flex-return tests."
+        ],
+        controls: [
+          { id: "stage-austenite", label: "1. Furnace (820 °C)", active: true },
+          { id: "stage-quench", label: "2. Oil Quench (60 °C)", active: false },
+          { id: "stage-temper", label: "3. Spring Temper (330 °C)", active: false }
+        ],
+        renderSVG: (state) => {
+          let needleColor = "#fb923c";
+          let badgeText = "STAGE 1: AUSTENITIZING AT 820 °C (Glowing Cherry-Orange)";
+          let crystalLabel = "FCC Austenite Lattice (Carbon Dissolved Uniformly)";
+          if (state.variant === "stage-quench") {
+            needleColor = "#475569";
+            badgeText = "STAGE 2: RAPID OIL QUENCH (62 HRC — Maximum Hardness)";
+            crystalLabel = "BCT Martensite Lattice (Ultra-Hard, Pre-Temper)";
+          } else if (state.variant === "stage-temper") {
+            needleColor = "#3b82f6";
+            badgeText = "STAGE 3: SPRING TEMPERING AT 330 °C (56 HRC — Elastic Resilience)";
+            crystalLabel = "Tempered Martensite (Flexes & Springs Back Straight)";
+          }
+          return `
+            <svg viewBox="0 0 680 320" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="60" y="45" width="560" height="175" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <ellipse cx="340" cy="132" rx="220" ry="52" fill="${needleColor}" opacity="0.16" class="animate-heat"/>
+
+              <!-- Hand-Sewing Needle Silhouette -->
+              <path d="M125 132 L215 123 L515 123 Q540 123 540 132 Q540 141 515 141 L215 141 Z" fill="${needleColor}" stroke="#1e293b" stroke-width="1.6"/>
+              <rect x="460" y="127" width="64" height="10" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+
+              <text x="340" y="196" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#334155">${crystalLabel}</text>
+
+              <rect x="85" y="242" width="510" height="36" rx="8" fill="#f0f9ff" stroke="#bae6fd"/>
+              <text x="340" y="264" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#0369a1">${badgeText}</text>
+            </svg>
+          `;
+        }
+      },
+      {
+        id: 8,
+        phase: "Phase 4 • Surface Finishing",
+        shortTitle: "Long-Eye Scouring",
+        title: "Abrasive Cord Scouring of the Elongated Eye",
+        subtitle: "Emery-Coated Wires & Vibratory Slurry Round the Eye Walls",
+        temp: "30 °C (Wet Emery Paste)",
+        tol: "Ra ≤ 0.04 µm Rim Smoothness",
+        action: "Internal Eye Polishing",
+        paragraphs: [
+          "Piercing the long eye in Step 5 left sharp microscopic burrs around the inner oval rim. For a hand needle—where delicate silk thread, wool yarn, or 6-strand embroidery floss slides repeatedly through the eye with every stitch—even the tiniest burr will shred the fibers.",
+          "Hundreds of needles are threaded together onto flexible steel wires coated with fine emery abrasive paste and oil.",
+          "As the wires oscillate rapidly back and forth, the abrasive slurry rounds off all four inner edges of the elongated eye into smooth, pillowed curves."
+        ],
+        checkpoints: [
+          "Both the top crown wall and lower throat of the long eye are rounded to prevent thread cutting.",
+          "Verified by drawing fine silk filament across all inner eye edges under tension."
+        ],
+        controls: [
+          { id: "eye-raw", label: "Before (Punched Rim)", active: false },
+          { id: "eye-scoured", label: "After (Mirror-Rounded)", active: true }
+        ],
+        use3D: true,
+        renderSVG: (state) => {
+          const isScoured = state.variant !== "eye-raw";
+          return `<div class="text-center font-mono text-xs text-slate-500">3D Magnified Eye Scouring (${isScoured ? 'Mirror-Rounded' : 'Punched Rim'})</div>`;
+        }
+      },
+      {
+        id: 9,
+        phase: "Phase 4 • Surface Finishing",
+        shortTitle: "Tumble Polishing",
+        title: "Barrel Tumble Scouring and Mirror Burnishing",
+        subtitle: "Multi-Stage Rotary Barrels with Emery, Sawdust & Soap",
+        temp: "35 °C (Friction Warmed)",
+        tol: "Mirror Shaft Smoothness",
+        action: "Rotary Burnishing",
+        paragraphs: [
+          "During hand sewing, any microscopic roughness along the needle shaft causes noticeable drag as you pull the needle through cotton, linen, or silk.",
+          "Tens of thousands of needles are packed into rotating hexagonal barrels along with fine abrasive grit, hardwood sawdust, soft soap, and water—a traditional scouring process that runs for up to 24 hours.",
+          "The continuous rolling friction strips away dark heat-treatment scale and polishes every surface—from the tip to the crown—to a slick, bright finish."
+        ],
+        checkpoints: [
+          "Eliminates microscopic circumferential grinding marks along the taper.",
+          "Creates a pristine substrate for bright nickel or gold-eye electroplating."
+        ],
+        controls: [
+          { id: "tumble-emery", label: "Phase A: Emery Scale Removal", active: false },
+          { id: "tumble-mirror", label: "Phase B: Mirror Sawdust Burnish", active: true }
+        ],
+        use3D: true,
+        renderSVG: (state) => {
+          const isMirror = state.variant !== "tumble-emery";
+          return `<div class="text-center font-mono text-xs text-slate-500">3D Hexagonal Tumbling Barrel (${isMirror ? 'Mirror Sawdust' : 'Emery Scale Removal'})</div>`;
+        }
+      },
+      {
+        id: 10,
+        phase: "Phase 5 • Protective Coating",
+        shortTitle: "Nickel & Gold-Eye Plating",
+        title: "Electroplating: Bright Nickel or 24k Gold-Plated Eye",
+        subtitle: "Corrosion Protection Against Skin Oils & Humidity (2–4 µm)",
+        temp: "50–60 °C (Electrolytic Tank)",
+        tol: "2.0–4.0 µm Plating Layer",
+        action: "Electrolytic Deposition",
+        paragraphs: [
+          "Because hand-sewing needles are held directly between bare fingers, natural skin oils and perspiration would quickly rust unprotected carbon steel.",
+          "Needles are electroplated with a bright, mirror-smooth layer of nickel (or nickel-free platinum/chrome finishes for allergy-sensitive users) that resists tarnishing and glides smoothly through fabric.",
+          "Many premium long-eye embroidery and sharps needles also undergo selective dipping to plate the eye and crown in 24-karat gold—making the long eye easier to spot when threading and offering ultra-low thread friction."
+        ],
+        checkpoints: [
+          "Protects the needle against moisture and perspiration during prolonged hand stitching.",
+          "Selective gold-eye plating highlights the eye opening for effortless threading."
+        ],
+        controls: [
+          { id: "coat-nickel", label: "Bright Nickel Finish (Full Body)", active: true },
+          { id: "coat-goldeye", label: "24k Gold-Plated Eye & Crown", active: false }
+        ],
+        renderSVG: (state) => {
+          const isGoldEye = state.variant === "coat-goldeye";
+          const bathColor = isGoldEye ? "#eab308" : "#0284c7";
+          const label = isGoldEye
+            ? "SELECTIVE 24k GOLD-PLATED EYE & CROWN + NICKEL SHAFT"
+            : "FULL-BODY BRIGHT NICKEL ELECTROPLATING — 3.0 µm";
+          return `
+            <svg viewBox="0 0 680 320" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="80" y="55" width="520" height="175" rx="12" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+              <text x="340" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#64748b">ELECTROPLATING BATH (CORROSION &amp; GLIDE COATING)</text>
+
+              <rect x="120" y="72" width="440" height="10" rx="4" fill="${bathColor}"/>
+              <rect x="120" y="204" width="440" height="10" rx="4" fill="${bathColor}"/>
+
+              <line x1="200" y1="85" x2="200" y2="122" stroke="${bathColor}" stroke-width="2" class="animate-flow"/>
+              <line x1="340" y1="85" x2="340" y2="122" stroke="${bathColor}" stroke-width="2" class="animate-flow"/>
+              <line x1="480" y1="85" x2="480" y2="122" stroke="${bathColor}" stroke-width="2" class="animate-flow"/>
+              <line x1="200" y1="201" x2="200" y2="164" stroke="${bathColor}" stroke-width="2" class="animate-flow"/>
+              <line x1="340" y1="201" x2="340" y2="164" stroke="${bathColor}" stroke-width="2" class="animate-flow"/>
+              <line x1="480" y1="201" x2="480" y2="164" stroke="${bathColor}" stroke-width="2" class="animate-flow"/>
+
+              <!-- Plated Hand Needle -->
+              <path d="M125 143 L220 134 L525 134 Q550 134 550 143 Q550 152 525 152 L220 152 Z" fill="#e2e8f0" stroke="#0284c7" stroke-width="3"/>
+              ${isGoldEye ? `
+                <!-- Gold-Plated Eye & Crown Section -->
+                <path d="M445 134 L525 134 Q550 134 550 143 Q550 152 525 152 L445 152 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
+              ` : ""}
+              <rect x="462" y="138" width="68" height="10" rx="5" fill="#ffffff" stroke="${isGoldEye ? '#ca8a04' : '#0284c7'}" stroke-width="1.8"/>
+
+              <rect x="90" y="248" width="500" height="36" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="340" y="270" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="${isGoldEye ? '#a16207' : '#0369a1'}">${label}</text>
+            </svg>
+          `;
+        }
+      },
+      {
+        id: 11,
+        phase: "Phase 5 • Protective Coating",
+        shortTitle: "Final Point Honing",
+        title: "Final Tip Honing and Micro-Buffing",
+        subtitle: "Soft Leather & Felt Wheels with Jeweler's Rouge",
+        temp: "30 °C (Dry Buffing)",
+        tol: "Zero Tip Burrs",
+        action: "Micro-Rouge Honing",
+        paragraphs: [
+          "Electroplating naturally builds up slightly thicker at sharp points and edges, which can microscopically round the tip of a sharp hand needle.",
+          "To restore crisp, effortless penetration, the needles are passed one final time across soft leather and felt buffing wheels charged with ultra-fine jeweler's rouge.",
+          "This final honing removes microscopic plating nodules from the tip without stripping away the nickel barrier, ensuring the needle slips silently through fine silk or tightly woven cotton."
+        ],
+        checkpoints: [
+          "Restores surgical point sharpness after electroplating.",
+          "Tested on fine silk taffeta to verify zero fiber snagging or 'popping' sounds."
+        ],
+        controls: [
+          { id: "hone-view", label: "Tip Honing Wheel", active: true }
+        ],
+        renderSVG: () => {
+          return `
+            <svg viewBox="0 0 680 320" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="340" y="34" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#64748b">FINAL TIP HONING WITH FELT &amp; JEWELER'S ROUGE</text>
+
+              <!-- Soft Felt Buffing Wheel -->
+              <circle cx="155" cy="105" r="46" fill="#fef2f2" stroke="#e11d48" stroke-width="2" stroke-dasharray="10 5" class="animate-wheel"/>
+              <circle cx="155" cy="105" r="14" fill="#e11d48"/>
+              <text x="155" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#be123c">ROUGE BUFFING WHEEL</text>
+
+              <!-- Honed Hand Needle -->
+              <path d="M120 160 L215 151 L525 151 Q550 151 550 160 Q550 169 525 169 L215 169 Z" fill="#f1f5f9" stroke="#0284c7" stroke-width="2"/>
+              <rect x="462" y="155" width="68" height="10" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+
+              <!-- Honed Glint Star at Point -->
+              <path d="M120 146 L123 157 L134 160 L123 163 L120 174 L117 163 L106 160 L117 157 Z" fill="#0284c7"/>
+
+              <text x="340" y="255" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#334155">
+                Restores Surgical Point Geometry &amp; Frictionless Fabric Entry
+              </text>
+            </svg>
+          `;
+        }
+      },
+      {
+        id: 12,
+        phase: "Phase 6 • Quality Assurance",
+        shortTitle: "Optical Inspection",
+        title: "Automated Vision Inspection and Paper/Compact Packaging",
+        subtitle: "100% Optical Sorting & Anti-Tarnish Paper Folder Mounting",
+        temp: "22 °C (Dry Cleanroom)",
+        tol: "Zero-Defect Vision Gate",
+        action: "Vision Sort & Paper Pack",
+        paragraphs: [
+          "Before packaging, magnetic feeder rails orient every hand needle so all flattened eye heads face the exact same angle.",
+          "High-resolution optical cameras scan each needle for shaft straightness, tip sharpness, crown smoothness, and a completely open, symmetrical long eye. Any bent or defective needle is blown out of the line by a compressed-air jet.",
+          "Finally, approved needles are stitched into black acid-free anti-tarnish paper strips or placed into dial compacts—the classic presentation that keeps hand needles rust-free until you pull one out to sew."
+        ],
+        checkpoints: [
+          "100% optical inspection ensures dead-straight shafts and unobstructed long eyes.",
+          "Acid-free black paper backing absorbs residual moisture to prevent storage rust."
+        ],
+        controls: [
+          { id: "scan-pass", label: "Simulate Good Needle (Pass)", active: true },
+          { id: "scan-reject", label: "Simulate Bent Shaft (Reject)", active: false }
+        ],
+        renderSVG: (state) => {
+          const isReject = state.variant === "scan-reject";
+          return `
+            <svg viewBox="0 0 680 320" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="275" y="34" width="130" height="44" rx="8" fill="#1e293b"/>
+              <circle cx="340" cy="56" r="10" fill="${isReject ? '#e11d48' : '#10b981'}"/>
+              <text x="340" y="24" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#475569">HIGH-SPEED OPTICAL VISION SENSOR</text>
+
+              <polygon points="330,78 350,78 435,205 245,205" fill="${isReject ? '#ffe4e6' : '#d1fae5'}" opacity="0.55"/>
+              <line x1="340" y1="78" x2="340" y2="215" stroke="${isReject ? '#e11d48' : '#10b981'}" stroke-width="2" stroke-dasharray="4 4"/>
+
+              ${isReject ? `
+                <!-- Bent Hand Needle -->
+                <path d="M165 138 L245 148 L485 152 Q508 152 508 160 Q508 168 485 168 L245 164 L165 150 Z" fill="#fecdd3" stroke="#e11d48" stroke-width="2"/>
+                <path d="M340 220 L340 175" stroke="#e11d48" stroke-width="3" stroke-dasharray="5 3"/>
+                <rect x="190" y="242" width="300" height="36" rx="8" fill="#fff1f2" stroke="#fecdd3"/>
+                <text x="340" y="264" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#be123c">DEFECT DETECTED: EJECTED BY AIR JET</text>
+              ` : `
+                <!-- Straight Approved Hand Needle -->
+                <path d="M165 160 L240 152 L485 152 Q508 152 508 160 Q508 168 485 168 L240 168 Z" fill="#f1f5f9" stroke="#10b981" stroke-width="2"/>
+                <rect x="432" y="156" width="58" height="8" rx="4" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+                <rect x="175" y="242" width="330" height="36" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+                <text x="340" y="264" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#047857">PASSED INSPECTION: MOUNTED ON ANTI-TARNISH PAPER</text>
+              `}
+            </svg>
+          `;
+        }
+      }
+    ];
+
+    /**
+     * Three.js 3D Scene Registry & Helper
+     */
+    const active3DScenes = [];
+
+    function createInteractive3DViewport(container, buildSceneFn) {
+      if (!window.THREE || !container) return null;
+
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 320;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xf1f5f9);
+
+      const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+      camera.position.set(0, 2.2, 8.2);
+      camera.lookAt(0, 0, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Clean studio lighting for crisp white theme
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      keyLight.position.set(3, 8, 6);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.85);
+      fillLight.position.set(-6, -4, 4);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0x0f172a, 0.9);
+      rimLight.position.set(0, -5, -6);
+      scene.add(rimLight);
+
+      // Subtle architectural grid floor
+      const gridHelper = new THREE.GridHelper(14, 18, 0xcbd5e1, 0xe2e8f0);
+      gridHelper.position.y = -1.75;
+      scene.add(gridHelper);
+
+      // Root group that user can orbit via mouse/touch drag
+      const pivotGroup = new THREE.Group();
+      scene.add(pivotGroup);
+
+      // Drag-to-rotate controls (Mouse & Touch)
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+
+      const onDown = (clientX, clientY) => {
+        isDragging = true;
+        prevX = clientX;
+        prevY = clientY;
+      };
+      const onMove = (clientX, clientY) => {
+        if (!isDragging) return;
+        const dx = clientX - prevX;
+        const dy = clientY - prevY;
+        pivotGroup.rotation.y += dx * 0.01;
+        pivotGroup.rotation.x = Math.max(-0.85, Math.min(0.85, pivotGroup.rotation.x + dy * 0.008));
+        prevX = clientX;
+        prevY = clientY;
+      };
+      const onUp = () => {
+        isDragging = false;
+      };
+
+      renderer.domElement.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      renderer.domElement.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchend', onUp);
+
+      // Build scene-specific 3D meshes and return update/animate hooks
+      const controller = buildSceneFn(pivotGroup, scene, camera);
+
+      const entry = {
+        container,
+        renderer,
+        scene,
+        camera,
+        pivotGroup,
+        isDragging: () => isDragging,
+        controller
+      };
+      active3DScenes.push(entry);
+      return entry;
+    }
+
+    /**
+     * Custom GLSL Anisotropic Brushed-Steel & Specular Fresnel Shader Material
+     */
+    function createPrecisionSteelShaderMaterial(options = {}) {
+      const {
+        baseColor = 0x64748b,
+        tintColor = 0x0284c7,
+        roughness = 0.28,
+        metalness = 0.42,
+        brushIntensity = 0.06
+      } = options;
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: baseColor,
+        roughness,
+        metalness
+      });
+
+      mat.userData.shaderUniforms = {
+        uTime: { value: 0 },
+        uTintColor: { value: new THREE.Color(tintColor) },
+        uBrushIntensity: { value: brushIntensity }
+      };
+
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = mat.userData.shaderUniforms.uTime;
+        shader.uniforms.uTintColor = mat.userData.shaderUniforms.uTintColor;
+        shader.uniforms.uBrushIntensity = mat.userData.shaderUniforms.uBrushIntensity;
+
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             varying vec3 vLocalPos;`
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+             vLocalPos = position;`
+          );
+
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             uniform float uTime;
+             uniform vec3 uTintColor;
+             uniform float uBrushIntensity;
+             varying vec3 vLocalPos;`
+          )
+          .replace(
+            '#include <dithering_fragment>',
+            `
+             // Fine circumferential & longitudinal brushed-steel micro-grain
+             float radialGrain = sin(vLocalPos.y * 240.0 + vLocalPos.z * 240.0) * 0.5 + 0.5;
+             float finePolish = sin(vLocalPos.x * 95.0) * 0.5 + 0.5;
+             float microGrain = mix(radialGrain, finePolish, 0.45) * uBrushIntensity;
+
+             // View-space Fresnel dark steel rim + crisp white top specular streak
+             vec3 nView = normalize(vNormal);
+             float fresnel = pow(1.0 - abs(nView.z), 1.8);
+             float topRidge = pow(max(0.0, nView.y), 6.0);
+             float glintBand = pow(max(0.0, sin(vLocalPos.x * 1.6 - uTime * 1.4 + nView.y * 2.2)), 14.0);
+
+             gl_FragColor.rgb += (microGrain - uBrushIntensity * 0.5);
+             gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.06, 0.09, 0.16), fresnel * 0.72);
+             gl_FragColor.rgb += vec3(0.95, 0.98, 1.0) * (topRidge * 0.55 + glintBand * 0.35);
+             #include <dithering_fragment>`
+          );
+      };
+
+      return mat;
+    }
+
+    /**
+     * Helper to build a true 3D Hand-Sewing Needle with an authentic slotted Long Eye & Gutters
+     */
+    function build3DHandNeedleMesh(options = {}) {
+      const {
+        scale = 1,
+        metalColor = 0x64748b,
+        roughness = 0.28,
+        metalness = 0.42
+      } = options;
+
+      const needleGroup = new THREE.Group();
+      const steelMat = createPrecisionSteelShaderMaterial({
+        baseColor: metalColor,
+        tintColor: 0x0284c7,
+        roughness,
+        metalness,
+        brushIntensity: 0.055
+      });
+      needleGroup.userData.shaderMat = steelMat;
+
+      // 1. Conical Point (from x = -3.4 to x = -2.1)
+      const tipGeom = new THREE.ConeGeometry(0.145, 1.35, 40);
+      tipGeom.rotateZ(Math.PI / 2);
+      const tipMesh = new THREE.Mesh(tipGeom, steelMat);
+      tipMesh.position.x = -2.75;
+      needleGroup.add(tipMesh);
+
+      // 2. Cylindrical Shaft (from x = -2.1 to x = 1.65)
+      const shaftGeom = new THREE.CylinderGeometry(0.145, 0.145, 3.75, 40);
+      shaftGeom.rotateZ(Math.PI / 2);
+      const shaftMesh = new THREE.Mesh(shaftGeom, steelMat);
+      shaftMesh.position.x = -0.225;
+      needleGroup.add(shaftMesh);
+
+      // 3. Smooth Forged Eye Shoulder Collar (blends round shaft into flattened eye)
+      const shoulderGeom = new THREE.CylinderGeometry(0.155, 0.145, 0.32, 32);
+      shoulderGeom.rotateZ(Math.PI / 2);
+      shoulderGeom.scale(1.0, 1.08, 0.85);
+      const shoulderMesh = new THREE.Mesh(shoulderGeom, steelMat);
+      shoulderMesh.position.set(1.62, 0, 0);
+      needleGroup.add(shoulderMesh);
+
+      // 4. Eye Frame (Upper & Lower Flattened Side Rails forming the true Elongated Long Eye)
+      const railGeom = new THREE.CylinderGeometry(0.062, 0.062, 1.25, 24);
+      railGeom.rotateZ(Math.PI / 2);
+      railGeom.scale(1.0, 1.05, 0.82);
+
+      const upperRail = new THREE.Mesh(railGeom, steelMat);
+      upperRail.position.set(2.25, 0.095, 0);
+      needleGroup.add(upperRail);
+
+      const lowerRail = new THREE.Mesh(railGeom, steelMat);
+      lowerRail.position.set(2.25, -0.095, 0);
+      needleGroup.add(lowerRail);
+
+      // 5. Rounded Crown Dome (at x = 2.88)
+      const crownGeom = new THREE.SphereGeometry(0.158, 32, 24);
+      crownGeom.scale(1.15, 1.0, 0.78);
+      const crownMesh = new THREE.Mesh(crownGeom, steelMat);
+      crownMesh.position.set(2.88, 0, 0);
+      needleGroup.add(crownMesh);
+
+      needleGroup.scale.setScalar(scale);
+      return needleGroup;
+    }
+
+    /**
+     * Build the 3D Hand Needle Anatomy Blueprint Scene
+     */
+    let anatomy3DEntry = null;
+    function initAnatomy3D() {
+      const container = document.getElementById('anatomy-3d-canvas');
+      if (!container) return;
+
+      anatomy3DEntry = createInteractive3DViewport(container, (pivotGroup, scene, camera) => {
+        camera.position.set(0, 1.15, 5.4);
+        const needle = build3DHandNeedleMesh({ scale: 1.25, metalColor: 0x64748b, roughness: 0.25, metalness: 0.45 });
+        pivotGroup.add(needle);
+
+        // Highlight marker ring that moves to whichever anatomy part is clicked
+        const ringGeom = new THREE.TorusGeometry(0.32, 0.032, 16, 36);
+        ringGeom.rotateY(Math.PI / 2);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
+        const focusRing = new THREE.Mesh(ringGeom, ringMat);
+        focusRing.position.set(2.58, 0, 0); // Default on Long Eye
+        pivotGroup.add(focusRing);
+
+        const partPositions = {
+          crown: 3.32,
+          eye: 2.58,
+          gutter: 2.45,
+          shoulder: 1.85,
+          shaft: -0.25,
+          taper: -2.6,
+          point: -3.85
+        };
+
+        return {
+          focusPart(partKey) {
+            if (partPositions[partKey] !== undefined) {
+              focusRing.position.x = partPositions[partKey];
+            }
+          },
+          animate(t) {
+            if (needle.userData.shaderMat && needle.userData.shaderMat.userData.shaderUniforms) {
+              needle.userData.shaderMat.userData.shaderUniforms.uTime.value = t;
+            }
+            needle.rotation.x = Math.sin(t * 0.8) * 0.25;
+            focusRing.scale.setScalar(1 + Math.sin(t * 4) * 0.08);
+          }
+        };
+      });
+    }
+
+    /**
+     * Build Stage-Specific 3D Interactive Scenes (Steps 1, 2, 3, 4, 5, 8, and 9)
+     */
+    const step3DControllers = {};
+
+    function initStep3DScene(stepIndex) {
+      const step = STEPS[stepIndex];
+      const container = document.getElementById(`svg-stage-container-${stepIndex}`);
+      if (!container || !step.use3D) return;
+
+      container.innerHTML = `
+        <div class="relative w-full">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2 px-1">
+            <span>3D CAD SIMULATION • DRAG TO ROTATE</span>
+            <span id="stage-3d-badge-${stepIndex}" class="text-sky-700 font-semibold"></span>
+          </div>
+          <div id="three-canvas-step-${stepIndex}" class="w-full h-[290px] sm:h-[320px] rounded-xl border border-slate-200/80 overflow-hidden cursor-grab active:cursor-grabbing"></div>
+        </div>
+      `;
+
+      const canvasHost = document.getElementById(`three-canvas-step-${stepIndex}`);
+
+      // STEP 1: 3D Multi-Stage Tungsten Carbide Wire Drawing & Rotary Straightening
+      if (step.id === 1) {
+        const entry = createInteractive3DViewport(canvasHost, (pivotGroup, scene, camera) => {
+          camera.position.set(0.15, 2.15, 7.6);
+
+          const steelMat = createPrecisionSteelShaderMaterial({
+            baseColor: 0x64748b,
+            roughness: 0.24,
+            metalness: 0.48
+          });
+
+          const rawRodMat = createPrecisionSteelShaderMaterial({
+            baseColor: 0x475569,
+            roughness: 0.48,
+            metalness: 0.35
+          });
+
+          const carbideMat = new THREE.MeshStandardMaterial({
+            color: 0x1e293b,
+            roughness: 0.22,
+            metalness: 0.78
+          });
+
+          const housingMat = new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            roughness: 0.38,
+            metalness: 0.35
+          });
+
+          const rollerMat = new THREE.MeshStandardMaterial({
+            color: 0x0284c7,
+            roughness: 0.28,
+            metalness: 0.55
+          });
+
+          function makeCalloutLabel(text, color = '#0f172a', bg = 'rgba(255,255,255,0.92)') {
+            const c = document.createElement('canvas');
+            c.width = 360;
+            c.height = 68;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.roundRect(6, 6, 348, 56, 14);
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.font = '600 22px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 180, 35);
+            const tex = new THREE.CanvasTexture(c);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sprite.scale.set(2.15, 0.41, 1);
+            return sprite;
+          }
+
+          // 1. Incoming 5.5 mm Raw Coil Rod (x = -3.8 to -1.7)
+          const rawWire = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.24, 0.24, 2.15, 32).rotateZ(Math.PI / 2),
+            rawRodMat
+          );
+          rawWire.position.set(-2.72, 0, 0);
+          pivotGroup.add(rawWire);
+
+          const rawLabel = makeCalloutLabel('5.5 mm RAW ROD');
+          rawLabel.position.set(-2.85, 0.92, 0);
+          pivotGroup.add(rawLabel);
+
+          // 2. Tungsten-Carbide Reduction Die 1 (x = -1.65)
+          const die1Housing = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.56, 0.56, 0.46, 32).rotateZ(Math.PI / 2),
+            housingMat
+          );
+          die1Housing.position.set(-1.65, 0, 0);
+          const die1Core = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.32, 0.5, 32).rotateZ(Math.PI / 2),
+            carbideMat
+          );
+          die1Core.position.set(-1.65, 0, 0);
+          pivotGroup.add(die1Housing, die1Core);
+
+          // Intermediate Reduced Wire between Die 1 and Die 2 (x = -1.42 to -0.35)
+          const midWire = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.165, 0.165, 1.15, 32).rotateZ(Math.PI / 2),
+            steelMat
+          );
+          midWire.position.set(-0.9, 0, 0);
+          pivotGroup.add(midWire);
+
+          // 3. Tungsten-Carbide Finishing Die 2 (x = -0.3)
+          const die2Housing = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.56, 0.56, 0.46, 32).rotateZ(Math.PI / 2),
+            housingMat
+          );
+          die2Housing.position.set(-0.3, 0, 0);
+          const die2Core = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.28, 0.28, 0.5, 32).rotateZ(Math.PI / 2),
+            carbideMat
+          );
+          die2Core.position.set(-0.3, 0, 0);
+          pivotGroup.add(die2Housing, die2Core);
+
+          const dieLabel = makeCalloutLabel('CARBIDE DRAWING DIES', '#0369a1');
+          dieLabel.position.set(-0.98, 1.15, 0);
+          pivotGroup.add(dieLabel);
+
+          // 4. Precision Cold-Drawn Outgoing Wire (x = -0.1 to 3.85)
+          const drawnWire = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.115, 0.115, 3.95, 36).rotateZ(Math.PI / 2),
+            steelMat
+          );
+          drawnWire.position.set(1.88, 0, 0);
+          pivotGroup.add(drawnWire);
+
+          // Animated Flow Pulse Rings traveling along the wire to visualize continuous drawing
+          const flowRings = [];
+          const flowRingGeom = new THREE.TorusGeometry(0.16, 0.018, 12, 28).rotateY(Math.PI / 2);
+          const flowRingMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
+          for (let i = 0; i < 4; i++) {
+            const ring = new THREE.Mesh(flowRingGeom, flowRingMat);
+            ring.userData.offset = i / 4;
+            pivotGroup.add(ring);
+            flowRings.push(ring);
+          }
+
+          // 5. Multi-Plane Rotary Straightening Rollers (x = 0.75 to 2.95)
+          const rollers = [];
+          const rollerGeom = new THREE.CylinderGeometry(0.28, 0.28, 0.24, 28).rotateX(Math.PI / 2);
+          const rollerConfigs = [
+            { x: 0.85, y: 0.38, z: 0, rotZ: 0, dir: -1 },
+            { x: 1.45, y: -0.38, z: 0, rotZ: 0, dir: 1 },
+            { x: 2.05, y: 0.38, z: 0, rotZ: 0, dir: -1 },
+            { x: 2.65, y: -0.38, z: 0, rotZ: 0, dir: 1 }
+          ];
+          rollerConfigs.forEach((cfg) => {
+            const rMesh = new THREE.Mesh(rollerGeom, rollerMat);
+            rMesh.position.set(cfg.x, cfg.y, cfg.z);
+            const hub = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.09, 0.09, 0.3, 16).rotateX(Math.PI / 2),
+              carbideMat
+            );
+            rMesh.add(hub);
+            rMesh.userData = { dir: cfg.dir, baseY: cfg.y };
+            pivotGroup.add(rMesh);
+            rollers.push(rMesh);
+          });
+
+          const straightenerLabel = makeCalloutLabel('STRAIGHTENING ROLLERS');
+          straightenerLabel.position.set(1.75, 1.05, 0);
+          pivotGroup.add(straightenerLabel);
+
+          pivotGroup.rotation.set(0.2, -0.22, 0);
+
+          return {
+            update(variant) {
+              const isFine = variant === "gauge-fine";
+              const radiusScale = isFine ? 0.68 : 1.0;
+              drawnWire.scale.set(1, radiusScale, radiusScale);
+              rollers.forEach((r) => {
+                const sign = Math.sign(r.userData.baseY);
+                r.position.y = sign * (0.28 + 0.115 * radiusScale);
+              });
+              const badge = document.getElementById(`stage-3d-badge-${stepIndex}`);
+              if (badge) {
+                badge.textContent = isFine
+                  ? "DRAWN GAUGE: Ø 0.60 mm (FINE SHARP)"
+                  : "DRAWN GAUGE: Ø 0.85 mm (LONG-EYE CREWEL)";
+              }
+            },
+            animate(t) {
+              if (steelMat.userData.shaderUniforms) {
+                steelMat.userData.shaderUniforms.uTime.value = t;
+              }
+              if (rawRodMat.userData.shaderUniforms) {
+                rawRodMat.userData.shaderUniforms.uTime.value = t;
+              }
+              rollers.forEach((r) => {
+                r.rotation.z += 0.07 * r.userData.dir;
+              });
+              flowRings.forEach((ring) => {
+                const p = (t * 0.45 + ring.userData.offset) % 1;
+                ring.position.x = -0.15 + p * 3.85;
+              });
+            }
+          };
+        });
+        step3DControllers[stepIndex] = entry.controller;
+      }
+
+      // STEP 2: 3D Rotary Shear & Double-Length Blank Cutting
+      if (step.id === 2) {
+        const entry = createInteractive3DViewport(canvasHost, (pivotGroup, scene, camera) => {
+          camera.position.set(0.3, 2.25, 7.6);
+
+          const steelMat = createPrecisionSteelShaderMaterial({
+            baseColor: 0x64748b,
+            roughness: 0.24,
+            metalness: 0.48
+          });
+
+          const housingMat = new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            roughness: 0.42,
+            metalness: 0.35
+          });
+
+          const carbideMat = new THREE.MeshStandardMaterial({
+            color: 0x1e293b,
+            roughness: 0.22,
+            metalness: 0.78
+          });
+
+          const accentBlueMat = new THREE.MeshStandardMaterial({
+            color: 0x0284c7,
+            roughness: 0.28,
+            metalness: 0.55
+          });
+
+          // Helper to create crisp floating 3D callout sprites
+          function makeCalloutLabel(text, color = '#0f172a', bg = 'rgba(255,255,255,0.92)') {
+            const c = document.createElement('canvas');
+            c.width = 360;
+            c.height = 68;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.roundRect(6, 6, 348, 56, 14);
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.font = '600 22px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 180, 35);
+            const tex = new THREE.CanvasTexture(c);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            sprite.scale.set(2.15, 0.41, 1);
+            return sprite;
+          }
+
+          // 1. Rotary Spinner-Straightener Cage & Pinch Feed Rollers (x = -3.7 to -2.5)
+          const spinnerGroup = new THREE.Group();
+          spinnerGroup.position.set(-3.35, 0, 0);
+          const spinnerFrame = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.48, 0.48, 1.05, 24, 1, true).rotateZ(Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4, metalness: 0.4, wireframe: true })
+          );
+          spinnerGroup.add(spinnerFrame);
+          for (let d = -1; d <= 1; d++) {
+            const dieBlock = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.34), accentBlueMat);
+            dieBlock.position.set(d * 0.32, (d % 2 === 0 ? 0.14 : -0.14), 0);
+            spinnerGroup.add(dieBlock);
+          }
+          pivotGroup.add(spinnerGroup);
+
+          const rollerGeom = new THREE.CylinderGeometry(0.36, 0.36, 0.3, 28).rotateX(Math.PI / 2);
+          const upperRoller = new THREE.Mesh(rollerGeom, accentBlueMat);
+          upperRoller.position.set(-2.45, 0.46, 0);
+          const lowerRoller = new THREE.Mesh(rollerGeom, accentBlueMat);
+          lowerRoller.position.set(-2.45, -0.46, 0);
+          pivotGroup.add(upperRoller, lowerRoller);
+
+          const feedLabel = makeCalloutLabel('STRAIGHTENER & FEED');
+          feedLabel.position.set(-2.9, 1.15, 0);
+          pivotGroup.add(feedLabel);
+
+          // 2. Hardened Tungsten-Carbide Shear Quill Bushing (x = -2.05 to -1.1)
+          const quillBody = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.32, 0.95, 32).rotateZ(Math.PI / 2),
+            housingMat
+          );
+          quillBody.position.set(-1.58, 0, 0);
+          const shearFace = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.34, 0.34, 0.14, 32).rotateZ(Math.PI / 2),
+            carbideMat
+          );
+          shearFace.position.set(-1.08, 0, 0);
+          pivotGroup.add(quillBody, shearFace);
+
+          // 3. Synchronized Rotary Flying-Shear Wheel & Carbide Knife (shear plane at x = -1.01)
+          const rotaryWheelGroup = new THREE.Group();
+          rotaryWheelGroup.position.set(-1.01, 1.02, 0);
+
+          const flywheelDisk = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.72, 0.72, 0.24, 36).rotateX(Math.PI / 2),
+            housingMat
+          );
+          const flywheelRim = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.72, 0.72, 0.24, 24).rotateX(Math.PI / 2)),
+            new THREE.LineBasicMaterial({ color: 0x475569 })
+          );
+          const driveAxle = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16, 0.16, 0.32, 20).rotateX(Math.PI / 2),
+            accentBlueMat
+          );
+          // Carbide Shear Blade mounted on wheel rim (reaches y = 0 cleanly at bottom dead center)
+          const flyingBlade = new THREE.Mesh(
+            new THREE.BoxGeometry(0.12, 0.34, 0.34),
+            carbideMat
+          );
+          flyingBlade.position.set(0, -0.86, 0);
+          rotaryWheelGroup.add(flywheelDisk, flywheelRim, driveAxle, flyingBlade);
+          pivotGroup.add(rotaryWheelGroup);
+
+          const shearLabel = makeCalloutLabel('CARBIDE FLYING SHEAR', '#0369a1');
+          shearLabel.position.set(-1.01, 2.08, 0);
+          pivotGroup.add(shearLabel);
+
+          // 4. Positive Length-Stop Gauge Anvil (at x = 3.09 -> exact 84.00 mm from shear plane x = -1.01)
+          const stopPlate = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.84, 0.64), carbideMat);
+          stopPlate.position.set(3.2, 0, 0);
+          const stopRod = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08, 0.08, 0.75, 20).rotateZ(Math.PI / 2),
+            accentBlueMat
+          );
+          stopRod.position.set(3.65, 0, 0);
+          pivotGroup.add(stopPlate, stopRod);
+
+          const stopLabel = makeCalloutLabel('84.00 mm STOP ANVIL');
+          stopLabel.position.set(3.2, 0.82, 0);
+          pivotGroup.add(stopLabel);
+
+          // 5. Continuous Incoming High-Carbon Steel Wire (left of shear plane x = -1.01)
+          const incomingWire = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.11, 0.11, 3.1, 32).rotateZ(Math.PI / 2),
+            steelMat
+          );
+          incomingWire.position.set(-2.56, 0, 0);
+          pivotGroup.add(incomingWire);
+
+          // 6. Active Advancing Wire Segment (grows out of quill from x = -1.01 until hitting stop at x = 3.09)
+          const activeBlankGroup = new THREE.Group();
+          const activeWireMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.11, 0.11, 4.1, 36).rotateZ(Math.PI / 2),
+            steelMat
+          );
+          activeBlankGroup.add(activeWireMesh);
+
+          // Center Split Plane Indicator Ring (exact midpoint of 84.00 mm blank)
+          const splitRing = new THREE.Mesh(
+            new THREE.TorusGeometry(0.2, 0.022, 14, 36).rotateY(Math.PI / 2),
+            new THREE.MeshBasicMaterial({ color: 0xe11d48 })
+          );
+          activeBlankGroup.add(splitRing);
+
+          // 2-Needle Symmetry Overlay Markers (Head-to-Head Eyes & Opposing Point Zones)
+          const symmetryOverlay = new THREE.Group();
+          const eyeZoneGeom = new THREE.BoxGeometry(0.66, 0.22, 0.3);
+          const eyeZoneMat = new THREE.MeshBasicMaterial({
+            color: 0x0284c7,
+            transparent: true,
+            opacity: 0.42
+          });
+          const eyeZoneA = new THREE.Mesh(eyeZoneGeom, eyeZoneMat);
+          eyeZoneA.position.set(-0.46, 0, 0);
+          const eyeZoneB = new THREE.Mesh(eyeZoneGeom, eyeZoneMat);
+          eyeZoneB.position.set(0.46, 0, 0);
+
+          const tipZoneGeom = new THREE.CylinderGeometry(0.145, 0.145, 0.72, 24).rotateZ(Math.PI / 2);
+          const tipZoneMat = new THREE.MeshBasicMaterial({
+            color: 0x10b981,
+            transparent: true,
+            opacity: 0.42
+          });
+          const tipZoneA = new THREE.Mesh(tipZoneGeom, tipZoneMat);
+          tipZoneA.position.set(-1.68, 0, 0);
+          const tipZoneB = new THREE.Mesh(tipZoneGeom, tipZoneMat);
+          tipZoneB.position.set(1.68, 0, 0);
+
+          symmetryOverlay.add(eyeZoneA, eyeZoneB, tipZoneA, tipZoneB);
+          symmetryOverlay.visible = false;
+          activeBlankGroup.add(symmetryOverlay);
+          pivotGroup.add(activeBlankGroup);
+
+          // 7. V-Groove Collection Chute & Cut Double-Length Blanks Below (y = -1.42)
+          const chuteTray = new THREE.Mesh(
+            new THREE.BoxGeometry(4.5, 0.08, 1.35),
+            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5, metalness: 0.15 })
+          );
+          chuteTray.position.set(1.04, -1.42, 0);
+          chuteTray.rotation.x = 0.12;
+          const chuteEdges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(4.5, 0.08, 1.35)),
+            new THREE.LineBasicMaterial({ color: 0xcbd5e1 })
+          );
+          chuteEdges.position.copy(chuteTray.position);
+          chuteEdges.rotation.copy(chuteTray.rotation);
+          pivotGroup.add(chuteTray, chuteEdges);
+
+          for (let i = 0; i < 3; i++) {
+            const cutBlank = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.11, 0.11, 4.1, 28).rotateZ(Math.PI / 2),
+              steelMat
+            );
+            cutBlank.position.set(1.04, -1.26 + i * 0.035, -0.35 + i * 0.32);
+            pivotGroup.add(cutBlank);
+          }
+
+          pivotGroup.rotation.set(0.2, -0.24, 0);
+
+          let showSymmetry = false;
+          return {
+            update(variant) {
+              showSymmetry = variant === "show-symmetry";
+              symmetryOverlay.visible = showSymmetry;
+              const badge = document.getElementById(`stage-3d-badge-${stepIndex}`);
+              if (badge) {
+                badge.textContent = showSymmetry
+                  ? "HEAD-TO-HEAD 2-NEEDLE SYMMETRY"
+                  : "FLYING ROTARY SHEAR • 84.00 mm";
+              }
+            },
+            animate(t) {
+              if (steelMat.userData.shaderUniforms) {
+                steelMat.userData.shaderUniforms.uTime.value = t;
+              }
+              // Continuous rotation of rotary spinner straightener, pinch rollers & flying shear wheel
+              const omega = 2.2;
+              const phase = (t * omega) % (Math.PI * 2);
+              // Blade passes bottom dead center (y = 0) right at phase = PI
+              rotaryWheelGroup.rotation.z = -(phase - Math.PI);
+              spinnerGroup.rotation.x += 0.12;
+
+              if (phase < Math.PI) {
+                // Feed rollers advance wire smoothly out of the quill until touching the 84.00 mm stop anvil
+                const feedRatio = phase / Math.PI;
+                const currentLen = Math.max(0.06, feedRatio * 4.1);
+                activeBlankGroup.scale.set(currentLen / 4.1, 1, 1);
+                activeBlankGroup.position.set(-1.01 + currentLen * 0.5, 0, 0);
+                activeBlankGroup.rotation.z = 0;
+                upperRoller.rotation.z -= 0.06;
+                lowerRoller.rotation.z += 0.06;
+              } else {
+                // Shear cut complete: rollers dwell while severed 84.00 mm blank drops onto the chute
+                const dropRatio = (phase - Math.PI) / Math.PI;
+                activeBlankGroup.scale.set(1, 1, 1);
+                activeBlankGroup.position.set(1.04, -Math.pow(dropRatio, 1.8) * 1.15, dropRatio * 0.35);
+                activeBlankGroup.rotation.z = -dropRatio * 0.05;
+              }
+
+              splitRing.scale.setScalar(1 + Math.sin(t * 4) * 0.06);
+            }
+          };
+        });
+        step3DControllers[stepIndex] = entry.controller;
+      }
+
+      // STEP 3: 3D Dual-End Grinding Stones
+      if (step.id === 3) {
+        const entry = createInteractive3DViewport(canvasHost, (pivotGroup, scene, camera) => {
+          camera.position.set(0, 2.4, 7.8);
+          const stoneMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.75, metalness: 0.15 });
+          const hubMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.5 });
+
+          // Left & Right Abrasive Grinding Wheels
+          const wheelGeom = new THREE.CylinderGeometry(1.15, 1.15, 0.65, 32);
+          wheelGeom.rotateX(Math.PI / 2);
+
+          const leftWheel = new THREE.Mesh(wheelGeom, stoneMat);
+          leftWheel.position.set(-2.55, 0.95, 0);
+          pivotGroup.add(leftWheel);
+
+          const rightWheel = new THREE.Mesh(wheelGeom, stoneMat);
+          rightWheel.position.set(2.55, 0.95, 0);
+          pivotGroup.add(rightWheel);
+
+          // Center Hubs
+          const hubGeom = new THREE.CylinderGeometry(0.32, 0.32, 0.72, 20);
+          hubGeom.rotateX(Math.PI / 2);
+          const leftHub = new THREE.Mesh(hubGeom, hubMat);
+          leftHub.position.copy(leftWheel.position);
+          const rightHub = new THREE.Mesh(hubGeom, hubMat);
+          rightHub.position.copy(rightWheel.position);
+          pivotGroup.add(leftHub, rightHub);
+
+          // Double-Length Blank Rotating Beneath Both Stones
+          const blankGroup = new THREE.Group();
+          const steelMat = createPrecisionSteelShaderMaterial({
+            baseColor: 0x64748b,
+            roughness: 0.25,
+            metalness: 0.45
+          });
+
+          const centerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 3.6, 36).rotateZ(Math.PI / 2), steelMat);
+          blankGroup.add(centerShaft);
+
+          const leftTip = new THREE.Mesh(new THREE.ConeGeometry(0.145, 1.15, 36).rotateZ(Math.PI / 2), steelMat);
+          leftTip.position.x = -2.375;
+          const rightTip = new THREE.Mesh(new THREE.ConeGeometry(0.145, 1.15, 36).rotateZ(-Math.PI / 2), steelMat);
+          rightTip.position.x = 2.375;
+          blankGroup.add(leftTip, rightTip);
+
+          blankGroup.position.y = -0.18;
+          pivotGroup.add(blankGroup);
+
+          return {
+            update(variant) {
+              const isBlunt = variant === "point-tapestry";
+              leftTip.scale.set(isBlunt ? 0.65 : 1, 1, 1);
+              rightTip.scale.set(isBlunt ? 0.65 : 1, 1, 1);
+              const badge = document.getElementById(`stage-3d-badge-${stepIndex}`);
+              if (badge) badge.textContent = isBlunt ? "TAPESTRY BLUNT TIPS" : "CONICAL SHARP TIPS";
+            },
+            animate(t) {
+              if (steelMat.userData.shaderUniforms) steelMat.userData.shaderUniforms.uTime.value = t;
+              leftWheel.rotation.z -= 0.08;
+              rightWheel.rotation.z += 0.08;
+              blankGroup.rotation.x += 0.12;
+            }
+          };
+        });
+        step3DControllers[stepIndex] = entry.controller;
+      }
+
+      // STEP 4: 3D Twin-Eye Gutter Stamping Press
+      if (step.id === 4) {
+        const entry = createInteractive3DViewport(canvasHost, (pivotGroup, scene, camera) => {
+          camera.position.set(0, 2.0, 6.8);
+
+          const steelMat = createPrecisionSteelShaderMaterial({
+            baseColor: 0x64748b,
+            roughness: 0.25,
+            metalness: 0.48
+          });
+          const dieMat = new THREE.MeshStandardMaterial({
+            color: 0x1e293b,
+            roughness: 0.28,
+            metalness: 0.72
+          });
+          const bossMat = new THREE.MeshStandardMaterial({
+            color: 0x0284c7,
+            roughness: 0.25,
+            metalness: 0.6
+          });
+
+          // Double-Pointed Blank resting on Lower Die Anvil
+          const blankGroup = new THREE.Group();
+          const leftShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 1.45, 32).rotateZ(Math.PI / 2), steelMat);
+          leftShaft.position.x = -1.55;
+          const rightShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 1.45, 32).rotateZ(Math.PI / 2), steelMat);
+          rightShaft.position.x = 1.55;
+
+          const leftTip = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.95, 32).rotateZ(Math.PI / 2), steelMat);
+          leftTip.position.x = -2.75;
+          const rightTip = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.95, 32).rotateZ(-Math.PI / 2), steelMat);
+          rightTip.position.x = 2.75;
+
+          // Center flattened eye-blank zone
+          const centerPad = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.24, 0.36), steelMat);
+          blankGroup.add(leftShaft, rightShaft, leftTip, rightTip, centerPad);
+
+          // Twin Stamped Gutter Pockets (embossed grooves)
+          const gutterGeom = new THREE.BoxGeometry(0.62, 0.05, 0.16);
+          const gutterL = new THREE.Mesh(gutterGeom, bossMat);
+          gutterL.position.set(-0.44, 0.11, 0);
+          const gutterR = new THREE.Mesh(gutterGeom, bossMat);
+          gutterR.position.set(0.44, 0.11, 0);
+          blankGroup.add(gutterL, gutterR);
+          pivotGroup.add(blankGroup);
+
+          // Lower Stationary Coining Die Block
+          const lowerDie = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.65, 1.3), dieMat);
+          lowerDie.position.set(0, -0.45, 0);
+          pivotGroup.add(lowerDie);
+
+          // Upper Reciprocating Stamping Die with Twin Coining Bosses
+          const upperDieGroup = new THREE.Group();
+          const upperBlock = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.75, 1.3), dieMat);
+          upperBlock.position.set(0, 0.42, 0);
+          const bossGeom = new THREE.BoxGeometry(0.6, 0.14, 0.14);
+          const bossL = new THREE.Mesh(bossGeom, bossMat);
+          bossL.position.set(-0.44, 0, 0);
+          const bossR = new THREE.Mesh(bossGeom, bossMat);
+          bossR.position.set(0.44, 0, 0);
+          upperDieGroup.add(upperBlock, bossL, bossR);
+          upperDieGroup.position.y = 0.65;
+          pivotGroup.add(upperDieGroup);
+
+          pivotGroup.rotation.set(0.18, -0.25, 0);
+
+          let keepOpen = false;
+          return {
+            update(variant) {
+              keepOpen = variant === "die-open";
+              const badge = document.getElementById(`stage-3d-badge-${stepIndex}`);
+              if (badge) {
+                badge.textContent = keepOpen ? "OPEN COINING DIES • TWIN BOSSES" : "COINING TWIN EYE GUTTERS";
+              }
+            },
+            animate(t) {
+              if (steelMat.userData.shaderUniforms) steelMat.userData.shaderUniforms.uTime.value = t;
+              if (keepOpen) {
+                upperDieGroup.position.y = 1.05;
+                centerPad.scale.set(1, 0.85, 1.15);
+              } else {
+                const press = Math.max(0, Math.sin(t * 3.2));
+                upperDieGroup.position.y = 0.18 + (1 - press) * 0.78;
+                centerPad.scale.set(1, 1 - press * 0.18, 1 + press * 0.18);
+              }
+            }
+          };
+        });
+        step3DControllers[stepIndex] = entry.controller;
+      }
+
+      // STEP 5: 3D Dual Carbide Eye Micro-Punching
+      if (step.id === 5) {
+        const entry = createInteractive3DViewport(canvasHost, (pivotGroup, scene, camera) => {
+          camera.position.set(0, 2.0, 6.6);
+
+          const steelMat = createPrecisionSteelShaderMaterial({
+            baseColor: 0x64748b,
+            roughness: 0.25,
+            metalness: 0.48
+          });
+          const dieMat = new THREE.MeshStandardMaterial({
+            color: 0x334155,
+            roughness: 0.35,
+            metalness: 0.65
+          });
+          const carbideMat = new THREE.MeshStandardMaterial({
+            color: 0x0284c7,
+            roughness: 0.2,
+            metalness: 0.75
+          });
+
+          // Blank with Twin Pierced Eye Slots (formed by upper & lower side rails)
+          const blankGroup = new THREE.Group();
+          const leftShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 1.45, 32).rotateZ(Math.PI / 2), steelMat);
+          leftShaft.position.x = -1.55;
+          const rightShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 1.45, 32).rotateZ(Math.PI / 2), steelMat);
+          rightShaft.position.x = 1.55;
+
+          const leftTip = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.95, 32).rotateZ(Math.PI / 2), steelMat);
+          leftTip.position.x = -2.75;
+          const rightTip = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.95, 32).rotateZ(-Math.PI / 2), steelMat);
+          rightTip.position.x = 2.75;
+
+          // Front & Back Eye Rails around the two open eye slots
+          const railGeom = new THREE.BoxGeometry(1.75, 0.2, 0.09);
+          const frontRail = new THREE.Mesh(railGeom, steelMat);
+          frontRail.position.set(0, 0, 0.14);
+          const backRail = new THREE.Mesh(railGeom, steelMat);
+          backRail.position.set(0, 0, -0.14);
+          // Center separating bridge between the two eyes
+          const centerBridge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.36), steelMat);
+          blankGroup.add(leftShaft, rightShaft, leftTip, rightTip, frontRail, backRail, centerBridge);
+          pivotGroup.add(blankGroup);
+
+          // Lower Die Matrix with Slug Chute
+          const lowerDieL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, 1.2), dieMat);
+          lowerDieL.position.set(-1.15, -0.44, 0);
+          const lowerDieC = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.65, 1.2), dieMat);
+          lowerDieC.position.set(0, -0.44, 0);
+          const lowerDieR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, 1.2), dieMat);
+          lowerDieR.position.set(1.15, -0.44, 0);
+          pivotGroup.add(lowerDieL, lowerDieC, lowerDieR);
+
+          // Upper Twin Carbide Micro-Punch Head
+          const punchHeadGroup = new THREE.Group();
+          const punchHolder = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.55, 1.0), dieMat);
+          punchHolder.position.set(0, 0.58, 0);
+
+          const punchPinGeom = new THREE.BoxGeometry(0.56, 0.62, 0.13);
+          const punchL = new THREE.Mesh(punchPinGeom, carbideMat);
+          punchL.position.set(-0.44, 0.05, 0);
+          const punchR = new THREE.Mesh(punchPinGeom, carbideMat);
+          punchR.position.set(0.44, 0.05, 0);
+          punchHeadGroup.add(punchHolder, punchL, punchR);
+          pivotGroup.add(punchHeadGroup);
+
+          // Two Ejected Oval Steel Slugs ('Wads') Dropping Below
+          const slugGeom = new THREE.BoxGeometry(0.52, 0.12, 0.12);
+          const slugL = new THREE.Mesh(slugGeom, steelMat);
+          const slugR = new THREE.Mesh(slugGeom, steelMat);
+          pivotGroup.add(slugL, slugR);
+
+          pivotGroup.rotation.set(0.26, -0.32, 0);
+
+          let inspectOnly = false;
+          return {
+            update(variant) {
+              inspectOnly = variant === "punch-inspect";
+              const badge = document.getElementById(`stage-3d-badge-${stepIndex}`);
+              if (badge) {
+                badge.textContent = inspectOnly ? "INSPECT TWIN PIERCED EYES" : "CARBIDE PUNCHING + SLUG EJECTION";
+              }
+            },
+            animate(t) {
+              if (steelMat.userData.shaderUniforms) steelMat.userData.shaderUniforms.uTime.value = t;
+              if (inspectOnly) {
+                punchHeadGroup.position.y = 0.85;
+                slugL.visible = false;
+                slugR.visible = false;
+              } else {
+                const cycle = (t * 0.55) % 1;
+                if (cycle < 0.45) {
+                  // Punch stroke descending into the two eyes
+                  const down = Math.sin((cycle / 0.45) * Math.PI);
+                  punchHeadGroup.position.y = 0.72 - down * 0.68;
+                  slugL.visible = down > 0.5;
+                  slugR.visible = down > 0.5;
+                  slugL.position.set(-0.44, -0.15 - down * 0.35, 0);
+                  slugR.position.set(0.44, -0.15 - down * 0.35, 0);
+                } else {
+                  // Retracted while slugs fall out the chute
+                  const fall = (cycle - 0.45) / 0.55;
+                  punchHeadGroup.position.y = 0.72;
+                  slugL.visible = true;
+                  slugR.visible = true;
+                  slugL.position.set(-0.44, -0.5 - fall * 0.95, 0);
+                  slugR.position.set(0.44, -0.5 - fall * 0.95, 0);
+                }
+              }
+            }
+          };
+        });
+        step3DControllers[stepIndex] = entry.controller;
+      }
+
+      // STEP 8: 3D Magnified Long-Eye Abrasive Cord Scouring
+      if (step.id === 8) {
+        const entry = createInteractive3DViewport(canvasHost, (pivotGroup, scene, camera) => {
+          camera.position.set(0, 1.35, 5.2);
+
+          const steelMat = createPrecisionSteelShaderMaterial({
+            baseColor: 0x64748b,
+            roughness: 0.25,
+            metalness: 0.45
+          });
+
+          // Magnified Hand-Sewing Needle Eye Head Assembly
+          const needleHeadGroup = new THREE.Group();
+
+          // Incoming Shaft Stub
+          const shaftStub = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.32, 1.8, 36).rotateZ(Math.PI / 2),
+            steelMat
+          );
+          shaftStub.position.x = -2.25;
+          needleHeadGroup.add(shaftStub);
+
+          // Forged Shoulder Transition
+          const shoulder = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.36, 0.32, 0.55, 36).rotateZ(Math.PI / 2),
+            steelMat
+          );
+          shoulder.scale.set(1.0, 1.12, 0.72);
+          shoulder.position.x = -1.2;
+          needleHeadGroup.add(shoulder);
+
+          // Upper & Lower Elongated Eye Rails
+          const railGeom = new THREE.CylinderGeometry(0.145, 0.145, 2.35, 32).rotateZ(Math.PI / 2);
+          railGeom.scale(1.0, 1.05, 0.85);
+
+          const upperRail = new THREE.Mesh(railGeom, steelMat);
+          upperRail.position.set(0.15, 0.23, 0);
+          needleHeadGroup.add(upperRail);
+
+          const lowerRail = new THREE.Mesh(railGeom, steelMat);
+          lowerRail.position.set(0.15, -0.23, 0);
+          needleHeadGroup.add(lowerRail);
+
+          // Rounded Crown End
+          const crown = new THREE.Mesh(new THREE.SphereGeometry(0.37, 32, 24), steelMat);
+          crown.scale.set(1.2, 1.02, 0.7);
+          crown.position.set(1.42, 0, 0);
+          needleHeadGroup.add(crown);
+
+          pivotGroup.add(needleHeadGroup);
+
+          // Sharp Microscopic Burrs Group (Visible in 'Before' state)
+          const burrsGroup = new THREE.Group();
+          const burrMat = new THREE.MeshStandardMaterial({
+            color: 0xe11d48,
+            roughness: 0.4,
+            metalness: 0.3
+          });
+          const burrGeom = new THREE.ConeGeometry(0.045, 0.13, 6);
+          const burrPositions = [
+            [-0.65, 0.12, 0.04, Math.PI],
+            [-0.25, 0.12, -0.04, Math.PI],
+            [0.18, 0.12, 0.03, Math.PI],
+            [0.62, 0.12, -0.03, Math.PI],
+            [0.95, 0.12, 0.02, Math.PI],
+            [-0.55, -0.12, -0.03, 0],
+            [-0.1, -0.12, 0.04, 0],
+            [0.35, -0.12, -0.03, 0],
+            [0.8, -0.12, 0.03, 0]
+          ];
+          burrPositions.forEach(([bx, by, bz, rotZ]) => {
+            const b = new THREE.Mesh(burrGeom, burrMat);
+            b.position.set(bx, by, bz);
+            b.rotation.z = rotZ;
+            burrsGroup.add(b);
+          });
+          pivotGroup.add(burrsGroup);
+
+          // Abrasive Emery-Coated Scouring Cord & Slurry Beads (Visible in 'After' state)
+          const cordGroup = new THREE.Group();
+          const cordMat = new THREE.MeshStandardMaterial({
+            color: 0x0284c7,
+            roughness: 0.55,
+            metalness: 0.25
+          });
+          const cordMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.075, 0.075, 5.2, 24).rotateX(Math.PI / 2),
+            cordMat
+          );
+          cordMesh.position.set(0.15, 0, 0);
+          cordGroup.add(cordMesh);
+
+          // Emery Abrasive Grit Particles Embedded on the Oscillating Wire
+          const gritMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
+          const gritGeom = new THREE.SphereGeometry(0.028, 8, 8);
+          const gritParticles = [];
+          for (let i = 0; i < 28; i++) {
+            const g = new THREE.Mesh(gritGeom, gritMat);
+            const theta = (i / 28) * Math.PI * 6;
+            const zPos = -2.2 + (i / 27) * 4.4;
+            g.position.set(0.15 + Math.cos(theta) * 0.08, Math.sin(theta) * 0.08, zPos);
+            cordGroup.add(g);
+            gritParticles.push(g);
+          }
+          pivotGroup.add(cordGroup);
+
+          // Slight initial oblique angle so user sees the 3D eye opening and scouring cord immediately
+          pivotGroup.rotation.set(0.18, -0.45, 0);
+
+          let isScouredMode = true;
+          return {
+            update(variant) {
+              isScouredMode = variant !== "eye-raw";
+              burrsGroup.visible = !isScouredMode;
+              cordGroup.visible = isScouredMode;
+              const badge = document.getElementById(`stage-3d-badge-${stepIndex}`);
+              if (badge) {
+                badge.textContent = isScouredMode
+                  ? "EMERY CORD SCOURING (MIRROR-ROUNDED)"
+                  : "PUNCHED RIM BURRS (50x VIEW)";
+              }
+            },
+            animate(t) {
+              if (steelMat.userData.shaderUniforms) {
+                steelMat.userData.shaderUniforms.uTime.value = t;
+              }
+              if (isScouredMode) {
+                // Oscillate abrasive emery cord back and forth through the elongated eye
+                cordGroup.position.z = Math.sin(t * 4.5) * 0.65;
+                cordGroup.position.y = Math.cos(t * 2.25) * 0.045;
+              }
+            }
+          };
+        });
+        step3DControllers[stepIndex] = entry.controller;
+      }
+
+      // STEP 9: 3D Translucent Hexagonal Rotary Tumbling Barrel
+      if (step.id === 9) {
+        const entry = createInteractive3DViewport(canvasHost, (pivotGroup, scene, camera) => {
+          camera.position.set(0, 1.8, 6.8);
+
+          // Translucent Hexagonal Drum
+          const drumGroup = new THREE.Group();
+          const drumGeom = new THREE.CylinderGeometry(1.75, 1.75, 3.2, 6);
+          drumGeom.rotateZ(Math.PI / 2);
+          const drumMat = new THREE.MeshPhysicalMaterial({
+            color: 0xe0f2fe,
+            transparent: true,
+            opacity: 0.28,
+            roughness: 0.15,
+            metalness: 0.1,
+            side: THREE.DoubleSide
+          });
+          const drumMesh = new THREE.Mesh(drumGeom, drumMat);
+          drumGroup.add(drumMesh);
+
+          // Wireframe Edges of the Hexagonal Barrel
+          const edges = new THREE.EdgesGeometry(drumGeom);
+          const lineMat = new THREE.LineBasicMaterial({ color: 0x334155 });
+          drumGroup.add(new THREE.LineSegments(edges, lineMat));
+          pivotGroup.add(drumGroup);
+
+          // Cascading 3D Needles & Polishing Media Inside the Barrel
+          const needles = [];
+          const needleMat = createPrecisionSteelShaderMaterial({
+            baseColor: 0x475569,
+            metalness: 0.45,
+            roughness: 0.25,
+            brushIntensity: 0.045
+          });
+          const needleGeom = new THREE.CylinderGeometry(0.055, 0.015, 1.65, 16);
+          needleGeom.rotateZ(Math.PI / 2);
+
+          for (let i = 0; i < 24; i++) {
+            const m = new THREE.Mesh(needleGeom, needleMat);
+            const angle = (i / 24) * Math.PI * 2;
+            const radius = 0.45 + (i % 4) * 0.25;
+            m.position.set((Math.random() - 0.5) * 1.6, Math.sin(angle) * radius - 0.35, Math.cos(angle) * radius);
+            m.rotation.y = (Math.random() - 0.5) * 0.4;
+            m.userData = { angle, radius, speed: 0.035 + (i % 3) * 0.008 };
+            pivotGroup.add(m);
+            needles.push(m);
+          }
+
+          // Media granules (Emery or Sawdust)
+          const mediaMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.8 });
+          const mediaGeom = new THREE.SphereGeometry(0.06, 8, 8);
+          const granules = [];
+          for (let i = 0; i < 45; i++) {
+            const g = new THREE.Mesh(mediaGeom, mediaMat);
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 0.3 + Math.random() * 1.1;
+            g.position.set((Math.random() - 0.5) * 2.4, Math.sin(angle) * radius - 0.3, Math.cos(angle) * radius);
+            g.userData = { angle, radius, speed: 0.04 };
+            pivotGroup.add(g);
+            granules.push(g);
+          }
+
+          return {
+            update(variant) {
+              const isMirror = variant !== "tumble-emery";
+              mediaMat.color.setHex(isMirror ? 0xf59e0b : 0x334155);
+              needleMat.color.setHex(isMirror ? 0x64748b : 0x334155);
+              needleMat.roughness = isMirror ? 0.22 : 0.55;
+              const badge = document.getElementById(`stage-3d-badge-${stepIndex}`);
+              if (badge) badge.textContent = isMirror ? "MIRROR SAWDUST BURNISH" : "EMERY SCALE REMOVAL";
+            },
+            animate(t) {
+              if (needleMat.userData.shaderUniforms) needleMat.userData.shaderUniforms.uTime.value = t;
+              drumGroup.rotation.x += 0.018;
+              needles.forEach((n) => {
+                n.userData.angle += n.userData.speed;
+                n.position.y = Math.sin(n.userData.angle) * n.userData.radius - 0.25;
+                n.position.z = Math.cos(n.userData.angle) * n.userData.radius;
+                n.rotation.z = Math.cos(n.userData.angle) * 0.35;
+              });
+              granules.forEach((g) => {
+                g.userData.angle += g.userData.speed;
+                g.position.y = Math.sin(g.userData.angle) * g.userData.radius - 0.25;
+                g.position.z = Math.cos(g.userData.angle) * g.userData.radius;
+              });
+            }
+          };
+        });
+        step3DControllers[stepIndex] = entry.controller;
+      }
+    }
+
+    /**
+     * Global Animation & Resize Loop for All Active Three.js Viewports
+     */
+    const clock = new THREE.Clock();
+    function animateAll3D() {
+      requestAnimationFrame(animateAll3D);
+      const t = clock.getElapsedTime();
+      active3DScenes.forEach((entry) => {
+        if (entry.controller && entry.controller.animate) {
+          entry.controller.animate(t);
+        }
+        entry.renderer.render(entry.scene, entry.camera);
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      active3DScenes.forEach((entry) => {
+        const w = entry.container.clientWidth;
+        const h = entry.container.clientHeight;
+        if (w > 0 && h > 0) {
+          entry.camera.aspect = w / h;
+          entry.camera.updateProjectionMatrix();
+          entry.renderer.setSize(w, h);
+        }
+      });
+    });
+
+    /**
+     * Application State & DOM Element References
+     */
+    const stepVariants = STEPS.map(step => {
+      const defaultCtrl = (step.controls || []).find(c => c.active);
+      return defaultCtrl ? defaultCtrl.id : (step.controls && step.controls[0] ? step.controls[0].id : '');
+    });
+
+    const allStepsContainer = document.getElementById('all-steps-container');
+    const topProgressBar = document.getElementById('top-progress-bar');
+    const closeAnatomyBtn = document.getElementById('close-anatomy-btn');
+    const anatomyDrawer = document.getElementById('anatomy-drawer');
+
+    /**
+     * Render Controls & SVG / 3D View for an Individual Step Card
+     */
+    function updateStepGraphic(stepIndex) {
+      const step = STEPS[stepIndex];
+      const activeVariant = stepVariants[stepIndex];
+
+      const controlsContainer = document.getElementById(`graphic-controls-${stepIndex}`);
+      const svgContainer = document.getElementById(`svg-stage-container-${stepIndex}`);
+
+      if (controlsContainer) {
+        controlsContainer.innerHTML = (step.controls || []).map(ctrl => {
+          const active = ctrl.id === activeVariant;
+          return `
+            <button
+              type="button"
+              data-step-index="${stepIndex}"
+              data-variant="${ctrl.id}"
+              class="variant-btn px-3 py-1.5 rounded-lg text-xs font-medium transition border ${
+                active
+                  ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                  : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+              }"
+            >
+              ${ctrl.label}
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (step.use3D) {
+        if (!step3DControllers[stepIndex]) {
+          initStep3DScene(stepIndex);
+        }
+        if (step3DControllers[stepIndex] && step3DControllers[stepIndex].update) {
+          step3DControllers[stepIndex].update(activeVariant);
+        }
+      } else if (svgContainer) {
+        svgContainer.innerHTML = step.renderSVG({ variant: activeVariant });
+      }
+    }
+
+    /**
+     * Render All 12 Steps Simultaneously
+     */
+    function renderAllSteps() {
+      allStepsContainer.innerHTML = STEPS.map((step, idx) => {
+        const numFormatted = String(step.id).padStart(2, '0');
+        const paragraphsHtml = step.paragraphs.map(p => `<p>${p}</p>`).join('');
+        const checkpointsHtml = step.checkpoints.map(c => `
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+            <span>${c}</span>
+          </li>
+        `).join('');
+
+        return `
+          <section id="step-section-${step.id}" class="scroll-mt-24 pt-2">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+              <!-- Interactive Vector Graphics Canvas (7 cols) -->
+              <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <!-- Graphic Toolbar -->
+                <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span class="font-mono text-xs font-medium text-slate-700 uppercase tracking-wider">STAGE ${numFormatted} DIAGRAM</span>
+                  </div>
+
+                  <!-- Interactive Parameter Toggles for this step -->
+                  <div id="graphic-controls-${idx}" class="flex flex-wrap items-center gap-2"></div>
+                </div>
+
+                <!-- Interactive SVG Stage Canvas -->
+                <div class="relative bg-gradient-to-b from-white to-slate-50/60 p-4 sm:p-6 flex items-center justify-center min-h-[320px] sm:min-h-[380px]">
+                  <div id="svg-stage-container-${idx}" class="w-full max-w-2xl"></div>
+                </div>
+
+                <!-- Bottom Engineering Telemetry Strip -->
+                <div class="grid grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 bg-slate-50/50 text-center">
+                  <div class="p-3">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Temperature</div>
+                    <div class="font-mono text-xs sm:text-sm font-semibold text-slate-800 mt-0.5">${step.temp}</div>
+                  </div>
+                  <div class="p-3">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Tolerance / Spec</div>
+                    <div class="font-mono text-xs sm:text-sm font-semibold text-slate-800 mt-0.5">${step.tol}</div>
+                  </div>
+                  <div class="p-3">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Primary Action</div>
+                    <div class="font-mono text-xs sm:text-sm font-semibold text-sky-700 mt-0.5">${step.action}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Detailed Step Documentation (5 cols) -->
+              <article class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200/80">
+                    ${step.phase}
+                  </span>
+                  <span class="font-mono text-xs font-semibold text-slate-400">
+                    STEP ${numFormatted} OF 12
+                  </span>
+                </div>
+
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">
+                  ${step.title}
+                </h2>
+
+                <p class="text-xs font-mono text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 mb-4">
+                  ${step.subtitle}
+                </p>
+
+                <div class="space-y-3 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                  ${paragraphsHtml}
+                </div>
+
+                <!-- Key Technical Highlights Box -->
+                <div class="mt-5 pt-5 border-t border-slate-100">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-900 mb-3 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>Critical Quality Checkpoints</span>
+                  </h3>
+                  <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
+                    ${checkpointsHtml}
+                  </ul>
+                </div>
+              </article>
+
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      // Populate interactive controls and SVGs for all 12 stages
+      STEPS.forEach((_, idx) => updateStepGraphic(idx));
+    }
+
+    /**
+     * Event Listeners
+     */
+    allStepsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.variant-btn');
+      if (!btn) return;
+      const stepIdx = Number(btn.dataset.stepIndex);
+      stepVariants[stepIdx] = btn.dataset.variant;
+      updateStepGraphic(stepIdx);
+    });
+
+    // Update Scroll Progress Bar
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      topProgressBar.style.width = `${pct}%`;
+    }, { passive: true });
+
+    // Anatomy Blueprint Drawer Controls
+    if (closeAnatomyBtn && anatomyDrawer) {
+      closeAnatomyBtn.addEventListener('click', () => {
+        anatomyDrawer.classList.add('hidden');
+      });
+    }
+
+    document.querySelectorAll('.anatomy-part').forEach(partEl => {
+      partEl.addEventListener('click', () => {
+        const key = partEl.dataset.part;
+        const data = ANATOMY_PARTS[key];
+        if (!data) return;
+        document.getElementById('anatomy-part-num').textContent = data.num;
+        document.getElementById('anatomy-part-stage').textContent = data.stage;
+        document.getElementById('anatomy-part-title').textContent = data.title;
+        document.getElementById('anatomy-part-desc').textContent = data.desc;
+        document.getElementById('anatomy-part-tol').textContent = data.tol;
+
+        // Highlight active button pill & focus 3D marker ring
+        document.querySelectorAll('.anatomy-part').forEach(btn => {
+          btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-600');
+          btn.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-200');
+        });
+        partEl.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-200');
+        partEl.classList.add('bg-sky-600', 'text-white', 'border-sky-600');
+
+        if (anatomy3DEntry && anatomy3DEntry.controller) {
+          anatomy3DEntry.controller.focusPart(key);
+        }
+      });
+    });
+
+    // Initialize App on Load
+    function startApp() {
+      try {
+        initAnatomy3D();
+        renderAllSteps();
+        animateAll3D();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', startApp);
+    } else {
+      startApp();
+    }
+  </script>
+</body>
+</html>

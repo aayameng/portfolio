@@ -1,1587 +1,1193 @@
 
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Foundations of Variational Mechanics — Interactive Derivations</title>
-    
+    <title>Euler-Lagrange Equation: Step-by-Step Interactive Guide</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean UI), JetBrains Mono (Math/Code) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    
-    <!-- KaTeX for crisp mathematical typography -->
+    <!-- Google Fonts: Inter, Lora (Textbook Serif), & KaTeX -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Newsreader', 'serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        paper: '#FFFFFF',
-                        alabaster: '#FAFAFA',
-                        ink: '#111827',
-                        muted: '#4B5563',
-                        subtle: '#9CA3AF',
-                        hairline: '#E5E7EB',
-                        accent: '#1D4ED8',
-                        emerald: '#059669',
-                        amber: '#D97706',
-                        rose: '#E11D48'
-                    }
-                }
-            }
-        }
-    </script>
-
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
     <style>
         body {
-            background-color: #FFFFFF;
-            color: #111827;
-            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-            -webkit-font-smoothing: antialiased;
+            font-family: 'Inter', sans-serif;
+            background-color: #faf9f6;
+            color: #1e293b;
         }
-        
-        /* Custom subtle range slider styling */
+        .font-serif-book {
+            font-family: 'Lora', Georgia, serif;
+        }
+        /* Custom range slider styling for clean textbook aesthetic */
         input[type=range] {
             -webkit-appearance: none;
             background: transparent;
         }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #1e40af;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 1px 4px rgba(30, 64, 175, 0.35);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
         input[type=range]::-webkit-slider-runnable-track {
             width: 100%;
             height: 4px;
-            background: #E5E7EB;
+            cursor: pointer;
+            background: #cbd5e1;
             border-radius: 999px;
         }
-        input[type=range]::-webkit-slider-thumb {
-            height: 16px;
-            width: 16px;
-            border-radius: 50%;
-            background: #111827;
-            cursor: pointer;
-            -webkit-appearance: none;
-            margin-top: -6px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-            transition: transform 0.15s ease, background-color 0.15s ease;
+        .derivation-step {
+            transition: background-color 0.2s ease;
         }
-        input[type=range]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-            background: #1D4ED8;
-        }
-
-        /* KaTeX display math spacing & clean scroll on small mobile screens */
         .katex-display {
+            margin: 0.65em 0;
             overflow-x: auto;
             overflow-y: hidden;
-            padding: 0.75rem 0;
-            margin: 0.5rem 0;
-        }
-        
-        /* Subtle card elevation */
-        .editorial-card {
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 16px rgba(0, 0, 0, 0.02);
-        }
-
-        /* Step connector line */
-        .step-line {
-            position: relative;
-        }
-        .step-line::before {
-            content: '';
-            position: absolute;
-            left: 15px;
-            top: 36px;
-            bottom: -24px;
-            width: 1px;
-            background-color: #E5E7EB;
-        }
-        .step-line:last-child::before {
-            display: none;
         }
     </style>
 </head>
-<body class="selection:bg-blue-100 selection:text-blue-900">
+<body class="antialiased selection:bg-blue-100 selection:text-blue-950">
 
-    <!-- Sticky Minimalist Navigation Header -->
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-hairline">
-        <div class="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <span class="w-2.5 h-2.5 rounded-full bg-ink"></span>
-                <span class="font-serif font-semibold text-lg tracking-tight text-ink">Variational Mechanics</span>
+    <!-- Clean Academic Header -->
+    <header class="bg-white/95 backdrop-blur-xs border-b border-stone-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <p class="text-xs font-medium uppercase tracking-widest text-stone-400">Calculus of Variations</p>
+                <h1 class="font-serif-book text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">The Euler–Lagrange Equation</h1>
             </div>
-            
-            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-muted">
-                <a href="#symbol-decoder" class="hover:text-ink transition-colors">0. Symbol Guide</a>
-                <a href="#euler-lagrange" class="hover:text-ink transition-colors">I. Euler–Lagrange</a>
-                <a href="#lagrangian" class="hover:text-ink transition-colors">II. $L = T - V$</a>
-                <a href="#brachistochrone" class="hover:text-ink transition-colors">III. Brachistochrone</a>
-                <a href="#tautochrone" class="hover:text-ink transition-colors">IV. Tautochrone</a>
-            </nav>
-
-            <div class="flex items-center space-x-4">
-                <div class="text-xs font-mono text-subtle hidden lg:block">
-                    $\delta S = 0$
-                </div>
-                <a href="/" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-hairline text-xs font-medium text-ink hover:bg-alabaster hover:border-gray-300 transition shadow-sm">
-                    <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-                    </svg>
-                    <span>Back</span>
+            <div class="flex items-center justify-between sm:justify-end gap-4">
+                <p class="text-xs sm:text-sm text-stone-500 italic font-serif-book">Step-by-Step Proof &amp; Paired Interactive Figures</p>
+                <a href="/" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-slate-700 hover:bg-stone-100 hover:text-slate-900 transition shadow-2xs">
+                    <span aria-hidden="true">&larr;</span> Back
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="max-w-4xl mx-auto px-4 sm:px-8 pt-16 pb-14 border-b border-hairline">
-        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-alabaster border border-hairline text-xs font-mono text-muted mb-6">
-            <span>PLAIN-ENGLISH & SYMBOL-BY-SYMBOL MASTERCLASS</span>
-        </div>
-        <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-ink leading-[1.12] mb-6">
-            From Stationary Action to the Inverted Cycloid
-        </h1>
-        <p class="text-lg sm:text-xl text-muted font-light leading-relaxed max-w-3xl">
-            Every symbol decoded, every calculus trick explained in plain English, and every step illustrated with interactive simulations. No prior knowledge of variational calculus required.
-        </p>
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-8">
         
-        <!-- Quick Jump Pills for Mobile/Tablet -->
-        <div class="flex flex-wrap gap-2 mt-8 md:hidden">
-            <a href="#symbol-decoder" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">0. Symbol Guide</a>
-            <a href="#euler-lagrange" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">I. Euler–Lagrange</a>
-            <a href="#lagrangian" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">II. Lagrangian</a>
-            <a href="#brachistochrone" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">III. Brachistochrone</a>
-            <a href="#tautochrone" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">IV. Tautochrone</a>
+        <!-- Theorem Statement Banner -->
+        <section class="bg-white rounded-xl px-6 py-6 sm:px-10 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+            <div class="border-y border-stone-300 py-4 bg-stone-50/50 px-5">
+                <p class="text-sm sm:text-[15px] leading-relaxed text-slate-800">
+                    <strong class="font-serif-book uppercase tracking-wide text-xs text-slate-900 mr-1.5">Theorem.</strong>
+                    Let $I[y] = \int_{x_1}^{x_2} F(x, y, y')\,dx$ be a functional defined on smooth curves $y(x)$ with fixed endpoints $y(x_1) = y_1$ and $y(x_2) = y_2$. If $y(x)$ makes $I$ stationary, then $y(x)$ satisfies:
+                </p>
+                <div class="text-center mt-2 text-base sm:text-lg text-slate-900">
+                    $$\frac{\partial F}{\partial y} - \frac{d}{dx}\!\left[\frac{\partial F}{\partial y'}\right] = 0$$
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+                <h2 class="font-serif-book italic text-lg font-semibold text-slate-900">Proof.</h2>
+                <span class="text-xs text-stone-500">Every step on the left is paired directly with its live interactive figure on the right</span>
+            </div>
+        </section>
+
+        <!-- ROW 1: Steps 1 & 2 (Left) <-> Figure 1: Varied Curves & Endpoints (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <article class="lg:col-span-7 bg-white rounded-xl px-6 py-7 sm:px-9 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-7">
+                <!-- STEP 1 -->
+                <section id="step-1" class="derivation-step pl-4 border-l-2 border-blue-700 bg-stone-50/70 py-2 pr-3 rounded-r-md cursor-pointer" onclick="focusStep(1)">
+                    <div class="flex items-baseline gap-2.5 mb-2">
+                        <span id="badge-1" class="font-serif-book font-bold text-sm text-blue-800">Step 1.</span>
+                        <h3 class="font-serif-book font-semibold text-base text-slate-900">Functional &amp; Fixed Boundary Conditions</h3>
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-3">
+                        We seek a function $y = f(x)$ on the interval $[x_1, x_2]$ that renders the definite integral functional $I$ stationary, subject to prescribed boundary values at $A(x_1, y_1)$ and $B(x_2, y_2)$:
+                    </p>
+                    <div class="py-2 px-3 bg-stone-50 rounded border border-stone-200/70 text-center space-y-1 text-sm sm:text-[15px]">
+                        $$I = \int_{x_1}^{x_2} F(x, y, y')\,dx, \qquad y' = \frac{dy}{dx}$$
+                        $$y(x_1) = y_1 \quad \text{and} \quad y(x_2) = y_2$$
+                    </div>
+                </section>
+
+                <!-- STEP 2 -->
+                <section id="step-2" class="derivation-step pl-4 border-l-2 border-stone-200 hover:bg-stone-50/50 py-2 pr-3 rounded-r-md cursor-pointer" onclick="focusStep(2)">
+                    <div class="flex items-baseline gap-2.5 mb-2">
+                        <span id="badge-2" class="font-serif-book font-bold text-sm text-stone-500">Step 2.</span>
+                        <h3 class="font-serif-book font-semibold text-base text-slate-900">Family of Varied Curves $\bar{y}(x)$ &amp; Derivatives</h3>
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2.5">
+                        Suppose $y(x)$ is the desired stationary curve. Introduce an arbitrary smooth perturbation function $\eta(x)$ that vanishes at both endpoints:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-3">
+                        $$\eta(x_1) = 0 \quad \text{and} \quad \eta(x_2) = 0$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2.5">
+                        Using a small scalar parameter $\varepsilon$, construct a one-parameter family of comparison curves $\bar{y}(x)$:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-3">
+                        $$\bar{y}(x) = y(x) + \varepsilon\eta(x)$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        Every curve $\bar{y}(x)$ automatically satisfies the same boundary conditions as $y(x)$:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm mb-3">
+                        $$\bar{y}(x_1) = y(x_1) + \varepsilon\underbrace{\eta(x_1)}_{0} = y_1, \qquad \bar{y}(x_2) = y(x_2) + \varepsilon\underbrace{\eta(x_2)}_{0} = y_2$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        Differentiating $\bar{y}(x)$ with respect to $x$ yields the slope of the varied curve:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px]">
+                        $$\bar{y}'(x) = \frac{d}{dx}\big[y(x) + \varepsilon\eta(x)\big] = y'(x) + \varepsilon\eta'(x)$$
+                    </div>
+                </section>
+            </article>
+
+            <!-- Right Paired Figure 1 -->
+            <figure class="lg:col-span-5 bg-white rounded-xl p-5 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                <div class="flex items-baseline justify-between mb-2">
+                    <figcaption class="font-serif-book text-sm font-semibold text-slate-900">
+                        Figure 1. <span class="font-normal text-slate-600">Varied Curves $\bar{y}(x) = y(x) + \varepsilon\eta(x)$</span>
+                    </figcaption>
+                    <div class="flex items-center gap-1.5">
+                        <button id="playAnimBtn" onclick="togglePlay()" class="text-xs font-medium px-2.5 py-1 rounded border border-blue-700 bg-blue-50/70 text-blue-900 hover:bg-blue-100 transition">
+                            &#9654; Sweep $\varepsilon$
+                        </button>
+                        <button onclick="resetEpsilon()" class="text-xs font-medium px-2.5 py-1 rounded border border-stone-300 text-slate-700 hover:bg-stone-100 transition">
+                            Reset $\varepsilon = 0$
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative bg-[#fcfcfb] rounded-lg border border-stone-200 overflow-hidden mb-4">
+                    <canvas id="curveCanvas" class="w-full block"></canvas>
+                    <div class="absolute top-2.5 left-2.5 bg-white/95 px-2.5 py-1.5 rounded border border-stone-200 text-[11px] space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-0.5 bg-emerald-700 inline-block"></span>
+                            <span class="text-slate-700">$y(x)$ Optimal ($\varepsilon=0$)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-0.5 bg-blue-700 border-b border-dashed border-blue-700 inline-block"></span>
+                            <span class="text-slate-700">$\bar{y}(x) = y(x) + \varepsilon\eta(x)$</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3.5">
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="epsilonSlider" class="font-medium text-slate-700">Variation Parameter $\varepsilon$</label>
+                            <span id="epsilonValue" class="font-mono font-semibold text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60">0.00</span>
+                        </div>
+                        <input id="epsilonSlider" type="range" min="-1.5" max="1.5" step="0.01" value="0" class="w-full">
+                        <div class="flex justify-between text-[11px] text-stone-400 mt-0.5">
+                            <span>$-1.50$</span>
+                            <span class="text-emerald-700 font-medium">Optimal ($\varepsilon = 0$)</span>
+                            <span>$+1.50$</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-medium text-stone-500 mb-1.5">Test Perturbation $\eta(x)$ with $\eta(x_1)=\eta(x_2)=0$</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setEtaMode(1)" id="eta-btn-1" class="eta-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-blue-700 bg-blue-50/70 text-blue-900 transition">
+                                Single Arch<br><span class="text-[10px] text-slate-500">$\sin(\pi t)$</span>
+                            </button>
+                            <button onclick="setEtaMode(2)" id="eta-btn-2" class="eta-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white text-slate-600 hover:bg-stone-50 transition">
+                                S-Wave<br><span class="text-[10px] text-slate-400">$\sin(2\pi t)$</span>
+                            </button>
+                            <button onclick="setEtaMode(3)" id="eta-btn-3" class="eta-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white text-slate-600 hover:bg-stone-50 transition">
+                                Local Bump<br><span class="text-[10px] text-slate-400">Step 8 Lemma</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </figure>
         </div>
-    </section>
 
-    <main class="max-w-4xl mx-auto px-4 sm:px-8 divide-y divide-hairline">
+        <!-- ROW 2: Step 3 (Left) <-> Figure 2 & Figure 3 (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <article class="lg:col-span-7 bg-white rounded-xl px-6 py-7 sm:px-9 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                <!-- STEP 3 -->
+                <section id="step-3" class="derivation-step pl-4 border-l-2 border-stone-200 hover:bg-stone-50/50 py-2 pr-3 rounded-r-md cursor-pointer" onclick="focusStep(3)">
+                    <div class="flex items-baseline gap-2.5 mb-2">
+                        <span id="badge-3" class="font-serif-book font-bold text-sm text-stone-500">Step 3.</span>
+                        <h3 class="font-serif-book font-semibold text-base text-slate-900">Stationarity Condition for $I(\varepsilon)$</h3>
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2.5">
+                        Evaluating the functional along $\bar{y}(x)$ turns $I$ into an ordinary function of the single variable $\varepsilon$:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-3">
+                        $$I(\varepsilon) = \int_{x_1}^{x_2} F\big(x, \bar{y}(x), \bar{y}'(x)\big)\,dx$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        Taking partial derivatives of $\bar{y}$ and $\bar{y}'$ with respect to $\varepsilon$ (holding $x, y(x), \eta(x)$ fixed):
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center space-y-1 text-sm sm:text-[15px] mb-3">
+                        $$\frac{\partial \bar{y}(x)}{\partial \varepsilon} = \frac{\partial}{\partial \varepsilon}\big[y(x) + \varepsilon\eta(x)\big] = 0 + 1\cdot\eta(x) = \eta(x)$$
+                        $$\frac{\partial \bar{y}'(x)}{\partial \varepsilon} = \frac{\partial}{\partial \varepsilon}\big[y'(x) + \varepsilon\eta'(x)\big] = 0 + 1\cdot\eta'(x) = \eta'(x)$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        Because $\bar{y}(x)$ coincides with the optimal curve $y(x)$ at $\varepsilon = 0$, $I(\varepsilon)$ must be stationary at $\varepsilon = 0$:
+                    </p>
+                    <div class="py-2 px-3 bg-stone-50 rounded border border-stone-300 text-center">
+                        $$\left. \frac{dI}{d\varepsilon} \right|_{\varepsilon=0} = 0$$
+                    </div>
+                </section>
+            </article>
 
-        <!-- ===================================================================== -->
-        <!-- SECTION 0: COMPLETE SYMBOL & NOTATION DECODER                         -->
-        <!-- ===================================================================== -->
-        <section id="symbol-decoder" class="py-16 scroll-mt-16">
-            <div class="mb-8">
-                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part 0 — Before We Begin</span>
-                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">Plain-English Symbol Decoder</h2>
-                <p class="text-muted mt-3 leading-relaxed">
-                    Physics equations look intimidating only because they use compact shorthand. Think of these symbols as simple nicknames for everyday physical ideas:
+            <!-- Right Paired Figures 2 & 3 -->
+            <div class="lg:col-span-5 space-y-5">
+                <figure class="bg-white rounded-xl p-5 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                    <figcaption class="font-serif-book text-sm font-semibold text-slate-900 mb-2">
+                        Figure 2. <span class="font-normal text-slate-600">Partial Sensitivities $\frac{\partial \bar{y}}{\partial \varepsilon} = \eta(x)$ &amp; $\frac{\partial \bar{y}'}{\partial \varepsilon} = \eta'(x)$</span>
+                    </figcaption>
+                    <div class="relative bg-[#fcfcfb] rounded-lg border border-stone-200 overflow-hidden">
+                        <canvas id="etaCanvas" class="w-full block"></canvas>
+                        <div class="absolute top-2 right-2 bg-white/95 px-2 py-1 rounded border border-stone-200 text-[10px] flex items-center gap-3">
+                            <span class="flex items-center gap-1 text-indigo-800"><span class="w-2.5 h-0.5 bg-indigo-700 inline-block"></span> $\eta(x)$</span>
+                            <span class="flex items-center gap-1 text-amber-800"><span class="w-2.5 h-0.5 bg-amber-600 border-b border-dashed border-amber-600 inline-block"></span> $\eta'(x)$</span>
+                        </div>
+                    </div>
+                </figure>
+
+                <figure class="bg-white rounded-xl p-5 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                    <div class="flex items-baseline justify-between mb-2">
+                        <figcaption class="font-serif-book text-sm font-semibold text-slate-900">
+                            Figure 3. <span class="font-normal text-slate-600">Stationarity of $I(\varepsilon)$</span>
+                        </figcaption>
+                        <span class="text-xs text-stone-500">
+                            $I(\varepsilon) =$ <strong id="functionalReadout" class="font-mono text-slate-900">4.6648</strong>
+                        </span>
+                    </div>
+                    <div class="bg-[#fcfcfb] rounded-lg border border-stone-200 overflow-hidden">
+                        <canvas id="functionalCanvas" class="w-full block"></canvas>
+                    </div>
+                    <div id="stationarityBadge" class="mt-2.5 text-xs px-3 py-1.5 rounded bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 flex items-center justify-between">
+                        <span>At $\varepsilon = 0$: Horizontal tangent ($dI/d\varepsilon = 0$)</span>
+                        <span class="font-serif-book italic font-semibold">Stationary</span>
+                    </div>
+                </figure>
+            </div>
+        </div>
+
+        <!-- ROW 3: Steps 4, 5 & 6 (Left) <-> Figure 4: First Variation Integrand & Boundary Cancellation (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <article class="lg:col-span-7 bg-white rounded-xl px-6 py-7 sm:px-9 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-7">
+                <!-- STEP 4 -->
+                <section id="step-4" class="derivation-step pl-4 border-l-2 border-stone-200 hover:bg-stone-50/50 py-2 pr-3 rounded-r-md cursor-pointer" onclick="focusStep(4)">
+                    <div class="flex items-baseline gap-2.5 mb-2">
+                        <span id="badge-4" class="font-serif-book font-bold text-sm text-stone-500">Step 4.</span>
+                        <h3 class="font-serif-book font-semibold text-base text-slate-900">Differentiation Under the Integral Sign</h3>
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2.5">
+                        Since the limits $x_1$ and $x_2$ do not depend on $\varepsilon$, we pass $\frac{d}{d\varepsilon}$ inside the integral sign:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-3">
+                        $$\left. \frac{d}{d\varepsilon} \int_{x_1}^{x_2} F(x, \bar{y}, \bar{y}')\,dx \right|_{\varepsilon=0} = \int_{x_1}^{x_2} \left. \frac{\partial F(x, \bar{y}, \bar{y}')}{\partial \varepsilon} \right|_{\varepsilon=0} dx = 0$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        Applying the multivariable chain rule to $F(x, \bar{y}, \bar{y}')$, where $\frac{\partial x}{\partial \varepsilon} = 0$:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-3">
+                        $$\int_{x_1}^{x_2} \left[ \frac{\partial F}{\partial x}\underbrace{\frac{\partial x}{\partial \varepsilon}}_{0} + \frac{\partial F}{\partial \bar{y}}\frac{\partial \bar{y}}{\partial \varepsilon} + \frac{\partial F}{\partial \bar{y}'}\frac{\partial \bar{y}'}{\partial \varepsilon} \right]_{\varepsilon=0} dx = 0$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        Substituting $\frac{\partial \bar{y}}{\partial \varepsilon} = \eta(x)$ and $\frac{\partial \bar{y}'}{\partial \varepsilon} = \eta'(x)$, and setting $\varepsilon = 0$ (so $\bar{y} = y$ and $\bar{y}' = y'$):
+                    </p>
+                    <div class="py-2 px-3 bg-stone-50 rounded border border-stone-300 text-center text-sm sm:text-[15px]">
+                        $$\int_{x_1}^{x_2} \left[ \frac{\partial F}{\partial y}\eta(x) + \frac{\partial F}{\partial y'}\eta'(x) \right] dx = 0$$
+                    </div>
+                </section>
+
+                <!-- STEP 5 -->
+                <section id="step-5" class="derivation-step pl-4 border-l-2 border-stone-200 hover:bg-stone-50/50 py-2 pr-3 rounded-r-md cursor-pointer" onclick="focusStep(5)">
+                    <div class="flex items-baseline gap-2.5 mb-2">
+                        <span id="badge-5" class="font-serif-book font-bold text-sm text-stone-500">Step 5.</span>
+                        <h3 class="font-serif-book font-semibold text-base text-slate-900">Integration by Parts</h3>
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2.5">
+                        Separating the integral into two terms gives:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-3">
+                        $$\int_{x_1}^{x_2} \frac{\partial F}{\partial y}\eta(x)\,dx + \int_{x_1}^{x_2} \frac{\partial F}{\partial y'}\eta'(x)\,dx = 0$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        We integrate the second term by parts using $\int_{x_1}^{x_2} u\,dv = [uv]_{x_1}^{x_2} - \int_{x_1}^{x_2} v\,du$, choosing:
+                    </p>
+                    <div class="py-2 px-3 bg-stone-50/70 rounded border border-stone-200 text-xs sm:text-sm text-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-2 text-center mb-3">
+                        <div>$u = \dfrac{\partial F}{\partial y'} \implies du = \dfrac{d}{dx}\!\left[\dfrac{\partial F}{\partial y'}\right]dx$</div>
+                        <div>$dv = \eta'(x)\,dx \implies v = \displaystyle\int \eta'(x)\,dx = \eta(x)$</div>
+                    </div>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px]">
+                        $$\int_{x_1}^{x_2} \frac{\partial F}{\partial y'}\eta'(x)\,dx = \left[ \frac{\partial F}{\partial y'}\,\eta(x) \right]_{x_1}^{x_2} - \int_{x_1}^{x_2} \eta(x)\,\frac{d}{dx}\!\left[\frac{\partial F}{\partial y'}\right] dx$$
+                    </div>
+                </section>
+
+                <!-- STEP 6 -->
+                <section id="step-6" class="derivation-step pl-4 border-l-2 border-stone-200 hover:bg-stone-50/50 py-2 pr-3 rounded-r-md cursor-pointer" onclick="focusStep(6)">
+                    <div class="flex items-baseline gap-2.5 mb-2">
+                        <span id="badge-6" class="font-serif-book font-bold text-sm text-stone-500">Step 6.</span>
+                        <h3 class="font-serif-book font-semibold text-base text-slate-900">Vanishing of the Boundary Term</h3>
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2.5">
+                        Evaluating the integrated boundary term at $x_2$ and $x_1$, and applying $\eta(x_1) = \eta(x_2) = 0$:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-3">
+                        $$\left[ \frac{\partial F}{\partial y'}\,\eta(x) \right]_{x_1}^{x_2} = \left.\frac{\partial F}{\partial y'}\right|_{x=x_2}\underbrace{\eta(x_2)}_{=\,0} - \left.\frac{\partial F}{\partial y'}\right|_{x=x_1}\underbrace{\eta(x_1)}_{=\,0} = 0 - 0 = 0$$
+                    </div>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        Thus, the second integral reduces cleanly to:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px]">
+                        $$\int_{x_1}^{x_2} \frac{\partial F}{\partial y'}\eta'(x)\,dx = -\int_{x_1}^{x_2} \eta(x)\,\frac{d}{dx}\!\left[\frac{\partial F}{\partial y'}\right] dx$$
+                    </div>
+                </section>
+            </article>
+
+            <!-- Right Paired Figure 4 -->
+            <figure class="lg:col-span-5 bg-white rounded-xl p-5 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                <div class="flex items-baseline justify-between mb-2">
+                    <figcaption class="font-serif-book text-sm font-semibold text-slate-900">
+                        Figure 4. <span class="font-normal text-slate-600">First Variation Integrand</span>
+                    </figcaption>
+                    <span class="text-[11px] font-mono text-slate-600">
+                        $\int_{x_1}^{x_2}\frac{\partial F}{\partial\varepsilon}dx =$ <strong id="netVariationReadout" class="text-slate-900">0.000</strong>
+                    </span>
+                </div>
+                <div class="relative bg-[#fcfcfb] rounded-lg border border-stone-200 overflow-hidden">
+                    <canvas id="integrandCanvas" class="w-full block"></canvas>
+                    <div class="absolute top-2 left-2 bg-white/95 px-2 py-1 rounded border border-stone-200 text-[10px] flex flex-wrap items-center gap-2.5">
+                        <span class="flex items-center gap-1 text-teal-800"><span class="w-2.5 h-0.5 bg-teal-600 inline-block"></span> $\frac{\partial F}{\partial \bar{y}}\eta$</span>
+                        <span class="flex items-center gap-1 text-purple-800"><span class="w-2.5 h-0.5 bg-purple-600 inline-block"></span> $\frac{\partial F}{\partial \bar{y}'}\eta'$</span>
+                        <span class="flex items-center gap-1 text-slate-800"><span class="w-2.5 h-0.5 bg-slate-800 border-b border-dashed border-slate-800 inline-block"></span> Sum</span>
+                    </div>
+                </div>
+                <p class="mt-2.5 text-xs text-slate-600 leading-relaxed">
+                    Because $\left[\frac{\partial F}{\partial y'}\eta(x)\right]_{x_1}^{x_2} = 0$, the positive and negative shaded lobes of $\frac{\partial F}{\partial y'}\eta'(x)$ cancel out over $[x_1, x_2]$ at $\varepsilon = 0$ (net integral $= 0$).
                 </p>
-            </div>
+            </figure>
+        </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Card 1 -->
-                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="font-mono text-base font-semibold text-ink">$q(t)$ and $\dot{q}(t)$</span>
-                        <span class="text-[11px] font-mono text-accent bg-blue-50 px-2 py-0.5 rounded">Coordinates</span>
+        <!-- ROW 4: Steps 7 & 8 (Left) <-> Figure 5: Euler-Lagrange Residual & Fundamental Lemma (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <article class="lg:col-span-7 bg-white rounded-xl px-6 py-7 sm:px-9 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-7">
+                <!-- STEP 7 -->
+                <section id="step-7" class="derivation-step pl-4 border-l-2 border-stone-200 hover:bg-stone-50/50 py-2 pr-3 rounded-r-md cursor-pointer" onclick="focusStep(7)">
+                    <div class="flex items-baseline gap-2.5 mb-2">
+                        <span id="badge-7" class="font-serif-book font-bold text-sm text-stone-500">Step 7.</span>
+                        <h3 class="font-serif-book font-semibold text-base text-slate-900">Recombining &amp; Factoring Out $\eta(x)$</h3>
                     </div>
-                    <p class="text-xs text-muted leading-relaxed">
-                        <strong>$q(t)$</strong> is a "generalized position" at time $t$ (could be distance $x$, angle $\theta$, etc.). The dot on top ($\dot{q}$) simply means "rate of change with time"—that is, <strong>velocity</strong> $\frac{dq}{dt}$. Two dots ($\ddot{q}$) mean <strong>acceleration</strong>.
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2.5">
+                        Substituting Step 6 back into the stationary condition from Step 5:
                     </p>
-                </div>
-
-                <!-- Card 2 -->
-                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="font-mono text-base font-semibold text-ink">$T$, $V$, and $L$</span>
-                        <span class="text-[11px] font-mono text-emerald bg-emerald-50 px-2 py-0.5 rounded">Energies</span>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-3">
+                        $$\int_{x_1}^{x_2} \frac{\partial F}{\partial y}\eta(x)\,dx - \int_{x_1}^{x_2} \frac{d}{dx}\!\left[\frac{\partial F}{\partial y'}\right] \eta(x)\,dx = 0$$
                     </div>
-                    <p class="text-xs text-muted leading-relaxed">
-                        <strong>$T$</strong> = Kinetic Energy ($\frac{1}{2}mv^2$, energy of motion).<br>
-                        <strong>$V$</strong> = Potential Energy ($mgy$, stored energy).<br>
-                        <strong>$L = T - V$</strong> = The <strong>Lagrangian</strong>, a single score comparing motion vs. stored energy at each instant.
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2">
+                        Combining into a single integral and factoring out $\eta(x)$:
                     </p>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="font-mono text-base font-semibold text-ink">$S[q]$</span>
-                        <span class="text-[11px] font-mono text-amber bg-amber-50 px-2 py-0.5 rounded">Functional</span>
+                    <div class="py-2 px-3 bg-stone-50 rounded border border-stone-300 text-center text-sm sm:text-[15px]">
+                        $$\int_{x_1}^{x_2} \left( \frac{\partial F}{\partial y} - \frac{d}{dx}\!\left[\frac{\partial F}{\partial y'}\right] \right) \eta(x)\,dx = 0$$
                     </div>
-                    <p class="text-xs text-muted leading-relaxed">
-                        <strong>$S$</strong> is the <strong>Action</strong>. Square brackets $[q]$ mean it is a "function of a function": you feed an entire path $q(t)$ into $S$, and $S$ adds up $L$ along the whole journey to output a single total number.
-                    </p>
-                </div>
+                </section>
 
-                <!-- Card 4 -->
-                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="font-mono text-base font-semibold text-ink">$\delta$ and $\epsilon \eta(t)$</span>
-                        <span class="text-[11px] font-mono text-rose bg-rose-50 px-2 py-0.5 rounded">Wiggles</span>
+                <!-- STEP 8 -->
+                <section id="step-8" class="derivation-step pl-4 border-l-2 border-stone-200 hover:bg-stone-50/50 py-2 pr-3 rounded-r-md cursor-pointer" onclick="focusStep(8)">
+                    <div class="flex items-baseline gap-2.5 mb-2">
+                        <span id="badge-8" class="font-serif-book font-bold text-sm text-stone-500">Step 8.</span>
+                        <h3 class="font-serif-book font-semibold text-base text-slate-900">Fundamental Lemma of the Calculus of Variations</h3>
                     </div>
-                    <p class="text-xs text-muted leading-relaxed">
-                        <strong>$\eta(t)$</strong> ("eta") is any arbitrary wiggle shape you add to a path. <strong>$\epsilon$</strong> ("epsilon") is a tiny dial controlling how big that wiggle is. <strong>$\delta$</strong> ("delta") means "tiny change caused by wiggling the path."
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-2.5">
+                        Let $G(x) = \frac{\partial F}{\partial y} - \frac{d}{dx}\left[\frac{\partial F}{\partial y'}\right]$. Suppose for contradiction that $G(x_0) \neq 0$ at some interior point $x_0 \in (x_1, x_2)$ (say $G(x_0) > 0$). By continuity, $G(x) > 0$ on some sub-interval $[a, b] \subset [x_1, x_2]$. Choosing $\eta(x) > 0$ on $(a, b)$ and $\eta(x) = 0$ elsewhere would give $\int_{x_1}^{x_2} G(x)\eta(x)\,dx > 0$, contradicting $\int_{x_1}^{x_2} G(x)\eta(x)\,dx = 0$.
                     </p>
-                </div>
-
-                <!-- Card 5 -->
-                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="font-mono text-base font-semibold text-ink">$\frac{\partial L}{\partial q}$ vs. $\frac{d}{dt}$</span>
-                        <span class="text-[11px] font-mono text-ink bg-gray-100 px-2 py-0.5 rounded">Derivatives</span>
+                    <p class="text-slate-700 text-[14.5px] leading-relaxed mb-3">
+                        Consequently, $G(x)$ must vanish identically for all $x \in [x_1, x_2]$:
+                    </p>
+                    <div class="py-1.5 px-3 bg-stone-50 rounded border border-stone-200/70 text-center text-sm sm:text-[15px] mb-4">
+                        $$\frac{\partial F}{\partial y} - \frac{d}{dx}\!\left[\frac{\partial F}{\partial y'}\right] = 0$$
                     </div>
-                    <p class="text-xs text-muted leading-relaxed">
-                        Curly <strong>$\partial$</strong> ("partial derivative") means: change <em>only</em> $q$ while pretending $\dot{q}$ and $t$ are frozen constants. Straight <strong>$\frac{d}{dt}$</strong> ("total time derivative") means: let <em>everything</em> evolve naturally as time ticks forward.
-                    </p>
-                </div>
-
-                <!-- Card 6 -->
-                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="font-mono text-base font-semibold text-ink">$ds$, $R$, and $\theta$</span>
-                        <span class="text-[11px] font-mono text-accent bg-blue-50 px-2 py-0.5 rounded">Geometry</span>
+                    
+                    <!-- Classic Textbook Double-Bordered Result Box -->
+                    <div class="border-2 border-slate-800 bg-stone-50/60 rounded-lg p-5 text-center relative">
+                        <div class="text-[11px] font-serif-book uppercase tracking-widest text-slate-500 mb-1">The Euler–Lagrange Equation</div>
+                        <div class="text-lg sm:text-xl font-semibold text-slate-900">
+                            $$\frac{\partial F}{\partial y} = \frac{d}{dx}\!\left[\frac{\partial F}{\partial y'}\right]$$
+                        </div>
+                        <span class="absolute bottom-2.5 right-3.5 text-slate-800 font-serif-book text-sm" title="Q.E.D.">$\blacksquare$</span>
                     </div>
-                    <p class="text-xs text-muted leading-relaxed">
-                        <strong>$ds$</strong> is a microscopic step along a curved wire ($\sqrt{dx^2 + dy^2}$). <strong>$R$</strong> is the radius of the imaginary wheel rolling upside-down to draw a cycloid, and <strong>$\theta$</strong> ("theta") is how far that wheel has rotated.
-                    </p>
-                </div>
-            </div>
-        </section>
+                </section>
+            </article>
 
-        <!-- ===================================================================== -->
-        <!-- SECTION I: EULER-LAGRANGE EQUATION                                    -->
-        <!-- ===================================================================== -->
-        <section id="euler-lagrange" class="py-16 scroll-mt-16">
-            <div class="mb-10">
-                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part I — Calculus of Variations</span>
-                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">The Euler–Lagrange Equation</h2>
-                <p class="text-muted mt-3 leading-relaxed">
-                    <strong>The Big Idea:</strong> In ordinary calculus, to find the bottom of a valley $f(x)$, you take a tiny step $dx$ and set the slope $f'(x) = 0$. In variational calculus, we aren't picking a single number $x$—we are picking an <em>entire path</em> $q(t)$. To test if a path is optimal, we "wiggle" it slightly and demand that the total Action $S$ doesn't change to first order.
+            <!-- Right Paired Figure 5 -->
+            <figure class="lg:col-span-5 bg-white rounded-xl p-5 border border-stone-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                <div class="flex items-baseline justify-between mb-2">
+                    <figcaption class="font-serif-book text-sm font-semibold text-slate-900">
+                        Figure 5. <span class="font-normal text-slate-600">Residual $G(x) = \frac{\partial F}{\partial \bar{y}} - \frac{d}{dx}\!\left[\frac{\partial F}{\partial \bar{y}'}\right]$</span>
+                    </figcaption>
+                    <span class="text-[11px] font-mono text-slate-600">
+                        $\|G\|_\infty =$ <strong id="residualReadout" class="text-emerald-700">0.000</strong>
+                    </span>
+                </div>
+                <div class="relative bg-[#fcfcfb] rounded-lg border border-stone-200 overflow-hidden">
+                    <canvas id="residualCanvas" class="w-full block"></canvas>
+                    <div class="absolute top-2 right-2 bg-white/95 px-2 py-1 rounded border border-stone-200 text-[10px] flex items-center gap-2.5">
+                        <span class="flex items-center gap-1 text-rose-800"><span class="w-2.5 h-0.5 bg-rose-600 inline-block"></span> $G(x)$</span>
+                        <span class="flex items-center gap-1 text-blue-800"><span class="w-2.5 h-0.5 bg-blue-600 border-b border-dashed border-blue-600 inline-block"></span> $G(x)\eta(x)$</span>
+                    </div>
+                </div>
+                <p class="mt-2.5 text-xs text-slate-600 leading-relaxed">
+                    At $\varepsilon = 0$, $G(x) \equiv 0$ everywhere along $[x_1, x_2]$. For $\varepsilon \neq 0$, $G(x) \neq 0$, visually confirming the Fundamental Lemma.
                 </p>
-            </div>
-
-            <!-- Interactive Action Functional Explorer -->
-            <div class="editorial-card rounded-2xl p-5 sm:p-7 mb-12 bg-alabaster/40">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-hairline">
-                    <div>
-                        <h3 class="font-serif text-lg font-medium text-ink">Interactive Path Variation: $\tilde{q}(t) = q^*(t) + \epsilon \eta(t)$</h3>
-                        <p class="text-xs text-muted mt-0.5">Drag $\epsilon$ away from $0$ to wiggle the path. Notice $S[\tilde{q}]$ is always larger than $S[q^*]$, and flattens out right at $\epsilon = 0$.</p>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button id="btn-reset-el" class="px-3 py-1.5 rounded-lg bg-white border border-hairline text-xs font-medium text-ink hover:bg-gray-50 transition shadow-sm">
-                            Snap to $\epsilon = 0$
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    <div class="lg:col-span-8 w-full">
-                        <div class="relative w-full h-64 sm:h-72 bg-white rounded-xl border border-hairline overflow-hidden">
-                            <canvas id="canvas-el" class="w-full h-full block"></canvas>
-                        </div>
-                    </div>
-                    <div class="lg:col-span-4 space-y-5">
-                        <div>
-                            <div class="flex justify-between text-xs font-medium mb-1.5">
-                                <span class="text-muted">Wiggle Size ($\epsilon$)</span>
-                                <span id="val-epsilon" class="font-mono text-ink">0.60</span>
-                            </div>
-                            <input type="range" id="slider-epsilon" min="-1.2" max="1.2" step="0.02" value="0.60" class="w-full">
-                            <div class="flex justify-between text-[10px] font-mono text-subtle mt-1">
-                                <span>-1.20</span>
-                                <span>0.00 (True Path)</span>
-                                <span>+1.20</span>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-xs font-medium mb-1.5">
-                                <span class="text-muted">Wiggle Shape $\eta(t) = \sin(n\pi t)$</span>
-                                <span id="val-mode" class="font-mono text-ink">n = 1</span>
-                            </div>
-                            <input type="range" id="slider-mode" min="1" max="3" step="1" value="1" class="w-full">
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-white border border-hairline space-y-2">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-muted">True Action $S[q^*]$:</span>
-                                <span id="readout-s-min" class="font-mono font-medium text-emerald">1.0000</span>
-                            </div>
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-muted">Wiggled Action $S[\tilde{q}]$:</span>
-                                <span id="readout-s-var" class="font-mono font-medium text-accent">1.1777</span>
-                            </div>
-                            <div class="pt-1.5 border-t border-hairline flex justify-between items-center text-xs">
-                                <span class="text-muted">Change $\Delta S$:</span>
-                                <span id="readout-ds" class="font-mono text-ink">$\mathcal{O}(\epsilon^2)$</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step-by-Step Derivation -->
-            <div class="space-y-8">
-                <!-- Step 1 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">1</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Start from Newton's Second Law & Split the Forces</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Imagine $N$ particles moving in 3D space. For any single particle $k$ (where $k = 1, 2, \dots, N$), its position vector is $\mathbf{r}_k = (x_k, y_k, z_k)$, its mass is $m_k$, and its acceleration is $\ddot{\mathbf{r}}_k = \frac{d^2\mathbf{r}_k}{dt^2}$. Newton's Second Law states $\mathbf{F}_k = m_k\ddot{\mathbf{r}}_k$. We split the total force $\mathbf{F}_k$ into two distinct parts:
-                    </p>
-                    <ul class="text-xs text-muted list-disc pl-5 mt-2 space-y-1">
-                        <li><strong>Applied Forces $\mathbf{F}_k^{(a)}$:</strong> Known forces pushing or pulling the particle (like gravity $m_k\mathbf{g}$ or a spring).</li>
-                        <li><strong>Constraint Forces $\mathbf{f}_k$:</strong> Unknown reaction forces keeping the particle on a track, surface, or rigid rod (like the normal force of a wire).</li>
-                    </ul>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\mathbf{F}_k^{(a)} + \mathbf{f}_k = m_k\ddot{\mathbf{r}}_k \implies \mathbf{F}_k^{(a)} + \mathbf{f}_k - m_k\ddot{\mathbf{r}}_k = 0$$
-                    </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">2</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">D'Alembert's Principle: Wipe Out Constraint Forces</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        We want an equation with <em>zero</em> unknown constraint forces $\mathbf{f}_k$. Freeze the clock ($\delta t = 0$) and imagine nudging every particle by a tiny <strong>virtual displacement</strong> $\delta\mathbf{r}_k$ that obeys the track/rod constraints. Take the dot product of Step 1 with $\delta\mathbf{r}_k$ and sum over all $N$ particles:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{k=1}^N \left(\mathbf{F}_k^{(a)} - m_k\ddot{\mathbf{r}}_k\right) \cdot \delta\mathbf{r}_k + \underbrace{\sum_{k=1}^N \mathbf{f}_k \cdot \delta\mathbf{r}_k}_{=\,0 \text{ (perpendicular)}} = 0 \implies \sum_{k=1}^N \left( \mathbf{F}_k^{(a)} - m_k\ddot{\mathbf{r}}_k \right) \cdot \delta\mathbf{r}_k = 0$$
-                    </div>
-                    <div class="text-xs text-muted bg-blue-50/50 border border-blue-100 rounded-lg p-3">
-                        <strong>Why does $\sum \mathbf{f}_k \cdot \delta\mathbf{r}_k = 0$?</strong> A frictionless track only pushes <em>perpendicular</em> ($90^\circ$) to the track, while $\delta\mathbf{r}_k$ points <em>along</em> the track. Two perpendicular vectors always have a dot product of zero!
-                    </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">3</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Switch to Generalized Coordinates & Two Calculus Identities</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Because the particles are tied to tracks or rods, their $(x_k, y_k, z_k)$ coordinates aren't independent. Instead, express every $\mathbf{r}_k$ in terms of $n$ independent <strong>generalized coordinates</strong> $q_1, q_2, \dots, q_n$ (for example, just a single angle $\theta$ for a pendulum):
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\mathbf{r}_k = \mathbf{r}_k(q_1, q_2, \dots, q_n, t)$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Apply the multivariable chain rule twice—first for an instantaneous nudge $\delta\mathbf{r}_k$ (where $\delta t = 0$), and second for the real velocity $\mathbf{v}_k = \frac{d\mathbf{r}_k}{dt}$ (where time ticks forward):
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\delta\mathbf{r}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\delta q_i, \qquad \mathbf{v}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\dot{q}_i + \frac{\partial \mathbf{r}_k}{\partial t}$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        From that velocity formula on the right, two famous calculus identities pop out immediately:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline text-sm">
-                        $$\begin{aligned}
-                        \textbf{Identity 1 (Cancellation of Dots):}\quad & \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i} = \frac{\partial \mathbf{r}_k}{\partial q_i} \quad \text{(because } \dot{q}_i \text{ only multiplies } \frac{\partial \mathbf{r}_k}{\partial q_i}\text{)} \\[6pt]
-                        \textbf{Identity 2 (Derivative Swap):}\quad & \frac{d}{dt}\left(\frac{\partial \mathbf{r}_k}{\partial q_i}\right) = \sum_{j=1}^n \frac{\partial^2 \mathbf{r}_k}{\partial q_j \partial q_i}\dot{q}_j + \frac{\partial^2 \mathbf{r}_k}{\partial t \partial q_i} = \frac{\partial \mathbf{v}_k}{\partial q_i}
-                        \end{aligned}$$
-                    </div>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">4</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Turn the Acceleration Term ($m_k\ddot{\mathbf{r}}_k$) into Kinetic Energy $T$</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Substitute $\delta\mathbf{r}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\delta q_i$ into the $m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k$ piece of Step 2:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k = \sum_{i=1}^n \left( \sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} \right) \delta q_i$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        We want to rewrite $\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i}$ using velocities $\mathbf{v}_k$. Remember the product rule $\frac{d}{dt}(A \cdot B) = \dot{A}\cdot B + A \cdot \dot{B}$. Setting $A = \mathbf{v}_k$ and $B = \frac{\partial \mathbf{r}_k}{\partial q_i}$ gives:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} = \frac{d}{dt}\left(\mathbf{v}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i}\right) - \mathbf{v}_k \cdot \frac{d}{dt}\left(\frac{\partial \mathbf{r}_k}{\partial q_i}\right)$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Now plug in <strong>Identity 1</strong> ($\frac{\partial \mathbf{r}_k}{\partial q_i} = \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}$) and <strong>Identity 2</strong> ($\frac{d}{dt}\frac{\partial \mathbf{r}_k}{\partial q_i} = \frac{\partial \mathbf{v}_k}{\partial q_i}$), and multiply by $m_k$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$m_k\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} = \frac{d}{dt}\left(m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}\right) - m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial q_i}$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Look at the total kinetic energy $T = \sum_{k=1}^N \frac{1}{2}m_k (\mathbf{v}_k \cdot \mathbf{v}_k)$. By the chain rule, $\frac{\partial T}{\partial \dot{q}_i} = \sum_{k=1}^N m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}$ and $\frac{\partial T}{\partial q_i} = \sum_{k=1}^N m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial q_i}$. Summing over all $N$ particles turns the entire inertial term into:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k = \sum_{i=1}^n \left[ \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) - \frac{\partial T}{\partial q_i} \right] \delta q_i$$
-                    </div>
-                </div>
-
-                <!-- Step 5 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">5</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Turn the Applied Force Term into Potential Energy $V$</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Now look at the other half of Step 2: $\sum_{k=1}^N \mathbf{F}_k^{(a)} \cdot \delta\mathbf{r}_k$. Substitute $\delta\mathbf{r}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\delta q_i$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{k=1}^N \mathbf{F}_k^{(a)} \cdot \delta\mathbf{r}_k = \sum_{i=1}^n \left( \sum_{k=1}^N \mathbf{F}_k^{(a)} \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} \right) \delta q_i \equiv \sum_{i=1}^n Q_i\,\delta q_i$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        When the forces are conservative (like gravity or springs), force equals the negative gradient of potential energy $V(\mathbf{r}_1, \dots, \mathbf{r}_N)$: $\mathbf{F}_k^{(a)} = -\nabla_k V = -\left(\frac{\partial V}{\partial x_k}, \frac{\partial V}{\partial y_k}, \frac{\partial V}{\partial z_k}\right)$. By the chain rule, the generalized force $Q_i$ simplifies to:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$Q_i = -\sum_{k=1}^N \left(\frac{\partial V}{\partial x_k}\frac{\partial x_k}{\partial q_i} + \frac{\partial V}{\partial y_k}\frac{\partial y_k}{\partial q_i} + \frac{\partial V}{\partial z_k}\frac{\partial z_k}{\partial q_i}\right) = -\frac{\partial V}{\partial q_i}$$
-                    </div>
-                </div>
-
-                <!-- Step 6 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center font-mono text-xs font-medium shadow-sm">6</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Combine Both Pieces & Discover $L = T - V$</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Substitute Step 4 and Step 5 back into D'Alembert's equation ($\sum \mathbf{F}_k^{(a)}\cdot\delta\mathbf{r}_k - \sum m_k\ddot{\mathbf{r}}_k\cdot\delta\mathbf{r}_k = 0$):
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{i=1}^n \left[ -\frac{\partial V}{\partial q_i} - \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) + \frac{\partial T}{\partial q_i} \right] \delta q_i = 0 \implies \sum_{i=1}^n \left[ \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) - \frac{\partial (T - V)}{\partial q_i} \right] \delta q_i = 0$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Because the generalized coordinates $q_1, \dots, q_n$ are independent, each $\delta q_i$ can be varied arbitrarily, forcing every bracket to equal $0$. Finally, because potential energy $V(q_1, \dots, q_n)$ depends only on positions and <strong>not on velocities</strong> ($\frac{\partial V}{\partial \dot{q}_i} = 0$), we can subtract $V$ inside the velocity derivative for free ($\frac{\partial T}{\partial \dot{q}_i} = \frac{\partial (T - V)}{\partial \dot{q}_i}$):
-                    </p>
-                    <div class="my-3 px-5 py-3 bg-white rounded-xl border-2 border-ink shadow-sm">
-                        $$\frac{d}{dt}\left(\frac{\partial (T - V)}{\partial \dot{q}_i}\right) - \frac{\partial (T - V)}{\partial q_i} = 0 \quad \Longrightarrow \quad L \equiv T - V$$
-                    </div>
-                    <div class="text-xs text-muted bg-emerald-50/60 border border-emerald-200 rounded-lg p-3">
-                        <strong>Why the minus sign ($T - V$)?</strong> Because Newton's law balances inertia ($m\ddot{\mathbf{r}}$, which produces $+\frac{\partial T}{\partial q}$) against force ($-\frac{\partial V}{\partial q}$). Moving $-\frac{\partial V}{\partial q}$ to the same side as $+\frac{\partial T}{\partial q}$ flips its sign to $-\frac{\partial V}{\partial q}$, giving $\frac{\partial (T - V)}{\partial q}$!
-                    </div>
-                </div>
-            </div>
-
-            <!-- Concrete Worked Example: Building L = T - V from Scratch for a Pendulum -->
-            <div class="mt-10 p-5 sm:p-6 rounded-2xl bg-alabaster border border-hairline">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="font-mono text-xs uppercase tracking-wider text-accent font-semibold">Worked Example — Building $L$ from Scratch</span>
-                    <span class="font-mono text-xs text-muted">Simple Pendulum</span>
-                </div>
-                <p class="text-sm text-muted leading-relaxed mb-4">
-                    Let's apply the exact recipe above to a pendulum of mass $m$ and length $\ell$ swinging at angle $\theta$:
-                </p>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div class="p-3.5 rounded-xl bg-white border border-hairline">
-                        <div class="font-semibold text-ink mb-1">1. Generalized Coordinate</div>
-                        <p class="text-muted leading-relaxed mb-2">Instead of $(x, y)$, use one angle $q_1 = \theta$:</p>
-                        <div class="font-mono text-ink">
-                            $x = \ell \sin\theta$<br>
-                            $y = -\ell \cos\theta$
-                        </div>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-white border border-hairline">
-                        <div class="font-semibold text-ink mb-1">2. Compute $T$ and $V$</div>
-                        <p class="text-muted leading-relaxed mb-2">Differentiate $(x, y)$ to get $v^2 = \dot{x}^2 + \dot{y}^2 = \ell^2\dot{\theta}^2$:</p>
-                        <div class="font-mono text-ink">
-                            $T = \frac{1}{2}m\ell^2\dot{\theta}^2$<br>
-                            $V = -mg\ell\cos\theta$
-                        </div>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-white border border-hairline">
-                        <div class="font-semibold text-ink mb-1">3. Form $L = T - V$ & Solve</div>
-                        <p class="text-muted leading-relaxed mb-2">Subtract $V$ from $T$ and plug into Euler–Lagrange:</p>
-                        <div class="font-mono text-ink">
-                            $L = \frac{1}{2}m\ell^2\dot{\theta}^2 + mg\ell\cos\theta$<br>
-                            $\implies \ddot{\theta} + \frac{g}{\ell}\sin\theta = 0$
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- SECTION II: PHYSICAL DERIVATION OF L = T - V                          -->
-        <!-- ===================================================================== -->
-        <section id="lagrangian" class="py-16 scroll-mt-16">
-            <div class="mb-10">
-                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part II — D'Alembert's Principle</span>
-                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">Why $L = T - V$? (From Newton to Lagrange)</h2>
-                <p class="text-muted mt-3 leading-relaxed">
-                    <strong>The Big Idea:</strong> Why is $L$ kinetic energy <em>minus</em> potential energy ($T - V$) instead of total energy ($T + V$)? We don't have to guess! By starting directly from Newton's $F = ma$ and cleverly eliminating unknown constraint forces (like the normal force of a track or tension in a pendulum string), $L = T - V$ drops out automatically.
-                </p>
-            </div>
-
-            <!-- Interactive Virtual Displacement & Constraint Visualizer -->
-            <div class="editorial-card rounded-2xl p-5 sm:p-7 mb-12 bg-alabaster/40">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-hairline">
-                    <div>
-                        <h3 class="font-serif text-lg font-medium text-ink">Interactive Constraint Geometry: Virtual Displacements $\delta \mathbf{r}$</h3>
-                        <p class="text-xs text-muted mt-0.5">Move the bead along the circular wire. Notice the wire's normal force $\mathbf{f}$ is always $90^\circ$ perpendicular to any allowed nudge $\delta\mathbf{r}$.</p>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <span class="px-2.5 py-1 rounded-md bg-white border border-hairline font-mono text-xs text-emerald">$\mathbf{f} \cdot \delta\mathbf{r} = 0$</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    <div class="lg:col-span-7">
-                        <div class="relative w-full h-64 sm:h-72 bg-white rounded-xl border border-hairline overflow-hidden">
-                            <canvas id="canvas-dalembert" class="w-full h-full block"></canvas>
-                        </div>
-                    </div>
-                    <div class="lg:col-span-5 space-y-5">
-                        <div>
-                            <div class="flex justify-between text-xs font-medium mb-1.5">
-                                <span class="text-muted">Bead Angle ($\theta$)</span>
-                                <span id="val-theta-bead" class="font-mono text-ink">45°</span>
-                            </div>
-                            <input type="range" id="slider-theta-bead" min="-75" max="75" step="1" value="45" class="w-full">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-xs font-medium mb-1.5">
-                                <span class="text-muted">Imaginary Nudge ($\delta\theta$)</span>
-                                <span id="val-dtheta-bead" class="font-mono text-ink">+0.25 rad</span>
-                            </div>
-                            <input type="range" id="slider-dtheta-bead" min="-0.45" max="0.45" step="0.01" value="0.25" class="w-full">
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-white border border-hairline space-y-2 text-xs">
-                            <div class="flex items-center space-x-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-rose inline-block"></span>
-                                <span class="text-muted"><strong>$\mathbf{f}$</strong>: Track normal force (pushes radially inward)</span>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"></span>
-                                <span class="text-muted"><strong>$\delta\mathbf{r}$</strong>: Virtual nudge (points tangentially along wire)</span>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block"></span>
-                                <span class="text-muted"><strong>$\mathbf{F}^{(a)} = m\mathbf{g}$</strong>: Known gravity force (downward)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step-by-Step Derivation -->
-            <div class="space-y-8">
-                <!-- Step 1 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">1</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Eliminate Unknown Constraint Forces (D'Alembert's Principle)</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        For particle $k$ (out of $N$ particles), Newton's law says $\mathbf{F}_{\text{total}} = m_k\ddot{\mathbf{r}}_k$. Split the force into <strong>applied forces</strong> we know (like gravity, $\mathbf{F}_k^{(a)}$) and <strong>constraint forces</strong> we don't know (like the normal force from a curved track, $\mathbf{f}_k$). Rearranging gives:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\mathbf{F}_k^{(a)} + \mathbf{f}_k - m_k\ddot{\mathbf{r}}_k = 0$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Now imagine freezing time ($\delta t = 0$) and giving each particle a tiny <strong>virtual displacement</strong> $\delta\mathbf{r}_k$ that stays strictly on the track. Because a smooth track only pushes <em>perpendicular</em> to itself, $\mathbf{f}_k$ and $\delta\mathbf{r}_k$ are at $90^\circ$, so their dot product is zero ($\sum \mathbf{f}_k \cdot \delta\mathbf{r}_k = 0$). All unknown constraint forces vanish!
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{k=1}^N \left( \mathbf{F}_k^{(a)} - m_k\ddot{\mathbf{r}}_k \right) \cdot \delta\mathbf{r}_k = 0$$
-                    </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">2</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Switch from $(x, y, z)$ to Generalized Coordinates $q_i$</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Instead of tracking 3D positions $\mathbf{r}_k$, describe the system using $n$ independent coordinates $q_1, \dots, q_n$ (like angle $\theta$ for a pendulum). Using the chain rule for a nudge $\delta\mathbf{r}_k$ (at frozen time $\delta t = 0$) and actual velocity $\mathbf{v}_k = \dot{\mathbf{r}}_k$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\delta\mathbf{r}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\delta q_i, \qquad \mathbf{v}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\dot{q}_i + \frac{\partial \mathbf{r}_k}{\partial t}$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Look closely at the velocity equation on the right: $\dot{q}_i$ only appears linearly in the first term! Differentiating $\mathbf{v}_k$ with respect to $\dot{q}_i$ immediately gives identity (a), and swapping partial derivatives gives identity (b):
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\text{(a) "Cancellation of dots": } \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i} = \frac{\partial \mathbf{r}_k}{\partial q_i} \qquad\qquad \text{(b) "Derivative swap": } \frac{d}{dt}\left(\frac{\partial \mathbf{r}_k}{\partial q_i}\right) = \frac{\partial \mathbf{v}_k}{\partial q_i}$$
-                    </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">3</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Rewrite Acceleration ($m\ddot{\mathbf{r}}$) Using Kinetic Energy $T$</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Plug $\delta\mathbf{r}_k$ into the $m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k$ part of D'Alembert's equation. Using the product rule $\frac{d}{dt}\left(\mathbf{v}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i}\right) = \ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} + \mathbf{v}_k \cdot \frac{d}{dt}\left(\frac{\partial \mathbf{r}_k}{\partial q_i}\right)$ and substituting identities (a) and (b):
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} = \sum_{k=1}^N \left[ \frac{d}{dt}\left(m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}\right) - m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial q_i} \right]$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Since total kinetic energy is $T = \sum_{k=1}^N \frac{1}{2}m_k (\mathbf{v}_k \cdot \mathbf{v}_k)$, its derivatives are $\frac{\partial T}{\partial \dot{q}_i} = \sum m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}$ and $\frac{\partial T}{\partial q_i} = \sum m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial q_i}$. Thus:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k = \sum_{i=1}^n \left[ \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) - \frac{\partial T}{\partial q_i} \right] \delta q_i$$
-                    </div>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center font-mono text-xs font-medium shadow-sm">4</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Bring in Potential Energy $V$ and Define $L \equiv T - V$</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Now look at the applied force term $\sum \mathbf{F}_k^{(a)} \cdot \delta\mathbf{r}_k$. For conservative forces like gravity or springs, force is the negative gradient of potential energy ($\mathbf{F}_k^{(a)} = -\nabla_k V$). By the chain rule, $\sum \mathbf{F}_k^{(a)} \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} = -\frac{\partial V}{\partial q_i}$. Putting both pieces back into Step 1:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sum_{i=1}^n \left[ \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) - \frac{\partial T}{\partial q_i} + \frac{\partial V}{\partial q_i} \right] \delta q_i = 0$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Because the coordinates $q_i$ are completely independent, each bracket must vanish separately. Finally, since potential energy $V(q)$ depends only on position and <strong>not on velocity</strong> ($\frac{\partial V}{\partial \dot{q}_i} = 0$), we can freely slip $-V$ inside the velocity derivative too:
-                    </p>
-                    <div class="my-3 px-5 py-3 bg-white rounded-xl border-2 border-ink shadow-sm">
-                        $$L \equiv T - V \implies \frac{d}{dt}\left(\frac{\partial L}{\partial \dot{q}_i}\right) - \frac{\partial L}{\partial q_i} = 0$$
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- SECTION III: THE BRACHISTOCHRONE CURVE                                -->
-        <!-- ===================================================================== -->
-        <section id="brachistochrone" class="py-16 scroll-mt-16">
-            <div class="mb-10">
-                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part III — Curve of Fastest Descent</span>
-                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">The Brachistochrone Problem</h2>
-                <p class="text-muted mt-3 leading-relaxed">
-                    <strong>The Big Idea:</strong> "Brachistochrone" is Greek for <em>shortest time</em>. A straight line is the shortest <em>distance</em> between point $A$ and lower point $B$, so you might guess it's the fastest slide. Wrong! By dropping steeply at the start, a bead builds huge speed early on and beats the straight line every time.
-                </p>
-            </div>
-
-            <!-- Interactive Brachistochrone Race Canvas -->
-            <div class="editorial-card rounded-2xl p-5 sm:p-7 mb-12 bg-alabaster/40">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-hairline">
-                    <div>
-                        <h3 class="font-serif text-lg font-medium text-ink">Interactive Descent Race: Line vs. Parabola vs. Cycloid</h3>
-                        <p class="text-xs text-muted mt-0.5">Click "Release Beads" to watch the cycloid overtake both the straight line and the parabola.</p>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button id="btn-race-start" class="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-medium hover:bg-gray-800 transition shadow-sm">
-                            Release Beads
-                        </button>
-                        <button id="btn-race-reset" class="px-3 py-1.5 rounded-lg bg-white border border-hairline text-xs font-medium text-ink hover:bg-gray-50 transition">
-                            Reset
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    <div class="lg:col-span-8">
-                        <div class="relative w-full h-72 sm:h-80 bg-white rounded-xl border border-hairline overflow-hidden">
-                            <canvas id="canvas-brach" class="w-full h-full block"></canvas>
-                        </div>
-                    </div>
-                    <div class="lg:col-span-4 space-y-4">
-                        <div>
-                            <div class="flex justify-between text-xs font-medium mb-1.5">
-                                <span class="text-muted">Horizontal Span ($x_1 / y_1$)</span>
-                                <span id="val-brach-ratio" class="font-mono text-ink">1.80</span>
-                            </div>
-                            <input type="range" id="slider-brach-ratio" min="0.8" max="3.0" step="0.1" value="1.8" class="w-full">
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-white border border-hairline space-y-2.5 text-xs">
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"></span>
-                                    <span class="font-medium text-ink">Inverted Cycloid</span>
-                                </div>
-                                <span id="time-cycloid" class="font-mono font-semibold text-emerald">0.00 s</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-amber inline-block"></span>
-                                    <span class="font-medium text-ink">Parabolic Arc</span>
-                                </div>
-                                <span id="time-parabola" class="font-mono text-amber">0.00 s</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-subtle inline-block"></span>
-                                    <span class="font-medium text-ink">Straight Line</span>
-                                </div>
-                                <span id="time-line" class="font-mono text-muted">0.00 s</span>
-                            </div>
-                        </div>
-                        <p class="text-[11px] text-muted leading-relaxed">
-                            <strong>Tip:</strong> Try dragging the Horizontal Span slider past $2.0$—the cycloid actually dips <em>below</em> the finish line $B$ and swoops upward at the end!
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step-by-Step Derivation -->
-            <div class="space-y-8">
-                <!-- Step 1 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">1</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Write the Total Travel Time as an Integral</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Put $(0,0)$ at the start and point the $+y$-axis <strong>downward</strong> so falling increases $y$. By energy conservation ($\frac{1}{2}mv^2 = mgy$), speed at depth $y$ is $v = \sqrt{2gy}$. By the Pythagorean theorem, a tiny step along the curve has length $ds = \sqrt{dx^2 + dy^2} = \sqrt{1 + (y')^2}\,dx$, where $y' = \frac{dy}{dx}$ is the slope. Since $\text{time} = \frac{\text{distance}}{\text{speed}}$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$T[y] = \int \frac{ds}{v} = \frac{1}{\sqrt{2g}} \int_0^{x_1} \sqrt{\frac{1 + (y')^2}{y}}\,dx$$
-                    </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">2</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Use the Beltrami Identity</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Here $x$ plays the role of time $t$, and $y(x)$ plays the role of $q(t)$. Look at the integrand $L(y, y') = \sqrt{\frac{1 + (y')^2}{y}}$: the letter $x$ never appears inside $L$! That means $\frac{\partial L}{\partial x} = 0$, so we can use our Beltrami shortcut $L - y'\frac{\partial L}{\partial y'} = C$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\sqrt{\frac{1 + (y')^2}{y}} - y' \cdot \underbrace{\frac{y'}{\sqrt{y(1 + (y')^2)}}}_{\frac{\partial L}{\partial y'}} = C \implies \frac{1 + (y')^2 - (y')^2}{\sqrt{y(1 + (y')^2)}} = C \implies \frac{1}{\sqrt{y(1 + (y')^2)}} = C$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Square both sides and rename the positive constant $\frac{1}{C^2}$ as $2R$ (where $R$ will turn out to be a wheel's radius):
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$y\left(1 + \left(\frac{dy}{dx}\right)^2\right) = 2R \implies \left(\frac{dy}{dx}\right)^2 = \frac{2R - y}{y} \implies \frac{dx}{dy} = \sqrt{\frac{y}{2R - y}}$$
-                    </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center font-mono text-xs font-medium shadow-sm">3</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Solve with a Trigonometric Substitution</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        To get rid of the square root $\sqrt{\frac{y}{2R - y}}$, substitute $y = R(1 - \cos\theta)$. Using the half-angle identity $1 - \cos\theta = 2\sin^2(\theta/2)$ and $1 + \cos\theta = 2\cos^2(\theta/2)$, along with $dy = R\sin\theta\,d\theta$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$dx = \sqrt{\frac{2R\sin^2(\theta/2)}{2R\cos^2(\theta/2)}} \cdot R\sin\theta\,d\theta = \frac{\sin(\theta/2)}{\cos(\theta/2)} \cdot 2R\sin(\theta/2)\cos(\theta/2)\,d\theta = 2R\sin^2(\theta/2)\,d\theta = R(1 - \cos\theta)\,d\theta$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Now integrate both sides with respect to $\theta$ (with $x = 0$ at $\theta = 0$). The integral of $1$ is $\theta$, and the integral of $-\cos\theta$ is $-\sin\theta$:
-                    </p>
-                    <div class="my-3 px-5 py-3 bg-white rounded-xl border-2 border-ink shadow-sm">
-                        $$x(\theta) = R(\theta - \sin\theta), \qquad y(\theta) = R(1 - \cos\theta)$$
-                    </div>
-                    <div class="text-xs text-muted bg-emerald-50/60 border border-emerald-200 rounded-lg p-3">
-                        <strong>Geometric Meaning:</strong> These are the exact equations of a point on the rim of a circle of radius $R$ rolling upside-down along the $x$-axis—an <strong>inverted cycloid</strong>!
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- SECTION IV: THE TAUTOCHRONE CURVE                                     -->
-        <!-- ===================================================================== -->
-        <section id="tautochrone" class="py-16 scroll-mt-16">
-            <div class="mb-10">
-                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part IV — Curve of Equal Descent Time</span>
-                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">The Tautochrone (Isochrone) Property</h2>
-                <p class="text-muted mt-3 leading-relaxed">
-                    <strong>The Big Idea:</strong> "Tautochrone" means <em>same time</em>. Amazingly, the inverted cycloid has a second superpower: whether you release a bead near the top rim or halfway down the bowl, it reaches the exact bottom at the <strong>exact same second</strong>! Why? Because a higher bead travels a longer distance, but the steep upper slope accelerates it faster in just the right proportion to cancel out the extra distance.
-                </p>
-            </div>
-
-            <!-- Interactive Tautochrone Synchronized Release Visualization -->
-            <div class="editorial-card rounded-2xl p-5 sm:p-7 mb-12 bg-alabaster/40">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-hairline">
-                    <div>
-                        <h3 class="font-serif text-lg font-medium text-ink">Interactive Isochronism: Simultaneous Arrival at the Bottom</h3>
-                        <p class="text-xs text-muted mt-0.5">Click "Release All Three" to drop three beads from wildly different heights—watch them collide at the bottom simultaneously.</p>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button id="btn-tauto-play" class="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-medium hover:bg-gray-800 transition shadow-sm">
-                            Release All Three
-                        </button>
-                        <button id="btn-tauto-reset" class="px-3 py-1.5 rounded-lg bg-white border border-hairline text-xs font-medium text-ink hover:bg-gray-50 transition">
-                            Reset
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    <div class="lg:col-span-8">
-                        <div class="relative w-full h-72 sm:h-80 bg-white rounded-xl border border-hairline overflow-hidden">
-                            <canvas id="canvas-tauto" class="w-full h-full block"></canvas>
-                        </div>
-                    </div>
-                    <div class="lg:col-span-4 space-y-4">
-                        <div class="p-3.5 rounded-xl bg-white border border-hairline space-y-2.5 text-xs">
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block"></span>
-                                    <span class="text-ink font-medium">High Release ($\theta_0 = 25^\circ$)</span>
-                                </div>
-                                <span id="tauto-t1" class="font-mono text-muted">0.00 s</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"></span>
-                                    <span class="text-ink font-medium">Mid Release ($\theta_0 = 70^\circ$)</span>
-                                </div>
-                                <span id="tauto-t2" class="font-mono text-muted">0.00 s</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-rose inline-block"></span>
-                                    <span class="text-ink font-medium">Low Release ($\theta_0 = 120^\circ$)</span>
-                                </div>
-                                <span id="tauto-t3" class="font-mono text-muted">0.00 s</span>
-                            </div>
-                            <div class="pt-2 border-t border-hairline flex justify-between items-center">
-                                <span class="text-muted">Exact Formula $T_0 = \pi\sqrt{R/g}$:</span>
-                                <span id="tauto-theory" class="font-mono font-semibold text-ink">1.00 s</span>
-                            </div>
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-white border border-hairline">
-                            <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Why Does This Happen?</div>
-                            <p class="text-xs text-muted leading-relaxed">
-                                Just like a mass on a spring always takes the same quarter-period $\frac{\pi}{2}\sqrt{m/k}$ to reach the center regardless of how far you pull it back, a cycloid creates a restoring force strictly proportional to arc length $s$!
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step-by-Step Derivation via Abel's Integral & Laplace Transform -->
-            <div class="space-y-8">
-                <!-- Step 1 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">1</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Write the Descent Time from Arbitrary Height $u_0$</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Measure height $u$ <strong>upward</strong> from the bottom of the bowl ($u = 0$ at the lowest point). Suppose we drop a bead from starting height $u_0$. When it falls to height $u$, it has dropped a vertical distance $(u_0 - u)$, so its speed is $v = \sqrt{2g(u_0 - u)}$. Write a tiny step along the wire as $ds = f(u)\,du$, where $f(u) = \sqrt{1 + (dx/du)^2}$ is the unknown shape function we want to find:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$T(u_0) = \int_0^{u_0} \frac{ds}{v} = \frac{1}{\sqrt{2g}} \int_0^{u_0} \frac{f(u)}{\sqrt{u_0 - u}}\,du = T_0 \quad (\text{a constant independent of } u_0)$$
-                    </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">2</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Solve for $f(u)$ Using the Laplace Transform</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Look at $\int_0^{u_0} f(u)(u_0 - u)^{-1/2}\,du$: in mathematics, integrating $f(u)$ against $g(u_0 - u)$ is called a <strong>convolution</strong> $(f * u^{-1/2})(u_0)$. The Laplace transform $\mathcal{L}\{\cdot\}$ turns convolutions into simple multiplication! Using two standard Laplace facts—$\mathcal{L}\{1\} = \frac{1}{s}$ and $\mathcal{L}\{u^{-1/2}\} = \sqrt{\frac{\pi}{s}}$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$\mathcal{L}\big\{(f * u^{-1/2})(u_0)\big\} = \mathcal{L}\big\{\sqrt{2g}\,T_0\big\} \implies F(s) \cdot \sqrt{\frac{\pi}{s}} = \frac{\sqrt{2g}\,T_0}{s} \implies F(s) = T_0 \sqrt{\frac{2g}{\pi}} s^{-1/2}$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Now reverse the Laplace transform using $\mathcal{L}^{-1}\{s^{-1/2}\} = \frac{1}{\sqrt{\pi u}}$ to uncover $f(u)$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$f(u) = \frac{T_0\sqrt{2g}}{\pi} \frac{1}{\sqrt{u}}$$
-                    </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="step-line pl-11">
-                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center font-mono text-xs font-medium shadow-sm">3</div>
-                    <h4 class="font-serif text-xl font-medium text-ink">Recover the Cycloid & Find the Exact Drop Time $T_0$</h4>
-                    <p class="text-sm text-muted mt-2 leading-relaxed">
-                        Remember that $f(u)$ was defined as $\sqrt{1 + (dx/du)^2}$. Square both sides of our result and define the constant $2R \equiv \frac{2gT_0^2}{\pi^2}$:
-                    </p>
-                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
-                        $$1 + \left(\frac{dx}{du}\right)^2 = \frac{2gT_0^2}{\pi^2 u} = \frac{2R}{u} \implies \frac{dx}{du} = \sqrt{\frac{2R - u}{u}}$$
-                    </div>
-                    <p class="text-sm text-muted leading-relaxed">
-                        Since $u$ is height measured upward from the bottom ($u = 2R - y$), this is the <strong>exact same differential equation</strong> as the Brachistochrone! Therefore, the curve is the inverted cycloid $x(\theta) = R(\theta - \sin\theta)$, $y(\theta) = R(1 - \cos\theta)$. Solving $2R = \frac{2gT_0^2}{\pi^2}$ for $T_0$ gives the universal drop time:
-                    </p>
-                    <div class="my-3 px-5 py-3 bg-white rounded-xl border-2 border-ink shadow-sm">
-                        $$T_0 = \pi\sqrt{\frac{R}{g}}$$
-                    </div>
-                </div>
-            </div>
-        </section>
+            </figure>
+        </div>
 
     </main>
 
-    <!-- Minimalist Footer -->
-    <footer class="border-t border-hairline bg-alabaster/50 py-10 mt-12">
-        <div class="max-w-4xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-muted gap-4">
-            <div class="font-serif text-sm text-ink">Foundations of Variational Mechanics</div>
-            <div class="font-mono">$\delta \int L(q, \dot{q}, t)\,dt = 0 \iff \frac{d}{dt}\frac{\partial L}{\partial \dot{q}} - \frac{\partial L}{\partial q} = 0$</div>
-        </div>
-    </footer>
-
-    <!-- Interactive Visualizations & Math Rendering Script -->
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            // Render KaTeX equations cleanly
-            if (typeof renderMathInElement === "function") {
-                renderMathInElement(document.body, {
-                    delimiters: [
-                        { left: "$$", right: "$$", display: true },
-                        { left: "$", right: "$", display: false }
-                    ],
-                    throwOnError: false
-                });
+        // State variables
+        let epsilon = 0.0;
+        let etaMode = 1; // 1: sin(pi*t), 2: sin(2*pi*t), 3: localized bump (Step 8 lemma)
+        let activeStep = 1;
+        let isPlaying = false;
+        let animDirection = 1;
+        let animFrameId = null;
+
+        // Mathematical endpoints A(x1, y1) and B(x2, y2)
+        const x1 = 0.5, y1 = 3.2;
+        const x2 = 4.5, y2 = 0.8;
+
+        // Optimal straight line y(x) for shortest path functional
+        function yOptimal(x) {
+            const t = (x - x1) / (x2 - x1);
+            return y1 + t * (y2 - y1);
+        }
+
+        // Perturbation function eta(x) satisfying eta(x1) = eta(x2) = 0
+        function eta(x) {
+            const t = (x - x1) / (x2 - x1);
+            if (t <= 0 || t >= 1) return 0;
+            if (etaMode === 1) {
+                return Math.sin(Math.PI * t);
+            } else if (etaMode === 2) {
+                return Math.sin(2 * Math.PI * t);
+            } else {
+                // Smooth localized bump on sub-interval [0.25, 0.65] illustrating Step 8
+                if (t < 0.25 || t > 0.65) return 0;
+                const s = (t - 0.25) / 0.40;
+                return Math.pow(Math.sin(Math.PI * s), 2);
+            }
+        }
+
+        // Derivative eta'(x) = d(eta)/dx
+        function etaPrime(x) {
+            const h = 0.0005;
+            return (eta(x + h) - eta(x - h)) / (2 * h);
+        }
+
+        // Second derivative eta''(x) = d^2(eta)/dx^2
+        function etaDoublePrime(x) {
+            const h = 0.001;
+            return (eta(x + h) - 2 * eta(x) + eta(x - h)) / (h * h);
+        }
+
+        // Varied curve y_bar(x) = y(x) + epsilon * eta(x)
+        function yVaried(x, eps) {
+            return yOptimal(x) + eps * eta(x);
+        }
+
+        // Slope of varied curve y_bar'(x) = y'(x) + epsilon * eta'(x)
+        function yVariedPrime(x, eps) {
+            const baseSlope = (y2 - y1) / (x2 - x1);
+            return baseSlope + eps * etaPrime(x);
+        }
+
+        // Second derivative y_bar''(x) = epsilon * eta''(x)
+        function yVariedDoublePrime(x, eps) {
+            return eps * etaDoublePrime(x);
+        }
+
+        // Lagrangian F(x, y, y') = sqrt(1 + (y')^2) -> dF/dy = 0, dF/dy' = y' / sqrt(1 + (y')^2)
+        function dFdy(x, eps) {
+            return 0;
+        }
+
+        function dFdyPrime(x, eps) {
+            const yp = yVariedPrime(x, eps);
+            return yp / Math.sqrt(1 + yp * yp);
+        }
+
+        // Euler-Lagrange Residual G(x) = dF/dy - d/dx(dF/dy') = - y_bar'' / (1 + (y_bar')^2)^(3/2)
+        function eulerLagrangeResidual(x, eps) {
+            const yp = yVariedPrime(x, eps);
+            const ypp = yVariedDoublePrime(x, eps);
+            return dFdy(x, eps) - ypp / Math.pow(1 + yp * yp, 1.5);
+        }
+
+        // Numerical calculation of Functional I(eps) = integral sqrt(1 + (y_bar')^2) dx
+        function computeFunctional(eps) {
+            const steps = 200;
+            const dx = (x2 - x1) / steps;
+            let integral = 0;
+            for (let i = 0; i < steps; i++) {
+                const xa = x1 + i * dx;
+                const xb = xa + dx;
+                const dy = yVaried(xb, eps) - yVaried(xa, eps);
+                integral += Math.sqrt(dx * dx + dy * dy);
+            }
+            return integral;
+        }
+
+        // Numerical derivative dI/depsilon
+        function computeDerivative(eps) {
+            const h = 0.001;
+            return (computeFunctional(eps + h) - computeFunctional(eps - h)) / (2 * h);
+        }
+
+        // Canvas setup & responsive resizing
+        const curveCanvas = document.getElementById('curveCanvas');
+        const curveCtx = curveCanvas.getContext('2d');
+        const etaCanvas = document.getElementById('etaCanvas');
+        const etaCtx = etaCanvas.getContext('2d');
+        const funcCanvas = document.getElementById('functionalCanvas');
+        const funcCtx = funcCanvas.getContext('2d');
+        const integrandCanvas = document.getElementById('integrandCanvas');
+        const integrandCtx = integrandCanvas.getContext('2d');
+        const residualCanvas = document.getElementById('residualCanvas');
+        const residualCtx = residualCanvas.getContext('2d');
+
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            
+            // Curve Canvas
+            const curveRect = curveCanvas.parentElement.getBoundingClientRect();
+            curveCanvas.width = curveRect.width * dpr;
+            curveCanvas.height = 240 * dpr;
+            curveCanvas.style.height = '240px';
+            curveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Eta & Eta' Canvas
+            const etaRect = etaCanvas.parentElement.getBoundingClientRect();
+            etaCanvas.width = etaRect.width * dpr;
+            etaCanvas.height = 145 * dpr;
+            etaCanvas.style.height = '145px';
+            etaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Functional Canvas
+            const funcRect = funcCanvas.parentElement.getBoundingClientRect();
+            funcCanvas.width = funcRect.width * dpr;
+            funcCanvas.height = 145 * dpr;
+            funcCanvas.style.height = '145px';
+            funcCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Integrand Canvas (Figure 4)
+            const intRect = integrandCanvas.parentElement.getBoundingClientRect();
+            integrandCanvas.width = intRect.width * dpr;
+            integrandCanvas.height = 145 * dpr;
+            integrandCanvas.style.height = '145px';
+            integrandCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Residual Canvas (Figure 5)
+            const resRect = residualCanvas.parentElement.getBoundingClientRect();
+            residualCanvas.width = resRect.width * dpr;
+            residualCanvas.height = 145 * dpr;
+            residualCanvas.style.height = '145px';
+            residualCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            drawAll();
+        }
+
+        function drawCurveGraph() {
+            const w = curveCanvas.width / (window.devicePixelRatio || 1);
+            const h = curveCanvas.height / (window.devicePixelRatio || 1);
+
+            curveCtx.clearRect(0, 0, w, h);
+
+            const padLeft = 38, padRight = 22, padTop = 26, padBottom = 30;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            const xMin = 0, xMax = 5.0;
+            const yMin = -0.8, yMax = 4.6;
+
+            const toPxX = (x) => padLeft + ((x - xMin) / (xMax - xMin)) * plotW;
+            const toPxY = (y) => padTop + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+            // Subtle grid
+            curveCtx.strokeStyle = '#e2e8f0';
+            curveCtx.lineWidth = 1;
+            for (let gx = 1; gx <= 4; gx++) {
+                curveCtx.beginPath();
+                curveCtx.moveTo(toPxX(gx), padTop);
+                curveCtx.lineTo(toPxX(gx), h - padBottom);
+                curveCtx.stroke();
+            }
+            for (let gy = 0; gy <= 4; gy++) {
+                curveCtx.beginPath();
+                curveCtx.moveTo(padLeft, toPxY(gy));
+                curveCtx.lineTo(w - padRight, toPxY(gy));
+                curveCtx.stroke();
             }
 
-            // Helper: High-DPI Canvas Setup
-            function setupCanvas(canvas) {
-                const dpr = window.devicePixelRatio || 1;
-                const rect = canvas.getBoundingClientRect();
-                canvas.width = rect.width * dpr;
-                canvas.height = rect.height * dpr;
-                const ctx = canvas.getContext("2d");
-                ctx.scale(dpr, dpr);
-                return { ctx, width: rect.width, height: rect.height };
+            // Axes
+            const originX = toPxX(0.35);
+            const originY = toPxY(0);
+
+            curveCtx.strokeStyle = '#64748b';
+            curveCtx.lineWidth = 1.5;
+
+            // Y-axis
+            curveCtx.beginPath();
+            curveCtx.moveTo(originX, h - padBottom + 8);
+            curveCtx.lineTo(originX, padTop - 8);
+            curveCtx.stroke();
+
+            // X-axis
+            curveCtx.beginPath();
+            curveCtx.moveTo(originX - 12, originY);
+            curveCtx.lineTo(w - padRight + 6, originY);
+            curveCtx.stroke();
+
+            curveCtx.fillStyle = '#475569';
+            curveCtx.font = '600 11px Inter, sans-serif';
+            curveCtx.fillText('x', w - padRight + 10, originY + 4);
+            curveCtx.fillText('y', originX - 4, padTop - 12);
+
+            // Dashed vertical guidelines for x1 and x2
+            curveCtx.setLineDash([4, 4]);
+            curveCtx.strokeStyle = '#94a3b8';
+            curveCtx.lineWidth = 1;
+            
+            curveCtx.beginPath();
+            curveCtx.moveTo(toPxX(x1), toPxY(y1));
+            curveCtx.lineTo(toPxX(x1), originY);
+            curveCtx.stroke();
+
+            curveCtx.beginPath();
+            curveCtx.moveTo(toPxX(x2), toPxY(y2));
+            curveCtx.lineTo(toPxX(x2), originY);
+            curveCtx.stroke();
+            curveCtx.setLineDash([]);
+
+            curveCtx.fillStyle = '#64748b';
+            curveCtx.font = '500 11px Inter, sans-serif';
+            curveCtx.fillText('x₁', toPxX(x1) - 6, originY + 13);
+            curveCtx.fillText('x₂', toPxX(x2) - 6, originY + 13);
+
+            // Shaded area between y(x) and y_bar(x)
+            if (Math.abs(epsilon) > 0.01) {
+                curveCtx.fillStyle = 'rgba(37, 99, 235, 0.09)';
+                curveCtx.beginPath();
+                const samples = 120;
+                for (let i = 0; i <= samples; i++) {
+                    const x = x1 + (i / samples) * (x2 - x1);
+                    const px = toPxX(x);
+                    const py = toPxY(yVaried(x, epsilon));
+                    if (i === 0) curveCtx.moveTo(px, py);
+                    else curveCtx.lineTo(px, py);
+                }
+                for (let i = samples; i >= 0; i--) {
+                    const x = x1 + (i / samples) * (x2 - x1);
+                    curveCtx.lineTo(toPxX(x), toPxY(yOptimal(x)));
+                }
+                curveCtx.closePath();
+                curveCtx.fill();
+
+                // Vertical arrow showing epsilon * eta(x)
+                const midX = etaMode === 3 ? 2.3 : 2.5;
+                const yOptMid = yOptimal(midX);
+                const yVarMid = yVaried(midX, epsilon);
+                if (Math.abs(yVarMid - yOptMid) > 0.15) {
+                    curveCtx.strokeStyle = '#3b82f6';
+                    curveCtx.lineWidth = 1.5;
+                    curveCtx.beginPath();
+                    curveCtx.moveTo(toPxX(midX), toPxY(yOptMid));
+                    curveCtx.lineTo(toPxX(midX), toPxY(yVarMid));
+                    curveCtx.stroke();
+
+                    curveCtx.fillStyle = '#1d4ed8';
+                    curveCtx.font = '600 11px Inter, sans-serif';
+                    curveCtx.fillText('ε·η(x)', toPxX(midX) + 5, (toPxY(yOptMid) + toPxY(yVarMid)) / 2 + 4);
+                }
             }
 
-            // =========================================================================
-            // VISUALIZATION 1: EULER-LAGRANGE PATH VARIATION
-            // =========================================================================
-            const canvasEL = document.getElementById("canvas-el");
-            const sliderEps = document.getElementById("slider-epsilon");
-            const sliderMode = document.getElementById("slider-mode");
-            const valEps = document.getElementById("val-epsilon");
-            const valMode = document.getElementById("val-mode");
-            const readoutSMin = document.getElementById("readout-s-min");
-            const readoutSVar = document.getElementById("readout-s-var");
-            const readoutDS = document.getElementById("readout-ds");
-            const btnResetEL = document.getElementById("btn-reset-el");
-
-            function drawEL() {
-                const { ctx, width, height } = setupCanvas(canvasEL);
-                ctx.clearRect(0, 0, width, height);
-
-                const eps = parseFloat(sliderEps.value);
-                const mode = parseInt(sliderMode.value, 10);
-
-                valEps.textContent = (eps >= 0 ? "+" : "") + eps.toFixed(2);
-                valMode.textContent = `n = ${mode}`;
-
-                const sMin = 1.0;
-                const sVar = 1.0 + 0.5 * Math.pow(eps * mode * Math.PI * 0.35, 2);
-                readoutSMin.textContent = sMin.toFixed(4);
-                readoutSVar.textContent = sVar.toFixed(4);
-                readoutDS.textContent = Math.abs(eps) < 0.01 ? "0.0000 (Stationary)" : `+${(sVar - sMin).toFixed(4)}`;
-
-                const padX = 48;
-                const padY = 38;
-                const plotW = width - 2 * padX;
-                const plotH = height - 2 * padY;
-
-                // Subtle grid lines
-                ctx.strokeStyle = "#F3F4F6";
-                ctx.lineWidth = 1;
-                for (let i = 0; i <= 4; i++) {
-                    const y = padY + (plotH * i) / 4;
-                    ctx.beginPath();
-                    ctx.moveTo(padX, y);
-                    ctx.lineTo(width - padX, y);
-                    ctx.stroke();
-                }
-
-                // Axes
-                ctx.strokeStyle = "#D1D5DB";
-                ctx.lineWidth = 1.2;
-                ctx.beginPath();
-                ctx.moveTo(padX, padY - 10);
-                ctx.lineTo(padX, height - padY);
-                ctx.lineTo(width - padX + 10, height - padY);
-                ctx.stroke();
-
-                // Axis labels
-                ctx.fillStyle = "#6B7280";
-                ctx.font = "11px 'JetBrains Mono', monospace";
-                ctx.fillText("t₁", padX - 4, height - padY + 18);
-                ctx.fillText("t₂", width - padX - 6, height - padY + 18);
-                ctx.fillText("q(t)", padX - 34, padY);
-
-                const toX = (t) => padX + t * plotW;
-                const toY = (q) => (height - padY) - ((q + 0.25) / 1.5) * plotH;
-
-                // True stationary path q*(t) = t
-                ctx.strokeStyle = "#059669";
-                ctx.lineWidth = 2;
-                ctx.setLineDash([5, 5]);
-                ctx.beginPath();
-                ctx.moveTo(toX(0), toY(0));
-                ctx.lineTo(toX(1), toY(1));
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                // Shaded variation area
-                ctx.fillStyle = "rgba(29, 78, 216, 0.06)";
-                ctx.beginPath();
-                ctx.moveTo(toX(0), toY(0));
-                const steps = 120;
-                for (let i = 0; i <= steps; i++) {
-                    const t = i / steps;
-                    const qVar = t + eps * 0.45 * Math.sin(mode * Math.PI * t);
-                    ctx.lineTo(toX(t), toY(qVar));
-                }
-                ctx.lineTo(toX(1), toY(1));
-                ctx.closePath();
-                ctx.fill();
-
-                // Varied path \tilde{q}(t)
-                ctx.strokeStyle = Math.abs(eps) < 0.01 ? "#059669" : "#1D4ED8";
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                for (let i = 0; i <= steps; i++) {
-                    const t = i / steps;
-                    const qVar = t + eps * 0.45 * Math.sin(mode * Math.PI * t);
-                    const cx = toX(t);
-                    const cy = toY(qVar);
-                    if (i === 0) ctx.moveTo(cx, cy);
-                    else ctx.lineTo(cx, cy);
-                }
-                ctx.stroke();
-
-                // Draw vertical variation arrows \epsilon \eta(t) at sample points
-                if (Math.abs(eps) > 0.04) {
-                    const sampleTs = [0.25, 0.5, 0.75];
-                    sampleTs.forEach(t => {
-                        const qTrue = t;
-                        const qVar = t + eps * 0.45 * Math.sin(mode * Math.PI * t);
-                        if (Math.abs(qVar - qTrue) > 0.03) {
-                            ctx.strokeStyle = "#9CA3AF";
-                            ctx.lineWidth = 1;
-                            ctx.beginPath();
-                            ctx.moveTo(toX(t), toY(qTrue));
-                            ctx.lineTo(toX(t), toY(qVar));
-                            ctx.stroke();
-                        }
-                    });
-                }
-
-                // Fixed Endpoints
-                [[0, 0, "(t₁, q₁)"], [1, 1, "(t₂, q₂)"]].forEach(([t, q, label]) => {
-                    ctx.fillStyle = "#111827";
-                    ctx.beginPath();
-                    ctx.arc(toX(t), toY(q), 4.5, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = "#111827";
-                    ctx.font = "11px 'JetBrains Mono', monospace";
-                    ctx.fillText(label, toX(t) + (t === 0 ? 8 : -52), toY(q) + (t === 0 ? 14 : -10));
-                });
-
-                // Legend inside canvas
-                ctx.font = "11px 'Inter', sans-serif";
-                ctx.fillStyle = "#059669";
-                ctx.fillText("— True Path q*(t)", padX + 12, padY + 6);
-                ctx.fillStyle = "#1D4ED8";
-                ctx.fillText("— Wiggled Path q̃(t)", padX + 12, padY + 22);
+            // Draw Optimal Curve y(x)
+            curveCtx.strokeStyle = '#059669';
+            curveCtx.lineWidth = 2.5;
+            curveCtx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const x = x1 + (i / 120) * (x2 - x1);
+                const px = toPxX(x);
+                const py = toPxY(yOptimal(x));
+                if (i === 0) curveCtx.moveTo(px, py);
+                else curveCtx.lineTo(px, py);
             }
+            curveCtx.stroke();
 
-            sliderEps.addEventListener("input", drawEL);
-            sliderMode.addEventListener("input", drawEL);
-            btnResetEL.addEventListener("click", () => {
-                sliderEps.value = 0;
-                drawEL();
+            // Draw Varied Curve y_bar(x)
+            curveCtx.strokeStyle = '#2563eb';
+            curveCtx.lineWidth = 2.5;
+            curveCtx.setLineDash([6, 4]);
+            curveCtx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const x = x1 + (i / 120) * (x2 - x1);
+                const px = toPxX(x);
+                const py = toPxY(yVaried(x, epsilon));
+                if (i === 0) curveCtx.moveTo(px, py);
+                else curveCtx.lineTo(px, py);
+            }
+            curveCtx.stroke();
+            curveCtx.setLineDash([]);
+
+            // Draw Fixed Endpoints A(x1, y1) and B(x2, y2)
+            const points = [
+                { x: x1, y: y1, label: 'A(x₁, y₁)', dx: -12, dy: -11 },
+                { x: x2, y: y2, label: 'B(x₂, y₂)', dx: -15, dy: 18 }
+            ];
+
+            points.forEach(pt => {
+                const px = toPxX(pt.x);
+                const py = toPxY(pt.y);
+
+                curveCtx.fillStyle = 'rgba(244, 63, 94, 0.2)';
+                curveCtx.beginPath();
+                curveCtx.arc(px, py, 7, 0, Math.PI * 2);
+                curveCtx.fill();
+
+                curveCtx.fillStyle = '#e11d48';
+                curveCtx.beginPath();
+                curveCtx.arc(px, py, 4, 0, Math.PI * 2);
+                curveCtx.fill();
+
+                curveCtx.fillStyle = '#0f172a';
+                curveCtx.font = '600 11px Inter, sans-serif';
+                curveCtx.fillText(pt.label, px + pt.dx, py + pt.dy);
             });
+        }
 
-            // =========================================================================
-            // VISUALIZATION 2: D'ALEMBERT VIRTUAL WORK ON CONSTRAINED WIRE
-            // =========================================================================
-            const canvasDA = document.getElementById("canvas-dalembert");
-            const sliderThetaBead = document.getElementById("slider-theta-bead");
-            const sliderDThetaBead = document.getElementById("slider-dtheta-bead");
-            const valThetaBead = document.getElementById("val-theta-bead");
-            const valDThetaBead = document.getElementById("val-dtheta-bead");
+        function drawEtaGraph() {
+            const w = etaCanvas.width / (window.devicePixelRatio || 1);
+            const h = etaCanvas.height / (window.devicePixelRatio || 1);
 
-            function drawArrow(ctx, fromX, fromY, toX, toY, color, label) {
-                const headlen = 8;
-                const dx = toX - fromX;
-                const dy = toY - fromY;
-                const angle = Math.atan2(dy, dx);
-                const len = Math.hypot(dx, dy);
-                if (len < 3) return;
+            etaCtx.clearRect(0, 0, w, h);
 
-                ctx.strokeStyle = color;
-                ctx.fillStyle = color;
-                ctx.lineWidth = 2.2;
-                ctx.beginPath();
-                ctx.moveTo(fromX, fromY);
-                ctx.lineTo(toX, toY);
-                ctx.stroke();
+            const padLeft = 38, padRight = 22, padTop = 22, padBottom = 22;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
 
-                ctx.beginPath();
-                ctx.moveTo(toX, toY);
-                ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
-                ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
-                ctx.closePath();
-                ctx.fill();
+            const toPxX = (x) => padLeft + ((x - x1) / (x2 - x1)) * plotW;
+            const yRange = 2.2;
+            const toPxY = (val) => padTop + plotH / 2 - (val / yRange) * (plotH / 2);
 
-                if (label) {
-                    ctx.font = "600 11px 'JetBrains Mono', monospace";
-                    ctx.fillText(label, toX + 6, toY + 4);
-                }
+            // Zero horizontal axis
+            const zeroY = toPxY(0);
+            etaCtx.strokeStyle = '#cbd5e1';
+            etaCtx.lineWidth = 1.5;
+            etaCtx.beginPath();
+            etaCtx.moveTo(padLeft, zeroY);
+            etaCtx.lineTo(w - padRight, zeroY);
+            etaCtx.stroke();
+
+            // Plot eta'(x) (dashed amber)
+            etaCtx.strokeStyle = '#f59e0b';
+            etaCtx.lineWidth = 1.8;
+            etaCtx.setLineDash([4, 3]);
+            etaCtx.beginPath();
+            const samples = 140;
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + (i / samples) * (x2 - x1);
+                const val = etaPrime(x);
+                const px = toPxX(x);
+                const py = toPxY(val);
+                if (i === 0) etaCtx.moveTo(px, py);
+                else etaCtx.lineTo(px, py);
+            }
+            etaCtx.stroke();
+            etaCtx.setLineDash([]);
+
+            // Plot eta(x) (solid indigo)
+            etaCtx.strokeStyle = '#4f46e5';
+            etaCtx.lineWidth = 2.4;
+            etaCtx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + (i / samples) * (x2 - x1);
+                const val = eta(x);
+                const px = toPxX(x);
+                const py = toPxY(val);
+                if (i === 0) etaCtx.moveTo(px, py);
+                else etaCtx.lineTo(px, py);
+            }
+            etaCtx.stroke();
+
+            // Highlight pinned zeros eta(x1) = 0 and eta(x2) = 0
+            [x1, x2].forEach((bx, idx) => {
+                const px = toPxX(bx);
+                etaCtx.fillStyle = '#e11d48';
+                etaCtx.beginPath();
+                etaCtx.arc(px, zeroY, 4, 0, Math.PI * 2);
+                etaCtx.fill();
+
+                etaCtx.fillStyle = '#be123c';
+                etaCtx.font = '600 10px Inter, sans-serif';
+                etaCtx.fillText(idx === 0 ? 'η(x₁)=0' : 'η(x₂)=0', idx === 0 ? px - 4 : px - 36, zeroY + 14);
+            });
+        }
+
+        function drawFunctionalGraph() {
+            const w = funcCanvas.width / (window.devicePixelRatio || 1);
+            const h = funcCanvas.height / (window.devicePixelRatio || 1);
+
+            funcCtx.clearRect(0, 0, w, h);
+
+            const padLeft = 38, padRight = 22, padTop = 18, padBottom = 24;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            const epsMin = -1.5, epsMax = 1.5;
+            const iMin = computeFunctional(0) - 0.12;
+            const iMax = Math.max(computeFunctional(-1.5), computeFunctional(1.5)) + 0.12;
+
+            const toPxX = (e) => padLeft + ((e - epsMin) / (epsMax - epsMin)) * plotW;
+            const toPxY = (val) => padTop + plotH - ((val - iMin) / (iMax - iMin)) * plotH;
+
+            // Vertical center axis (epsilon = 0)
+            const zeroX = toPxX(0);
+            funcCtx.strokeStyle = '#cbd5e1';
+            funcCtx.lineWidth = 1.5;
+            funcCtx.beginPath();
+            funcCtx.moveTo(zeroX, padTop - 4);
+            funcCtx.lineTo(zeroX, h - padBottom + 4);
+            funcCtx.stroke();
+
+            // Bottom axis
+            funcCtx.beginPath();
+            funcCtx.moveTo(padLeft, h - padBottom);
+            funcCtx.lineTo(w - padRight, h - padBottom);
+            funcCtx.stroke();
+
+            // Plot I(epsilon) curve
+            funcCtx.strokeStyle = '#6366f1';
+            funcCtx.lineWidth = 2.4;
+            funcCtx.beginPath();
+            const samples = 80;
+            for (let i = 0; i <= samples; i++) {
+                const e = epsMin + (i / samples) * (epsMax - epsMin);
+                const val = computeFunctional(e);
+                const px = toPxX(e);
+                const py = toPxY(val);
+                if (i === 0) funcCtx.moveTo(px, py);
+                else funcCtx.lineTo(px, py);
+            }
+            funcCtx.stroke();
+
+            // Current point on I(epsilon)
+            const curVal = computeFunctional(epsilon);
+            const curSlope = computeDerivative(epsilon);
+            const curX = toPxX(epsilon);
+            const curY = toPxY(curVal);
+
+            // Tangent line showing dI/depsilon
+            const tangentSpan = 0.45;
+            const eLeft = epsilon - tangentSpan;
+            const eRight = epsilon + tangentSpan;
+            const yLeft = curVal - curSlope * tangentSpan;
+            const yRight = curVal + curSlope * tangentSpan;
+
+            funcCtx.strokeStyle = Math.abs(epsilon) < 0.03 ? '#059669' : '#f59e0b';
+            funcCtx.lineWidth = 2;
+            funcCtx.setLineDash([4, 3]);
+            funcCtx.beginPath();
+            funcCtx.moveTo(toPxX(eLeft), toPxY(yLeft));
+            funcCtx.lineTo(toPxX(eRight), toPxY(yRight));
+            funcCtx.stroke();
+            funcCtx.setLineDash([]);
+
+            // Point marker
+            funcCtx.fillStyle = Math.abs(epsilon) < 0.03 ? '#059669' : '#2563eb';
+            funcCtx.beginPath();
+            funcCtx.arc(curX, curY, 5, 0, Math.PI * 2);
+            funcCtx.fill();
+            funcCtx.strokeStyle = '#ffffff';
+            funcCtx.lineWidth = 1.5;
+            funcCtx.stroke();
+
+            // Labels
+            funcCtx.fillStyle = '#64748b';
+            funcCtx.font = '500 10px Inter, sans-serif';
+            funcCtx.fillText('ε = 0', zeroX - 12, h - 8);
+            funcCtx.fillText('I(ε)', 8, padTop + 8);
+        }
+
+        function drawIntegrandGraph() {
+            const w = integrandCanvas.width / (window.devicePixelRatio || 1);
+            const h = integrandCanvas.height / (window.devicePixelRatio || 1);
+
+            integrandCtx.clearRect(0, 0, w, h);
+
+            const padLeft = 38, padRight = 22, padTop = 24, padBottom = 22;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            const toPxX = (x) => padLeft + ((x - x1) / (x2 - x1)) * plotW;
+            const yRange = 1.6;
+            const toPxY = (val) => padTop + plotH / 2 - (val / yRange) * (plotH / 2);
+
+            const zeroY = toPxY(0);
+            integrandCtx.strokeStyle = '#cbd5e1';
+            integrandCtx.lineWidth = 1.5;
+            integrandCtx.beginPath();
+            integrandCtx.moveTo(padLeft, zeroY);
+            integrandCtx.lineTo(w - padRight, zeroY);
+            integrandCtx.stroke();
+
+            const samples = 140;
+            const dx = (x2 - x1) / samples;
+            let netArea = 0;
+
+            // Shaded area under total dF/depsilon = (dF/dy)*eta + (dF/dy')*eta'
+            integrandCtx.beginPath();
+            integrandCtx.moveTo(toPxX(x1), zeroY);
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + i * dx;
+                const total = dFdy(x, epsilon) * eta(x) + dFdyPrime(x, epsilon) * etaPrime(x);
+                if (i < samples) netArea += total * dx;
+                integrandCtx.lineTo(toPxX(x), toPxY(total));
+            }
+            integrandCtx.lineTo(toPxX(x2), zeroY);
+            integrandCtx.closePath();
+            integrandCtx.fillStyle = Math.abs(epsilon) < 0.03 ? 'rgba(5, 150, 105, 0.14)' : 'rgba(147, 51, 234, 0.12)';
+            integrandCtx.fill();
+
+            // Plot Term 1: (dF/dy) * eta(x) (teal)
+            integrandCtx.strokeStyle = '#0d9488';
+            integrandCtx.lineWidth = 1.8;
+            integrandCtx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + i * dx;
+                const val = dFdy(x, epsilon) * eta(x);
+                if (i === 0) integrandCtx.moveTo(toPxX(x), toPxY(val));
+                else integrandCtx.lineTo(toPxX(x), toPxY(val));
+            }
+            integrandCtx.stroke();
+
+            // Plot Term 2: (dF/dy') * eta'(x) (purple)
+            integrandCtx.strokeStyle = '#9333ea';
+            integrandCtx.lineWidth = 2.0;
+            integrandCtx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + i * dx;
+                const val = dFdyPrime(x, epsilon) * etaPrime(x);
+                if (i === 0) integrandCtx.moveTo(toPxX(x), toPxY(val));
+                else integrandCtx.lineTo(toPxX(x), toPxY(val));
+            }
+            integrandCtx.stroke();
+
+            // Plot Total Integrand dF/depsilon (dashed slate)
+            integrandCtx.strokeStyle = '#1e293b';
+            integrandCtx.lineWidth = 1.6;
+            integrandCtx.setLineDash([4, 3]);
+            integrandCtx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + i * dx;
+                const total = dFdy(x, epsilon) * eta(x) + dFdyPrime(x, epsilon) * etaPrime(x);
+                if (i === 0) integrandCtx.moveTo(toPxX(x), toPxY(total));
+                else integrandCtx.lineTo(toPxX(x), toPxY(total));
+            }
+            integrandCtx.stroke();
+            integrandCtx.setLineDash([]);
+
+            document.getElementById('netVariationReadout').textContent = (netArea >= 0 ? '+' : '') + netArea.toFixed(3);
+        }
+
+        function drawResidualGraph() {
+            const w = residualCanvas.width / (window.devicePixelRatio || 1);
+            const h = residualCanvas.height / (window.devicePixelRatio || 1);
+
+            residualCtx.clearRect(0, 0, w, h);
+
+            const padLeft = 38, padRight = 22, padTop = 24, padBottom = 22;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            const toPxX = (x) => padLeft + ((x - x1) / (x2 - x1)) * plotW;
+            const yRange = 2.5;
+            const toPxY = (val) => padTop + plotH / 2 - (val / yRange) * (plotH / 2);
+
+            const zeroY = toPxY(0);
+            residualCtx.strokeStyle = '#cbd5e1';
+            residualCtx.lineWidth = 1.5;
+            residualCtx.beginPath();
+            residualCtx.moveTo(padLeft, zeroY);
+            residualCtx.lineTo(w - padRight, zeroY);
+            residualCtx.stroke();
+
+            const samples = 140;
+            const dx = (x2 - x1) / samples;
+            let maxResidual = 0;
+
+            // Shaded area for G(x) * eta(x)
+            residualCtx.beginPath();
+            residualCtx.moveTo(toPxX(x1), zeroY);
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + i * dx;
+                const g = eulerLagrangeResidual(x, epsilon);
+                if (Math.abs(g) > maxResidual) maxResidual = Math.abs(g);
+                const prod = g * eta(x);
+                residualCtx.lineTo(toPxX(x), toPxY(prod));
+            }
+            residualCtx.lineTo(toPxX(x2), zeroY);
+            residualCtx.closePath();
+            residualCtx.fillStyle = 'rgba(37, 99, 235, 0.14)';
+            residualCtx.fill();
+
+            // Plot G(x) * eta(x) (dashed blue)
+            residualCtx.strokeStyle = '#2563eb';
+            residualCtx.lineWidth = 1.8;
+            residualCtx.setLineDash([4, 3]);
+            residualCtx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + i * dx;
+                const prod = eulerLagrangeResidual(x, epsilon) * eta(x);
+                if (i === 0) residualCtx.moveTo(toPxX(x), toPxY(prod));
+                else residualCtx.lineTo(toPxX(x), toPxY(prod));
+            }
+            residualCtx.stroke();
+            residualCtx.setLineDash([]);
+
+            // Plot G(x) (solid rose/emerald when zero)
+            residualCtx.strokeStyle = maxResidual < 0.02 ? '#059669' : '#e11d48';
+            residualCtx.lineWidth = 2.4;
+            residualCtx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+                const x = x1 + i * dx;
+                const g = eulerLagrangeResidual(x, epsilon);
+                if (i === 0) residualCtx.moveTo(toPxX(x), toPxY(g));
+                else residualCtx.lineTo(toPxX(x), toPxY(g));
+            }
+            residualCtx.stroke();
+
+            const resReadout = document.getElementById('residualReadout');
+            resReadout.textContent = maxResidual.toFixed(3);
+            resReadout.className = maxResidual < 0.02 ? 'text-emerald-700' : 'text-rose-700';
+        }
+
+        function updateUI() {
+            document.getElementById('epsilonValue').textContent = (epsilon >= 0 ? '+' : '') + epsilon.toFixed(2);
+            
+            const currentI = computeFunctional(epsilon);
+            const slope = computeDerivative(epsilon);
+            document.getElementById('functionalReadout').textContent = currentI.toFixed(4);
+
+            const badge = document.getElementById('stationarityBadge');
+            if (Math.abs(epsilon) < 0.03) {
+                badge.className = 'mt-2.5 text-xs px-3 py-1.5 rounded bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 flex items-center justify-between';
+                badge.innerHTML = `<span>At ε ≈ 0: Horizontal tangent (dI/dε = 0)</span><span class="font-serif-book italic font-semibold">Stationary</span>`;
+            } else {
+                badge.className = 'mt-2.5 text-xs px-3 py-1.5 rounded bg-amber-50/80 text-amber-900 border border-amber-200/80 flex items-center justify-between';
+                badge.innerHTML = `<span>Slope dI/dε = ${slope >= 0 ? '+' : ''}${slope.toFixed(3)} ≠ 0</span><span class="font-serif-book italic font-semibold">Non-stationary</span>`;
             }
 
-            function drawDA() {
-                const { ctx, width, height } = setupCanvas(canvasDA);
-                ctx.clearRect(0, 0, width, height);
+            drawAll();
+        }
 
-                const thetaDeg = parseFloat(sliderThetaBead.value);
-                const dTheta = parseFloat(sliderDThetaBead.value);
-                const theta = (thetaDeg * Math.PI) / 180;
+        function drawAll() {
+            drawCurveGraph();
+            drawEtaGraph();
+            drawFunctionalGraph();
+            drawIntegrandGraph();
+            drawResidualGraph();
+        }
 
-                valThetaBead.textContent = `${thetaDeg}°`;
-                valDThetaBead.textContent = `${dTheta >= 0 ? "+" : ""}${dTheta.toFixed(2)} rad`;
+        // Event Listeners
+        document.getElementById('epsilonSlider').addEventListener('input', (e) => {
+            if (isPlaying) togglePlay();
+            epsilon = parseFloat(e.target.value);
+            updateUI();
+        });
 
-                const cx = width * 0.5;
-                const cy = height * 0.16;
-                const R = Math.min(width * 0.36, height * 0.72);
-
-                // Pivot point
-                ctx.fillStyle = "#9CA3AF";
-                ctx.beginPath();
-                ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Vertical reference dashed line
-                ctx.strokeStyle = "#E5E7EB";
-                ctx.setLineDash([4, 4]);
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.lineTo(cx, cy + R + 15);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                // Circular frictionless wire arc
-                ctx.strokeStyle = "#D1D5DB";
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(cx, cy, R, Math.PI * 0.08, Math.PI * 0.92);
-                ctx.stroke();
-
-                // Bead coordinates (theta measured from downward vertical)
-                const bx = cx + R * Math.sin(theta);
-                const by = cy + R * Math.cos(theta);
-
-                // Radius rod / angle arc
-                ctx.strokeStyle = "#E5E7EB";
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.lineTo(bx, by);
-                ctx.stroke();
-
-                // Angle label
-                ctx.fillStyle = "#6B7280";
-                ctx.font = "11px 'JetBrains Mono', monospace";
-                ctx.fillText(`θ = ${thetaDeg}°`, cx + 10, cy + 26);
-
-                // Virtual position (ghost bead)
-                const vTheta = theta + dTheta;
-                const vx = cx + R * Math.sin(vTheta);
-                const vy = cy + R * Math.cos(vTheta);
-
-                ctx.strokeStyle = "#059669";
-                ctx.setLineDash([3, 3]);
-                ctx.beginPath();
-                ctx.arc(vx, vy, 6, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                // Vector 1: Virtual Displacement \delta r (tangential)
-                const tangX = Math.cos(theta);
-                const tangY = -Math.sin(theta);
-                const drScale = dTheta * R;
-                drawArrow(ctx, bx, by, bx + tangX * drScale, by + tangY * drScale, "#059669", "δr");
-
-                // Vector 2: Normal Constraint Force f (inward radial)
-                const normLen = 58 * Math.cos(theta);
-                drawArrow(ctx, bx, by, bx - Math.sin(theta) * normLen, by - Math.cos(theta) * normLen, "#E11D48", "f");
-
-                // Vector 3: Applied Force F^(a) = mg (straight down)
-                drawArrow(ctx, bx, by, bx, by + 56, "#1D4ED8", "mg");
-
-                // Right-angle indicator between f and \delta r
-                if (Math.abs(dTheta) > 0.05) {
-                    const s = 9;
-                    const dir = dTheta > 0 ? 1 : -1;
-                    const ux = tangX * dir;
-                    const uy = tangY * dir;
-                    const nx = -Math.sin(theta);
-                    const ny = -Math.cos(theta);
-                    ctx.strokeStyle = "#6B7280";
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(bx + ux * s, by + uy * s);
-                    ctx.lineTo(bx + ux * s + nx * s, by + uy * s + ny * s);
-                    ctx.lineTo(bx + nx * s, by + ny * s);
-                    ctx.stroke();
-                }
-
-                // Bead circle
-                ctx.fillStyle = "#111827";
-                ctx.beginPath();
-                ctx.arc(bx, by, 7, 0, Math.PI * 2);
-                ctx.fill();
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const btn = document.getElementById('playAnimBtn');
+            if (isPlaying) {
+                btn.innerHTML = '&#9646;&#9646; Pause';
+                btn.className = 'text-xs font-medium px-2.5 py-1 rounded border border-amber-600 bg-amber-50 text-amber-900 hover:bg-amber-100 transition';
+                animateEpsilon();
+            } else {
+                btn.innerHTML = '&#9654; Sweep ε';
+                btn.className = 'text-xs font-medium px-2.5 py-1 rounded border border-blue-700 bg-blue-50/70 text-blue-900 hover:bg-blue-100 transition';
+                if (animFrameId) cancelAnimationFrame(animFrameId);
             }
+        }
 
-            sliderThetaBead.addEventListener("input", drawDA);
-            sliderDThetaBead.addEventListener("input", drawDA);
-
-            // =========================================================================
-            // VISUALIZATION 3: BRACHISTOCHRONE DESCENT RACE
-            // =========================================================================
-            const canvasBrach = document.getElementById("canvas-brach");
-            const sliderBrachRatio = document.getElementById("slider-brach-ratio");
-            const valBrachRatio = document.getElementById("val-brach-ratio");
-            const btnRaceStart = document.getElementById("btn-race-start");
-            const btnRaceReset = document.getElementById("btn-race-reset");
-            const timeCycloidEl = document.getElementById("time-cycloid");
-            const timeParabolaEl = document.getElementById("time-parabola");
-            const timeLineEl = document.getElementById("time-line");
-
-            let raceAnimId = null;
-            let raceRunning = false;
-            let raceTime = 0;
-
-            function solveCycloidTheta(ratio) {
-                let low = 0.01;
-                let high = 2 * Math.PI - 0.01;
-                for (let i = 0; i < 60; i++) {
-                    const mid = 0.5 * (low + high);
-                    const f = (mid - Math.sin(mid)) / (1 - Math.cos(mid));
-                    if (f < ratio) low = mid;
-                    else high = mid;
-                }
-                return 0.5 * (low + high);
+        function animateEpsilon() {
+            if (!isPlaying) return;
+            epsilon += 0.015 * animDirection;
+            if (epsilon >= 1.5) {
+                epsilon = 1.5;
+                animDirection = -1;
+            } else if (epsilon <= -1.5) {
+                epsilon = -1.5;
+                animDirection = 1;
             }
+            document.getElementById('epsilonSlider').value = epsilon.toFixed(2);
+            updateUI();
+            animFrameId = requestAnimationFrame(animateEpsilon);
+        }
 
-            function computeBrachData(ratio) {
-                const y1 = 1.0;
-                const x1 = ratio * y1;
-                const g = 9.81;
+        function resetEpsilon() {
+            if (isPlaying) togglePlay();
+            epsilon = 0.0;
+            document.getElementById('epsilonSlider').value = 0;
+            updateUI();
+        }
 
-                const theta1 = solveCycloidTheta(ratio);
-                const R = y1 / (1 - Math.cos(theta1));
-                const tCycloid = theta1 * Math.sqrt(R / g);
-
-                const L = Math.hypot(x1, y1);
-                const tLine = (2 * L) / Math.sqrt(2 * g * y1);
-
-                const N = 400;
-                const paraTable = [{ t: 0, x: 0, y: 0 }];
-                let accumT = 0;
-                for (let i = 1; i <= N; i++) {
-                    const xa = ((i - 1) / N) * x1;
-                    const xb = (i / N) * x1;
-                    const xm = 0.5 * (xa + xb);
-                    const ya = y1 * Math.pow(xa / x1, 2);
-                    const yb = y1 * Math.pow(xb / x1, 2);
-                    const ym = Math.max(1e-6, y1 * Math.pow(xm / x1, 2));
-                    const ds = Math.hypot(xb - xa, yb - ya);
-                    const v = Math.sqrt(2 * g * ym);
-                    accumT += ds / v;
-                    paraTable.push({ t: accumT, x: xb, y: yb });
-                }
-                const tParabola = accumT;
-
-                return { x1, y1, g, theta1, R, tCycloid, tLine, tParabola, paraTable };
-            }
-
-            function drawBrach() {
-                const { ctx, width, height } = setupCanvas(canvasBrach);
-                ctx.clearRect(0, 0, width, height);
-
-                const ratio = parseFloat(sliderBrachRatio.value);
-                valBrachRatio.textContent = ratio.toFixed(2);
-                const data = computeBrachData(ratio);
-
-                const padL = 42;
-                const padR = 42;
-                const padT = 32;
-                const padB = 42;
-                const availW = width - padL - padR;
-                const availH = height - padT - padB;
-
-                const maxCycloidY = data.theta1 > Math.PI ? 2 * data.R : data.y1;
-                const scale = Math.min(availW / data.x1, availH / maxCycloidY);
-
-                const toX = (x) => padL + x * scale;
-                const toY = (y) => padT + y * scale;
-
-                ctx.strokeStyle = "#F3F4F6";
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(padL, toY(data.y1));
-                ctx.lineTo(toX(data.x1), toY(data.y1));
-                ctx.stroke();
-
-                // 1. Straight Line Path
-                ctx.strokeStyle = "#9CA3AF";
-                ctx.lineWidth = 1.8;
-                ctx.setLineDash([4, 4]);
-                ctx.beginPath();
-                ctx.moveTo(toX(0), toY(0));
-                ctx.lineTo(toX(data.x1), toY(data.y1));
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                // 2. Parabola Path
-                ctx.strokeStyle = "#D97706";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                for (let i = 0; i <= 100; i++) {
-                    const x = (i / 100) * data.x1;
-                    const y = data.y1 * Math.pow(x / data.x1, 2);
-                    if (i === 0) ctx.moveTo(toX(x), toY(y));
-                    else ctx.lineTo(toX(x), toY(y));
-                }
-                ctx.stroke();
-
-                // 3. Cycloid Path
-                ctx.strokeStyle = "#059669";
-                ctx.lineWidth = 2.8;
-                ctx.beginPath();
-                for (let i = 0; i <= 120; i++) {
-                    const th = (i / 120) * data.theta1;
-                    const x = data.R * (th - Math.sin(th));
-                    const y = data.R * (1 - Math.cos(th));
-                    if (i === 0) ctx.moveTo(toX(x), toY(y));
-                    else ctx.lineTo(toX(x), toY(y));
-                }
-                ctx.stroke();
-
-                // Endpoints A and B
-                ctx.fillStyle = "#111827";
-                ctx.beginPath();
-                ctx.arc(toX(0), toY(0), 4, 0, Math.PI * 2);
-                ctx.arc(toX(data.x1), toY(data.y1), 4, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.font = "600 11px 'JetBrains Mono', monospace";
-                ctx.fillText("A (0,0)", toX(0) - 10, toY(0) - 10);
-                ctx.fillText("B (x₁,y₁)", toX(data.x1) - 24, toY(data.y1) - 10);
-
-                // Bead positions
-                const tC = Math.min(raceTime, data.tCycloid);
-                const thNow = tC * Math.sqrt(data.g / data.R);
-                const cxNow = data.R * (thNow - Math.sin(thNow));
-                const cyNow = data.R * (1 - Math.cos(thNow));
-
-                const tL = Math.min(raceTime, data.tLine);
-                const fracL = Math.pow(tL / data.tLine, 2);
-                const lxNow = fracL * data.x1;
-                const lyNow = fracL * data.y1;
-
-                const tP = Math.min(raceTime, data.tParabola);
-                let pxNow = data.x1, pyNow = data.y1;
-                for (let i = 1; i < data.paraTable.length; i++) {
-                    if (data.paraTable[i].t >= tP) {
-                        const prev = data.paraTable[i - 1];
-                        const curr = data.paraTable[i];
-                        const alpha = (tP - prev.t) / (curr.t - prev.t || 1);
-                        pxNow = prev.x + alpha * (curr.x - prev.x);
-                        pyNow = prev.y + alpha * (curr.y - prev.y);
-                        break;
-                    }
-                }
-
-                timeCycloidEl.textContent = `${tC.toFixed(3)} s${raceTime >= data.tCycloid && raceTime > 0 ? " ✓" : ""}`;
-                timeParabolaEl.textContent = `${tP.toFixed(3)} s`;
-                timeLineEl.textContent = `${tL.toFixed(3)} s`;
-
-                const beads = [
-                    { x: lxNow, y: lyNow, color: "#6B7280" },
-                    { x: pxNow, y: pyNow, color: "#D97706" },
-                    { x: cxNow, y: cyNow, color: "#059669" }
-                ];
-
-                beads.forEach(b => {
-                    ctx.fillStyle = b.color;
-                    ctx.beginPath();
-                    ctx.arc(toX(b.x), toY(b.y), 6.5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = "#FFFFFF";
-                    ctx.lineWidth = 1.5;
-                    ctx.stroke();
-                });
-
-                const maxTime = Math.max(data.tLine, data.tParabola, data.tCycloid);
-                if (raceRunning && raceTime >= maxTime) {
-                    raceRunning = false;
-                    btnRaceStart.textContent = "Replay Race";
-                }
-            }
-
-            let lastBrachFrame = 0;
-            function loopBrach(timestamp) {
-                if (!lastBrachFrame) lastBrachFrame = timestamp;
-                const dt = (timestamp - lastBrachFrame) / 1000;
-                lastBrachFrame = timestamp;
-
-                if (raceRunning) {
-                    raceTime += dt * 0.65;
-                    drawBrach();
-                    raceAnimId = requestAnimationFrame(loopBrach);
-                }
-            }
-
-            btnRaceStart.addEventListener("click", () => {
-                const ratio = parseFloat(sliderBrachRatio.value);
-                const data = computeBrachData(ratio);
-                const maxTime = Math.max(data.tLine, data.tParabola, data.tCycloid);
-                if (raceTime >= maxTime) raceTime = 0;
-                if (!raceRunning) {
-                    raceRunning = true;
-                    btnRaceStart.textContent = "Racing...";
-                    lastBrachFrame = 0;
-                    raceAnimId = requestAnimationFrame(loopBrach);
+        function setEtaMode(mode) {
+            etaMode = mode;
+            document.querySelectorAll('.eta-btn').forEach((btn, idx) => {
+                if (idx + 1 === mode) {
+                    btn.className = 'eta-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-blue-700 bg-blue-50/70 text-blue-900 transition';
+                } else {
+                    btn.className = 'eta-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white text-slate-600 hover:bg-stone-50 transition';
                 }
             });
+            updateUI();
+        }
 
-            btnRaceReset.addEventListener("click", () => {
-                raceRunning = false;
-                raceTime = 0;
-                btnRaceStart.textContent = "Release Beads";
-                drawBrach();
-            });
-
-            sliderBrachRatio.addEventListener("input", () => {
-                raceRunning = false;
-                raceTime = 0;
-                btnRaceStart.textContent = "Release Beads";
-                drawBrach();
-            });
-
-            // =========================================================================
-            // VISUALIZATION 4: TAUTOCHRONE ISOCHRONOUS ARRIVAL
-            // =========================================================================
-            const canvasTauto = document.getElementById("canvas-tauto");
-            const btnTautoPlay = document.getElementById("btn-tauto-play");
-            const btnTautoReset = document.getElementById("btn-tauto-reset");
-            const tautoT1 = document.getElementById("tauto-t1");
-            const tautoT2 = document.getElementById("tauto-t2");
-            const tautoT3 = document.getElementById("tauto-t3");
-            const tautoTheory = document.getElementById("tauto-theory");
-
-            let tautoRunning = false;
-            let tautoTime = 0;
-            let lastTautoFrame = 0;
-
-            function drawTauto() {
-                const { ctx, width, height } = setupCanvas(canvasTauto);
-                ctx.clearRect(0, 0, width, height);
-
-                const R = 0.25;
-                const g = 9.81;
-                const T0 = Math.PI * Math.sqrt(R / g);
-                const omega = Math.sqrt(g / R);
-
-                tautoTheory.textContent = `${T0.toFixed(3)} s`;
-
-                const totalW = 2 * Math.PI * R;
-                const totalH = 2 * R;
-                const padX = 40;
-                const padY = 38;
-                const scale = Math.min((width - 2 * padX) / totalW, (height - 2 * padY) / totalH);
-
-                const offsetX = (width - totalW * scale) / 2;
-                const offsetY = (height - totalH * scale) / 2;
-
-                const toX = (x) => offsetX + x * scale;
-                const toY = (y) => offsetY + y * scale;
-
-                // Full inverted cycloid bowl
-                ctx.strokeStyle = "#D1D5DB";
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                for (let i = 0; i <= 160; i++) {
-                    const th = (i / 160) * 2 * Math.PI;
-                    const x = R * (th - Math.sin(th));
-                    const y = R * (1 - Math.cos(th));
-                    if (i === 0) ctx.moveTo(toX(x), toY(y));
-                    else ctx.lineTo(toX(x), toY(y));
-                }
-                ctx.stroke();
-
-                // Bottom vertex
-                const vx = toX(Math.PI * R);
-                const vy = toY(2 * R);
-                ctx.strokeStyle = "#9CA3AF";
-                ctx.setLineDash([3, 3]);
-                ctx.beginPath();
-                ctx.moveTo(vx, offsetY - 8);
-                ctx.lineTo(vx, vy + 14);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                ctx.fillStyle = "#6B7280";
-                ctx.font = "11px 'JetBrains Mono', monospace";
-                ctx.fillText("Lowest Point (θ = π)", vx - 62, vy + 24);
-
-                const starts = [
-                    { th0: (25 * Math.PI) / 180, color: "#1D4ED8", el: tautoT1 },
-                    { th0: (70 * Math.PI) / 180, color: "#059669", el: tautoT2 },
-                    { th0: (120 * Math.PI) / 180, color: "#E11D48", el: tautoT3 }
-                ];
-
-                const clampedT = Math.min(tautoTime, T0);
-
-                starts.forEach(item => {
-                    const cosHalfTh = Math.cos(item.th0 / 2) * Math.cos(omega * clampedT);
-                    const thNow = 2 * Math.acos(Math.max(-1, Math.min(1, cosHalfTh)));
-                    const bx = R * (thNow - Math.sin(thNow));
-                    const by = R * (1 - Math.cos(thNow));
-
-                    const sx = R * (item.th0 - Math.sin(item.th0));
-                    const sy = R * (1 - Math.cos(item.th0));
-                    ctx.strokeStyle = item.color;
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.arc(toX(sx), toY(sy), 4, 0, Math.PI * 2);
-                    ctx.stroke();
-
-                    ctx.fillStyle = item.color;
-                    ctx.beginPath();
-                    ctx.arc(toX(bx), toY(by), 6.5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = "#FFFFFF";
-                    ctx.lineWidth = 1.5;
-                    ctx.stroke();
-
-                    item.el.textContent = `${clampedT.toFixed(3)} s${tautoTime >= T0 && tautoTime > 0 ? " ✓" : ""}`;
-                });
-
-                if (tautoRunning && tautoTime >= T0) {
-                    tautoRunning = false;
-                    btnTautoPlay.textContent = "Replay Drop";
+        function focusStep(stepNum) {
+            activeStep = stepNum;
+            for (let i = 1; i <= 8; i++) {
+                const stepEl = document.getElementById(`step-${i}`);
+                const badge = document.getElementById(`badge-${i}`);
+                if (i === stepNum) {
+                    stepEl.className = 'derivation-step pl-4 border-l-2 border-blue-700 bg-stone-50/70 py-2 pr-3 rounded-r-md cursor-pointer';
+                    badge.className = 'font-serif-book font-bold text-sm text-blue-800';
+                } else {
+                    stepEl.className = 'derivation-step pl-4 border-l-2 border-stone-200 hover:bg-stone-50/50 py-2 pr-3 rounded-r-md cursor-pointer';
+                    badge.className = 'font-serif-book font-bold text-sm text-stone-500';
                 }
             }
 
-            function loopTauto(timestamp) {
-                if (!lastTautoFrame) lastTautoFrame = timestamp;
-                const dt = (timestamp - lastTautoFrame) / 1000;
-                lastTautoFrame = timestamp;
-
-                if (tautoRunning) {
-                    tautoTime += dt * 0.55;
-                    drawTauto();
-                    requestAnimationFrame(loopTauto);
-                }
+            // Trigger helpful visual demonstration based on clicked step
+            if (stepNum === 1 || stepNum === 3) {
+                resetEpsilon();
+            } else if (stepNum === 2 && Math.abs(epsilon) < 0.1) {
+                epsilon = 0.75;
+                document.getElementById('epsilonSlider').value = 0.75;
+                updateUI();
+            } else if (stepNum === 8) {
+                setEtaMode(3);
+                epsilon = 0.85;
+                document.getElementById('epsilonSlider').value = 0.85;
+                updateUI();
             }
+        }
 
-            btnTautoPlay.addEventListener("click", () => {
-                const T0 = Math.PI * Math.sqrt(0.25 / 9.81);
-                if (tautoTime >= T0) tautoTime = 0;
-                if (!tautoRunning) {
-                    tautoRunning = true;
-                    btnTautoPlay.textContent = "Falling...";
-                    lastTautoFrame = 0;
-                    requestAnimationFrame(loopTauto);
-                }
-            });
-
-            btnTautoReset.addEventListener("click", () => {
-                tautoRunning = false;
-                tautoTime = 0;
-                btnTautoPlay.textContent = "Release All Three";
-                drawTauto();
-            });
-
-            function renderAllCanvases() {
-                drawEL();
-                drawDA();
-                drawBrach();
-                drawTauto();
-            }
-
-            renderAllCanvases();
-            window.addEventListener("resize", renderAllCanvases);
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('load', () => {
+            resizeCanvases();
+            updateUI();
         });
     </script>
 </body>

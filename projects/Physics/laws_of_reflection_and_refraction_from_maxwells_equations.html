@@ -1,0 +1,2598 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Maxwell's Equations to Optics — Interactive 3D Derivation</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js r128 for interactive 3D Electromagnetic Wave & Boundary Visualizations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Google Fonts: Inter & Newsreader -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+    <!-- MathJax v3 Configuration & Script -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        .font-serif-editorial {
+            font-family: 'Newsreader', Georgia, serif;
+        }
+        .math-scroll {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+        /* Minimalist range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 9999px;
+            background: #0f172a;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            margin-top: -6px;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-moz-range-thumb {
+            height: 18px;
+            width: 18px;
+            border-radius: 9999px;
+            background: #0f172a;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+        }
+        canvas {
+            display: block;
+        }
+        .orbit-stage {
+            cursor: grab;
+            touch-action: none;
+        }
+        .orbit-stage:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Sticky Minimalist Navigation -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <a href="#top" class="flex items-center gap-2.5 shrink-0">
+                <span class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-serif-editorial text-lg font-semibold">∇</span>
+                <span class="font-semibold text-sm sm:text-base tracking-tight text-slate-900">Maxwell to Optics</span>
+            </a>
+            <a href="/" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition shadow-sm shrink-0" aria-label="Back to Home">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+                <span>Back</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="pt-14 pb-12 sm:pt-20 sm:pb-16 border-b border-slate-100 bg-gradient-to-b from-slate-50/70 to-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-medium mb-6">
+                <span>Interactive 3D Electrodynamics Derivation</span>
+            </div>
+            <h1 class="font-serif-editorial text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-slate-900 leading-tight mb-6">
+                From Maxwell's Equations to the Laws of Optics
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed mb-8">
+                A complete, first-principles proof of the <strong>Law of Reflection</strong>, <strong>Snell's Law</strong>, and <strong>Total Internal Reflection</strong>—with interactive 3D $\mathbf{E}$ and $\mathbf{B}$ field waves ($B_0 = E_0 / v$), rotatable dielectric boundaries, and live phase-matching wavefronts.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-slate-500">
+                <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm">1. Maxwell's Equations</span>
+                <span class="text-slate-300">→</span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm">2. 3D Wave Equation</span>
+                <span class="text-slate-300">→</span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm">3. Phase Matching at $z=0$</span>
+                <span class="text-slate-300">→</span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm">4. Reflection, Snell &amp; TIR</span>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-20 sm:space-y-24">
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 1: MAXWELL'S EQUATIONS -->
+        <!-- ===================================================================== -->
+        <section id="maxwell" class="scroll-mt-24">
+            <div class="flex items-center gap-3 mb-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Section 01</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-slate-900 mb-4">
+                The Four Maxwell's Equations
+            </h2>
+            <p class="text-slate-600 leading-relaxed mb-8">
+                Light is an electromagnetic disturbance. To describe how light propagates through transparent materials like air, water, or glass, we consider a <strong>linear, isotropic, homogeneous, and source-free dielectric medium</strong> (no free charges $\rho_f = 0$ and no free currents $\mathbf{J}_f = \mathbf{0}$), characterized by permittivity $\varepsilon = \varepsilon_0 \varepsilon_r$ and permeability $\mu = \mu_0 \mu_r$.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="p-6 rounded-2xl bg-slate-50/70 border border-slate-200 hover:border-slate-300 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">I. Gauss's Law for Electricity</span>
+                        <span class="text-xs px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">No free charges</span>
+                    </div>
+                    <div class="math-scroll text-center text-lg py-2">
+                        $$\nabla \cdot \mathbf{E} = 0$$
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Electric field lines have no sources or sinks inside a source-free dielectric.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50/70 border border-slate-200 hover:border-slate-300 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">II. Gauss's Law for Magnetism</span>
+                        <span class="text-xs px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">No monopoles</span>
+                    </div>
+                    <div class="math-scroll text-center text-lg py-2">
+                        $$\nabla \cdot \mathbf{B} = 0$$
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Magnetic field lines always form closed loops; magnetic monopoles do not exist.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50/70 border border-slate-200 hover:border-slate-300 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">III. Faraday's Law of Induction</span>
+                        <span class="text-xs px-2 py-0.5 rounded-md bg-blue-50 border border-blue-100 text-blue-700">Coupling 1</span>
+                    </div>
+                    <div class="math-scroll text-center text-lg py-2">
+                        $$\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}$$
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">A time-varying magnetic field induces a spatially circulating electric field.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50/70 border border-slate-200 hover:border-slate-300 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">IV. Ampère–Maxwell Law</span>
+                        <span class="text-xs px-2 py-0.5 rounded-md bg-blue-50 border border-blue-100 text-blue-700">Coupling 2</span>
+                    </div>
+                    <div class="math-scroll text-center text-lg py-2">
+                        $$\nabla \times \mathbf{B} = \mu\varepsilon \frac{\partial \mathbf{E}}{\partial t}$$
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">A time-varying electric field (displacement current) induces a circulating magnetic field.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 2: DERIVING THE WAVE EQUATION -->
+        <!-- ===================================================================== -->
+        <section id="wave-eq" class="scroll-mt-24">
+            <div class="flex items-center gap-3 mb-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Section 02</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-slate-900 mb-4">
+                Deriving the Electromagnetic Wave Equation
+            </h2>
+            <p class="text-slate-600 leading-relaxed mb-6">
+                Equations (III) and (IV) are coupled first-order differential equations linking $\mathbf{E}$ and $\mathbf{B}$. Taking the curl ($\nabla \times$) of Faraday's Law decouples them into the 3D wave equation:
+            </p>
+
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden mb-8">
+                <div class="divide-y divide-slate-100">
+                    <div class="p-5 sm:p-6">
+                        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Step 1 · Take the curl of Faraday's Law</div>
+                        <div class="math-scroll">
+                            $$\nabla \times (\nabla \times \mathbf{E}) = -\frac{\partial}{\partial t}(\nabla \times \mathbf{B})$$
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Step 2 · Apply the curl-of-curl identity &amp; substitute Ampère–Maxwell</div>
+                        <p class="text-sm text-slate-600 mb-2">Using $\nabla \times (\nabla \times \mathbf{E}) = \nabla(\nabla \cdot \mathbf{E}) - \nabla^2 \mathbf{E}$ and $\nabla \times \mathbf{B} = \mu\varepsilon \frac{\partial \mathbf{E}}{\partial t}$:</p>
+                        <div class="math-scroll">
+                            $$\nabla(\underbrace{\nabla \cdot \mathbf{E}}_{=\,0}) - \nabla^2 \mathbf{E} = -\mu\varepsilon \frac{\partial^2 \mathbf{E}}{\partial t^2}$$
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6 bg-blue-50/40">
+                        <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider mb-2">Step 3 · The 3D Electromagnetic Wave Equation &amp; Field Amplitude Ratio</div>
+                        <div class="math-scroll">
+                            $$\nabla^2 \mathbf{E} = \mu\varepsilon \frac{\partial^2 \mathbf{E}}{\partial t^2} = \frac{1}{v^2} \frac{\partial^2 \mathbf{E}}{\partial t^2}, \qquad v = \frac{1}{\sqrt{\mu\varepsilon}} = \frac{c}{n}$$
+                        </div>
+                        <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                            Substituting a plane wave $\mathbf{E} = \mathbf{E}_0 e^{i(\mathbf{k}\cdot\mathbf{r}-\omega t)}$ into Faraday's Law gives $\mathbf{B}_0 = \frac{1}{\omega}(\mathbf{k} \times \mathbf{E}_0)$, which proves that $\mathbf{E} \perp \mathbf{B} \perp \mathbf{k}$ and fixes the magnetic field amplitude to the electric field divided by the speed of light $v$ in that medium:
+                        </p>
+                        <div class="math-scroll text-center mt-2">
+                            $$\boxed{B_0 = \frac{E_0}{v} = \frac{n}{c}\,E_0}$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE 1: 3D Transverse E & B Plane Wave -->
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Interactive 1 · 3D Transverse $\mathbf{E}$ &amp; $\mathbf{B}$ Wave in a Dielectric</h3>
+                        <p class="text-xs text-slate-500">Drag to orbit in 3D · Scroll to zoom. Watch $\lambda = \lambda_0/n$ compress and $B_0 = E_0/v$ scale inversely with medium speed $v$.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button onclick="setWaveN(1.0)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition">Vacuum (1.0)</button>
+                        <button onclick="setWaveN(1.33)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition">Water (1.33)</button>
+                        <button onclick="setWaveN(1.5)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition">Glass (1.5)</button>
+                        <button onclick="setWaveN(2.42)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition">Diamond (2.42)</button>
+                    </div>
+                </div>
+                <div class="p-4 sm:p-5">
+                    <div id="wave3DContainer" class="orbit-stage relative w-full h-72 sm:h-80 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden mb-3">
+                        <div class="pointer-events-none absolute top-2.5 left-3 flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                            <span class="px-2 py-0.5 rounded-md bg-white/90 border border-slate-200 text-slate-600 shadow-sm">Vacuum ($n = 1.00$) → Dielectric ($n =$ <span id="waveBadgeN" class="font-mono font-semibold text-blue-600">1.50</span>)</span>
+                        </div>
+                        <button onclick="resetWaveCamera()" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-100 shadow-sm transition">
+                            Reset 3D View
+                        </button>
+                    </div>
+
+                    <!-- Legend & Toggles -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 text-xs">
+                        <div class="flex flex-wrap items-center gap-4 font-medium text-slate-600">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span>Electric Field $\mathbf{E}$ ($\hat{y}$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600"></span>Magnetic Field $\mathbf{B}$ ($\hat{z}$, $B_0 = E_0/v$)</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-slate-600">
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="showWaveE" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
+                                <span>Show $\mathbf{E}$</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="showWaveB" type="checkbox" checked class="rounded border-slate-300 text-rose-600 focus:ring-0">
+                                <span>Show $\mathbf{B}$</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-4 items-center">
+                        <div class="sm:col-span-2">
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+                                <span>Refractive Index ($n$)</span>
+                                <span id="waveNVal" class="font-mono font-semibold text-blue-600">1.50</span>
+                            </div>
+                            <input id="waveNSlider" type="range" min="1.00" max="2.50" step="0.01" value="1.50" class="w-full">
+                        </div>
+                        <div class="sm:col-span-3 grid grid-cols-4 gap-2 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Speed $v$</div>
+                                <div id="waveSpeedOut" class="font-mono text-xs sm:text-sm font-semibold text-slate-800">0.67c</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">$\lambda / \lambda_0$</div>
+                                <div id="waveLambdaOut" class="font-mono text-xs sm:text-sm font-semibold text-slate-800">0.67</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">$k / k_0$</div>
+                                <div id="waveKOut" class="font-mono text-xs sm:text-sm font-semibold text-blue-600">1.50</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">$B_0 / E_0$</div>
+                                <div id="waveBOut" class="font-mono text-xs sm:text-sm font-semibold text-rose-600">0.50</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 3: ANATOMY OF A 3D PLANE WAVE & PHASOR CIRCLE -->
+        <!-- ===================================================================== -->
+        <section id="plane-wave" class="scroll-mt-24">
+            <div class="flex items-center gap-3 mb-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Section 03</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-slate-900 mb-4">
+                Anatomy of a 3D Plane Wave &amp; Phasor Circle
+            </h2>
+            <p class="text-slate-600 leading-relaxed mb-6">
+                The fundamental building block of optics is the monochromatic <strong>3D plane wave solution</strong> to the wave equation. Every point in space $\mathbf{r} = (x, y, z)$ oscillates like the projection of a point spinning around a circle of radius $E_0$:
+            </p>
+
+            <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 math-scroll text-center mb-6">
+                $$\mathbf{E}(\mathbf{r}, t) = \mathbf{E}_0 \operatorname{Re}\!\left[e^{i(\mathbf{k}\cdot\mathbf{r} - \omega t)}\right] = \mathbf{E}_0 \cos\!\left(\underbrace{\mathbf{k}\cdot\mathbf{r} - \omega t}_{\text{phase }\phi(\mathbf{r}, t)}\right)$$
+            </div>
+
+            <!-- Parameter Intuition Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-8">
+                <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-100">
+                    <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider mb-1">Wavevector $\mathbf{k}$</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">Points along the 3D travel direction $\hat{\mathbf{k}}$. Its length $|\mathbf{k}| = \frac{2\pi}{\lambda}$ sets how tightly the crests pack (larger $|\mathbf{k}| \Rightarrow$ shorter $\lambda$).</p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                    <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wider mb-1">Position Vector $\mathbf{r}$</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">Points from the origin to any observation point $P(x, y, z)$. The dot product $\mathbf{k}\cdot\mathbf{r}$ projects $\mathbf{r}$ onto $\hat{\mathbf{k}}$ to give its spatial phase shift.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-violet-50/50 border border-violet-100">
+                    <div class="text-xs font-semibold text-violet-700 uppercase tracking-wider mb-1">Angular Freq. $\omega$</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">Sets how fast the phasor rotates ($\omega = 2\pi f$). Subtracting $\omega t$ pushes constant-phase planes forward along $+\mathbf{k}$ at speed $v_p = \omega / |\mathbf{k}|$.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-100">
+                    <div class="text-xs font-semibold text-amber-700 uppercase tracking-wider mb-1">Constant-Phase Planes</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">All points $\mathbf{r}$ on a flat sheet perpendicular to $\mathbf{k}$ share the exact same $\mathbf{k}\cdot\mathbf{r}$—so the entire plane oscillates in unison.</p>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE PLANE WAVE + PHASOR CIRCLE -->
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Interactive 2 · 3D Plane Wave Explorer &amp; Live Phasor Circle</h3>
+                        <p class="text-xs text-slate-500">Steer $\mathbf{k}$ in 3D, tune $|\mathbf{k}|$ and $\omega$, and move probe $\mathbf{r}$ to see how $\mathbf{k}\cdot\mathbf{r} - \omega t$ drives the phasor circle.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button onclick="setPlaneWavePreset(1.8, 0, 0, 2.5, 1.5, 0, 0)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition">Along $+\hat{x}$</button>
+                        <button onclick="setPlaneWavePreset(2.2, 38, 22, 3.0, 1.6, 1.0, 0.8)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition">3D Diagonal</button>
+                        <button onclick="setPlaneWavePreset(3.4, -35, 30, 4.5, 1.2, -0.8, 1.2)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Short $\lambda$, Fast $\omega$</button>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-5">
+                    <!-- Dual View: 3D Plane Wave (left) + Phasor Circle & Wave (right) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
+                        <!-- 3D Plane Wave Stage -->
+                        <div id="planeWave3DContainer" class="orbit-stage lg:col-span-7 relative w-full h-72 sm:h-80 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                            <div class="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+                                <span class="px-2 py-0.5 rounded-md bg-white/90 border border-slate-200 text-blue-700 shadow-sm">Blue: $\mathbf{k}$ direction</span>
+                                <span class="px-2 py-0.5 rounded-md bg-white/90 border border-slate-200 text-emerald-700 shadow-sm">Green: probe $\mathbf{r}$</span>
+                            </div>
+                            <button onclick="resetPlaneWaveCamera()" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-100 shadow-sm transition">
+                                Reset 3D View
+                            </button>
+                        </div>
+
+                        <!-- 2D Phasor Circle -> Wave Projection -->
+                        <div class="lg:col-span-5 flex flex-col">
+                            <div class="text-xs font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
+                                <span>Phasor Circle $e^{i(\mathbf{k}\cdot\mathbf{r} - \omega t)}$ → Cosine Wave</span>
+                                <span class="text-[11px] font-normal text-slate-400">Real projection</span>
+                            </div>
+                            <div class="relative w-full h-64 sm:h-[18.25rem] rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                                <canvas id="phasorCanvas" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Toggles -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 text-xs">
+                        <div class="flex flex-wrap items-center gap-3.5 font-medium text-slate-600">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span>Wavevector $\mathbf{k}$ &amp; Wavefronts</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600"></span>Position $\mathbf{r}$ &amp; Projection $\hat{\mathbf{k}}\cdot\mathbf{r}$</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-violet-600"></span>Instantaneous $E(\mathbf{r},t)$</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-slate-600">
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="pwShowPlanes" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
+                                <span>Constant-Phase Planes</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="pwShowProj" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-0">
+                                <span>$\mathbf{k}\cdot\mathbf{r}$ Projection</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Controls Grid: k-vector & omega + r-vector -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                        <!-- Column 1: Wavevector k & Frequency omega -->
+                        <div class="space-y-3 p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                            <div class="text-xs font-semibold text-slate-800 uppercase tracking-wider">Wavevector $\mathbf{k}$ &amp; Frequency $\omega$</div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                    <span>Wavenumber $|\mathbf{k}| = 2\pi/\lambda$</span>
+                                    <span id="pwKMagVal" class="font-mono font-semibold text-blue-600">2.20 rad/u</span>
+                                </div>
+                                <input id="pwKMagSlider" type="range" min="0.8" max="4.5" step="0.05" value="2.20" class="w-full">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                        <span>Azimuth $\varphi_k$</span>
+                                        <span id="pwAzimVal" class="font-mono font-semibold text-slate-800">35°</span>
+                                    </div>
+                                    <input id="pwAzimSlider" type="range" min="-180" max="180" step="1" value="35" class="w-full">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                        <span>Elevation $\theta_k$</span>
+                                        <span id="pwElevVal" class="font-mono font-semibold text-slate-800">20°</span>
+                                    </div>
+                                    <input id="pwElevSlider" type="range" min="-60" max="60" step="1" value="20" class="w-full">
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                    <span>Angular Frequency $\omega$</span>
+                                    <span id="pwOmegaVal" class="font-mono font-semibold text-violet-600">2.80 rad/s</span>
+                                </div>
+                                <input id="pwOmegaSlider" type="range" min="0.0" max="7.0" step="0.1" value="2.80" class="w-full">
+                            </div>
+                        </div>
+
+                        <!-- Column 2: 3D Position Vector r -->
+                        <div class="space-y-3 p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                            <div class="text-xs font-semibold text-slate-800 uppercase tracking-wider">Observation Position Vector $\mathbf{r} = (r_x, r_y, r_z)$</div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                    <span>Position $r_x$</span>
+                                    <span id="pwRxVal" class="font-mono font-semibold text-emerald-700">1.50</span>
+                                </div>
+                                <input id="pwRxSlider" type="range" min="-3.0" max="3.0" step="0.1" value="1.5" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                    <span>Position $r_y$</span>
+                                    <span id="pwRyVal" class="font-mono font-semibold text-emerald-700">0.80</span>
+                                </div>
+                                <input id="pwRySlider" type="range" min="-3.0" max="3.0" step="0.1" value="0.8" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                    <span>Position $r_z$</span>
+                                    <span id="pwRzVal" class="font-mono font-semibold text-emerald-700">0.60</span>
+                                </div>
+                                <input id="pwRzSlider" type="range" min="-3.0" max="3.0" step="0.1" value="0.6" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Numerical Readouts -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">$\mathbf{k} = (k_x, k_y, k_z)$</div>
+                            <div id="pwKVecOut" class="font-mono text-xs font-semibold text-blue-600">(1.69, 0.75, 1.19)</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Wavelength $\lambda$</div>
+                            <div id="pwLambdaOut" class="font-mono text-xs sm:text-sm font-semibold text-slate-800">2.86</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Phase Speed $\omega/|\mathbf{k}|$</div>
+                            <div id="pwSpeedOut" class="font-mono text-xs sm:text-sm font-semibold text-violet-600">1.27</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Dot Product $\mathbf{k}\cdot\mathbf{r}$</div>
+                            <div id="pwDotOut" class="font-mono text-xs sm:text-sm font-semibold text-emerald-600">3.85 rad</div>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">$\cos(\mathbf{k}\cdot\mathbf{r}-\omega t)$</div>
+                            <div id="pwFieldOut" class="font-mono text-xs sm:text-sm font-semibold text-slate-900">0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 4: BOUNDARY CONDITIONS & 3D PHASE MATCHING -->
+        <!-- ===================================================================== -->
+        <section id="phase-matching" class="scroll-mt-24">
+            <div class="flex items-center gap-3 mb-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Section 04</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-slate-900 mb-4">
+                Boundary Conditions &amp; Phase Matching at $z = 0$
+            </h2>
+            <p class="text-slate-600 leading-relaxed mb-4">
+                Place a flat dielectric interface at $z = 0$ separating Medium 1 ($z &lt; 0$, index $n_1$) and Medium 2 ($z &gt; 0$, index $n_2$). An incident plane wave strikes the interface, producing a reflected wave in Medium 1 and a transmitted wave in Medium 2:
+            </p>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 math-scroll text-center mb-6">
+                $$\mathbf{E}_i = \mathbf{E}_{0i} e^{i(\mathbf{k}_i \cdot \mathbf{r} - \omega_i t)}, \qquad \mathbf{E}_r = \mathbf{E}_{0r} e^{i(\mathbf{k}_r \cdot \mathbf{r} - \omega_r t)}, \qquad \mathbf{E}_t = \mathbf{E}_{0t} e^{i(\mathbf{k}_t \cdot \mathbf{r} - \omega_t t)}$$
+            </div>
+            <p class="text-slate-600 leading-relaxed mb-4">
+                Applying the integral form of Faraday's Law to an infinitesimally thin loop straddling $z = 0$ forces the <strong>tangential component of $\mathbf{E}$ to be continuous</strong> across the boundary for every time $t$ and every point $(x, y, 0)$:
+            </p>
+            <div class="p-5 sm:p-6 rounded-2xl bg-blue-50/60 border border-blue-100 mb-8">
+                <h3 class="font-semibold text-blue-950 text-sm sm:text-base mb-2">The Phase Matching Theorem</h3>
+                <div class="math-scroll text-center">
+                    $$\omega_i = \omega_r = \omega_t \equiv \omega \qquad \text{and} \qquad \left.\mathbf{k}_i \cdot \mathbf{r}\right|_{z=0} = \left.\mathbf{k}_r \cdot \mathbf{r}\right|_{z=0} = \left.\mathbf{k}_t \cdot \mathbf{r}\right|_{z=0}$$
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed mt-3">
+                    Choosing the plane of incidence as the $xz$-plane ($k_{i,y} = 0$) forces all three waves into the same plane and locks their tangential wavevector components along $z = 0$:
+                </p>
+                <div class="math-scroll text-center mt-2">
+                    $$\boxed{k_{i,x} = k_{r,x} = k_{t,x}}$$
+                </div>
+            </div>
+
+            <!-- INTERACTIVE 3: 3D z = 0 Dielectric Boundary Simulator -->
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Interactive 3 · 3D $z = 0$ Dielectric Boundary, Wavefronts &amp; $\mathbf{E}, \mathbf{B}$ Waves</h3>
+                        <p class="text-xs text-slate-500">Orbit freely around the $z = 0$ glass surface. Magnetic amplitude scales physically as $B = E/v = (n/c)E$ (visual $c = 3$).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button onclick="applyPreset(1.00, 1.50, 40)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition">Air → Glass</button>
+                        <button onclick="applyPreset(1.50, 1.00, 30)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition">Glass → Air</button>
+                        <button onclick="applyPreset(1.50, 1.00, 55)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 transition">Glass → Air (TIR)</button>
+                        <button onclick="applyPreset(2.42, 1.00, 35)" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 transition">Diamond → Air (TIR)</button>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-5">
+                    <!-- 3D Boundary Viewport -->
+                    <div id="boundary3DContainer" class="orbit-stage relative w-full h-[24rem] sm:h-[28rem] rounded-xl border border-slate-200 overflow-hidden bg-slate-50 mb-4">
+                        <!-- Top-left Medium Labels -->
+                        <div class="pointer-events-none absolute top-3 left-3 flex flex-col gap-1 text-[11px] font-medium">
+                            <span class="px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-slate-700 shadow-sm">
+                                Medium 1 ($z &lt; 0$): $n_1 =$ <span id="hudN1" class="font-mono font-semibold text-blue-600">1.00</span> · $v_1 =$ <span id="hudV1" class="font-mono">1.00c</span>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-slate-700 shadow-sm">
+                                Medium 2 ($z &gt; 0$): $n_2 =$ <span id="hudN2" class="font-mono font-semibold text-emerald-600">1.50</span> · $v_2 =$ <span id="hudV2" class="font-mono">0.67c</span>
+                            </span>
+                        </div>
+
+                        <!-- TIR Status Badge -->
+                        <div id="tirBadge" class="hidden pointer-events-none absolute top-3 right-3 px-3 py-1 rounded-full bg-violet-600 text-white text-xs font-semibold shadow-sm">
+                            Total Internal Reflection · Evanescent Wave
+                        </div>
+
+                        <!-- Camera View Presets -->
+                        <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5">
+                            <button onclick="setBoundaryCamera('iso')" class="px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-100 shadow-sm transition">3D Iso</button>
+                            <button onclick="setBoundaryCamera('front')" class="px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-100 shadow-sm transition">2D Plane ($xz$)</button>
+                            <button onclick="setBoundaryCamera('grazing')" class="px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-100 shadow-sm transition">Grazing $z=0$</button>
+                            <button onclick="setBoundaryCamera('top')" class="px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-100 shadow-sm transition">Top View</button>
+                        </div>
+
+                        <!-- Play/Pause button -->
+                        <button id="togglePlayBtn" onclick="togglePlay()" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-sm transition">
+                            Pause
+                        </button>
+                    </div>
+
+                    <!-- Legend & Layer Toggles -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+                        <div class="flex flex-wrap items-center gap-3.5 text-xs font-medium text-slate-600">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span>$\mathbf{E}$ Field / Incident</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600"></span>$\mathbf{B}$ Field ($E/v$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span>Reflected ($\mathbf{k}_r$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600"></span>Transmitted ($\mathbf{k}_t$)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-violet-600"></span>Evanescent ($e^{-\kappa z}$)</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="showEMFields" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-0">
+                                <span>$\mathbf{E}$ &amp; $\mathbf{B}$ Waves</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="showWavefronts" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-0">
+                                <span>3D Wavefronts</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                                <input id="showVectors" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-0">
+                                <span>$\mathbf{k}$ Vectors</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Sliders -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-5">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+                                <span>Incident Angle ($\theta_i$)</span>
+                                <span id="thetaIVal" class="font-mono font-semibold text-blue-600">40.0°</span>
+                            </div>
+                            <input id="thetaISlider" type="range" min="0" max="85" step="0.5" value="40" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+                                <span>Medium 1 Index ($n_1$)</span>
+                                <span id="n1Val" class="font-mono font-semibold text-slate-900">1.00</span>
+                            </div>
+                            <input id="n1Slider" type="range" min="1.00" max="2.50" step="0.01" value="1.00" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+                                <span>Medium 2 Index ($n_2$)</span>
+                                <span id="n2Val" class="font-mono font-semibold text-slate-900">1.50</span>
+                            </div>
+                            <input id="n2Slider" type="range" min="1.00" max="2.50" step="0.01" value="1.50" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- Live Numerical Readout Bar -->
+                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-center bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Reflected $\theta_r$</div>
+                            <div id="outThetaR" class="font-mono text-sm font-semibold text-amber-600">40.0°</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Transmitted $\theta_t$</div>
+                            <div id="outThetaT" class="font-mono text-sm font-semibold text-emerald-600">25.4°</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Critical $\theta_c$</div>
+                            <div id="outThetaC" class="font-mono text-sm font-semibold text-slate-500">None</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Matched $k_x / k_0$</div>
+                            <div id="outKx" class="font-mono text-sm font-semibold text-blue-600">0.643</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Reflectance $R_s$</div>
+                            <div id="outReflectance" class="font-mono text-sm font-semibold text-slate-800">7.8%</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">$B/E = 1/v$</div>
+                            <div id="outBRatio" class="font-mono text-xs sm:text-sm font-semibold text-rose-600">0.33→0.50</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 5: LAW OF REFLECTION & SNELL'S LAW -->
+        <!-- ===================================================================== -->
+        <section id="laws" class="scroll-mt-24">
+            <div class="flex items-center gap-3 mb-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Section 05</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-slate-900 mb-4">
+                Proving the Law of Reflection &amp; Snell's Law
+            </h2>
+            <p class="text-slate-600 leading-relaxed mb-6">
+                With phase matching ($k_{i,x} = k_{r,x} = k_{t,x}$) and the dispersion relation ($k_m = n_m \frac{\omega}{c}$) in hand, both classical laws of geometric optics fall out in a single algebraic step. Measuring angles $\theta_i, \theta_r, \theta_t$ from the interface normal ($z$-axis), the tangential wavevector components are $k_x = k \sin\theta$:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+                <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md mb-4">
+                        Proof I · Law of Reflection
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                        Both the incident and reflected waves propagate in Medium 1, so $|\mathbf{k}_i| = |\mathbf{k}_r| = k_1$:
+                    </p>
+                    <div class="math-scroll text-center py-2">
+                        $$k_{i,x} = k_{r,x} \implies k_1 \sin\theta_i = k_1 \sin\theta_r$$
+                    </div>
+                    <div class="math-scroll text-center py-2 mt-2 bg-amber-50/60 rounded-xl border border-amber-100">
+                        $$\boxed{\theta_i = \theta_r}$$
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md mb-4">
+                        Proof II · Snell's Law of Refraction
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                        Equating the tangential wavevector in Medium 1 ($k_1 = n_1 \frac{\omega}{c}$) and Medium 2 ($k_2 = n_2 \frac{\omega}{c}$):
+                    </p>
+                    <div class="math-scroll text-center py-2">
+                        $$k_{i,x} = k_{t,x} \implies \frac{n_1 \omega}{c} \sin\theta_i = \frac{n_2 \omega}{c} \sin\theta_t$$
+                    </div>
+                    <div class="math-scroll text-center py-2 mt-2 bg-emerald-50/60 rounded-xl border border-emerald-100">
+                        $$\boxed{n_1 \sin\theta_i = n_2 \sin\theta_t}$$
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE 4: k-Space Circle & Snell's Curve -->
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70">
+                    <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Interactive 4 · $k$-Space Isofrequency Circles &amp; Refraction Curve</h3>
+                    <p class="text-xs text-slate-500">Synced live with Section 4. The dashed vertical line enforces $k_x = \text{const}$ across circles of radius $k_1 = n_1 k_0$ and $k_2 = n_2 k_0$.</p>
+                </div>
+                <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <div class="text-xs font-semibold text-slate-700 mb-2 flex justify-between">
+                            <span>Wavevector ($k$-Space) Construction</span>
+                            <span class="text-slate-400 font-normal">Radius $\propto n$</span>
+                        </div>
+                        <div class="w-full h-64 sm:h-72 rounded-xl bg-slate-50/70 border border-slate-200/80 overflow-hidden">
+                            <canvas id="kSpaceCanvas" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold text-slate-700 mb-2 flex justify-between">
+                            <span>Refracted Angle $\theta_t$ vs. Incident Angle $\theta_i$</span>
+                            <span class="text-slate-400 font-normal">Snell's Curve</span>
+                        </div>
+                        <div class="w-full h-64 sm:h-72 rounded-xl bg-slate-50/70 border border-slate-200/80 overflow-hidden">
+                            <canvas id="snellGraphCanvas" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 6: TOTAL INTERNAL REFLECTION & EVANESCENT WAVES -->
+        <!-- ===================================================================== -->
+        <section id="tir" class="scroll-mt-24">
+            <div class="flex items-center gap-3 mb-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-violet-600">Section 06</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-slate-900 mb-4">
+                Total Internal Reflection &amp; Evanescent Waves
+            </h2>
+            <p class="text-slate-600 leading-relaxed mb-4">
+                When light travels from a denser medium to a rarer one ($n_1 > n_2$), the outer $k_1$ circle is larger than the inner $k_2$ circle. If $\theta_i$ exceeds the <strong>critical angle</strong>, the vertical phase-matching line $k_x = k_1 \sin\theta_i$ misses the $k_2$ circle completely:
+            </p>
+            <div class="p-5 rounded-2xl bg-violet-50/60 border border-violet-100 math-scroll text-center mb-6">
+                $$\sin\theta_t = \frac{n_1}{n_2}\sin\theta_i > 1 \quad \Longleftrightarrow \quad \theta_i > \theta_c = \arcsin\!\left(\frac{n_2}{n_1}\right)$$
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden mb-6">
+                <div class="divide-y divide-slate-100">
+                    <div class="p-5">
+                        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Purely Imaginary Normal Wavevector</div>
+                        <div class="math-scroll text-center">
+                            $$k_{t,z} = \sqrt{k_2^2 - k_1^2 \sin^2\theta_i} = i\kappa, \qquad \kappa = k_0 \sqrt{n_1^2 \sin^2\theta_i - n_2^2} > 0$$
+                        </div>
+                    </div>
+                    <div class="p-5 bg-violet-50/30">
+                        <div class="text-xs font-semibold text-violet-700 uppercase tracking-wider mb-2">The Evanescent Wave Solution ($z > 0$)</div>
+                        <div class="math-scroll text-center">
+                            $$\mathbf{E}_t(x, z, t) = \mathbf{E}_{0t} \, e^{-\kappa z} \, e^{i(k_{t,x} x - \omega t)}$$
+                        </div>
+                        <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                            The wave glides <em>parallel</em> to the boundary along $x$ while decaying exponentially into Medium 2 with penetration depth $d_p = 1/\kappa$. Because no net time-averaged power crosses the boundary ($\langle S_z \rangle = 0$), <strong>100% of the incident power is reflected</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE 5: Evanescent Decay Profile -->
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-900 text-sm sm:text-base">Interactive 5 · Evanescent Field Decay Profile $e^{-\kappa z}$</h3>
+                        <p class="text-xs text-slate-500">Explore how deeply the evanescent tail penetrates into Medium 2 during Total Internal Reflection.</p>
+                    </div>
+                    <button onclick="applyPreset(1.50, 1.00, 50)" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-violet-600 text-white hover:bg-violet-700 transition shadow-sm">
+                        Demo TIR (Glass → Air, 50°)
+                    </button>
+                </div>
+                <div class="p-4 sm:p-5">
+                    <div class="w-full h-56 sm:h-64 rounded-xl bg-slate-50/70 border border-slate-200/80 overflow-hidden mb-4">
+                        <canvas id="evanescentCanvas" class="w-full h-full"></canvas>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                        <div class="sm:col-span-2">
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1.5">
+                                <span>Fine-tune Incident Angle ($\theta_i$)</span>
+                                <span id="tirThetaDisplay" class="font-mono font-semibold text-violet-600">40.0°</span>
+                            </div>
+                            <input id="tirThetaSlider" type="range" min="0" max="85" step="0.5" value="40" class="w-full">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Decay $\kappa / k_0$</div>
+                                <div id="outKappa" class="font-mono text-xs sm:text-sm font-semibold text-violet-600">—</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Depth $d_p / \lambda_0$</div>
+                                <div id="outDepth" class="font-mono text-xs sm:text-sm font-semibold text-slate-800">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-200 bg-slate-50/60 mt-16 py-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center text-xs sm:text-sm text-slate-500">
+            <p class="font-medium text-slate-700 mb-1">From Maxwell's Equations to Geometric &amp; Wave Optics</p>
+            <p>All derivations assume linear, isotropic, homogeneous, lossless, non-magnetic dielectrics ($\mu_r \approx 1$). Visual vacuum speed $c = 3$ so $B_0 = E_0/v = (n/3)E_0$.</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE 3D THREE.JS & 2D GRAPHING ENGINE -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * Visual vacuum speed of light (c = 3.0 display units).
+         * In a medium of refractive index n, speed is v = C_VAC / n,
+         * so magnetic field amplitude is B_0 = E_0 / v = (n / C_VAC) * E_0.
+         */
+        const C_VAC = 3.0;
+
+        /**
+         * Global Optical State
+         */
+        const state = {
+            waveN: 1.50,
+            n1: 1.00,
+            n2: 1.50,
+            thetaI: 40.0,
+            isPlaying: true,
+            showWaveE: true,
+            showWaveB: true,
+            showEMFields: true,
+            showWavefronts: true,
+            showVectors: true,
+            time: 0,
+            // Section 3: 3D Plane Wave & Phasor Circle parameters
+            pwKMag: 2.20,
+            pwAzim: 35,
+            pwElev: 20,
+            pwOmega: 2.80,
+            pwRx: 1.50,
+            pwRy: 0.80,
+            pwRz: 0.60,
+            pwShowPlanes: true,
+            pwShowProj: true,
+            pwPhaseTime: 0
+        };
+
+        // DOM references
+        const el = {
+            wave3DContainer: document.getElementById('wave3DContainer'),
+            planeWave3DContainer: document.getElementById('planeWave3DContainer'),
+            phasorCanvas: document.getElementById('phasorCanvas'),
+            boundary3DContainer: document.getElementById('boundary3DContainer'),
+            kSpaceCanvas: document.getElementById('kSpaceCanvas'),
+            snellGraphCanvas: document.getElementById('snellGraphCanvas'),
+            evanescentCanvas: document.getElementById('evanescentCanvas'),
+
+            pwKMagSlider: document.getElementById('pwKMagSlider'),
+            pwAzimSlider: document.getElementById('pwAzimSlider'),
+            pwElevSlider: document.getElementById('pwElevSlider'),
+            pwOmegaSlider: document.getElementById('pwOmegaSlider'),
+            pwRxSlider: document.getElementById('pwRxSlider'),
+            pwRySlider: document.getElementById('pwRySlider'),
+            pwRzSlider: document.getElementById('pwRzSlider'),
+            pwKMagVal: document.getElementById('pwKMagVal'),
+            pwAzimVal: document.getElementById('pwAzimVal'),
+            pwElevVal: document.getElementById('pwElevVal'),
+            pwOmegaVal: document.getElementById('pwOmegaVal'),
+            pwRxVal: document.getElementById('pwRxVal'),
+            pwRyVal: document.getElementById('pwRyVal'),
+            pwRzVal: document.getElementById('pwRzVal'),
+            pwKVecOut: document.getElementById('pwKVecOut'),
+            pwLambdaOut: document.getElementById('pwLambdaOut'),
+            pwSpeedOut: document.getElementById('pwSpeedOut'),
+            pwDotOut: document.getElementById('pwDotOut'),
+            pwFieldOut: document.getElementById('pwFieldOut'),
+            pwShowPlanes: document.getElementById('pwShowPlanes'),
+            pwShowProj: document.getElementById('pwShowProj'),
+
+            waveNSlider: document.getElementById('waveNSlider'),
+            waveNVal: document.getElementById('waveNVal'),
+            waveBadgeN: document.getElementById('waveBadgeN'),
+            waveSpeedOut: document.getElementById('waveSpeedOut'),
+            waveLambdaOut: document.getElementById('waveLambdaOut'),
+            waveKOut: document.getElementById('waveKOut'),
+            waveBOut: document.getElementById('waveBOut'),
+
+            thetaISlider: document.getElementById('thetaISlider'),
+            tirThetaSlider: document.getElementById('tirThetaSlider'),
+            n1Slider: document.getElementById('n1Slider'),
+            n2Slider: document.getElementById('n2Slider'),
+
+            thetaIVal: document.getElementById('thetaIVal'),
+            tirThetaDisplay: document.getElementById('tirThetaDisplay'),
+            n1Val: document.getElementById('n1Val'),
+            n2Val: document.getElementById('n2Val'),
+            hudN1: document.getElementById('hudN1'),
+            hudN2: document.getElementById('hudN2'),
+            hudV1: document.getElementById('hudV1'),
+            hudV2: document.getElementById('hudV2'),
+
+            outThetaR: document.getElementById('outThetaR'),
+            outThetaT: document.getElementById('outThetaT'),
+            outThetaC: document.getElementById('outThetaC'),
+            outKx: document.getElementById('outKx'),
+            outReflectance: document.getElementById('outReflectance'),
+            outBRatio: document.getElementById('outBRatio'),
+            outKappa: document.getElementById('outKappa'),
+            outDepth: document.getElementById('outDepth'),
+
+            tirBadge: document.getElementById('tirBadge'),
+            togglePlayBtn: document.getElementById('togglePlayBtn'),
+            showWaveE: document.getElementById('showWaveE'),
+            showWaveB: document.getElementById('showWaveB'),
+            showEMFields: document.getElementById('showEMFields'),
+            showWavefronts: document.getElementById('showWavefronts'),
+            showVectors: document.getElementById('showVectors')
+        };
+
+        /**
+         * Core Optical Physics Solver (Snell's Law, Fresnel s-pol, TIR, Evanescent Decay)
+         */
+        function computeOptics() {
+            const radI = (state.thetaI * Math.PI) / 180;
+            const sinI = Math.sin(radI);
+            const cosI = Math.cos(radI);
+            const kxNorm = state.n1 * sinI;
+            const sinT = kxNorm / state.n2;
+
+            const hasCritical = state.n1 > state.n2;
+            const degC = hasCritical ? (Math.asin(state.n2 / state.n1) * 180) / Math.PI : null;
+            const isTIR = sinT > 1.0 + 1e-9;
+
+            let radT = null;
+            let degT = null;
+            let reflectance = 1.0;
+            let kappaNorm = 0;
+            let depthLambda = Infinity;
+
+            if (!isTIR) {
+                radT = Math.asin(Math.min(1, Math.max(-1, sinT)));
+                degT = (radT * 180) / Math.PI;
+                const cosT = Math.cos(radT);
+                const num = state.n1 * cosI - state.n2 * cosT;
+                const den = state.n1 * cosI + state.n2 * cosT;
+                reflectance = den === 0 ? 1.0 : (num / den) ** 2;
+            } else {
+                reflectance = 1.0;
+                kappaNorm = Math.sqrt(Math.max(0, kxNorm * kxNorm - state.n2 * state.n2));
+                depthLambda = kappaNorm > 1e-6 ? 1 / (2 * Math.PI * kappaNorm) : Infinity;
+            }
+
+            return { radI, sinI, cosI, kxNorm, sinT, hasCritical, degC, isTIR, radT, degT, reflectance, kappaNorm, depthLambda };
+        }
+
+        /**
+         * =====================================================================
+         * CUSTOM ZERO-DEPENDENCY 3D SPHERICAL ORBIT CONTROLLER
+         * =====================================================================
+         */
+        class OrbitController {
+            constructor(domElement, camera, target, opts = {}) {
+                this.dom = domElement;
+                this.camera = camera;
+                this.target = target.clone();
+                this.radius = opts.radius || 11;
+                this.theta = opts.theta ?? 0.55;
+                this.phi = opts.phi ?? 1.22;
+                this.minR = opts.minR || 5;
+                this.maxR = opts.maxR || 22;
+
+                // Smooth transition targets
+                this.goalRadius = this.radius;
+                this.goalTheta = this.theta;
+                this.goalPhi = this.phi;
+
+                this.dragging = false;
+                this.lastX = 0;
+                this.lastY = 0;
+
+                this._bindEvents();
+                this.update(true);
+            }
+
+            setGoal(radius, theta, phi) {
+                this.goalRadius = Math.min(this.maxR, Math.max(this.minR, radius));
+                this.goalTheta = theta;
+                this.goalPhi = Math.min(Math.PI - 0.08, Math.max(0.08, phi));
+            }
+
+            _bindEvents() {
+                this.dom.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('button')) return;
+                    this.dragging = true;
+                    this.lastX = e.clientX;
+                    this.lastY = e.clientY;
+                    this.dom.setPointerCapture(e.pointerId);
+                });
+
+                this.dom.addEventListener('pointermove', (e) => {
+                    if (!this.dragging) return;
+                    const dx = e.clientX - this.lastX;
+                    const dy = e.clientY - this.lastY;
+                    this.lastX = e.clientX;
+                    this.lastY = e.clientY;
+
+                    this.goalTheta -= dx * 0.008;
+                    this.goalPhi = Math.min(Math.PI - 0.08, Math.max(0.08, this.goalPhi - dy * 0.008));
+                });
+
+                const endDrag = () => { this.dragging = false; };
+                this.dom.addEventListener('pointerup', endDrag);
+                this.dom.addEventListener('pointercancel', endDrag);
+
+                this.dom.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    this.goalRadius = Math.min(this.maxR, Math.max(this.minR, this.goalRadius + e.deltaY * 0.01));
+                }, { passive: false });
+            }
+
+            update(instant = false) {
+                const k = instant ? 1 : 0.14;
+                this.radius += (this.goalRadius - this.radius) * k;
+                this.theta += (this.goalTheta - this.theta) * k;
+                this.phi += (this.goalPhi - this.phi) * k;
+
+                const sinPhi = Math.sin(this.phi);
+                this.camera.position.set(
+                    this.target.x + this.radius * sinPhi * Math.sin(this.theta),
+                    this.target.y + this.radius * Math.cos(this.phi),
+                    this.target.z + this.radius * sinPhi * Math.cos(this.theta)
+                );
+                this.camera.lookAt(this.target);
+            }
+        }
+
+        /**
+         * Helper: Build a reusable 3D Wave Ribbon + Curve + Vector Stems bundle
+         */
+        function create3DWaveBundle(segments, colorHex, ribbonOpacity = 0.22, stemStride = 3) {
+            const group = new THREE.Group();
+
+            // 1. Translucent Ribbon Mesh (2 vertices per segment sample)
+            const ribbonGeo = new THREE.BufferGeometry();
+            const ribbonPos = new Float32Array((segments + 1) * 2 * 3);
+            const indices = [];
+            for (let i = 0; i < segments; i++) {
+                const a = i * 2;
+                const b = a + 1;
+                const c = a + 2;
+                const d = a + 3;
+                indices.push(a, b, c, b, d, c);
+            }
+            ribbonGeo.setAttribute('position', new THREE.BufferAttribute(ribbonPos, 3));
+            ribbonGeo.setIndex(indices);
+            const ribbonMat = new THREE.MeshBasicMaterial({
+                color: colorHex,
+                transparent: true,
+                opacity: ribbonOpacity,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
+            group.add(ribbonMesh);
+
+            // 2. Crisp Wave Crest Polyline
+            const curveGeo = new THREE.BufferGeometry();
+            const curvePos = new Float32Array((segments + 1) * 3);
+            curveGeo.setAttribute('position', new THREE.BufferAttribute(curvePos, 3));
+            const curveMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.95 });
+            const curveLine = new THREE.Line(curveGeo, curveMat);
+            group.add(curveLine);
+
+            // 3. Orthogonal Vector Stems (LineSegments from axis to wave envelope)
+            const stemCount = Math.floor(segments / stemStride) + 1;
+            const stemGeo = new THREE.BufferGeometry();
+            const stemPos = new Float32Array(stemCount * 2 * 3);
+            stemGeo.setAttribute('position', new THREE.BufferAttribute(stemPos, 3));
+            const stemMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.48 });
+            const stemLines = new THREE.LineSegments(stemGeo, stemMat);
+            group.add(stemLines);
+
+            return { group, segments, stemStride, ribbonGeo, curveGeo, stemGeo, ribbonMat, curveMat, stemMat };
+        }
+
+        /**
+         * =====================================================================
+         * INTERACTIVE 1: 3D TRANSVERSE PLANE WAVE IN A DIELECTRIC
+         * =====================================================================
+         */
+        let wave3D = null;
+
+        function initWave3D() {
+            const container = el.wave3DContainer;
+            const width = container.clientWidth || 640;
+            const height = container.clientHeight || 300;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8fafc);
+
+            const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(width, height);
+            container.appendChild(renderer.domElement);
+
+            const orbit = new OrbitController(container, camera, new THREE.Vector3(0, 0, 0), {
+                radius: 12.2,
+                theta: 0.42,
+                phi: 1.24,
+                minR: 6,
+                maxR: 22
+            });
+
+            // Subtle floor reference grid
+            const grid = new THREE.GridHelper(14, 14, 0xcbd5e1, 0xe2e8f0);
+            grid.position.y = -2.1;
+            scene.add(grid);
+
+            // Central propagation axis (+x)
+            const axisGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-6.2, 0, 0),
+                new THREE.Vector3(6.2, 0, 0)
+            ]);
+            scene.add(new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x64748b })));
+
+            // Translucent 3D Dielectric Block (x from -1.2 to +6.0)
+            const slabGeo = new THREE.BoxGeometry(7.2, 3.8, 3.8);
+            const slabMat = new THREE.MeshBasicMaterial({
+                color: 0x2563eb,
+                transparent: true,
+                opacity: 0.08,
+                depthWrite: false
+            });
+            const slab = new THREE.Mesh(slabGeo, slabMat);
+            slab.position.set(2.4, 0, 0);
+            scene.add(slab);
+
+            const slabEdges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(slabGeo),
+                new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.32 })
+            );
+            slabEdges.position.copy(slab.position);
+            scene.add(slabEdges);
+
+            // E-field (Blue, vertical Y) & B-field (Rose, horizontal Z)
+            const eWave = create3DWaveBundle(180, 0x2563eb, 0.22, 3);
+            const bWave = create3DWaveBundle(180, 0xe11d48, 0.24, 3);
+            scene.add(eWave.group);
+            scene.add(bWave.group);
+
+            wave3D = { container, scene, camera, renderer, orbit, slabMat, eWave, bWave };
+
+            const ro = new ResizeObserver(() => resizeWave3D());
+            ro.observe(container);
+        }
+
+        function resizeWave3D() {
+            if (!wave3D) return;
+            const w = Math.max(120, wave3D.container.clientWidth);
+            const h = Math.max(120, wave3D.container.clientHeight);
+            wave3D.camera.aspect = w / h;
+            wave3D.camera.updateProjectionMatrix();
+            wave3D.renderer.setSize(w, h);
+        }
+
+        function resetWaveCamera() {
+            if (wave3D) wave3D.orbit.setGoal(12.2, 0.42, 1.24);
+        }
+
+        function updateWave3D() {
+            if (!wave3D) return;
+            wave3D.orbit.update();
+
+            const splitX = -1.2;
+            const xStart = -6.0;
+            const xEnd = 6.0;
+            const k0 = 1.65;
+            const kMed = k0 * state.waveN;
+            const omega = 3.2;
+            const ampE = 1.65; // Electric field amplitude E0
+
+            // Subtle dielectric tint proportional to n
+            wave3D.slabMat.opacity = Math.min(0.16, 0.02 + (state.waveN - 1.0) * 0.09);
+
+            wave3D.eWave.group.visible = state.showWaveE;
+            wave3D.bWave.group.visible = state.showWaveB;
+
+            const segs = wave3D.eWave.segments;
+            const eRib = wave3D.eWave.ribbonGeo.attributes.position.array;
+            const eCur = wave3D.eWave.curveGeo.attributes.position.array;
+            const eStm = wave3D.eWave.stemGeo.attributes.position.array;
+
+            const bRib = wave3D.bWave.ribbonGeo.attributes.position.array;
+            const bCur = wave3D.bWave.curveGeo.attributes.position.array;
+            const bStm = wave3D.bWave.stemGeo.attributes.position.array;
+
+            let stemIdx = 0;
+            for (let i = 0; i <= segs; i++) {
+                const u = i / segs;
+                const x = xStart + u * (xEnd - xStart);
+                const inMed = x >= splitX;
+                const phase = inMed
+                    ? kMed * (x - splitX) - omega * state.time
+                    : k0 * (x - splitX) - omega * state.time;
+
+                const s = Math.sin(phase);
+                // Medium speed v = C_VAC / n => B0 = E0 / v = (n / C_VAC) * E0
+                const localN = inMed ? state.waveN : 1.0;
+                const ampB = ampE / (C_VAC / localN);
+
+                const ey = ampE * s;
+                const bz = ampB * s;
+
+                // Update E-field (oscillates along Y)
+                const rIdx = i * 6;
+                eRib[rIdx] = x;     eRib[rIdx + 1] = 0;  eRib[rIdx + 2] = 0;
+                eRib[rIdx + 3] = x; eRib[rIdx + 4] = ey; eRib[rIdx + 5] = 0;
+
+                const cIdx = i * 3;
+                eCur[cIdx] = x; eCur[cIdx + 1] = ey; eCur[cIdx + 2] = 0;
+
+                // Update B-field (oscillates along Z, strictly perpendicular to E & k)
+                bRib[rIdx] = x;     bRib[rIdx + 1] = 0; bRib[rIdx + 2] = 0;
+                bRib[rIdx + 3] = x; bRib[rIdx + 4] = 0; bRib[rIdx + 5] = bz;
+
+                bCur[cIdx] = x; bCur[cIdx + 1] = 0; bCur[cIdx + 2] = bz;
+
+                if (i % wave3D.eWave.stemStride === 0) {
+                    const sIdx = stemIdx * 6;
+                    eStm[sIdx] = x;     eStm[sIdx + 1] = 0;  eStm[sIdx + 2] = 0;
+                    eStm[sIdx + 3] = x; eStm[sIdx + 4] = ey; eStm[sIdx + 5] = 0;
+
+                    bStm[sIdx] = x;     bStm[sIdx + 1] = 0; bStm[sIdx + 2] = 0;
+                    bStm[sIdx + 3] = x; bStm[sIdx + 4] = 0; bStm[sIdx + 5] = bz;
+                    stemIdx++;
+                }
+            }
+
+            wave3D.eWave.ribbonGeo.attributes.position.needsUpdate = true;
+            wave3D.eWave.curveGeo.attributes.position.needsUpdate = true;
+            wave3D.eWave.stemGeo.attributes.position.needsUpdate = true;
+
+            wave3D.bWave.ribbonGeo.attributes.position.needsUpdate = true;
+            wave3D.bWave.curveGeo.attributes.position.needsUpdate = true;
+            wave3D.bWave.stemGeo.attributes.position.needsUpdate = true;
+
+            wave3D.renderer.render(wave3D.scene, wave3D.camera);
+        }
+
+        /**
+         * =====================================================================
+         * INTERACTIVE 2: 3D PLANE WAVE ANATOMY (k, r, omega) & PHASOR CIRCLE
+         * =====================================================================
+         */
+        let planeWave3D = null;
+
+        /**
+         * Compute 3D wavevector k, unit direction kHat, probe vector r,
+         * dot product k.r, and instantaneous cosine field at r.
+         */
+        function getPlaneWaveData() {
+            const az = (state.pwAzim * Math.PI) / 180;
+            const elRad = (state.pwElev * Math.PI) / 180;
+            const cosEl = Math.cos(elRad);
+            // Unit direction kHat in 3D space
+            const kHat = new THREE.Vector3(
+                cosEl * Math.cos(az),
+                Math.sin(elRad),
+                cosEl * Math.sin(az)
+            ).normalize();
+
+            const kVec = kHat.clone().multiplyScalar(state.pwKMag);
+            const rVec = new THREE.Vector3(state.pwRx, state.pwRy, state.pwRz);
+            const kDotR = kVec.dot(rVec);
+            const projDist = kHat.dot(rVec); // geometric projection of r onto kHat
+            const projPt = kHat.clone().multiplyScalar(projDist);
+            const phase = kDotR - state.pwPhaseTime;
+            const fieldVal = Math.cos(phase);
+
+            return { kHat, kVec, rVec, kDotR, projDist, projPt, phase, fieldVal };
+        }
+
+        function initPlaneWave3D() {
+            const container = el.planeWave3DContainer;
+            const width = container.clientWidth || 500;
+            const height = container.clientHeight || 300;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8fafc);
+
+            const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(width, height);
+            container.appendChild(renderer.domElement);
+
+            const orbit = new OrbitController(container, camera, new THREE.Vector3(0, 0, 0), {
+                radius: 11.2,
+                theta: 0.62,
+                phi: 1.15,
+                minR: 5.5,
+                maxR: 22
+            });
+
+            // Floor grid & subtle 3D Cartesian axes
+            const grid = new THREE.GridHelper(10, 10, 0xcbd5e1, 0xe2e8f0);
+            grid.position.y = -3.0;
+            scene.add(grid);
+
+            const makeAxis = (p1, p2, col) => new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints([p1, p2]),
+                new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.45 })
+            );
+            scene.add(makeAxis(new THREE.Vector3(-4.2, 0, 0), new THREE.Vector3(4.2, 0, 0), 0x94a3b8));
+            scene.add(makeAxis(new THREE.Vector3(0, -3.2, 0), new THREE.Vector3(0, 3.2, 0), 0x94a3b8));
+            scene.add(makeAxis(new THREE.Vector3(0, 0, -4.2), new THREE.Vector3(0, 0, 4.2), 0x94a3b8));
+
+            // Origin dot
+            const originDot = new THREE.Mesh(
+                new THREE.SphereGeometry(0.11, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0x0f172a })
+            );
+            scene.add(originDot);
+
+            // Travel axis line along kHat
+            const kAxisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4.5, 0, 0), new THREE.Vector3(4.5, 0, 0)]);
+            const kAxisLine = new THREE.Line(kAxisGeo, new THREE.LineBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.35 }));
+            scene.add(kAxisLine);
+
+            // Wavevector k arrow (Blue)
+            const kArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 2.2, 0x2563eb, 0.38, 0.22);
+            scene.add(kArrow);
+
+            // Position vector r arrow (Emerald) + probe sphere
+            const rArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 2.0, 0x059669, 0.34, 0.20);
+            scene.add(rArrow);
+
+            const probeSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.14, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0x059669 })
+            );
+            scene.add(probeSphere);
+
+            // Projection line from r to k-axis + projected foot dot
+            const projLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+            const projLineMat = new THREE.LineDashedMaterial({ color: 0x059669, dashSize: 0.16, gapSize: 0.12 });
+            const projLine = new THREE.Line(projLineGeo, projLineMat);
+            scene.add(projLine);
+
+            const projDot = new THREE.Mesh(
+                new THREE.SphereGeometry(0.10, 14, 14),
+                new THREE.MeshBasicMaterial({ color: 0x059669 })
+            );
+            scene.add(projDot);
+
+            // Instantaneous E(r, t) oscillation bar at probe point r (Violet)
+            const fieldBarGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+            const fieldBar = new THREE.Line(fieldBarGeo, new THREE.LineBasicMaterial({ color: 0x7c3aed }));
+            scene.add(fieldBar);
+
+            const fieldTip = new THREE.Mesh(
+                new THREE.SphereGeometry(0.12, 14, 14),
+                new THREE.MeshBasicMaterial({ color: 0x7c3aed })
+            );
+            scene.add(fieldTip);
+
+            // 3D Cosine Wave Bundle along k-axis
+            const waveBundle = create3DWaveBundle(160, 0x2563eb, 0.20, 4);
+            scene.add(waveBundle.group);
+
+            // Constant-phase wavefront planes perpendicular to k
+            const wfPool = createWavefrontPool(16, 0x2563eb, 3.6, 3.6);
+            scene.add(wfPool.group);
+
+            planeWave3D = {
+                container, scene, camera, renderer, orbit,
+                kAxisGeo, kArrow, rArrow, probeSphere,
+                projLine, projLineGeo, projDot,
+                fieldBarGeo, fieldTip,
+                waveBundle, wfPool
+            };
+
+            const ro = new ResizeObserver(() => resizePlaneWave3D());
+            ro.observe(container);
+        }
+
+        function resizePlaneWave3D() {
+            if (!planeWave3D) return;
+            const w = Math.max(120, planeWave3D.container.clientWidth);
+            const h = Math.max(120, planeWave3D.container.clientHeight);
+            planeWave3D.camera.aspect = w / h;
+            planeWave3D.camera.updateProjectionMatrix();
+            planeWave3D.renderer.setSize(w, h);
+        }
+
+        function resetPlaneWaveCamera() {
+            if (planeWave3D) planeWave3D.orbit.setGoal(11.2, 0.62, 1.15);
+        }
+
+        function updatePlaneWave3D() {
+            if (!planeWave3D) return;
+            planeWave3D.orbit.update();
+
+            const pw = getPlaneWaveData();
+            const { kHat, rVec, projPt, fieldVal } = pw;
+            const kMag = state.pwKMag;
+            const axisHalf = 4.6;
+            const ampE = 1.15;
+
+            // Choose a smooth transverse oscillation axis uHat perpendicular to kHat
+            const refUp = Math.abs(kHat.y) < 0.92 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+            const sideHat = new THREE.Vector3().crossVectors(kHat, refUp).normalize();
+            const oscHat = new THREE.Vector3().crossVectors(sideHat, kHat).normalize();
+
+            // 1. Update k-axis line and k arrow (length scales smoothly with |k|)
+            const axPos = planeWave3D.kAxisGeo.attributes.position.array;
+            axPos[0] = -kHat.x * axisHalf; axPos[1] = -kHat.y * axisHalf; axPos[2] = -kHat.z * axisHalf;
+            axPos[3] =  kHat.x * axisHalf; axPos[4] =  kHat.y * axisHalf; axPos[5] =  kHat.z * axisHalf;
+            planeWave3D.kAxisGeo.attributes.position.needsUpdate = true;
+
+            planeWave3D.kArrow.setDirection(kHat);
+            planeWave3D.kArrow.setLength(Math.min(4.0, Math.max(0.9, kMag * 0.85)), 0.36, 0.21);
+
+            // 2. Update r arrow, probe sphere, and projection onto kHat
+            const rLen = rVec.length();
+            if (rLen > 0.05) {
+                planeWave3D.rArrow.visible = true;
+                planeWave3D.rArrow.setDirection(rVec.clone().normalize());
+                planeWave3D.rArrow.setLength(rLen, Math.min(0.34, rLen * 0.35), 0.19);
+            } else {
+                planeWave3D.rArrow.visible = false;
+            }
+            planeWave3D.probeSphere.position.copy(rVec);
+
+            planeWave3D.projLine.visible = state.pwShowProj;
+            planeWave3D.projDot.visible = state.pwShowProj;
+            if (state.pwShowProj) {
+                const pArr = planeWave3D.projLineGeo.attributes.position.array;
+                pArr[0] = rVec.x;   pArr[1] = rVec.y;   pArr[2] = rVec.z;
+                pArr[3] = projPt.x; pArr[4] = projPt.y; pArr[5] = projPt.z;
+                planeWave3D.projLineGeo.attributes.position.needsUpdate = true;
+                planeWave3D.projLine.computeLineDistances();
+                planeWave3D.projDot.position.copy(projPt);
+            }
+
+            // 3. Instantaneous E(r, t) oscillation bar at probe point r
+            const tipPos = rVec.clone().addScaledVector(oscHat, ampE * fieldVal);
+            const fArr = planeWave3D.fieldBarGeo.attributes.position.array;
+            fArr[0] = rVec.x;   fArr[1] = rVec.y;   fArr[2] = rVec.z;
+            fArr[3] = tipPos.x; fArr[4] = tipPos.y; fArr[5] = tipPos.z;
+            planeWave3D.fieldBarGeo.attributes.position.needsUpdate = true;
+            planeWave3D.fieldTip.position.copy(tipPos);
+
+            // 4. Update 3D Cosine Wave along k-axis
+            const wb = planeWave3D.waveBundle;
+            const segs = wb.segments;
+            const rib = wb.ribbonGeo.attributes.position.array;
+            const cur = wb.curveGeo.attributes.position.array;
+            const stm = wb.stemGeo.attributes.position.array;
+
+            let stemIdx = 0;
+            for (let i = 0; i <= segs; i++) {
+                const s = -axisHalf + (i / segs) * (2 * axisHalf);
+                const bx = kHat.x * s;
+                const by = kHat.y * s;
+                const bz = kHat.z * s;
+                const val = ampE * Math.cos(kMag * s - state.pwPhaseTime);
+
+                const tx = bx + oscHat.x * val;
+                const ty = by + oscHat.y * val;
+                const tz = bz + oscHat.z * val;
+
+                const rIdx = i * 6;
+                rib[rIdx] = bx; rib[rIdx + 1] = by; rib[rIdx + 2] = bz;
+                rib[rIdx + 3] = tx; rib[rIdx + 4] = ty; rib[rIdx + 5] = tz;
+
+                const cIdx = i * 3;
+                cur[cIdx] = tx; cur[cIdx + 1] = ty; cur[cIdx + 2] = tz;
+
+                if (i % wb.stemStride === 0) {
+                    const sIdx = stemIdx * 6;
+                    stm[sIdx] = bx; stm[sIdx + 1] = by; stm[sIdx + 2] = bz;
+                    stm[sIdx + 3] = tx; stm[sIdx + 4] = ty; stm[sIdx + 5] = tz;
+                    stemIdx++;
+                }
+            }
+            wb.ribbonGeo.attributes.position.needsUpdate = true;
+            wb.curveGeo.attributes.position.needsUpdate = true;
+            wb.stemGeo.attributes.position.needsUpdate = true;
+
+            // 5. Update Constant-Phase Wavefront Planes (k.r - omega*t = 2*pi*m)
+            planeWave3D.wfPool.group.visible = state.pwShowPlanes;
+            if (state.pwShowPlanes) {
+                updateWavefrontPool(planeWave3D.wfPool, kHat, kMag, -axisHalf, axisHalf, state.pwPhaseTime, 0.13, 0.55);
+            }
+
+            // Update live field readout
+            el.pwFieldOut.textContent = fieldVal.toFixed(2);
+
+            planeWave3D.renderer.render(planeWave3D.scene, planeWave3D.camera);
+        }
+
+        /**
+         * Draw the synchronized 2D Phasor Circle e^{i(k.r - omega*t)} -> Wave Generator
+         */
+        function drawPhasorCircle() {
+            if (!el.phasorCanvas) return;
+            const { ctx, width, height } = setupCanvas(el.phasorCanvas);
+            ctx.clearRect(0, 0, width, height);
+
+            const pw = getPlaneWaveData();
+            const kMag = state.pwKMag;
+            const omegaT = state.pwPhaseTime;
+
+            // Layout: Circle on left, unrolled cosine wave on right
+            const radius = Math.min(height * 0.34, width * 0.21);
+            const cx = Math.max(radius + 22, width * 0.26);
+            const cy = height * 0.52;
+            const waveX0 = cx + radius + 24;
+            const waveW = Math.max(60, width - waveX0 - 16);
+
+            // Subtle crosshairs for circle
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx - radius - 10, cy); ctx.lineTo(cx + radius + 10, cy);
+            ctx.moveTo(cx, cy - radius - 10); ctx.lineTo(cx, cy + radius + 10);
+            ctx.stroke();
+
+            // Wave midline
+            ctx.beginPath();
+            ctx.moveTo(waveX0, cy);
+            ctx.lineTo(waveX0 + waveW, cy);
+            ctx.stroke();
+
+            // Outer phasor circle
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Note: We orient the "Real / cos(phi)" axis VERTICALLY (top = +E0, bottom = -E0)
+            // so the horizontal projection from the rotating phasor tip directly traces cos(phi) on the wave!
+            // Angle on canvas: x = cx + R*sin(phi), y = cy - R*cos(phi)
+            const phiOrigin = -omegaT;
+            const phiProbe = pw.phase; // k.r - omega*t
+
+            // Draw spatial phase shift arc Δφ = k.r between origin phasor and probe phasor
+            const aOrigin = -Math.PI / 2 + phiOrigin;
+            const aProbe = -Math.PI / 2 + phiProbe;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(5, 150, 105, 0.35)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            const anticlockwise = pw.kDotR < 0;
+            ctx.arc(cx, cy, radius * 0.42, aOrigin, aProbe, anticlockwise);
+            ctx.stroke();
+            ctx.restore();
+
+            // Origin phasor (dashed blue, r = 0)
+            const ox = cx + radius * Math.sin(phiOrigin);
+            const oy = cy - radius * Math.cos(phiOrigin);
+            ctx.save();
+            ctx.strokeStyle = '#93c5fd';
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(ox, oy);
+            ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath();
+            ctx.arc(ox, oy, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Probe phasor at r (bold emerald/violet)
+            const px = cx + radius * Math.sin(phiProbe);
+            const py = cy - radius * Math.cos(phiProbe);
+            drawArrow2D(ctx, cx, cy, px, py, '#059669', 2.4, 8);
+
+            // Vertical real-axis projection inside circle
+            ctx.strokeStyle = '#7c3aed';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx, py);
+            ctx.stroke();
+
+            // Dashed horizontal connector from phasor tip to wave start
+            ctx.save();
+            ctx.strokeStyle = '#7c3aed';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(waveX0, py);
+            ctx.stroke();
+            ctx.restore();
+
+            // Unrolled cosine wave E(s, t) = cos(k*(s_probe + ds) - omega*t) traveling rightward
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            const spanS = 7.5; // spatial span along kHat shown on the right
+            for (let i = 0; i <= 140; i++) {
+                const u = i / 140;
+                const x = waveX0 + u * waveW;
+                const s = pw.projDist - u * spanS;
+                const val = Math.cos(kMag * s - omegaT);
+                const y = cy - radius * val;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Highlighted probe point on the wave (at waveX0, py)
+            ctx.fillStyle = '#7c3aed';
+            ctx.beginPath();
+            ctx.arc(waveX0, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Crisp minimal labels
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'center';
+            ctx.fillText('+E₀ (Re)', cx, cy - radius - 12);
+            ctx.fillText('−E₀', cx, cy + radius + 16);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#059669';
+            ctx.fillText(`φ(r,t) = k·r − ωt`, 10, 16);
+            ctx.fillStyle = '#2563eb';
+            ctx.textAlign = 'right';
+            ctx.fillText(`λ = ${(2 * Math.PI / kMag).toFixed(2)}`, width - 10, 16);
+            ctx.textAlign = 'left';
+        }
+
+        /**
+         * =====================================================================
+         * REUSABLE 3D CONSTANT-PHASE WAVEFRONT POOL HELPERS
+         * =====================================================================
+         */
+        function createWavefrontPool(count, colorHex, planeW = 2.6, planeH = 2.6) {
+            const group = new THREE.Group();
+            const items = [];
+            const geo = new THREE.PlaneGeometry(planeW, planeH);
+            const edgesGeo = new THREE.EdgesGeometry(geo);
+
+            for (let i = 0; i < count; i++) {
+                const wrapper = new THREE.Group();
+                const fillMat = new THREE.MeshBasicMaterial({
+                    color: colorHex,
+                    transparent: true,
+                    opacity: 0.14,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+                const mesh = new THREE.Mesh(geo, fillMat);
+
+                const borderMat = new THREE.LineBasicMaterial({
+                    color: colorHex,
+                    transparent: true,
+                    opacity: 0.65
+                });
+                const border = new THREE.LineSegments(edgesGeo, borderMat);
+
+                wrapper.add(mesh);
+                wrapper.add(border);
+                wrapper.visible = false;
+                group.add(wrapper);
+                items.push({ wrapper, fillMat, borderMat });
+            }
+
+            return { group, items };
+        }
+
+        function updateWavefrontPool(pool, kHat, kMag, sMin, sMax, omegaT, fillOpacity = 0.14, borderOpacity = 0.65) {
+            const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), kHat);
+            const mMin = Math.ceil((kMag * sMin - omegaT) / (2 * Math.PI));
+            const mMax = Math.floor((kMag * sMax - omegaT) / (2 * Math.PI));
+
+            let idx = 0;
+            for (let m = mMin; m <= mMax && idx < pool.items.length; m++) {
+                const s = (2 * Math.PI * m + omegaT) / kMag;
+                if (s < sMin - 1e-4 || s > sMax + 1e-4) continue;
+                const item = pool.items[idx++];
+                item.wrapper.visible = true;
+                item.wrapper.position.set(kHat.x * s, kHat.y * s, kHat.z * s);
+                item.wrapper.quaternion.copy(quat);
+                item.fillMat.opacity = fillOpacity;
+                item.borderMat.opacity = borderOpacity;
+            }
+            for (; idx < pool.items.length; idx++) {
+                pool.items[idx].wrapper.visible = false;
+            }
+        }
+
+        /**
+         * Helper: Update a 3D Wave Bundle along an arbitrary propagation direction kHat
+         */
+        function updateBeamWave(bundle, kHat, oscHat, sStart, sEnd, kMag, omegaT, amp, phaseOffset = 0, opacityScale = 1.0) {
+            bundle.group.visible = amp > 0.015;
+            if (!bundle.group.visible) return;
+
+            bundle.ribbonMat.opacity = 0.22 * opacityScale;
+            bundle.curveMat.opacity = 0.95 * opacityScale;
+            bundle.stemMat.opacity = 0.48 * opacityScale;
+
+            const segs = bundle.segments;
+            const rib = bundle.ribbonGeo.attributes.position.array;
+            const cur = bundle.curveGeo.attributes.position.array;
+            const stm = bundle.stemGeo.attributes.position.array;
+
+            let stemIdx = 0;
+            for (let i = 0; i <= segs; i++) {
+                const u = i / segs;
+                const s = sStart + u * (sEnd - sStart);
+                const bx = kHat.x * s;
+                const by = kHat.y * s;
+                const bz = kHat.z * s;
+
+                const val = amp * Math.cos(kMag * s - omegaT + phaseOffset);
+                const tx = bx + oscHat.x * val;
+                const ty = by + oscHat.y * val;
+                const tz = bz + oscHat.z * val;
+
+                const rIdx = i * 6;
+                rib[rIdx] = bx; rib[rIdx + 1] = by; rib[rIdx + 2] = bz;
+                rib[rIdx + 3] = tx; rib[rIdx + 4] = ty; rib[rIdx + 5] = tz;
+
+                const cIdx = i * 3;
+                cur[cIdx] = tx; cur[cIdx + 1] = ty; cur[cIdx + 2] = tz;
+
+                if (i % bundle.stemStride === 0) {
+                    const sIdx = stemIdx * 6;
+                    stm[sIdx] = bx; stm[sIdx + 1] = by; stm[sIdx + 2] = bz;
+                    stm[sIdx + 3] = tx; stm[sIdx + 4] = ty; stm[sIdx + 5] = tz;
+                    stemIdx++;
+                }
+            }
+
+            bundle.ribbonGeo.attributes.position.needsUpdate = true;
+            bundle.curveGeo.attributes.position.needsUpdate = true;
+            bundle.stemGeo.attributes.position.needsUpdate = true;
+        }
+
+        /**
+         * =====================================================================
+         * INTERACTIVE 3: 3D z = 0 DIELECTRIC BOUNDARY & WAVEFRONTS SIMULATOR
+         * =====================================================================
+         */
+        let boundary3D = null;
+
+        function initBoundary3D() {
+            const container = el.boundary3DContainer;
+            const width = container.clientWidth || 720;
+            const height = container.clientHeight || 420;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8fafc);
+
+            const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(width, height);
+            container.appendChild(renderer.domElement);
+
+            const orbit = new OrbitController(container, camera, new THREE.Vector3(0, 0, 0), {
+                radius: 13.5,
+                theta: 0.52,
+                phi: 1.18,
+                minR: 6,
+                maxR: 25
+            });
+
+            // Translucent Medium 2 Dielectric Block (y < 0 corresponds to physics z > 0)
+            const slabGeo = new THREE.BoxGeometry(11.6, 5.2, 5.4);
+            const slabMat = new THREE.MeshBasicMaterial({
+                color: 0x0ea5e9,
+                transparent: true,
+                opacity: 0.08,
+                depthWrite: false
+            });
+            const slab = new THREE.Mesh(slabGeo, slabMat);
+            slab.position.set(0, -2.6, 0);
+            scene.add(slab);
+
+            const slabEdges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(slabGeo),
+                new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.25 })
+            );
+            slabEdges.position.copy(slab.position);
+            scene.add(slabEdges);
+
+            // Crisp z = 0 Interface Surface Sheet (horizontal XZ plane at y = 0)
+            const ifaceGeo = new THREE.PlaneGeometry(11.6, 5.4);
+            const ifaceMesh = new THREE.Mesh(
+                ifaceGeo,
+                new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.12,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            ifaceMesh.rotation.x = -Math.PI / 2;
+            scene.add(ifaceMesh);
+
+            const ifaceGrid = new THREE.GridHelper(11.6, 12, 0x94a3b8, 0xcbd5e1);
+            ifaceGrid.scale.set(1, 1, 5.4 / 11.6);
+            ifaceGrid.position.y = 0.005;
+            scene.add(ifaceGrid);
+
+            // Dashed Surface Normal (y-axis)
+            const normalGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, -5.2, 0),
+                new THREE.Vector3(0, 5.2, 0)
+            ]);
+            const normalLine = new THREE.Line(
+                normalGeo,
+                new THREE.LineDashedMaterial({ color: 0x64748b, dashSize: 0.22, gapSize: 0.16 })
+            );
+            normalLine.computeLineDistances();
+            scene.add(normalLine);
+
+            // Beam Ray Centerlines (Incident, Reflected, Transmitted)
+            const makeRayLine = (colorHex) => new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+                new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.45 })
+            );
+            const incRay = makeRayLine(0x2563eb);
+            const refRay = makeRayLine(0xd97706);
+            const trnRay = makeRayLine(0x059669);
+            scene.add(incRay, refRay, trnRay);
+
+            // 3D E & B Wave Bundles for Incident, Reflected, Transmitted, Evanescent
+            const incE = create3DWaveBundle(110, 0x2563eb, 0.22, 3);
+            const incB = create3DWaveBundle(110, 0xe11d48, 0.22, 3);
+            const refE = create3DWaveBundle(110, 0xd97706, 0.20, 3);
+            const refB = create3DWaveBundle(110, 0xe11d48, 0.18, 3);
+            const trnE = create3DWaveBundle(110, 0x059669, 0.22, 3);
+            const trnB = create3DWaveBundle(110, 0xe11d48, 0.20, 3);
+            const evE  = create3DWaveBundle(110, 0x7c3aed, 0.24, 3);
+            scene.add(incE.group, incB.group, refE.group, refB.group, trnE.group, trnB.group, evE.group);
+
+            // 3D Wavefront Pools (with crisp colored borders)
+            const wfInc = createWavefrontPool(14, 0x2563eb, 2.3, 2.3);
+            const wfRef = createWavefrontPool(14, 0xd97706, 2.3, 2.3);
+            const wfTrn = createWavefrontPool(14, 0x059669, 2.3, 2.3);
+            const wfEv  = createWavefrontPool(16, 0x7c3aed, 2.4, 1.5);
+            scene.add(wfInc.group, wfRef.group, wfTrn.group, wfEv.group);
+
+            // Wavevector Arrows
+            const kIncArrow = new THREE.ArrowHelper(new THREE.Vector3(1, -1, 0).normalize(), new THREE.Vector3(), 2.2, 0x2563eb, 0.36, 0.22);
+            const kRefArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 1, 0).normalize(), new THREE.Vector3(), 2.2, 0xd97706, 0.36, 0.22);
+            const kTrnArrow = new THREE.ArrowHelper(new THREE.Vector3(1, -1, 0).normalize(), new THREE.Vector3(), 2.2, 0x059669, 0.36, 0.22);
+            scene.add(kIncArrow, kRefArrow, kTrnArrow);
+
+            // Phase-matching spheres gliding along the z = 0 interface
+            const phaseDots = [];
+            const dotGeo = new THREE.SphereGeometry(0.11, 14, 14);
+            const dotMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+            for (let i = 0; i < 20; i++) {
+                const dot = new THREE.Mesh(dotGeo, dotMat);
+                dot.visible = false;
+                scene.add(dot);
+                phaseDots.push(dot);
+            }
+
+            boundary3D = {
+                container, scene, camera, renderer, orbit, slabMat,
+                incRay, refRay, trnRay,
+                incE, incB, refE, refB, trnE, trnB, evE,
+                wfInc, wfRef, wfTrn, wfEv,
+                kIncArrow, kRefArrow, kTrnArrow,
+                phaseDots
+            };
+
+            const ro = new ResizeObserver(() => resizeBoundary3D());
+            ro.observe(container);
+        }
+
+        function resizeBoundary3D() {
+            if (!boundary3D) return;
+            const w = Math.max(120, boundary3D.container.clientWidth);
+            const h = Math.max(120, boundary3D.container.clientHeight);
+            boundary3D.camera.aspect = w / h;
+            boundary3D.camera.updateProjectionMatrix();
+            boundary3D.renderer.setSize(w, h);
+        }
+
+        function setBoundaryCamera(mode) {
+            if (!boundary3D) return;
+            if (mode === 'iso') boundary3D.orbit.setGoal(13.5, 0.52, 1.18);
+            else if (mode === 'front') boundary3D.orbit.setGoal(13.2, 0.0, Math.PI / 2);
+            else if (mode === 'grazing') boundary3D.orbit.setGoal(12.2, 1.38, 1.48);
+            else if (mode === 'top') boundary3D.orbit.setGoal(13.8, 0.0, 0.14);
+        }
+
+        function updateBoundary3D() {
+            if (!boundary3D) return;
+            boundary3D.orbit.update();
+
+            const opt = computeOptics();
+            const k0 = 1.65;
+            const k1 = k0 * state.n1;
+            const k2 = k0 * state.n2;
+            const omegaT = 3.2 * state.time;
+            const beamLen = 5.4;
+
+            // Update Medium 2 glass opacity subtly with n2
+            boundary3D.slabMat.opacity = Math.min(0.18, 0.03 + (state.n2 - 1.0) * 0.09);
+
+            // Unit propagation vectors in 3D scene (x = interface tangent, y = normal)
+            const kIncHat = new THREE.Vector3(opt.sinI, -opt.cosI, 0).normalize();
+            const kRefHat = new THREE.Vector3(opt.sinI,  opt.cosI, 0).normalize();
+            const eHat = new THREE.Vector3(0, 0, 1); // s-polarized E-field out of plane
+
+            // Helper to update ray centerlines
+            const setRay = (line, p1, p2, visible = true) => {
+                line.visible = visible;
+                if (!visible) return;
+                const arr = line.geometry.attributes.position.array;
+                arr[0] = p1.x; arr[1] = p1.y; arr[2] = p1.z;
+                arr[3] = p2.x; arr[4] = p2.y; arr[5] = p2.z;
+                line.geometry.attributes.position.needsUpdate = true;
+            };
+            setRay(boundary3D.incRay, kIncHat.clone().multiplyScalar(-beamLen), new THREE.Vector3(0, 0, 0), true);
+            setRay(boundary3D.refRay, new THREE.Vector3(0, 0, 0), kRefHat.clone().multiplyScalar(beamLen), true);
+
+            // 1. Update k-vector arrows
+            const showVec = state.showVectors;
+            boundary3D.kIncArrow.visible = showVec;
+            boundary3D.kRefArrow.visible = showVec;
+            if (showVec) {
+                const len1 = Math.min(3.4, 1.35 * state.n1);
+                boundary3D.kIncArrow.position.copy(kIncHat).multiplyScalar(-len1 - 0.8);
+                boundary3D.kIncArrow.setDirection(kIncHat);
+                boundary3D.kIncArrow.setLength(len1, 0.36, 0.21);
+
+                boundary3D.kRefArrow.position.set(0, 0, 0);
+                boundary3D.kRefArrow.setDirection(kRefHat);
+                boundary3D.kRefArrow.setLength(len1, 0.36, 0.21);
+            }
+
+            // 2. Update 3D E & B waves along Incident, Reflected, Transmitted / Evanescent beams
+            const ampEInc = 1.05;
+            const rAmp = Math.sqrt(opt.reflectance);
+            const tAmp = opt.isTIR ? 0 : Math.sqrt(Math.max(0, 1 - opt.reflectance));
+            const bScale1 = state.n1 / C_VAC;
+            const bScale2 = state.n2 / C_VAC;
+
+            if (state.showEMFields) {
+                const bIncHat = new THREE.Vector3().crossVectors(kIncHat, eHat).normalize();
+                const bRefHat = new THREE.Vector3().crossVectors(kRefHat, eHat).normalize();
+
+                updateBeamWave(boundary3D.incE, kIncHat, eHat, -beamLen, 0, k1, omegaT, ampEInc, 0, 1.0);
+                updateBeamWave(boundary3D.incB, kIncHat, bIncHat, -beamLen, 0, k1, omegaT, ampEInc * bScale1, 0, 1.0);
+
+                const refAmpVis = Math.max(0.18, rAmp) * ampEInc;
+                const refOp = 0.35 + 0.65 * rAmp;
+                updateBeamWave(boundary3D.refE, kRefHat, eHat, 0, beamLen, k1, omegaT, refAmpVis, 0, refOp);
+                updateBeamWave(boundary3D.refB, kRefHat, bRefHat, 0, beamLen, k1, omegaT, refAmpVis * bScale1, 0, refOp);
+
+                if (!opt.isTIR) {
+                    const kTrnHat = new THREE.Vector3(Math.sin(opt.radT), -Math.cos(opt.radT), 0).normalize();
+                    const bTrnHat = new THREE.Vector3().crossVectors(kTrnHat, eHat).normalize();
+                    const trnAmpVis = Math.max(0.20, tAmp) * ampEInc;
+                    const trnOp = 0.35 + 0.65 * tAmp;
+
+                    setRay(boundary3D.trnRay, new THREE.Vector3(0, 0, 0), kTrnHat.clone().multiplyScalar(beamLen), true);
+                    if (showVec) {
+                        const len2 = Math.min(3.4, 1.35 * state.n2);
+                        boundary3D.kTrnArrow.visible = true;
+                        boundary3D.kTrnArrow.position.set(0, 0, 0);
+                        boundary3D.kTrnArrow.setDirection(kTrnHat);
+                        boundary3D.kTrnArrow.setLength(len2, 0.36, 0.21);
+                    } else {
+                        boundary3D.kTrnArrow.visible = false;
+                    }
+
+                    updateBeamWave(boundary3D.trnE, kTrnHat, eHat, 0, beamLen, k2, omegaT, trnAmpVis, 0, trnOp);
+                    updateBeamWave(boundary3D.trnB, kTrnHat, bTrnHat, 0, beamLen, k2, omegaT, trnAmpVis * bScale2, 0, trnOp);
+                    boundary3D.evE.group.visible = false;
+                } else {
+                    boundary3D.trnRay.visible = false;
+                    boundary3D.kTrnArrow.visible = false;
+                    boundary3D.trnE.group.visible = false;
+                    boundary3D.trnB.group.visible = false;
+
+                    // Evanescent surface wave gliding along +x just below z = 0
+                    const kix = k1 * opt.sinI;
+                    const evAmp = ampEInc * Math.exp(-0.55 * opt.kappaNorm);
+                    boundary3D.evE.group.position.set(0, -0.35, 0);
+                    updateBeamWave(boundary3D.evE, new THREE.Vector3(1, 0, 0), eHat, -4.8, 4.8, kix, omegaT, evAmp, 0, 0.9);
+                }
+            } else {
+                boundary3D.incE.group.visible = false;
+                boundary3D.incB.group.visible = false;
+                boundary3D.refE.group.visible = false;
+                boundary3D.refB.group.visible = false;
+                boundary3D.trnE.group.visible = false;
+                boundary3D.trnB.group.visible = false;
+                boundary3D.evE.group.visible = false;
+
+                if (!opt.isTIR) {
+                    const kTrnHat = new THREE.Vector3(Math.sin(opt.radT), -Math.cos(opt.radT), 0).normalize();
+                    setRay(boundary3D.trnRay, new THREE.Vector3(0, 0, 0), kTrnHat.clone().multiplyScalar(beamLen), true);
+                    boundary3D.kTrnArrow.visible = showVec;
+                    if (showVec) {
+                        const len2 = Math.min(3.4, 1.35 * state.n2);
+                        boundary3D.kTrnArrow.position.set(0, 0, 0);
+                        boundary3D.kTrnArrow.setDirection(kTrnHat);
+                        boundary3D.kTrnArrow.setLength(len2, 0.36, 0.21);
+                    }
+                } else {
+                    boundary3D.trnRay.visible = false;
+                    boundary3D.kTrnArrow.visible = false;
+                }
+            }
+
+            // 3. Update 3D Constant-Phase Wavefront Planes
+            const showWF = state.showWavefronts;
+            boundary3D.wfInc.group.visible = showWF;
+            boundary3D.wfRef.group.visible = showWF;
+            boundary3D.wfTrn.group.visible = showWF;
+            boundary3D.wfEv.group.visible = showWF;
+
+            if (showWF) {
+                const dim = state.showEMFields ? 0.72 : 1.0;
+                updateWavefrontPool(boundary3D.wfInc, kIncHat, k1, -beamLen, 0, omegaT, 0.16 * dim, 0.72 * dim);
+                const refFactor = 0.35 + 0.65 * rAmp;
+                updateWavefrontPool(boundary3D.wfRef, kRefHat, k1, 0, beamLen, omegaT, 0.14 * refFactor * dim, 0.68 * refFactor * dim);
+
+                if (!opt.isTIR) {
+                    const kTrnHat = new THREE.Vector3(Math.sin(opt.radT), -Math.cos(opt.radT), 0).normalize();
+                    const transFactor = 0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - opt.reflectance));
+                    updateWavefrontPool(boundary3D.wfTrn, kTrnHat, k2, 0, beamLen, omegaT, 0.16 * transFactor * dim, 0.75 * transFactor * dim);
+                    boundary3D.wfEv.items.forEach(it => it.wrapper.visible = false);
+                } else {
+                    boundary3D.wfTrn.items.forEach(it => it.wrapper.visible = false);
+                    // Evanescent vertical curtains gliding along +x just below z = 0
+                    const kix = k1 * opt.sinI;
+                    const evDepthScale = Math.min(1.5, Math.max(0.35, 1.0 / Math.max(opt.kappaNorm, 0.45)));
+                    const mMin = Math.ceil((kix * (-5.2) - omegaT) / (2 * Math.PI));
+                    const mMax = Math.floor((kix * 5.2 - omegaT) / (2 * Math.PI));
+                    const evQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0));
+                    let idx = 0;
+                    for (let m = mMin; m <= mMax && idx < boundary3D.wfEv.items.length; m++) {
+                        const xPos = (2 * Math.PI * m + omegaT) / kix;
+                        const item = boundary3D.wfEv.items[idx++];
+                        item.wrapper.visible = true;
+                        item.wrapper.scale.set(1, evDepthScale, 1);
+                        item.wrapper.position.set(xPos, -0.75 * evDepthScale, 0);
+                        item.wrapper.quaternion.copy(evQuat);
+                        item.fillMat.opacity = 0.22;
+                        item.borderMat.opacity = 0.65;
+                    }
+                    for (; idx < boundary3D.wfEv.items.length; idx++) {
+                        boundary3D.wfEv.items[idx].wrapper.visible = false;
+                    }
+                }
+            }
+
+            // 4. Phase-matching lock spheres along z = 0
+            const kix = k1 * opt.sinI;
+            let dotIdx = 0;
+            if (kix > 0.05) {
+                const mMin = Math.ceil((kix * (-5.4) - omegaT) / (2 * Math.PI));
+                const mMax = Math.floor((kix * 5.4 - omegaT) / (2 * Math.PI));
+                for (let m = mMin; m <= mMax && dotIdx < boundary3D.phaseDots.length; m++) {
+                    const xDot = (2 * Math.PI * m + omegaT) / kix;
+                    const dot = boundary3D.phaseDots[dotIdx++];
+                    dot.visible = true;
+                    dot.position.set(xDot, 0, 0);
+                }
+            }
+            for (; dotIdx < boundary3D.phaseDots.length; dotIdx++) {
+                boundary3D.phaseDots[dotIdx].visible = false;
+            }
+
+            boundary3D.renderer.render(boundary3D.scene, boundary3D.camera);
+        }
+
+        /**
+         * =====================================================================
+         * 2D HIGH-DPI CANVAS HELPERS (SECTIONS 4 & 5)
+         * =====================================================================
+         */
+        function setupCanvas(canvas) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = canvas.getBoundingClientRect();
+            const width = Math.max(120, Math.round(rect.width || canvas.clientWidth || 320));
+            const height = Math.max(120, Math.round(rect.height || canvas.clientHeight || 240));
+            const targetW = Math.round(width * dpr);
+            const targetH = Math.round(height * dpr);
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width, height };
+        }
+
+        function drawArrow2D(ctx, x1, y1, x2, y2, color, lineWidth = 2, headLen = 8) {
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawKSpace() {
+            const { ctx, width, height } = setupCanvas(el.kSpaceCanvas);
+            ctx.clearRect(0, 0, width, height);
+
+            const opt = computeOptics();
+            const cx = width * 0.5;
+            const cy = height * 0.5;
+            const maxN = Math.max(state.n1, state.n2, 1.8);
+            const scale = (Math.min(width, height) * 0.39) / maxN;
+            const r1 = state.n1 * scale;
+            const r2 = state.n2 * scale;
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(16, cy); ctx.lineTo(width - 16, cy);
+            ctx.moveTo(cx, 16); ctx.lineTo(cx, height - 16);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r1, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r2, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const kxPx = opt.kxNorm * scale;
+            ctx.save();
+            ctx.strokeStyle = opt.isTIR ? '#7c3aed' : '#475569';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx + kxPx, 16);
+            ctx.lineTo(cx + kxPx, height - 16);
+            ctx.stroke();
+            ctx.restore();
+
+            const kizPx = r1 * opt.cosI;
+            drawArrow2D(ctx, cx, cy, cx + kxPx, cy + kizPx, '#2563eb', 2.4, 8);
+            drawArrow2D(ctx, cx, cy, cx + kxPx, cy - kizPx, '#d97706', 2.2, 8);
+
+            if (!opt.isTIR) {
+                const ktzPx = r2 * Math.cos(opt.radT);
+                drawArrow2D(ctx, cx, cy, cx + kxPx, cy + ktzPx, '#059669', 2.4, 8);
+            } else {
+                ctx.fillStyle = '#7c3aed';
+                ctx.font = '600 10px Inter, sans-serif';
+                const label = 'kₓ > k₂ (TIR)';
+                const labelW = ctx.measureText(label).width;
+                const labelX = Math.max(12, Math.min(width - labelW - 10, cx + kxPx + 6));
+                ctx.fillText(label, labelX, cy - 8);
+            }
+
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('kₓ', width - 22, cy - 6);
+            ctx.fillText('k_z', cx + 6, height - 16);
+            ctx.fillStyle = '#2563eb';
+            ctx.fillText(`k₁ = ${state.n1.toFixed(2)}k₀`, 12, 20);
+            ctx.fillStyle = '#059669';
+            ctx.fillText(`k₂ = ${state.n2.toFixed(2)}k₀`, 12, 34);
+        }
+
+        function drawSnellGraph() {
+            const { ctx, width, height } = setupCanvas(el.snellGraphCanvas);
+            ctx.clearRect(0, 0, width, height);
+
+            const opt = computeOptics();
+            const padL = 40, padR = 16, padT = 18, padB = 34;
+            const plotW = width - padL - padR;
+            const plotH = height - padT - padB;
+            const toX = (deg) => padL + (deg / 90) * plotW;
+            const toY = (deg) => padT + plotH - (deg / 90) * plotH;
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let d = 0; d <= 90; d += 30) {
+                ctx.beginPath();
+                ctx.moveTo(toX(d), padT); ctx.lineTo(toX(d), padT + plotH);
+                ctx.moveTo(padL, toY(d)); ctx.lineTo(padL + plotW, toY(d));
+                ctx.stroke();
+            }
+
+            ctx.save();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(90), toY(90));
+            ctx.stroke();
+            ctx.restore();
+
+            if (opt.hasCritical && opt.degC !== null) {
+                const xc = toX(opt.degC);
+                ctx.fillStyle = 'rgba(124, 58, 237, 0.10)';
+                ctx.fillRect(xc, padT, padL + plotW - xc, plotH);
+
+                ctx.save();
+                ctx.strokeStyle = '#7c3aed';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(xc, padT);
+                ctx.lineTo(xc, padT + plotH);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#7c3aed';
+                ctx.font = '600 10px Inter, sans-serif';
+                const tirLabel = `TIR (θc=${opt.degC.toFixed(1)}°)`;
+                const tirLabelW = ctx.measureText(tirLabel).width;
+                const tirLabelX = Math.max(padL + 6, Math.min(padL + plotW - tirLabelW - 4, xc + 5));
+                ctx.fillText(tirLabel, tirLabelX, padT + 14);
+            }
+
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            let started = false;
+            const maxDeg = opt.hasCritical ? opt.degC : 90;
+            for (let deg = 0; deg <= maxDeg; deg += 0.5) {
+                const s = (state.n1 / state.n2) * Math.sin((deg * Math.PI) / 180);
+                if (s > 1) break;
+                const tDeg = (Math.asin(s) * 180) / Math.PI;
+                if (!started) { ctx.moveTo(toX(deg), toY(tDeg)); started = true; }
+                else ctx.lineTo(toX(deg), toY(tDeg));
+            }
+            if (opt.hasCritical && opt.degC !== null) {
+                ctx.lineTo(toX(opt.degC), toY(90));
+            }
+            ctx.stroke();
+
+            const curX = toX(state.thetaI);
+            if (!opt.isTIR) {
+                const curY = toY(opt.degT);
+                ctx.fillStyle = '#059669';
+                ctx.beginPath();
+                ctx.arc(curX, curY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else {
+                ctx.strokeStyle = '#7c3aed';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(curX, padT);
+                ctx.lineTo(curX, padT + plotH);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, padT + plotH);
+            ctx.lineTo(padL + plotW, padT + plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            for (let d = 0; d <= 90; d += 30) ctx.fillText(`${d}°`, toX(d), padT + plotH + 14);
+            ctx.fillText('Incident Angle θᵢ', padL + plotW / 2, height - 5);
+
+            ctx.textAlign = 'right';
+            for (let d = 0; d <= 90; d += 30) ctx.fillText(`${d}°`, padL - 6, toY(d) + 3);
+            ctx.textAlign = 'left';
+        }
+
+        function drawEvanescent() {
+            const { ctx, width, height } = setupCanvas(el.evanescentCanvas);
+            ctx.clearRect(0, 0, width, height);
+
+            const opt = computeOptics();
+            const padL = 46, padR = 20, padT = 20, padB = 34;
+            const plotW = width - padL - padR;
+            const plotH = height - padT - padB;
+            const maxZLambda = 1.5;
+
+            const toX = (zL) => padL + (zL / maxZLambda) * plotW;
+            const toY = (amp) => padT + plotH - amp * plotH;
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let a = 0; a <= 1.01; a += 0.25) {
+                ctx.beginPath();
+                ctx.moveTo(padL, toY(a));
+                ctx.lineTo(padL + plotW, toY(a));
+                ctx.stroke();
+            }
+
+            if (opt.isTIR) {
+                ctx.beginPath();
+                ctx.moveTo(toX(0), toY(0));
+                for (let i = 0; i <= 120; i++) {
+                    const zL = (i / 120) * maxZLambda;
+                    ctx.lineTo(toX(zL), toY(Math.exp(-2 * Math.PI * opt.kappaNorm * zL)));
+                }
+                ctx.lineTo(toX(maxZLambda), toY(0));
+                ctx.closePath();
+                const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+                grad.addColorStop(0, 'rgba(124, 58, 237, 0.24)');
+                grad.addColorStop(1, 'rgba(124, 58, 237, 0.02)');
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                ctx.strokeStyle = '#7c3aed';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                for (let i = 0; i <= 120; i++) {
+                    const zL = (i / 120) * maxZLambda;
+                    const val = Math.exp(-2 * Math.PI * opt.kappaNorm * zL);
+                    if (i === 0) ctx.moveTo(toX(zL), toY(val));
+                    else ctx.lineTo(toX(zL), toY(val));
+                }
+                ctx.stroke();
+
+                if (opt.depthLambda <= maxZLambda) {
+                    const xd = toX(opt.depthLambda);
+                    const yd = toY(Math.exp(-1));
+                    ctx.save();
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.25;
+                    ctx.beginPath();
+                    ctx.moveTo(padL, yd); ctx.lineTo(xd, yd); ctx.lineTo(xd, padT + plotH);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(xd, yd, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.font = '600 10px Inter, sans-serif';
+                    const dpLabel = `dₚ = ${opt.depthLambda.toFixed(2)}λ₀ (1/e)`;
+                    const dpLabelW = ctx.measureText(dpLabel).width;
+                    const dpLabelX = Math.max(padL + 6, Math.min(padL + plotW - dpLabelW - 4, xd + 8));
+                    ctx.fillText(dpLabel, dpLabelX, yd - 6);
+                }
+            } else {
+                ctx.save();
+                ctx.strokeStyle = '#059669';
+                ctx.setLineDash([6, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(toX(0), toY(1));
+                ctx.lineTo(toX(maxZLambda), toY(1));
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, padT + plotH);
+            ctx.lineTo(padL + plotW, padT + plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            for (let z = 0; z <= maxZLambda + 0.01; z += 0.5) ctx.fillText(`${z.toFixed(1)}λ₀`, toX(z), padT + plotH + 14);
+            ctx.fillText('Depth into Medium 2 (z / λ₀)', padL + plotW / 2, height - 5);
+
+            ctx.textAlign = 'right';
+            ctx.fillText('1.0', padL - 6, toY(1) + 3);
+            ctx.fillText('0.5', padL - 6, toY(0.5) + 3);
+            ctx.fillText('0.0', padL - 6, toY(0) + 3);
+            ctx.textAlign = 'left';
+        }
+
+        /**
+         * Synchronize all UI readouts and redraw 2D graphs
+         */
+        function updateUI() {
+            el.waveNVal.textContent = state.waveN.toFixed(2);
+            el.waveBadgeN.textContent = state.waveN.toFixed(2);
+            el.waveNSlider.value = state.waveN;
+            el.waveSpeedOut.textContent = `${(1 / state.waveN).toFixed(2)}c`;
+            el.waveLambdaOut.textContent = (1 / state.waveN).toFixed(2);
+            el.waveKOut.textContent = state.waveN.toFixed(2);
+            el.waveBOut.textContent = (state.waveN / C_VAC).toFixed(2);
+
+            // Sync Section 3 Plane Wave & Phasor Circle UI
+            const pw = getPlaneWaveData();
+            el.pwKMagVal.textContent = `${state.pwKMag.toFixed(2)} rad/u`;
+            el.pwAzimVal.textContent = `${Math.round(state.pwAzim)}°`;
+            el.pwElevVal.textContent = `${Math.round(state.pwElev)}°`;
+            el.pwOmegaVal.textContent = `${state.pwOmega.toFixed(2)} rad/s`;
+            el.pwRxVal.textContent = state.pwRx.toFixed(2);
+            el.pwRyVal.textContent = state.pwRy.toFixed(2);
+            el.pwRzVal.textContent = state.pwRz.toFixed(2);
+            el.pwKMagSlider.value = state.pwKMag;
+            el.pwAzimSlider.value = state.pwAzim;
+            el.pwElevSlider.value = state.pwElev;
+            el.pwOmegaSlider.value = state.pwOmega;
+            el.pwRxSlider.value = state.pwRx;
+            el.pwRySlider.value = state.pwRy;
+            el.pwRzSlider.value = state.pwRz;
+            el.pwKVecOut.textContent = `(${pw.kVec.x.toFixed(2)}, ${pw.kVec.y.toFixed(2)}, ${pw.kVec.z.toFixed(2)})`;
+            el.pwLambdaOut.textContent = (2 * Math.PI / state.pwKMag).toFixed(2);
+            el.pwSpeedOut.textContent = (state.pwOmega / state.pwKMag).toFixed(2);
+            el.pwDotOut.textContent = `${pw.kDotR.toFixed(2)} rad`;
+
+            const opt = computeOptics();
+            el.thetaIVal.textContent = `${state.thetaI.toFixed(1)}°`;
+            el.tirThetaDisplay.textContent = `${state.thetaI.toFixed(1)}°`;
+            el.thetaISlider.value = state.thetaI;
+            el.tirThetaSlider.value = state.thetaI;
+
+            el.n1Val.textContent = state.n1.toFixed(2);
+            el.n2Val.textContent = state.n2.toFixed(2);
+            el.n1Slider.value = state.n1;
+            el.n2Slider.value = state.n2;
+
+            el.hudN1.textContent = state.n1.toFixed(2);
+            el.hudN2.textContent = state.n2.toFixed(2);
+            el.hudV1.textContent = `${(1 / state.n1).toFixed(2)}c`;
+            el.hudV2.textContent = `${(1 / state.n2).toFixed(2)}c`;
+
+            el.outThetaR.textContent = `${state.thetaI.toFixed(1)}°`;
+            el.outThetaT.textContent = opt.isTIR ? 'TIR' : `${opt.degT.toFixed(1)}°`;
+            el.outThetaT.className = opt.isTIR
+                ? 'font-mono text-sm font-semibold text-violet-600'
+                : 'font-mono text-sm font-semibold text-emerald-600';
+
+            el.outThetaC.textContent = opt.hasCritical ? `${opt.degC.toFixed(1)}°` : 'None';
+            el.outKx.textContent = opt.kxNorm.toFixed(3);
+            el.outReflectance.textContent = `${(opt.reflectance * 100).toFixed(1)}%`;
+            el.outBRatio.textContent = `${(state.n1 / C_VAC).toFixed(2)}→${(state.n2 / C_VAC).toFixed(2)}`;
+
+            if (opt.isTIR) {
+                el.tirBadge.classList.remove('hidden');
+                el.outKappa.textContent = opt.kappaNorm.toFixed(3);
+                el.outDepth.textContent = isFinite(opt.depthLambda) ? `${opt.depthLambda.toFixed(2)} λ₀` : '∞';
+            } else {
+                el.tirBadge.classList.add('hidden');
+                el.outKappa.textContent = '—';
+                el.outDepth.textContent = '—';
+            }
+
+            drawKSpace();
+            drawSnellGraph();
+            drawEvanescent();
+        }
+
+        // Preset & Control Functions
+        function setWaveN(n) { state.waveN = n; updateUI(); }
+        function setPlaneWavePreset(kMag, azim, elev, omega, rx, ry, rz) {
+            state.pwKMag = kMag;
+            state.pwAzim = azim;
+            state.pwElev = elev;
+            state.pwOmega = omega;
+            state.pwRx = rx;
+            state.pwRy = ry;
+            state.pwRz = rz;
+            updateUI();
+        }
+        function applyPreset(n1, n2, thetaI) { state.n1 = n1; state.n2 = n2; state.thetaI = thetaI; updateUI(); }
+        function togglePlay() {
+            state.isPlaying = !state.isPlaying;
+            el.togglePlayBtn.textContent = state.isPlaying ? 'Pause' : 'Play';
+        }
+
+        // Event Listeners
+        el.waveNSlider.addEventListener('input', (e) => { state.waveN = parseFloat(e.target.value); updateUI(); });
+        el.pwKMagSlider.addEventListener('input', (e) => { state.pwKMag = parseFloat(e.target.value); updateUI(); });
+        el.pwAzimSlider.addEventListener('input', (e) => { state.pwAzim = parseFloat(e.target.value); updateUI(); });
+        el.pwElevSlider.addEventListener('input', (e) => { state.pwElev = parseFloat(e.target.value); updateUI(); });
+        el.pwOmegaSlider.addEventListener('input', (e) => { state.pwOmega = parseFloat(e.target.value); updateUI(); });
+        el.pwRxSlider.addEventListener('input', (e) => { state.pwRx = parseFloat(e.target.value); updateUI(); });
+        el.pwRySlider.addEventListener('input', (e) => { state.pwRy = parseFloat(e.target.value); updateUI(); });
+        el.pwRzSlider.addEventListener('input', (e) => { state.pwRz = parseFloat(e.target.value); updateUI(); });
+        el.pwShowPlanes.addEventListener('change', (e) => { state.pwShowPlanes = e.target.checked; });
+        el.pwShowProj.addEventListener('change', (e) => { state.pwShowProj = e.target.checked; });
+
+        el.thetaISlider.addEventListener('input', (e) => { state.thetaI = parseFloat(e.target.value); updateUI(); });
+        el.tirThetaSlider.addEventListener('input', (e) => { state.thetaI = parseFloat(e.target.value); updateUI(); });
+        el.n1Slider.addEventListener('input', (e) => { state.n1 = parseFloat(e.target.value); updateUI(); });
+        el.n2Slider.addEventListener('input', (e) => { state.n2 = parseFloat(e.target.value); updateUI(); });
+
+        el.showWaveE.addEventListener('change', (e) => { state.showWaveE = e.target.checked; });
+        el.showWaveB.addEventListener('change', (e) => { state.showWaveB = e.target.checked; });
+        el.showEMFields.addEventListener('change', (e) => { state.showEMFields = e.target.checked; });
+        el.showWavefronts.addEventListener('change', (e) => { state.showWavefronts = e.target.checked; });
+        el.showVectors.addEventListener('change', (e) => { state.showVectors = e.target.checked; });
+
+        window.addEventListener('resize', () => {
+            resizeWave3D();
+            resizePlaneWave3D();
+            resizeBoundary3D();
+            drawPhasorCircle();
+            drawKSpace();
+            drawSnellGraph();
+            drawEvanescent();
+        });
+
+        // Main Animation Loop
+        let lastTs = null;
+        function animate(ts) {
+            if (lastTs === null) lastTs = ts;
+            const dt = Math.min(0.05, (ts - lastTs) / 1000);
+            lastTs = ts;
+
+            if (state.isPlaying) {
+                state.time += dt;
+                state.pwPhaseTime += state.pwOmega * dt;
+            }
+            updateWave3D();
+            updatePlaneWave3D();
+            drawPhasorCircle();
+            updateBoundary3D();
+            requestAnimationFrame(animate);
+        }
+
+        // Initialize everything cleanly on window load
+        window.addEventListener('load', () => {
+            try {
+                initWave3D();
+                initPlaneWave3D();
+                initBoundary3D();
+            } catch (err) {
+                console.error('3D initialization error:', err);
+            }
+            updateUI();
+            requestAnimationFrame(animate);
+        });
+    </script>
+</body>
+</html>

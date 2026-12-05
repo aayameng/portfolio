@@ -1,0 +1,1588 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foundations of Variational Mechanics — Interactive Derivations</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean UI), JetBrains Mono (Math/Code) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for crisp mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#FFFFFF',
+                        alabaster: '#FAFAFA',
+                        ink: '#111827',
+                        muted: '#4B5563',
+                        subtle: '#9CA3AF',
+                        hairline: '#E5E7EB',
+                        accent: '#1D4ED8',
+                        emerald: '#059669',
+                        amber: '#D97706',
+                        rose: '#E11D48'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #111827;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Custom subtle range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: #E5E7EB;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #111827;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #1D4ED8;
+        }
+
+        /* KaTeX display math spacing & clean scroll on small mobile screens */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.75rem 0;
+            margin: 0.5rem 0;
+        }
+        
+        /* Subtle card elevation */
+        .editorial-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 16px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Step connector line */
+        .step-line {
+            position: relative;
+        }
+        .step-line::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 36px;
+            bottom: -24px;
+            width: 1px;
+            background-color: #E5E7EB;
+        }
+        .step-line:last-child::before {
+            display: none;
+        }
+    </style>
+</head>
+<body class="selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Sticky Minimalist Navigation Header -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-hairline">
+        <div class="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-ink"></span>
+                <span class="font-serif font-semibold text-lg tracking-tight text-ink">Variational Mechanics</span>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-muted">
+                <a href="#symbol-decoder" class="hover:text-ink transition-colors">0. Symbol Guide</a>
+                <a href="#euler-lagrange" class="hover:text-ink transition-colors">I. Euler–Lagrange</a>
+                <a href="#lagrangian" class="hover:text-ink transition-colors">II. $L = T - V$</a>
+                <a href="#brachistochrone" class="hover:text-ink transition-colors">III. Brachistochrone</a>
+                <a href="#tautochrone" class="hover:text-ink transition-colors">IV. Tautochrone</a>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                <div class="text-xs font-mono text-subtle hidden lg:block">
+                    $\delta S = 0$
+                </div>
+                <a href="/" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-hairline text-xs font-medium text-ink hover:bg-alabaster hover:border-gray-300 transition shadow-sm">
+                    <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                    <span>Back</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="max-w-4xl mx-auto px-4 sm:px-8 pt-16 pb-14 border-b border-hairline">
+        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-alabaster border border-hairline text-xs font-mono text-muted mb-6">
+            <span>PLAIN-ENGLISH & SYMBOL-BY-SYMBOL MASTERCLASS</span>
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-ink leading-[1.12] mb-6">
+            From Stationary Action to the Inverted Cycloid
+        </h1>
+        <p class="text-lg sm:text-xl text-muted font-light leading-relaxed max-w-3xl">
+            Every symbol decoded, every calculus trick explained in plain English, and every step illustrated with interactive simulations. No prior knowledge of variational calculus required.
+        </p>
+        
+        <!-- Quick Jump Pills for Mobile/Tablet -->
+        <div class="flex flex-wrap gap-2 mt-8 md:hidden">
+            <a href="#symbol-decoder" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">0. Symbol Guide</a>
+            <a href="#euler-lagrange" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">I. Euler–Lagrange</a>
+            <a href="#lagrangian" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">II. Lagrangian</a>
+            <a href="#brachistochrone" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">III. Brachistochrone</a>
+            <a href="#tautochrone" class="px-3 py-1.5 rounded-lg bg-alabaster border border-hairline text-xs font-medium text-ink">IV. Tautochrone</a>
+        </div>
+    </section>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-8 divide-y divide-hairline">
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 0: COMPLETE SYMBOL & NOTATION DECODER                         -->
+        <!-- ===================================================================== -->
+        <section id="symbol-decoder" class="py-16 scroll-mt-16">
+            <div class="mb-8">
+                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part 0 — Before We Begin</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">Plain-English Symbol Decoder</h2>
+                <p class="text-muted mt-3 leading-relaxed">
+                    Physics equations look intimidating only because they use compact shorthand. Think of these symbols as simple nicknames for everyday physical ideas:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Card 1 -->
+                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-mono text-base font-semibold text-ink">$q(t)$ and $\dot{q}(t)$</span>
+                        <span class="text-[11px] font-mono text-accent bg-blue-50 px-2 py-0.5 rounded">Coordinates</span>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">
+                        <strong>$q(t)$</strong> is a "generalized position" at time $t$ (could be distance $x$, angle $\theta$, etc.). The dot on top ($\dot{q}$) simply means "rate of change with time"—that is, <strong>velocity</strong> $\frac{dq}{dt}$. Two dots ($\ddot{q}$) mean <strong>acceleration</strong>.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-mono text-base font-semibold text-ink">$T$, $V$, and $L$</span>
+                        <span class="text-[11px] font-mono text-emerald bg-emerald-50 px-2 py-0.5 rounded">Energies</span>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">
+                        <strong>$T$</strong> = Kinetic Energy ($\frac{1}{2}mv^2$, energy of motion).<br>
+                        <strong>$V$</strong> = Potential Energy ($mgy$, stored energy).<br>
+                        <strong>$L = T - V$</strong> = The <strong>Lagrangian</strong>, a single score comparing motion vs. stored energy at each instant.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-mono text-base font-semibold text-ink">$S[q]$</span>
+                        <span class="text-[11px] font-mono text-amber bg-amber-50 px-2 py-0.5 rounded">Functional</span>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">
+                        <strong>$S$</strong> is the <strong>Action</strong>. Square brackets $[q]$ mean it is a "function of a function": you feed an entire path $q(t)$ into $S$, and $S$ adds up $L$ along the whole journey to output a single total number.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-mono text-base font-semibold text-ink">$\delta$ and $\epsilon \eta(t)$</span>
+                        <span class="text-[11px] font-mono text-rose bg-rose-50 px-2 py-0.5 rounded">Wiggles</span>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">
+                        <strong>$\eta(t)$</strong> ("eta") is any arbitrary wiggle shape you add to a path. <strong>$\epsilon$</strong> ("epsilon") is a tiny dial controlling how big that wiggle is. <strong>$\delta$</strong> ("delta") means "tiny change caused by wiggling the path."
+                    </p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-mono text-base font-semibold text-ink">$\frac{\partial L}{\partial q}$ vs. $\frac{d}{dt}$</span>
+                        <span class="text-[11px] font-mono text-ink bg-gray-100 px-2 py-0.5 rounded">Derivatives</span>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Curly <strong>$\partial$</strong> ("partial derivative") means: change <em>only</em> $q$ while pretending $\dot{q}$ and $t$ are frozen constants. Straight <strong>$\frac{d}{dt}$</strong> ("total time derivative") means: let <em>everything</em> evolve naturally as time ticks forward.
+                    </p>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="p-4 rounded-xl bg-alabaster/60 border border-hairline">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-mono text-base font-semibold text-ink">$ds$, $R$, and $\theta$</span>
+                        <span class="text-[11px] font-mono text-accent bg-blue-50 px-2 py-0.5 rounded">Geometry</span>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">
+                        <strong>$ds$</strong> is a microscopic step along a curved wire ($\sqrt{dx^2 + dy^2}$). <strong>$R$</strong> is the radius of the imaginary wheel rolling upside-down to draw a cycloid, and <strong>$\theta$</strong> ("theta") is how far that wheel has rotated.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION I: EULER-LAGRANGE EQUATION                                    -->
+        <!-- ===================================================================== -->
+        <section id="euler-lagrange" class="py-16 scroll-mt-16">
+            <div class="mb-10">
+                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part I — Calculus of Variations</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">The Euler–Lagrange Equation</h2>
+                <p class="text-muted mt-3 leading-relaxed">
+                    <strong>The Big Idea:</strong> In ordinary calculus, to find the bottom of a valley $f(x)$, you take a tiny step $dx$ and set the slope $f'(x) = 0$. In variational calculus, we aren't picking a single number $x$—we are picking an <em>entire path</em> $q(t)$. To test if a path is optimal, we "wiggle" it slightly and demand that the total Action $S$ doesn't change to first order.
+                </p>
+            </div>
+
+            <!-- Interactive Action Functional Explorer -->
+            <div class="editorial-card rounded-2xl p-5 sm:p-7 mb-12 bg-alabaster/40">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-hairline">
+                    <div>
+                        <h3 class="font-serif text-lg font-medium text-ink">Interactive Path Variation: $\tilde{q}(t) = q^*(t) + \epsilon \eta(t)$</h3>
+                        <p class="text-xs text-muted mt-0.5">Drag $\epsilon$ away from $0$ to wiggle the path. Notice $S[\tilde{q}]$ is always larger than $S[q^*]$, and flattens out right at $\epsilon = 0$.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="btn-reset-el" class="px-3 py-1.5 rounded-lg bg-white border border-hairline text-xs font-medium text-ink hover:bg-gray-50 transition shadow-sm">
+                            Snap to $\epsilon = 0$
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-8 w-full">
+                        <div class="relative w-full h-64 sm:h-72 bg-white rounded-xl border border-hairline overflow-hidden">
+                            <canvas id="canvas-el" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 space-y-5">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1.5">
+                                <span class="text-muted">Wiggle Size ($\epsilon$)</span>
+                                <span id="val-epsilon" class="font-mono text-ink">0.60</span>
+                            </div>
+                            <input type="range" id="slider-epsilon" min="-1.2" max="1.2" step="0.02" value="0.60" class="w-full">
+                            <div class="flex justify-between text-[10px] font-mono text-subtle mt-1">
+                                <span>-1.20</span>
+                                <span>0.00 (True Path)</span>
+                                <span>+1.20</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1.5">
+                                <span class="text-muted">Wiggle Shape $\eta(t) = \sin(n\pi t)$</span>
+                                <span id="val-mode" class="font-mono text-ink">n = 1</span>
+                            </div>
+                            <input type="range" id="slider-mode" min="1" max="3" step="1" value="1" class="w-full">
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-white border border-hairline space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-muted">True Action $S[q^*]$:</span>
+                                <span id="readout-s-min" class="font-mono font-medium text-emerald">1.0000</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-muted">Wiggled Action $S[\tilde{q}]$:</span>
+                                <span id="readout-s-var" class="font-mono font-medium text-accent">1.1777</span>
+                            </div>
+                            <div class="pt-1.5 border-t border-hairline flex justify-between items-center text-xs">
+                                <span class="text-muted">Change $\Delta S$:</span>
+                                <span id="readout-ds" class="font-mono text-ink">$\mathcal{O}(\epsilon^2)$</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step-by-Step Derivation -->
+            <div class="space-y-8">
+                <!-- Step 1 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">1</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Start from Newton's Second Law & Split the Forces</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Imagine $N$ particles moving in 3D space. For any single particle $k$ (where $k = 1, 2, \dots, N$), its position vector is $\mathbf{r}_k = (x_k, y_k, z_k)$, its mass is $m_k$, and its acceleration is $\ddot{\mathbf{r}}_k = \frac{d^2\mathbf{r}_k}{dt^2}$. Newton's Second Law states $\mathbf{F}_k = m_k\ddot{\mathbf{r}}_k$. We split the total force $\mathbf{F}_k$ into two distinct parts:
+                    </p>
+                    <ul class="text-xs text-muted list-disc pl-5 mt-2 space-y-1">
+                        <li><strong>Applied Forces $\mathbf{F}_k^{(a)}$:</strong> Known forces pushing or pulling the particle (like gravity $m_k\mathbf{g}$ or a spring).</li>
+                        <li><strong>Constraint Forces $\mathbf{f}_k$:</strong> Unknown reaction forces keeping the particle on a track, surface, or rigid rod (like the normal force of a wire).</li>
+                    </ul>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\mathbf{F}_k^{(a)} + \mathbf{f}_k = m_k\ddot{\mathbf{r}}_k \implies \mathbf{F}_k^{(a)} + \mathbf{f}_k - m_k\ddot{\mathbf{r}}_k = 0$$
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">2</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">D'Alembert's Principle: Wipe Out Constraint Forces</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        We want an equation with <em>zero</em> unknown constraint forces $\mathbf{f}_k$. Freeze the clock ($\delta t = 0$) and imagine nudging every particle by a tiny <strong>virtual displacement</strong> $\delta\mathbf{r}_k$ that obeys the track/rod constraints. Take the dot product of Step 1 with $\delta\mathbf{r}_k$ and sum over all $N$ particles:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{k=1}^N \left(\mathbf{F}_k^{(a)} - m_k\ddot{\mathbf{r}}_k\right) \cdot \delta\mathbf{r}_k + \underbrace{\sum_{k=1}^N \mathbf{f}_k \cdot \delta\mathbf{r}_k}_{=\,0 \text{ (perpendicular)}} = 0 \implies \sum_{k=1}^N \left( \mathbf{F}_k^{(a)} - m_k\ddot{\mathbf{r}}_k \right) \cdot \delta\mathbf{r}_k = 0$$
+                    </div>
+                    <div class="text-xs text-muted bg-blue-50/50 border border-blue-100 rounded-lg p-3">
+                        <strong>Why does $\sum \mathbf{f}_k \cdot \delta\mathbf{r}_k = 0$?</strong> A frictionless track only pushes <em>perpendicular</em> ($90^\circ$) to the track, while $\delta\mathbf{r}_k$ points <em>along</em> the track. Two perpendicular vectors always have a dot product of zero!
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">3</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Switch to Generalized Coordinates & Two Calculus Identities</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Because the particles are tied to tracks or rods, their $(x_k, y_k, z_k)$ coordinates aren't independent. Instead, express every $\mathbf{r}_k$ in terms of $n$ independent <strong>generalized coordinates</strong> $q_1, q_2, \dots, q_n$ (for example, just a single angle $\theta$ for a pendulum):
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\mathbf{r}_k = \mathbf{r}_k(q_1, q_2, \dots, q_n, t)$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Apply the multivariable chain rule twice—first for an instantaneous nudge $\delta\mathbf{r}_k$ (where $\delta t = 0$), and second for the real velocity $\mathbf{v}_k = \frac{d\mathbf{r}_k}{dt}$ (where time ticks forward):
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\delta\mathbf{r}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\delta q_i, \qquad \mathbf{v}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\dot{q}_i + \frac{\partial \mathbf{r}_k}{\partial t}$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        From that velocity formula on the right, two famous calculus identities pop out immediately:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline text-sm">
+                        $$\begin{aligned}
+                        \textbf{Identity 1 (Cancellation of Dots):}\quad & \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i} = \frac{\partial \mathbf{r}_k}{\partial q_i} \quad \text{(because } \dot{q}_i \text{ only multiplies } \frac{\partial \mathbf{r}_k}{\partial q_i}\text{)} \\[6pt]
+                        \textbf{Identity 2 (Derivative Swap):}\quad & \frac{d}{dt}\left(\frac{\partial \mathbf{r}_k}{\partial q_i}\right) = \sum_{j=1}^n \frac{\partial^2 \mathbf{r}_k}{\partial q_j \partial q_i}\dot{q}_j + \frac{\partial^2 \mathbf{r}_k}{\partial t \partial q_i} = \frac{\partial \mathbf{v}_k}{\partial q_i}
+                        \end{aligned}$$
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">4</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Turn the Acceleration Term ($m_k\ddot{\mathbf{r}}_k$) into Kinetic Energy $T$</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Substitute $\delta\mathbf{r}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\delta q_i$ into the $m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k$ piece of Step 2:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k = \sum_{i=1}^n \left( \sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} \right) \delta q_i$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        We want to rewrite $\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i}$ using velocities $\mathbf{v}_k$. Remember the product rule $\frac{d}{dt}(A \cdot B) = \dot{A}\cdot B + A \cdot \dot{B}$. Setting $A = \mathbf{v}_k$ and $B = \frac{\partial \mathbf{r}_k}{\partial q_i}$ gives:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} = \frac{d}{dt}\left(\mathbf{v}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i}\right) - \mathbf{v}_k \cdot \frac{d}{dt}\left(\frac{\partial \mathbf{r}_k}{\partial q_i}\right)$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Now plug in <strong>Identity 1</strong> ($\frac{\partial \mathbf{r}_k}{\partial q_i} = \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}$) and <strong>Identity 2</strong> ($\frac{d}{dt}\frac{\partial \mathbf{r}_k}{\partial q_i} = \frac{\partial \mathbf{v}_k}{\partial q_i}$), and multiply by $m_k$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$m_k\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} = \frac{d}{dt}\left(m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}\right) - m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial q_i}$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Look at the total kinetic energy $T = \sum_{k=1}^N \frac{1}{2}m_k (\mathbf{v}_k \cdot \mathbf{v}_k)$. By the chain rule, $\frac{\partial T}{\partial \dot{q}_i} = \sum_{k=1}^N m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}$ and $\frac{\partial T}{\partial q_i} = \sum_{k=1}^N m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial q_i}$. Summing over all $N$ particles turns the entire inertial term into:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k = \sum_{i=1}^n \left[ \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) - \frac{\partial T}{\partial q_i} \right] \delta q_i$$
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">5</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Turn the Applied Force Term into Potential Energy $V$</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Now look at the other half of Step 2: $\sum_{k=1}^N \mathbf{F}_k^{(a)} \cdot \delta\mathbf{r}_k$. Substitute $\delta\mathbf{r}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\delta q_i$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{k=1}^N \mathbf{F}_k^{(a)} \cdot \delta\mathbf{r}_k = \sum_{i=1}^n \left( \sum_{k=1}^N \mathbf{F}_k^{(a)} \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} \right) \delta q_i \equiv \sum_{i=1}^n Q_i\,\delta q_i$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        When the forces are conservative (like gravity or springs), force equals the negative gradient of potential energy $V(\mathbf{r}_1, \dots, \mathbf{r}_N)$: $\mathbf{F}_k^{(a)} = -\nabla_k V = -\left(\frac{\partial V}{\partial x_k}, \frac{\partial V}{\partial y_k}, \frac{\partial V}{\partial z_k}\right)$. By the chain rule, the generalized force $Q_i$ simplifies to:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$Q_i = -\sum_{k=1}^N \left(\frac{\partial V}{\partial x_k}\frac{\partial x_k}{\partial q_i} + \frac{\partial V}{\partial y_k}\frac{\partial y_k}{\partial q_i} + \frac{\partial V}{\partial z_k}\frac{\partial z_k}{\partial q_i}\right) = -\frac{\partial V}{\partial q_i}$$
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center font-mono text-xs font-medium shadow-sm">6</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Combine Both Pieces & Discover $L = T - V$</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Substitute Step 4 and Step 5 back into D'Alembert's equation ($\sum \mathbf{F}_k^{(a)}\cdot\delta\mathbf{r}_k - \sum m_k\ddot{\mathbf{r}}_k\cdot\delta\mathbf{r}_k = 0$):
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{i=1}^n \left[ -\frac{\partial V}{\partial q_i} - \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) + \frac{\partial T}{\partial q_i} \right] \delta q_i = 0 \implies \sum_{i=1}^n \left[ \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) - \frac{\partial (T - V)}{\partial q_i} \right] \delta q_i = 0$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Because the generalized coordinates $q_1, \dots, q_n$ are independent, each $\delta q_i$ can be varied arbitrarily, forcing every bracket to equal $0$. Finally, because potential energy $V(q_1, \dots, q_n)$ depends only on positions and <strong>not on velocities</strong> ($\frac{\partial V}{\partial \dot{q}_i} = 0$), we can subtract $V$ inside the velocity derivative for free ($\frac{\partial T}{\partial \dot{q}_i} = \frac{\partial (T - V)}{\partial \dot{q}_i}$):
+                    </p>
+                    <div class="my-3 px-5 py-3 bg-white rounded-xl border-2 border-ink shadow-sm">
+                        $$\frac{d}{dt}\left(\frac{\partial (T - V)}{\partial \dot{q}_i}\right) - \frac{\partial (T - V)}{\partial q_i} = 0 \quad \Longrightarrow \quad L \equiv T - V$$
+                    </div>
+                    <div class="text-xs text-muted bg-emerald-50/60 border border-emerald-200 rounded-lg p-3">
+                        <strong>Why the minus sign ($T - V$)?</strong> Because Newton's law balances inertia ($m\ddot{\mathbf{r}}$, which produces $+\frac{\partial T}{\partial q}$) against force ($-\frac{\partial V}{\partial q}$). Moving $-\frac{\partial V}{\partial q}$ to the same side as $+\frac{\partial T}{\partial q}$ flips its sign to $-\frac{\partial V}{\partial q}$, giving $\frac{\partial (T - V)}{\partial q}$!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concrete Worked Example: Building L = T - V from Scratch for a Pendulum -->
+            <div class="mt-10 p-5 sm:p-6 rounded-2xl bg-alabaster border border-hairline">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="font-mono text-xs uppercase tracking-wider text-accent font-semibold">Worked Example — Building $L$ from Scratch</span>
+                    <span class="font-mono text-xs text-muted">Simple Pendulum</span>
+                </div>
+                <p class="text-sm text-muted leading-relaxed mb-4">
+                    Let's apply the exact recipe above to a pendulum of mass $m$ and length $\ell$ swinging at angle $\theta$:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-3.5 rounded-xl bg-white border border-hairline">
+                        <div class="font-semibold text-ink mb-1">1. Generalized Coordinate</div>
+                        <p class="text-muted leading-relaxed mb-2">Instead of $(x, y)$, use one angle $q_1 = \theta$:</p>
+                        <div class="font-mono text-ink">
+                            $x = \ell \sin\theta$<br>
+                            $y = -\ell \cos\theta$
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-white border border-hairline">
+                        <div class="font-semibold text-ink mb-1">2. Compute $T$ and $V$</div>
+                        <p class="text-muted leading-relaxed mb-2">Differentiate $(x, y)$ to get $v^2 = \dot{x}^2 + \dot{y}^2 = \ell^2\dot{\theta}^2$:</p>
+                        <div class="font-mono text-ink">
+                            $T = \frac{1}{2}m\ell^2\dot{\theta}^2$<br>
+                            $V = -mg\ell\cos\theta$
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-white border border-hairline">
+                        <div class="font-semibold text-ink mb-1">3. Form $L = T - V$ & Solve</div>
+                        <p class="text-muted leading-relaxed mb-2">Subtract $V$ from $T$ and plug into Euler–Lagrange:</p>
+                        <div class="font-mono text-ink">
+                            $L = \frac{1}{2}m\ell^2\dot{\theta}^2 + mg\ell\cos\theta$<br>
+                            $\implies \ddot{\theta} + \frac{g}{\ell}\sin\theta = 0$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION II: PHYSICAL DERIVATION OF L = T - V                          -->
+        <!-- ===================================================================== -->
+        <section id="lagrangian" class="py-16 scroll-mt-16">
+            <div class="mb-10">
+                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part II — D'Alembert's Principle</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">Why $L = T - V$? (From Newton to Lagrange)</h2>
+                <p class="text-muted mt-3 leading-relaxed">
+                    <strong>The Big Idea:</strong> Why is $L$ kinetic energy <em>minus</em> potential energy ($T - V$) instead of total energy ($T + V$)? We don't have to guess! By starting directly from Newton's $F = ma$ and cleverly eliminating unknown constraint forces (like the normal force of a track or tension in a pendulum string), $L = T - V$ drops out automatically.
+                </p>
+            </div>
+
+            <!-- Interactive Virtual Displacement & Constraint Visualizer -->
+            <div class="editorial-card rounded-2xl p-5 sm:p-7 mb-12 bg-alabaster/40">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-hairline">
+                    <div>
+                        <h3 class="font-serif text-lg font-medium text-ink">Interactive Constraint Geometry: Virtual Displacements $\delta \mathbf{r}$</h3>
+                        <p class="text-xs text-muted mt-0.5">Move the bead along the circular wire. Notice the wire's normal force $\mathbf{f}$ is always $90^\circ$ perpendicular to any allowed nudge $\delta\mathbf{r}$.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2.5 py-1 rounded-md bg-white border border-hairline font-mono text-xs text-emerald">$\mathbf{f} \cdot \delta\mathbf{r} = 0$</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7">
+                        <div class="relative w-full h-64 sm:h-72 bg-white rounded-xl border border-hairline overflow-hidden">
+                            <canvas id="canvas-dalembert" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 space-y-5">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1.5">
+                                <span class="text-muted">Bead Angle ($\theta$)</span>
+                                <span id="val-theta-bead" class="font-mono text-ink">45°</span>
+                            </div>
+                            <input type="range" id="slider-theta-bead" min="-75" max="75" step="1" value="45" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1.5">
+                                <span class="text-muted">Imaginary Nudge ($\delta\theta$)</span>
+                                <span id="val-dtheta-bead" class="font-mono text-ink">+0.25 rad</span>
+                            </div>
+                            <input type="range" id="slider-dtheta-bead" min="-0.45" max="0.45" step="0.01" value="0.25" class="w-full">
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-white border border-hairline space-y-2 text-xs">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose inline-block"></span>
+                                <span class="text-muted"><strong>$\mathbf{f}$</strong>: Track normal force (pushes radially inward)</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"></span>
+                                <span class="text-muted"><strong>$\delta\mathbf{r}$</strong>: Virtual nudge (points tangentially along wire)</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block"></span>
+                                <span class="text-muted"><strong>$\mathbf{F}^{(a)} = m\mathbf{g}$</strong>: Known gravity force (downward)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step-by-Step Derivation -->
+            <div class="space-y-8">
+                <!-- Step 1 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">1</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Eliminate Unknown Constraint Forces (D'Alembert's Principle)</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        For particle $k$ (out of $N$ particles), Newton's law says $\mathbf{F}_{\text{total}} = m_k\ddot{\mathbf{r}}_k$. Split the force into <strong>applied forces</strong> we know (like gravity, $\mathbf{F}_k^{(a)}$) and <strong>constraint forces</strong> we don't know (like the normal force from a curved track, $\mathbf{f}_k$). Rearranging gives:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\mathbf{F}_k^{(a)} + \mathbf{f}_k - m_k\ddot{\mathbf{r}}_k = 0$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Now imagine freezing time ($\delta t = 0$) and giving each particle a tiny <strong>virtual displacement</strong> $\delta\mathbf{r}_k$ that stays strictly on the track. Because a smooth track only pushes <em>perpendicular</em> to itself, $\mathbf{f}_k$ and $\delta\mathbf{r}_k$ are at $90^\circ$, so their dot product is zero ($\sum \mathbf{f}_k \cdot \delta\mathbf{r}_k = 0$). All unknown constraint forces vanish!
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{k=1}^N \left( \mathbf{F}_k^{(a)} - m_k\ddot{\mathbf{r}}_k \right) \cdot \delta\mathbf{r}_k = 0$$
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">2</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Switch from $(x, y, z)$ to Generalized Coordinates $q_i$</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Instead of tracking 3D positions $\mathbf{r}_k$, describe the system using $n$ independent coordinates $q_1, \dots, q_n$ (like angle $\theta$ for a pendulum). Using the chain rule for a nudge $\delta\mathbf{r}_k$ (at frozen time $\delta t = 0$) and actual velocity $\mathbf{v}_k = \dot{\mathbf{r}}_k$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\delta\mathbf{r}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\delta q_i, \qquad \mathbf{v}_k = \sum_{i=1}^n \frac{\partial \mathbf{r}_k}{\partial q_i}\dot{q}_i + \frac{\partial \mathbf{r}_k}{\partial t}$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Look closely at the velocity equation on the right: $\dot{q}_i$ only appears linearly in the first term! Differentiating $\mathbf{v}_k$ with respect to $\dot{q}_i$ immediately gives identity (a), and swapping partial derivatives gives identity (b):
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\text{(a) "Cancellation of dots": } \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i} = \frac{\partial \mathbf{r}_k}{\partial q_i} \qquad\qquad \text{(b) "Derivative swap": } \frac{d}{dt}\left(\frac{\partial \mathbf{r}_k}{\partial q_i}\right) = \frac{\partial \mathbf{v}_k}{\partial q_i}$$
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">3</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Rewrite Acceleration ($m\ddot{\mathbf{r}}$) Using Kinetic Energy $T$</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Plug $\delta\mathbf{r}_k$ into the $m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k$ part of D'Alembert's equation. Using the product rule $\frac{d}{dt}\left(\mathbf{v}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i}\right) = \ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} + \mathbf{v}_k \cdot \frac{d}{dt}\left(\frac{\partial \mathbf{r}_k}{\partial q_i}\right)$ and substituting identities (a) and (b):
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} = \sum_{k=1}^N \left[ \frac{d}{dt}\left(m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}\right) - m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial q_i} \right]$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Since total kinetic energy is $T = \sum_{k=1}^N \frac{1}{2}m_k (\mathbf{v}_k \cdot \mathbf{v}_k)$, its derivatives are $\frac{\partial T}{\partial \dot{q}_i} = \sum m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial \dot{q}_i}$ and $\frac{\partial T}{\partial q_i} = \sum m_k\mathbf{v}_k \cdot \frac{\partial \mathbf{v}_k}{\partial q_i}$. Thus:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{k=1}^N m_k\ddot{\mathbf{r}}_k \cdot \delta\mathbf{r}_k = \sum_{i=1}^n \left[ \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) - \frac{\partial T}{\partial q_i} \right] \delta q_i$$
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center font-mono text-xs font-medium shadow-sm">4</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Bring in Potential Energy $V$ and Define $L \equiv T - V$</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Now look at the applied force term $\sum \mathbf{F}_k^{(a)} \cdot \delta\mathbf{r}_k$. For conservative forces like gravity or springs, force is the negative gradient of potential energy ($\mathbf{F}_k^{(a)} = -\nabla_k V$). By the chain rule, $\sum \mathbf{F}_k^{(a)} \cdot \frac{\partial \mathbf{r}_k}{\partial q_i} = -\frac{\partial V}{\partial q_i}$. Putting both pieces back into Step 1:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sum_{i=1}^n \left[ \frac{d}{dt}\left(\frac{\partial T}{\partial \dot{q}_i}\right) - \frac{\partial T}{\partial q_i} + \frac{\partial V}{\partial q_i} \right] \delta q_i = 0$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Because the coordinates $q_i$ are completely independent, each bracket must vanish separately. Finally, since potential energy $V(q)$ depends only on position and <strong>not on velocity</strong> ($\frac{\partial V}{\partial \dot{q}_i} = 0$), we can freely slip $-V$ inside the velocity derivative too:
+                    </p>
+                    <div class="my-3 px-5 py-3 bg-white rounded-xl border-2 border-ink shadow-sm">
+                        $$L \equiv T - V \implies \frac{d}{dt}\left(\frac{\partial L}{\partial \dot{q}_i}\right) - \frac{\partial L}{\partial q_i} = 0$$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION III: THE BRACHISTOCHRONE CURVE                                -->
+        <!-- ===================================================================== -->
+        <section id="brachistochrone" class="py-16 scroll-mt-16">
+            <div class="mb-10">
+                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part III — Curve of Fastest Descent</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">The Brachistochrone Problem</h2>
+                <p class="text-muted mt-3 leading-relaxed">
+                    <strong>The Big Idea:</strong> "Brachistochrone" is Greek for <em>shortest time</em>. A straight line is the shortest <em>distance</em> between point $A$ and lower point $B$, so you might guess it's the fastest slide. Wrong! By dropping steeply at the start, a bead builds huge speed early on and beats the straight line every time.
+                </p>
+            </div>
+
+            <!-- Interactive Brachistochrone Race Canvas -->
+            <div class="editorial-card rounded-2xl p-5 sm:p-7 mb-12 bg-alabaster/40">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-hairline">
+                    <div>
+                        <h3 class="font-serif text-lg font-medium text-ink">Interactive Descent Race: Line vs. Parabola vs. Cycloid</h3>
+                        <p class="text-xs text-muted mt-0.5">Click "Release Beads" to watch the cycloid overtake both the straight line and the parabola.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="btn-race-start" class="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-medium hover:bg-gray-800 transition shadow-sm">
+                            Release Beads
+                        </button>
+                        <button id="btn-race-reset" class="px-3 py-1.5 rounded-lg bg-white border border-hairline text-xs font-medium text-ink hover:bg-gray-50 transition">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-8">
+                        <div class="relative w-full h-72 sm:h-80 bg-white rounded-xl border border-hairline overflow-hidden">
+                            <canvas id="canvas-brach" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1.5">
+                                <span class="text-muted">Horizontal Span ($x_1 / y_1$)</span>
+                                <span id="val-brach-ratio" class="font-mono text-ink">1.80</span>
+                            </div>
+                            <input type="range" id="slider-brach-ratio" min="0.8" max="3.0" step="0.1" value="1.8" class="w-full">
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-white border border-hairline space-y-2.5 text-xs">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"></span>
+                                    <span class="font-medium text-ink">Inverted Cycloid</span>
+                                </div>
+                                <span id="time-cycloid" class="font-mono font-semibold text-emerald">0.00 s</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber inline-block"></span>
+                                    <span class="font-medium text-ink">Parabolic Arc</span>
+                                </div>
+                                <span id="time-parabola" class="font-mono text-amber">0.00 s</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-subtle inline-block"></span>
+                                    <span class="font-medium text-ink">Straight Line</span>
+                                </div>
+                                <span id="time-line" class="font-mono text-muted">0.00 s</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-muted leading-relaxed">
+                            <strong>Tip:</strong> Try dragging the Horizontal Span slider past $2.0$—the cycloid actually dips <em>below</em> the finish line $B$ and swoops upward at the end!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step-by-Step Derivation -->
+            <div class="space-y-8">
+                <!-- Step 1 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">1</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Write the Total Travel Time as an Integral</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Put $(0,0)$ at the start and point the $+y$-axis <strong>downward</strong> so falling increases $y$. By energy conservation ($\frac{1}{2}mv^2 = mgy$), speed at depth $y$ is $v = \sqrt{2gy}$. By the Pythagorean theorem, a tiny step along the curve has length $ds = \sqrt{dx^2 + dy^2} = \sqrt{1 + (y')^2}\,dx$, where $y' = \frac{dy}{dx}$ is the slope. Since $\text{time} = \frac{\text{distance}}{\text{speed}}$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$T[y] = \int \frac{ds}{v} = \frac{1}{\sqrt{2g}} \int_0^{x_1} \sqrt{\frac{1 + (y')^2}{y}}\,dx$$
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">2</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Use the Beltrami Identity</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Here $x$ plays the role of time $t$, and $y(x)$ plays the role of $q(t)$. Look at the integrand $L(y, y') = \sqrt{\frac{1 + (y')^2}{y}}$: the letter $x$ never appears inside $L$! That means $\frac{\partial L}{\partial x} = 0$, so we can use our Beltrami shortcut $L - y'\frac{\partial L}{\partial y'} = C$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\sqrt{\frac{1 + (y')^2}{y}} - y' \cdot \underbrace{\frac{y'}{\sqrt{y(1 + (y')^2)}}}_{\frac{\partial L}{\partial y'}} = C \implies \frac{1 + (y')^2 - (y')^2}{\sqrt{y(1 + (y')^2)}} = C \implies \frac{1}{\sqrt{y(1 + (y')^2)}} = C$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Square both sides and rename the positive constant $\frac{1}{C^2}$ as $2R$ (where $R$ will turn out to be a wheel's radius):
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$y\left(1 + \left(\frac{dy}{dx}\right)^2\right) = 2R \implies \left(\frac{dy}{dx}\right)^2 = \frac{2R - y}{y} \implies \frac{dx}{dy} = \sqrt{\frac{y}{2R - y}}$$
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center font-mono text-xs font-medium shadow-sm">3</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Solve with a Trigonometric Substitution</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        To get rid of the square root $\sqrt{\frac{y}{2R - y}}$, substitute $y = R(1 - \cos\theta)$. Using the half-angle identity $1 - \cos\theta = 2\sin^2(\theta/2)$ and $1 + \cos\theta = 2\cos^2(\theta/2)$, along with $dy = R\sin\theta\,d\theta$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$dx = \sqrt{\frac{2R\sin^2(\theta/2)}{2R\cos^2(\theta/2)}} \cdot R\sin\theta\,d\theta = \frac{\sin(\theta/2)}{\cos(\theta/2)} \cdot 2R\sin(\theta/2)\cos(\theta/2)\,d\theta = 2R\sin^2(\theta/2)\,d\theta = R(1 - \cos\theta)\,d\theta$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Now integrate both sides with respect to $\theta$ (with $x = 0$ at $\theta = 0$). The integral of $1$ is $\theta$, and the integral of $-\cos\theta$ is $-\sin\theta$:
+                    </p>
+                    <div class="my-3 px-5 py-3 bg-white rounded-xl border-2 border-ink shadow-sm">
+                        $$x(\theta) = R(\theta - \sin\theta), \qquad y(\theta) = R(1 - \cos\theta)$$
+                    </div>
+                    <div class="text-xs text-muted bg-emerald-50/60 border border-emerald-200 rounded-lg p-3">
+                        <strong>Geometric Meaning:</strong> These are the exact equations of a point on the rim of a circle of radius $R$ rolling upside-down along the $x$-axis—an <strong>inverted cycloid</strong>!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION IV: THE TAUTOCHRONE CURVE                                     -->
+        <!-- ===================================================================== -->
+        <section id="tautochrone" class="py-16 scroll-mt-16">
+            <div class="mb-10">
+                <span class="font-mono text-xs uppercase tracking-widest text-accent font-medium">Part IV — Curve of Equal Descent Time</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink mt-2">The Tautochrone (Isochrone) Property</h2>
+                <p class="text-muted mt-3 leading-relaxed">
+                    <strong>The Big Idea:</strong> "Tautochrone" means <em>same time</em>. Amazingly, the inverted cycloid has a second superpower: whether you release a bead near the top rim or halfway down the bowl, it reaches the exact bottom at the <strong>exact same second</strong>! Why? Because a higher bead travels a longer distance, but the steep upper slope accelerates it faster in just the right proportion to cancel out the extra distance.
+                </p>
+            </div>
+
+            <!-- Interactive Tautochrone Synchronized Release Visualization -->
+            <div class="editorial-card rounded-2xl p-5 sm:p-7 mb-12 bg-alabaster/40">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-hairline">
+                    <div>
+                        <h3 class="font-serif text-lg font-medium text-ink">Interactive Isochronism: Simultaneous Arrival at the Bottom</h3>
+                        <p class="text-xs text-muted mt-0.5">Click "Release All Three" to drop three beads from wildly different heights—watch them collide at the bottom simultaneously.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="btn-tauto-play" class="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-medium hover:bg-gray-800 transition shadow-sm">
+                            Release All Three
+                        </button>
+                        <button id="btn-tauto-reset" class="px-3 py-1.5 rounded-lg bg-white border border-hairline text-xs font-medium text-ink hover:bg-gray-50 transition">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-8">
+                        <div class="relative w-full h-72 sm:h-80 bg-white rounded-xl border border-hairline overflow-hidden">
+                            <canvas id="canvas-tauto" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="p-3.5 rounded-xl bg-white border border-hairline space-y-2.5 text-xs">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block"></span>
+                                    <span class="text-ink font-medium">High Release ($\theta_0 = 25^\circ$)</span>
+                                </div>
+                                <span id="tauto-t1" class="font-mono text-muted">0.00 s</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"></span>
+                                    <span class="text-ink font-medium">Mid Release ($\theta_0 = 70^\circ$)</span>
+                                </div>
+                                <span id="tauto-t2" class="font-mono text-muted">0.00 s</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose inline-block"></span>
+                                    <span class="text-ink font-medium">Low Release ($\theta_0 = 120^\circ$)</span>
+                                </div>
+                                <span id="tauto-t3" class="font-mono text-muted">0.00 s</span>
+                            </div>
+                            <div class="pt-2 border-t border-hairline flex justify-between items-center">
+                                <span class="text-muted">Exact Formula $T_0 = \pi\sqrt{R/g}$:</span>
+                                <span id="tauto-theory" class="font-mono font-semibold text-ink">1.00 s</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-white border border-hairline">
+                            <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Why Does This Happen?</div>
+                            <p class="text-xs text-muted leading-relaxed">
+                                Just like a mass on a spring always takes the same quarter-period $\frac{\pi}{2}\sqrt{m/k}$ to reach the center regardless of how far you pull it back, a cycloid creates a restoring force strictly proportional to arc length $s$!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step-by-Step Derivation via Abel's Integral & Laplace Transform -->
+            <div class="space-y-8">
+                <!-- Step 1 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">1</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Write the Descent Time from Arbitrary Height $u_0$</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Measure height $u$ <strong>upward</strong> from the bottom of the bowl ($u = 0$ at the lowest point). Suppose we drop a bead from starting height $u_0$. When it falls to height $u$, it has dropped a vertical distance $(u_0 - u)$, so its speed is $v = \sqrt{2g(u_0 - u)}$. Write a tiny step along the wire as $ds = f(u)\,du$, where $f(u) = \sqrt{1 + (dx/du)^2}$ is the unknown shape function we want to find:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$T(u_0) = \int_0^{u_0} \frac{ds}{v} = \frac{1}{\sqrt{2g}} \int_0^{u_0} \frac{f(u)}{\sqrt{u_0 - u}}\,du = T_0 \quad (\text{a constant independent of } u_0)$$
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center font-mono text-xs font-medium text-ink shadow-sm">2</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Solve for $f(u)$ Using the Laplace Transform</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Look at $\int_0^{u_0} f(u)(u_0 - u)^{-1/2}\,du$: in mathematics, integrating $f(u)$ against $g(u_0 - u)$ is called a <strong>convolution</strong> $(f * u^{-1/2})(u_0)$. The Laplace transform $\mathcal{L}\{\cdot\}$ turns convolutions into simple multiplication! Using two standard Laplace facts—$\mathcal{L}\{1\} = \frac{1}{s}$ and $\mathcal{L}\{u^{-1/2}\} = \sqrt{\frac{\pi}{s}}$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$\mathcal{L}\big\{(f * u^{-1/2})(u_0)\big\} = \mathcal{L}\big\{\sqrt{2g}\,T_0\big\} \implies F(s) \cdot \sqrt{\frac{\pi}{s}} = \frac{\sqrt{2g}\,T_0}{s} \implies F(s) = T_0 \sqrt{\frac{2g}{\pi}} s^{-1/2}$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Now reverse the Laplace transform using $\mathcal{L}^{-1}\{s^{-1/2}\} = \frac{1}{\sqrt{\pi u}}$ to uncover $f(u)$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$f(u) = \frac{T_0\sqrt{2g}}{\pi} \frac{1}{\sqrt{u}}$$
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-line pl-11">
+                    <div class="absolute left-0 top-0 w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center font-mono text-xs font-medium shadow-sm">3</div>
+                    <h4 class="font-serif text-xl font-medium text-ink">Recover the Cycloid & Find the Exact Drop Time $T_0$</h4>
+                    <p class="text-sm text-muted mt-2 leading-relaxed">
+                        Remember that $f(u)$ was defined as $\sqrt{1 + (dx/du)^2}$. Square both sides of our result and define the constant $2R \equiv \frac{2gT_0^2}{\pi^2}$:
+                    </p>
+                    <div class="my-3 px-4 py-2 bg-alabaster rounded-xl border border-hairline">
+                        $$1 + \left(\frac{dx}{du}\right)^2 = \frac{2gT_0^2}{\pi^2 u} = \frac{2R}{u} \implies \frac{dx}{du} = \sqrt{\frac{2R - u}{u}}$$
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Since $u$ is height measured upward from the bottom ($u = 2R - y$), this is the <strong>exact same differential equation</strong> as the Brachistochrone! Therefore, the curve is the inverted cycloid $x(\theta) = R(\theta - \sin\theta)$, $y(\theta) = R(1 - \cos\theta)$. Solving $2R = \frac{2gT_0^2}{\pi^2}$ for $T_0$ gives the universal drop time:
+                    </p>
+                    <div class="my-3 px-5 py-3 bg-white rounded-xl border-2 border-ink shadow-sm">
+                        $$T_0 = \pi\sqrt{\frac{R}{g}}$$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Minimalist Footer -->
+    <footer class="border-t border-hairline bg-alabaster/50 py-10 mt-12">
+        <div class="max-w-4xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-muted gap-4">
+            <div class="font-serif text-sm text-ink">Foundations of Variational Mechanics</div>
+            <div class="font-mono">$\delta \int L(q, \dot{q}, t)\,dt = 0 \iff \frac{d}{dt}\frac{\partial L}{\partial \dot{q}} - \frac{\partial L}{\partial q} = 0$</div>
+        </div>
+    </footer>
+
+    <!-- Interactive Visualizations & Math Rendering Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Render KaTeX equations cleanly
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+
+            // Helper: High-DPI Canvas Setup
+            function setupCanvas(canvas) {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                const ctx = canvas.getContext("2d");
+                ctx.scale(dpr, dpr);
+                return { ctx, width: rect.width, height: rect.height };
+            }
+
+            // =========================================================================
+            // VISUALIZATION 1: EULER-LAGRANGE PATH VARIATION
+            // =========================================================================
+            const canvasEL = document.getElementById("canvas-el");
+            const sliderEps = document.getElementById("slider-epsilon");
+            const sliderMode = document.getElementById("slider-mode");
+            const valEps = document.getElementById("val-epsilon");
+            const valMode = document.getElementById("val-mode");
+            const readoutSMin = document.getElementById("readout-s-min");
+            const readoutSVar = document.getElementById("readout-s-var");
+            const readoutDS = document.getElementById("readout-ds");
+            const btnResetEL = document.getElementById("btn-reset-el");
+
+            function drawEL() {
+                const { ctx, width, height } = setupCanvas(canvasEL);
+                ctx.clearRect(0, 0, width, height);
+
+                const eps = parseFloat(sliderEps.value);
+                const mode = parseInt(sliderMode.value, 10);
+
+                valEps.textContent = (eps >= 0 ? "+" : "") + eps.toFixed(2);
+                valMode.textContent = `n = ${mode}`;
+
+                const sMin = 1.0;
+                const sVar = 1.0 + 0.5 * Math.pow(eps * mode * Math.PI * 0.35, 2);
+                readoutSMin.textContent = sMin.toFixed(4);
+                readoutSVar.textContent = sVar.toFixed(4);
+                readoutDS.textContent = Math.abs(eps) < 0.01 ? "0.0000 (Stationary)" : `+${(sVar - sMin).toFixed(4)}`;
+
+                const padX = 48;
+                const padY = 38;
+                const plotW = width - 2 * padX;
+                const plotH = height - 2 * padY;
+
+                // Subtle grid lines
+                ctx.strokeStyle = "#F3F4F6";
+                ctx.lineWidth = 1;
+                for (let i = 0; i <= 4; i++) {
+                    const y = padY + (plotH * i) / 4;
+                    ctx.beginPath();
+                    ctx.moveTo(padX, y);
+                    ctx.lineTo(width - padX, y);
+                    ctx.stroke();
+                }
+
+                // Axes
+                ctx.strokeStyle = "#D1D5DB";
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(padX, padY - 10);
+                ctx.lineTo(padX, height - padY);
+                ctx.lineTo(width - padX + 10, height - padY);
+                ctx.stroke();
+
+                // Axis labels
+                ctx.fillStyle = "#6B7280";
+                ctx.font = "11px 'JetBrains Mono', monospace";
+                ctx.fillText("t₁", padX - 4, height - padY + 18);
+                ctx.fillText("t₂", width - padX - 6, height - padY + 18);
+                ctx.fillText("q(t)", padX - 34, padY);
+
+                const toX = (t) => padX + t * plotW;
+                const toY = (q) => (height - padY) - ((q + 0.25) / 1.5) * plotH;
+
+                // True stationary path q*(t) = t
+                ctx.strokeStyle = "#059669";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(toX(0), toY(0));
+                ctx.lineTo(toX(1), toY(1));
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Shaded variation area
+                ctx.fillStyle = "rgba(29, 78, 216, 0.06)";
+                ctx.beginPath();
+                ctx.moveTo(toX(0), toY(0));
+                const steps = 120;
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const qVar = t + eps * 0.45 * Math.sin(mode * Math.PI * t);
+                    ctx.lineTo(toX(t), toY(qVar));
+                }
+                ctx.lineTo(toX(1), toY(1));
+                ctx.closePath();
+                ctx.fill();
+
+                // Varied path \tilde{q}(t)
+                ctx.strokeStyle = Math.abs(eps) < 0.01 ? "#059669" : "#1D4ED8";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const qVar = t + eps * 0.45 * Math.sin(mode * Math.PI * t);
+                    const cx = toX(t);
+                    const cy = toY(qVar);
+                    if (i === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                }
+                ctx.stroke();
+
+                // Draw vertical variation arrows \epsilon \eta(t) at sample points
+                if (Math.abs(eps) > 0.04) {
+                    const sampleTs = [0.25, 0.5, 0.75];
+                    sampleTs.forEach(t => {
+                        const qTrue = t;
+                        const qVar = t + eps * 0.45 * Math.sin(mode * Math.PI * t);
+                        if (Math.abs(qVar - qTrue) > 0.03) {
+                            ctx.strokeStyle = "#9CA3AF";
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(toX(t), toY(qTrue));
+                            ctx.lineTo(toX(t), toY(qVar));
+                            ctx.stroke();
+                        }
+                    });
+                }
+
+                // Fixed Endpoints
+                [[0, 0, "(t₁, q₁)"], [1, 1, "(t₂, q₂)"]].forEach(([t, q, label]) => {
+                    ctx.fillStyle = "#111827";
+                    ctx.beginPath();
+                    ctx.arc(toX(t), toY(q), 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = "#111827";
+                    ctx.font = "11px 'JetBrains Mono', monospace";
+                    ctx.fillText(label, toX(t) + (t === 0 ? 8 : -52), toY(q) + (t === 0 ? 14 : -10));
+                });
+
+                // Legend inside canvas
+                ctx.font = "11px 'Inter', sans-serif";
+                ctx.fillStyle = "#059669";
+                ctx.fillText("— True Path q*(t)", padX + 12, padY + 6);
+                ctx.fillStyle = "#1D4ED8";
+                ctx.fillText("— Wiggled Path q̃(t)", padX + 12, padY + 22);
+            }
+
+            sliderEps.addEventListener("input", drawEL);
+            sliderMode.addEventListener("input", drawEL);
+            btnResetEL.addEventListener("click", () => {
+                sliderEps.value = 0;
+                drawEL();
+            });
+
+            // =========================================================================
+            // VISUALIZATION 2: D'ALEMBERT VIRTUAL WORK ON CONSTRAINED WIRE
+            // =========================================================================
+            const canvasDA = document.getElementById("canvas-dalembert");
+            const sliderThetaBead = document.getElementById("slider-theta-bead");
+            const sliderDThetaBead = document.getElementById("slider-dtheta-bead");
+            const valThetaBead = document.getElementById("val-theta-bead");
+            const valDThetaBead = document.getElementById("val-dtheta-bead");
+
+            function drawArrow(ctx, fromX, fromY, toX, toY, color, label) {
+                const headlen = 8;
+                const dx = toX - fromX;
+                const dy = toY - fromY;
+                const angle = Math.atan2(dy, dx);
+                const len = Math.hypot(dx, dy);
+                if (len < 3) return;
+
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(fromX, fromY);
+                ctx.lineTo(toX, toY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(toX, toY);
+                ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+                ctx.closePath();
+                ctx.fill();
+
+                if (label) {
+                    ctx.font = "600 11px 'JetBrains Mono', monospace";
+                    ctx.fillText(label, toX + 6, toY + 4);
+                }
+            }
+
+            function drawDA() {
+                const { ctx, width, height } = setupCanvas(canvasDA);
+                ctx.clearRect(0, 0, width, height);
+
+                const thetaDeg = parseFloat(sliderThetaBead.value);
+                const dTheta = parseFloat(sliderDThetaBead.value);
+                const theta = (thetaDeg * Math.PI) / 180;
+
+                valThetaBead.textContent = `${thetaDeg}°`;
+                valDThetaBead.textContent = `${dTheta >= 0 ? "+" : ""}${dTheta.toFixed(2)} rad`;
+
+                const cx = width * 0.5;
+                const cy = height * 0.16;
+                const R = Math.min(width * 0.36, height * 0.72);
+
+                // Pivot point
+                ctx.fillStyle = "#9CA3AF";
+                ctx.beginPath();
+                ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vertical reference dashed line
+                ctx.strokeStyle = "#E5E7EB";
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx, cy + R + 15);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Circular frictionless wire arc
+                ctx.strokeStyle = "#D1D5DB";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(cx, cy, R, Math.PI * 0.08, Math.PI * 0.92);
+                ctx.stroke();
+
+                // Bead coordinates (theta measured from downward vertical)
+                const bx = cx + R * Math.sin(theta);
+                const by = cy + R * Math.cos(theta);
+
+                // Radius rod / angle arc
+                ctx.strokeStyle = "#E5E7EB";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(bx, by);
+                ctx.stroke();
+
+                // Angle label
+                ctx.fillStyle = "#6B7280";
+                ctx.font = "11px 'JetBrains Mono', monospace";
+                ctx.fillText(`θ = ${thetaDeg}°`, cx + 10, cy + 26);
+
+                // Virtual position (ghost bead)
+                const vTheta = theta + dTheta;
+                const vx = cx + R * Math.sin(vTheta);
+                const vy = cy + R * Math.cos(vTheta);
+
+                ctx.strokeStyle = "#059669";
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(vx, vy, 6, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Vector 1: Virtual Displacement \delta r (tangential)
+                const tangX = Math.cos(theta);
+                const tangY = -Math.sin(theta);
+                const drScale = dTheta * R;
+                drawArrow(ctx, bx, by, bx + tangX * drScale, by + tangY * drScale, "#059669", "δr");
+
+                // Vector 2: Normal Constraint Force f (inward radial)
+                const normLen = 58 * Math.cos(theta);
+                drawArrow(ctx, bx, by, bx - Math.sin(theta) * normLen, by - Math.cos(theta) * normLen, "#E11D48", "f");
+
+                // Vector 3: Applied Force F^(a) = mg (straight down)
+                drawArrow(ctx, bx, by, bx, by + 56, "#1D4ED8", "mg");
+
+                // Right-angle indicator between f and \delta r
+                if (Math.abs(dTheta) > 0.05) {
+                    const s = 9;
+                    const dir = dTheta > 0 ? 1 : -1;
+                    const ux = tangX * dir;
+                    const uy = tangY * dir;
+                    const nx = -Math.sin(theta);
+                    const ny = -Math.cos(theta);
+                    ctx.strokeStyle = "#6B7280";
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(bx + ux * s, by + uy * s);
+                    ctx.lineTo(bx + ux * s + nx * s, by + uy * s + ny * s);
+                    ctx.lineTo(bx + nx * s, by + ny * s);
+                    ctx.stroke();
+                }
+
+                // Bead circle
+                ctx.fillStyle = "#111827";
+                ctx.beginPath();
+                ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            sliderThetaBead.addEventListener("input", drawDA);
+            sliderDThetaBead.addEventListener("input", drawDA);
+
+            // =========================================================================
+            // VISUALIZATION 3: BRACHISTOCHRONE DESCENT RACE
+            // =========================================================================
+            const canvasBrach = document.getElementById("canvas-brach");
+            const sliderBrachRatio = document.getElementById("slider-brach-ratio");
+            const valBrachRatio = document.getElementById("val-brach-ratio");
+            const btnRaceStart = document.getElementById("btn-race-start");
+            const btnRaceReset = document.getElementById("btn-race-reset");
+            const timeCycloidEl = document.getElementById("time-cycloid");
+            const timeParabolaEl = document.getElementById("time-parabola");
+            const timeLineEl = document.getElementById("time-line");
+
+            let raceAnimId = null;
+            let raceRunning = false;
+            let raceTime = 0;
+
+            function solveCycloidTheta(ratio) {
+                let low = 0.01;
+                let high = 2 * Math.PI - 0.01;
+                for (let i = 0; i < 60; i++) {
+                    const mid = 0.5 * (low + high);
+                    const f = (mid - Math.sin(mid)) / (1 - Math.cos(mid));
+                    if (f < ratio) low = mid;
+                    else high = mid;
+                }
+                return 0.5 * (low + high);
+            }
+
+            function computeBrachData(ratio) {
+                const y1 = 1.0;
+                const x1 = ratio * y1;
+                const g = 9.81;
+
+                const theta1 = solveCycloidTheta(ratio);
+                const R = y1 / (1 - Math.cos(theta1));
+                const tCycloid = theta1 * Math.sqrt(R / g);
+
+                const L = Math.hypot(x1, y1);
+                const tLine = (2 * L) / Math.sqrt(2 * g * y1);
+
+                const N = 400;
+                const paraTable = [{ t: 0, x: 0, y: 0 }];
+                let accumT = 0;
+                for (let i = 1; i <= N; i++) {
+                    const xa = ((i - 1) / N) * x1;
+                    const xb = (i / N) * x1;
+                    const xm = 0.5 * (xa + xb);
+                    const ya = y1 * Math.pow(xa / x1, 2);
+                    const yb = y1 * Math.pow(xb / x1, 2);
+                    const ym = Math.max(1e-6, y1 * Math.pow(xm / x1, 2));
+                    const ds = Math.hypot(xb - xa, yb - ya);
+                    const v = Math.sqrt(2 * g * ym);
+                    accumT += ds / v;
+                    paraTable.push({ t: accumT, x: xb, y: yb });
+                }
+                const tParabola = accumT;
+
+                return { x1, y1, g, theta1, R, tCycloid, tLine, tParabola, paraTable };
+            }
+
+            function drawBrach() {
+                const { ctx, width, height } = setupCanvas(canvasBrach);
+                ctx.clearRect(0, 0, width, height);
+
+                const ratio = parseFloat(sliderBrachRatio.value);
+                valBrachRatio.textContent = ratio.toFixed(2);
+                const data = computeBrachData(ratio);
+
+                const padL = 42;
+                const padR = 42;
+                const padT = 32;
+                const padB = 42;
+                const availW = width - padL - padR;
+                const availH = height - padT - padB;
+
+                const maxCycloidY = data.theta1 > Math.PI ? 2 * data.R : data.y1;
+                const scale = Math.min(availW / data.x1, availH / maxCycloidY);
+
+                const toX = (x) => padL + x * scale;
+                const toY = (y) => padT + y * scale;
+
+                ctx.strokeStyle = "#F3F4F6";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padL, toY(data.y1));
+                ctx.lineTo(toX(data.x1), toY(data.y1));
+                ctx.stroke();
+
+                // 1. Straight Line Path
+                ctx.strokeStyle = "#9CA3AF";
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(toX(0), toY(0));
+                ctx.lineTo(toX(data.x1), toY(data.y1));
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 2. Parabola Path
+                ctx.strokeStyle = "#D97706";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i <= 100; i++) {
+                    const x = (i / 100) * data.x1;
+                    const y = data.y1 * Math.pow(x / data.x1, 2);
+                    if (i === 0) ctx.moveTo(toX(x), toY(y));
+                    else ctx.lineTo(toX(x), toY(y));
+                }
+                ctx.stroke();
+
+                // 3. Cycloid Path
+                ctx.strokeStyle = "#059669";
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                for (let i = 0; i <= 120; i++) {
+                    const th = (i / 120) * data.theta1;
+                    const x = data.R * (th - Math.sin(th));
+                    const y = data.R * (1 - Math.cos(th));
+                    if (i === 0) ctx.moveTo(toX(x), toY(y));
+                    else ctx.lineTo(toX(x), toY(y));
+                }
+                ctx.stroke();
+
+                // Endpoints A and B
+                ctx.fillStyle = "#111827";
+                ctx.beginPath();
+                ctx.arc(toX(0), toY(0), 4, 0, Math.PI * 2);
+                ctx.arc(toX(data.x1), toY(data.y1), 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = "600 11px 'JetBrains Mono', monospace";
+                ctx.fillText("A (0,0)", toX(0) - 10, toY(0) - 10);
+                ctx.fillText("B (x₁,y₁)", toX(data.x1) - 24, toY(data.y1) - 10);
+
+                // Bead positions
+                const tC = Math.min(raceTime, data.tCycloid);
+                const thNow = tC * Math.sqrt(data.g / data.R);
+                const cxNow = data.R * (thNow - Math.sin(thNow));
+                const cyNow = data.R * (1 - Math.cos(thNow));
+
+                const tL = Math.min(raceTime, data.tLine);
+                const fracL = Math.pow(tL / data.tLine, 2);
+                const lxNow = fracL * data.x1;
+                const lyNow = fracL * data.y1;
+
+                const tP = Math.min(raceTime, data.tParabola);
+                let pxNow = data.x1, pyNow = data.y1;
+                for (let i = 1; i < data.paraTable.length; i++) {
+                    if (data.paraTable[i].t >= tP) {
+                        const prev = data.paraTable[i - 1];
+                        const curr = data.paraTable[i];
+                        const alpha = (tP - prev.t) / (curr.t - prev.t || 1);
+                        pxNow = prev.x + alpha * (curr.x - prev.x);
+                        pyNow = prev.y + alpha * (curr.y - prev.y);
+                        break;
+                    }
+                }
+
+                timeCycloidEl.textContent = `${tC.toFixed(3)} s${raceTime >= data.tCycloid && raceTime > 0 ? " ✓" : ""}`;
+                timeParabolaEl.textContent = `${tP.toFixed(3)} s`;
+                timeLineEl.textContent = `${tL.toFixed(3)} s`;
+
+                const beads = [
+                    { x: lxNow, y: lyNow, color: "#6B7280" },
+                    { x: pxNow, y: pyNow, color: "#D97706" },
+                    { x: cxNow, y: cyNow, color: "#059669" }
+                ];
+
+                beads.forEach(b => {
+                    ctx.fillStyle = b.color;
+                    ctx.beginPath();
+                    ctx.arc(toX(b.x), toY(b.y), 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#FFFFFF";
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                });
+
+                const maxTime = Math.max(data.tLine, data.tParabola, data.tCycloid);
+                if (raceRunning && raceTime >= maxTime) {
+                    raceRunning = false;
+                    btnRaceStart.textContent = "Replay Race";
+                }
+            }
+
+            let lastBrachFrame = 0;
+            function loopBrach(timestamp) {
+                if (!lastBrachFrame) lastBrachFrame = timestamp;
+                const dt = (timestamp - lastBrachFrame) / 1000;
+                lastBrachFrame = timestamp;
+
+                if (raceRunning) {
+                    raceTime += dt * 0.65;
+                    drawBrach();
+                    raceAnimId = requestAnimationFrame(loopBrach);
+                }
+            }
+
+            btnRaceStart.addEventListener("click", () => {
+                const ratio = parseFloat(sliderBrachRatio.value);
+                const data = computeBrachData(ratio);
+                const maxTime = Math.max(data.tLine, data.tParabola, data.tCycloid);
+                if (raceTime >= maxTime) raceTime = 0;
+                if (!raceRunning) {
+                    raceRunning = true;
+                    btnRaceStart.textContent = "Racing...";
+                    lastBrachFrame = 0;
+                    raceAnimId = requestAnimationFrame(loopBrach);
+                }
+            });
+
+            btnRaceReset.addEventListener("click", () => {
+                raceRunning = false;
+                raceTime = 0;
+                btnRaceStart.textContent = "Release Beads";
+                drawBrach();
+            });
+
+            sliderBrachRatio.addEventListener("input", () => {
+                raceRunning = false;
+                raceTime = 0;
+                btnRaceStart.textContent = "Release Beads";
+                drawBrach();
+            });
+
+            // =========================================================================
+            // VISUALIZATION 4: TAUTOCHRONE ISOCHRONOUS ARRIVAL
+            // =========================================================================
+            const canvasTauto = document.getElementById("canvas-tauto");
+            const btnTautoPlay = document.getElementById("btn-tauto-play");
+            const btnTautoReset = document.getElementById("btn-tauto-reset");
+            const tautoT1 = document.getElementById("tauto-t1");
+            const tautoT2 = document.getElementById("tauto-t2");
+            const tautoT3 = document.getElementById("tauto-t3");
+            const tautoTheory = document.getElementById("tauto-theory");
+
+            let tautoRunning = false;
+            let tautoTime = 0;
+            let lastTautoFrame = 0;
+
+            function drawTauto() {
+                const { ctx, width, height } = setupCanvas(canvasTauto);
+                ctx.clearRect(0, 0, width, height);
+
+                const R = 0.25;
+                const g = 9.81;
+                const T0 = Math.PI * Math.sqrt(R / g);
+                const omega = Math.sqrt(g / R);
+
+                tautoTheory.textContent = `${T0.toFixed(3)} s`;
+
+                const totalW = 2 * Math.PI * R;
+                const totalH = 2 * R;
+                const padX = 40;
+                const padY = 38;
+                const scale = Math.min((width - 2 * padX) / totalW, (height - 2 * padY) / totalH);
+
+                const offsetX = (width - totalW * scale) / 2;
+                const offsetY = (height - totalH * scale) / 2;
+
+                const toX = (x) => offsetX + x * scale;
+                const toY = (y) => offsetY + y * scale;
+
+                // Full inverted cycloid bowl
+                ctx.strokeStyle = "#D1D5DB";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 160; i++) {
+                    const th = (i / 160) * 2 * Math.PI;
+                    const x = R * (th - Math.sin(th));
+                    const y = R * (1 - Math.cos(th));
+                    if (i === 0) ctx.moveTo(toX(x), toY(y));
+                    else ctx.lineTo(toX(x), toY(y));
+                }
+                ctx.stroke();
+
+                // Bottom vertex
+                const vx = toX(Math.PI * R);
+                const vy = toY(2 * R);
+                ctx.strokeStyle = "#9CA3AF";
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(vx, offsetY - 8);
+                ctx.lineTo(vx, vy + 14);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#6B7280";
+                ctx.font = "11px 'JetBrains Mono', monospace";
+                ctx.fillText("Lowest Point (θ = π)", vx - 62, vy + 24);
+
+                const starts = [
+                    { th0: (25 * Math.PI) / 180, color: "#1D4ED8", el: tautoT1 },
+                    { th0: (70 * Math.PI) / 180, color: "#059669", el: tautoT2 },
+                    { th0: (120 * Math.PI) / 180, color: "#E11D48", el: tautoT3 }
+                ];
+
+                const clampedT = Math.min(tautoTime, T0);
+
+                starts.forEach(item => {
+                    const cosHalfTh = Math.cos(item.th0 / 2) * Math.cos(omega * clampedT);
+                    const thNow = 2 * Math.acos(Math.max(-1, Math.min(1, cosHalfTh)));
+                    const bx = R * (thNow - Math.sin(thNow));
+                    const by = R * (1 - Math.cos(thNow));
+
+                    const sx = R * (item.th0 - Math.sin(item.th0));
+                    const sy = R * (1 - Math.cos(item.th0));
+                    ctx.strokeStyle = item.color;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(toX(sx), toY(sy), 4, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath();
+                    ctx.arc(toX(bx), toY(by), 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#FFFFFF";
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    item.el.textContent = `${clampedT.toFixed(3)} s${tautoTime >= T0 && tautoTime > 0 ? " ✓" : ""}`;
+                });
+
+                if (tautoRunning && tautoTime >= T0) {
+                    tautoRunning = false;
+                    btnTautoPlay.textContent = "Replay Drop";
+                }
+            }
+
+            function loopTauto(timestamp) {
+                if (!lastTautoFrame) lastTautoFrame = timestamp;
+                const dt = (timestamp - lastTautoFrame) / 1000;
+                lastTautoFrame = timestamp;
+
+                if (tautoRunning) {
+                    tautoTime += dt * 0.55;
+                    drawTauto();
+                    requestAnimationFrame(loopTauto);
+                }
+            }
+
+            btnTautoPlay.addEventListener("click", () => {
+                const T0 = Math.PI * Math.sqrt(0.25 / 9.81);
+                if (tautoTime >= T0) tautoTime = 0;
+                if (!tautoRunning) {
+                    tautoRunning = true;
+                    btnTautoPlay.textContent = "Falling...";
+                    lastTautoFrame = 0;
+                    requestAnimationFrame(loopTauto);
+                }
+            });
+
+            btnTautoReset.addEventListener("click", () => {
+                tautoRunning = false;
+                tautoTime = 0;
+                btnTautoPlay.textContent = "Release All Three";
+                drawTauto();
+            });
+
+            function renderAllCanvases() {
+                drawEL();
+                drawDA();
+                drawBrach();
+                drawTauto();
+            }
+
+            renderAllCanvases();
+            window.addEventListener("resize", renderAllCanvases);
+        });
+    </script>
+</body>
+</html>

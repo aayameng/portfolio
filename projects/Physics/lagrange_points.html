@@ -1,0 +1,3622 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" style="background-color: #ffffff; color-scheme: light;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Lagrange Points — Complete Step-by-Step Derivation & Interactive 3D Potential</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Three.js (r128) for 3D Interactive Potential Graphs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- MathJax v3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        packages: {'[+]': ['ams', 'cancel']}
+      },
+      loader: {
+        load: ['[tex]/cancel']
+      },
+      chtml: {
+        scale: 1.15,
+        matchFontHeight: true,
+        displayAlign: 'left',
+        displayIndent: '0em'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Prevent flex/grid children from forcing parent horizontal overflow */
+    main, section, div {
+      min-width: 0;
+    }
+
+    /* Equation boxes with large legible math and smooth internal horizontal scrolling */
+    .eq-box {
+      display: block;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #2563eb;
+      border-radius: 0.75rem;
+      padding: 0.9rem 1rem;
+      margin: 0.85rem 0;
+      font-size: 1.02rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .result-box {
+      display: block;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 0.75rem;
+      padding: 0.95rem 1.05rem;
+      margin: 0.9rem 0;
+      font-size: 1.04rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    /* Large MathJax sizing inside boxes while preserving smooth horizontal scroll */
+    .eq-box mjx-container[display="true"],
+    .result-box mjx-container[display="true"] {
+      font-size: 108% !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      max-width: 100% !important;
+      padding: 0.25rem 0.1rem;
+      margin: 0 !important;
+    }
+
+    .summary-eq mjx-container[display="true"] {
+      font-size: 98% !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      max-width: 100% !important;
+      margin: 0.25rem 0 0 0 !important;
+    }
+
+    mjx-container[display="true"] {
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      max-width: 100% !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Inline LaTeX inside paragraphs & headings: wrap smoothly and never overflow */
+    p mjx-container:not([display="true"]),
+    li mjx-container:not([display="true"]),
+    h1 mjx-container:not([display="true"]),
+    h2 mjx-container:not([display="true"]),
+    h3 mjx-container:not([display="true"]),
+    span mjx-container:not([display="true"]) {
+      max-width: 100% !important;
+      white-space: normal !important;
+      overflow-wrap: break-word !important;
+      word-break: break-word !important;
+      vertical-align: baseline;
+    }
+
+    p, li {
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+      max-width: 100%;
+    }
+
+    /* Subtle custom scrollbar for wide equations */
+    .eq-box::-webkit-scrollbar,
+    .result-box::-webkit-scrollbar,
+    mjx-container::-webkit-scrollbar {
+      height: 6px;
+    }
+    .eq-box::-webkit-scrollbar-track,
+    .result-box::-webkit-scrollbar-track,
+    mjx-container::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .eq-box::-webkit-scrollbar-thumb,
+    .result-box::-webkit-scrollbar-thumb,
+    mjx-container::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .graph-card {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      background-color: #f4f6f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .canvas-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .float-tag {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -135%);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2.5px 8px;
+      border-radius: 9999px;
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+
+      @media (max-width: 768px) {
+      .eq-box, .result-box {
+        padding: 0.75rem 0.85rem;
+      }
+      .eq-box mjx-container[display="true"],
+      .result-box mjx-container[display="true"] {
+        font-size: 96% !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .eq-box, .result-box {
+        padding: 0.65rem 0.7rem;
+      }
+      .eq-box mjx-container[display="true"],
+      .result-box mjx-container[display="true"] {
+        font-size: 88% !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-blue-600 inline-block shrink-0"></span>
+        <span class="font-bold text-slate-900 tracking-tight text-sm sm:text-base">
+          Lagrange Points ($L_1\text{–}L_5$) — Complete Step-by-Step Derivation
+        </span>
+      </div>
+      <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 hover:text-slate-900 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Back
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12">
+
+    <!-- Title Banner -->
+    <section class="border-b border-slate-200 pb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-3">
+        Circular Restricted Three-Body Problem (CR3BP) &bull; $m \ll M_2 \ll M_1$
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+        Derivation of the Five Lagrange Points ($L_1, L_2, L_3, L_4, L_5$)
+      </h1>
+      <p class="mt-3 text-slate-600 text-sm sm:text-base max-w-4xl leading-relaxed">
+        Complete, zero-skipped-steps analytical derivation in the co-rotating barycentric frame using the first-order binomial approximation $(1 + \epsilon)^n \approx 1 + n\epsilon$ for $M_2 \ll M_1$. Every intermediate substitution, algebraic cancellation, partial derivative, and order-of-magnitude step is written explicitly alongside interactive 2D and 3D visualizers.
+      </p>
+
+      <!-- At-a-Glance Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 overflow-x-auto summary-eq">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">Collinear Inner &amp; Outer ($L_1, L_2$)</div>
+          <div class="text-sm text-slate-800">
+            $$\begin{aligned}
+            x_{1,2} &= a_2 \mp \delta_{1,2} \\[4pt]
+            \delta_{1,2} &\approx \left(\frac{\mu}{3}\right)^{1/3} d \\[4pt]
+            &= \left(\frac{M_2}{3M_1}\right)^{1/3} d
+            \end{aligned}$$
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 overflow-x-auto summary-eq">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">Collinear Far Side ($L_3$)</div>
+          <div class="text-sm text-slate-800">
+            $$\begin{aligned}
+            x_3 &= -a_1 - d + \delta_3 \\[4pt]
+            \delta_3 &\approx \frac{7}{12}\mu d \\[4pt]
+            x_3 &\approx -\left(1 + \frac{5}{12}\mu\right)d
+            \end{aligned}$$
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 sm:col-span-2 lg:col-span-1 overflow-x-auto summary-eq">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">Equilateral Triangular ($L_4, L_5$)</div>
+          <div class="text-sm text-slate-800">
+            $$\begin{aligned}
+            x_{4,5} &= \frac{1}{2}\left(\frac{1-\mu}{1+\mu}\right)d \\[4pt]
+            y_{4,5} &= \pm \frac{\sqrt{3}}{2}d
+            \end{aligned}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN INTERACTIVE 3D EFFECTIVE POTENTIAL & 2D CONTOUR/SLICE SUITE    -->
+    <!-- =================================================================== -->
+    <section id="main-visualizers" class="space-y-5">
+      <div class="graph-card p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="step-badge mb-1.5">Interactive Master Simulation</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Effective Potential Landscape $\tilde{U}(x,y)$, Equipotential Contours &amp; $y=0$ Slice</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Adjust the mass ratio $\mu = M_2/M_1$ to inspect all five equilibrium points in 3D, 2D contour space, and along the $x$-axis.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <label for="mu-slider" class="text-xs font-semibold text-slate-700">Mass Ratio $\mu$:</label>
+            <input id="mu-slider" type="range" min="0.005" max="0.250" step="0.005" value="0.050" class="w-24 sm:w-32" />
+            <span id="mu-display" class="text-xs font-mono font-bold text-blue-700 w-12 text-right">0.050</span>
+            <div class="flex gap-1 ml-1">
+              <button type="button" data-mu="0.010" class="mu-preset px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-700 transition">0.01</button>
+              <button type="button" data-mu="0.050" class="mu-preset px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white border border-blue-600 transition">0.05</button>
+              <button type="button" data-mu="0.150" class="mu-preset px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-700 transition">0.15</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Surface Stage -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-700">3D Effective Potential Surface $\tilde{U}(x,y)$ <span class="text-slate-400 font-normal">(Drag to rotate, scroll/pinch to zoom)</span></span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="toggle-contours-3d" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition">Contours: ON</button>
+              <button type="button" id="toggle-wire-3d" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition">Mesh Grid: ON</button>
+              <button type="button" id="reset-cam-3d" class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition">Fit View</button>
+            </div>
+          </div>
+          <div id="three-main-stage" class="canvas-stage h-[340px] sm:h-[420px]">
+            <div id="three-main-labels" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+          </div>
+        </div>
+
+        <!-- 2D Contours & 1D Slice Side-by-Side -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">2D Equipotential Contours $\tilde{U}(x,y) = \text{const}$</span>
+              <span id="contour-readout" class="font-mono text-slate-500">Hover to inspect</span>
+            </div>
+            <div id="contour-2d-stage" class="canvas-stage h-[290px] sm:h-[320px]">
+              <canvas id="contour-2d-canvas"></canvas>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">1D Potential Profile Along $y=0$ ($L_3, L_1, L_2$)</span>
+              <span id="slice-readout" class="font-mono text-slate-500">Hover curve</span>
+            </div>
+            <div id="slice-1d-stage" class="canvas-stage h-[290px] sm:h-[320px]">
+              <canvas id="slice-1d-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Numerical vs First-Order Analytical Comparison Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/60">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-100/80 text-slate-700">
+                <th class="py-2 px-3 font-bold">Point</th>
+                <th class="py-2 px-3 font-bold">Equilibrium Type</th>
+                <th class="py-2 px-3 font-bold">Exact Numerical $(x/d, y/d)$</th>
+                <th class="py-2 px-3 font-bold">1st-Order Approx $(x/d, y/d)$</th>
+                <th class="py-2 px-3 font-bold">Rel. Error in $x$</th>
+              </tr>
+            </thead>
+            <tbody id="live-coords-tbody" class="divide-y divide-slate-200 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SYMBOL GLOSSARY                                                     -->
+    <!-- =================================================================== -->
+    <section id="glossary" class="graph-card p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <span class="step-badge mb-1.5">Reference</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Complete Symbol &amp; Parameter Glossary</h2>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">All</button>
+          <button type="button" data-filter="masses" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Masses &amp; Distances</button>
+          <button type="button" data-filter="potentials" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Potentials &amp; Frame</button>
+        </div>
+      </div>
+
+      <div class="hidden sm:block overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-700">
+              <th class="py-2.5 px-3 font-bold w-28">Symbol</th>
+              <th class="py-2.5 px-3 font-bold w-48">Name / Units</th>
+              <th class="py-2.5 px-3 font-bold">Physical &amp; Mathematical Definition</th>
+            </tr>
+          </thead>
+          <tbody id="glossary-tbody" class="divide-y divide-slate-200 text-slate-700">
+            <tr data-cat="masses"><td class="py-2.5 px-3 font-bold text-blue-700">$M_1, M_2$</td><td class="py-2.5 px-3 font-medium">Primary &amp; Secondary Masses</td><td class="py-2.5 px-3">Two massive bodies in circular orbit with $M_1 \gg M_2$ (e.g., Sun and Earth).</td></tr>
+            <tr data-cat="masses"><td class="py-2.5 px-3 font-bold text-blue-700">$m$</td><td class="py-2.5 px-3 font-medium">Test Particle Mass</td><td class="py-2.5 px-3">Negligible third mass ($m \ll M_2$) that does not perturb the orbits of $M_1$ or $M_2$.</td></tr>
+            <tr data-cat="masses"><td class="py-2.5 px-3 font-bold text-blue-700">$\mu$</td><td class="py-2.5 px-3 font-medium">Dimensionless Mass Ratio</td><td class="py-2.5 px-3">Defined as $\mu \equiv M_2 / M_1 \ll 1$.</td></tr>
+            <tr data-cat="masses"><td class="py-2.5 px-3 font-bold text-blue-700">$d,\, a_1,\, a_2$</td><td class="py-2.5 px-3 font-medium">Orbital Separations</td><td class="py-2.5 px-3">Constant distance $d = a_1 + a_2$ between $M_1$ at $(-a_1, 0)$ and $M_2$ at $(+a_2, 0)$ relative to the barycenter $(0,0)$.</td></tr>
+            <tr data-cat="masses"><td class="py-2.5 px-3 font-bold text-blue-700">$r_1,\, r_2,\, r$</td><td class="py-2.5 px-3 font-medium">Instantaneous Distances</td><td class="py-2.5 px-3">Distances from $m(x,y)$ to $M_1$, $M_2$, and the center of mass: $r_1 = \sqrt{(x+a_1)^2+y^2}$, $r_2 = \sqrt{(x-a_2)^2+y^2}$, $r = \sqrt{x^2+y^2}$.</td></tr>
+            <tr data-cat="potentials"><td class="py-2.5 px-3 font-bold text-blue-700">$\omega$</td><td class="py-2.5 px-3 font-medium">Orbital Angular Speed</td><td class="py-2.5 px-3">Keplerian circular frequency $\omega = \sqrt{G(M_1+M_2)/d^3}$ of the co-rotating frame.</td></tr>
+            <tr data-cat="potentials"><td class="py-2.5 px-3 font-bold text-blue-700">$U,\, \tilde{U}$</td><td class="py-2.5 px-3 font-medium">Effective Potential</td><td class="py-2.5 px-3">Sum of gravitational and centrifugal potentials: $U = -\frac{GM_1 m}{r_1} - \frac{GM_2 m}{r_2} - \frac{1}{2}m\omega^2 r^2$, normalized as $\tilde{U} = U/(GM_1 m)$.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="glossary-mobile" class="sm:hidden space-y-2.5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: CO-ROTATING FRAME, BARYCENTER & EFFECTIVE POTENTIAL      -->
+    <!-- =================================================================== -->
+    <section id="sec-1" class="space-y-5 pt-2">
+      <div class="border-b border-slate-200 pb-3">
+        <span class="step-badge mb-2">Section 1</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Barycentric Coordinates, Kepler's Third Law &amp; Effective Potential</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Place the origin $(0,0)$ at the center of mass (barycenter) of $M_1$ and $M_2$, and transform into the frame rotating at constant angular velocity $\vec{\omega} = \omega\hat{z}$ so both primaries remain fixed on the $x$-axis.
+        </p>
+      </div>
+
+      <!-- Interactive Section 1 Visualizer -->
+      <div class="graph-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Interactive Barycentric Lever Arm &amp; 3D Potential Term Breakdown</h3>
+            <p class="text-xs text-slate-600">Switch between Inertial and Co-Rotating frames on the left, and isolate Gravity vs. Centrifugal wells on the right.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="sec1-play-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Pause Orbit</button>
+            <button type="button" id="sec1-frame-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">Frame: Inertial</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">2D Barycentric Geometry ($M_1 a_1 = M_2 a_2$)</span>
+              <span id="sec1-lever-readout" class="font-mono text-slate-500">a1/d = 0.048, a2/d = 0.952</span>
+            </div>
+            <div id="sec1-2d-stage" class="canvas-stage h-[280px] sm:h-[310px]">
+              <canvas id="sec1-2d-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+              <span class="font-semibold text-slate-700">3D Potential Components</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-mode="combined" class="sec1-mode-btn px-2 py-0.5 rounded bg-blue-600 text-white font-semibold">Combined</button>
+                <button type="button" data-mode="gravity" class="sec1-mode-btn px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">Gravity</button>
+                <button type="button" data-mode="centrifugal" class="sec1-mode-btn px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">Centrifugal</button>
+                <button type="button" id="sec1-3d-reset" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Fit</button>
+              </div>
+            </div>
+            <div id="sec1-3d-stage" class="canvas-stage h-[280px] sm:h-[310px]">
+              <div id="sec1-3d-labels" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Derivation Steps for Section 1 -->
+      <div class="space-y-4">
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 1.1</span>
+            <h3 class="font-bold text-slate-900">Barycentric Positions $a_1$ and $a_2$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            Let $M_1$ sit at $(-a_1, 0)$ and $M_2$ sit at $(+a_2, 0)$ with total separation $d = a_1 + a_2$. Setting the center of mass at the origin $x_{\text{CM}} = 0$ and defining $\mu \equiv M_2 / M_1$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            x_{\text{CM}} &= \frac{M_1(-a_1) + M_2(a_2)}{M_1 + M_2} = 0 \implies M_1 a_1 = M_2 a_2 \\[8pt]
+            a_1 &= \frac{M_2}{M_1}a_2 = \mu a_2 \\[8pt]
+            d &= a_1 + a_2 = \mu a_2 + a_2 = (1 + \mu)a_2 \\[8pt]
+            &\implies a_2 = \frac{1}{1 + \mu}d = \frac{M_1}{M_1 + M_2}d, \qquad a_1 = \frac{\mu}{1 + \mu}d = \frac{M_2}{M_1 + M_2}d
+            \end{aligned}$$
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 1.2</span>
+            <h3 class="font-bold text-slate-900">Keplerian Orbital Frequency $\omega^2$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            Each primary executes uniform circular motion of radius $a_1$ or $a_2$ around the barycenter at angular speed $\omega$, driven by their mutual Newtonian gravitational attraction $F_g = \dfrac{GM_1 M_2}{d^2}$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            M_2 \omega^2 a_2 &= \frac{G M_1 M_2}{d^2} \implies \omega^2 \left(\frac{M_1}{M_1 + M_2}d\right) = \frac{G M_1}{d^2} \\[8pt]
+            \implies \omega^2 &= \frac{G(M_1 + M_2)}{d^3} = \frac{G M_1 (1 + \mu)}{d^3}
+            \end{aligned}$$
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 1.3</span>
+            <h3 class="font-bold text-slate-900">Co-Rotating Acceleration &amp; Effective Potential $U(x, y)$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            In a frame rotating with constant $\vec{\omega} = \omega\hat{z}$, a test mass $m$ at $\vec{r} = x\hat{x} + y\hat{y}$ with rotating-frame velocity $\vec{v}_{\text{rot}}$ obeys:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            m\vec{a}_{\text{rot}} &= \vec{F}_{\text{grav}} - 2m(\vec{\omega} \times \vec{v}_{\text{rot}}) - m\,\vec{\omega} \times (\vec{\omega} \times \vec{r})
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            For a stationary equilibrium point ($\vec{v}_{\text{rot}} = \vec{0}$ and $\vec{a}_{\text{rot}} = \vec{0}$), the Coriolis term $-2m(\vec{\omega} \times \vec{v}_{\text{rot}})$ vanishes, and the centrifugal acceleration simplifies via $\vec{\omega} \times (\vec{\omega} \times \vec{r}) = -\omega^2 \vec{r}$:
+          </p>
+          <div class="result-box">
+            $$\begin{aligned}
+            \vec{F}_{\text{eff}} &= -\frac{G M_1 m}{r_1^3}\vec{r}_1 - \frac{G M_2 m}{r_2^3}\vec{r}_2 + m\omega^2 \vec{r} = -\nabla U(x, y) \\[8pt]
+            U(x, y) &= -\frac{G M_1 m}{r_1} - \frac{G M_2 m}{r_2} - \frac{1}{2}m\omega^2 (x^2 + y^2)
+            \end{aligned}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: GRADIENT EQUILIBRIUM (∇U = 0)                            -->
+    <!-- =================================================================== -->
+    <section id="sec-2" class="space-y-5 pt-2">
+      <div class="border-b border-slate-200 pb-3">
+        <span class="step-badge mb-2">Section 2</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Equilibrium Condition $\nabla U = \vec{0}$ &amp; Chain-Rule Partial Derivatives</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          A test mass $m$ stays stationary in the rotating frame where the net effective force vanishes: $\vec{F}_{\text{eff}} = -\nabla U = \vec{0}$, i.e., $\dfrac{\partial U}{\partial x} = 0$ and $\dfrac{\partial U}{\partial y} = 0$.
+        </p>
+      </div>
+
+      <!-- Interactive Section 2 Draggable Force-Balance Sandbox -->
+      <div class="graph-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Interactive 2D &amp; 3D Force-Balance &amp; Gradient Sandbox</h3>
+            <p class="text-xs text-slate-600">Drag the blue test mass $m(x,y)$ on the 2D plane—or snap directly to $L_1\text{–}L_5$—to watch $\vec{F}_1 + \vec{F}_2 + \vec{F}_c = -\nabla U \to \vec{0}$ and see the 3D potential slope flatten out in real time.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-snap="L1" class="snap-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition">Snap L1</button>
+            <button type="button" data-snap="L2" class="snap-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition">Snap L2</button>
+            <button type="button" data-snap="L3" class="snap-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition">Snap L3</button>
+            <button type="button" data-snap="L4" class="snap-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">Snap L4</button>
+            <button type="button" data-snap="L5" class="snap-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">Snap L5</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-slate-700">2D Force Vector Balance <span class="text-slate-400 font-normal">(Drag blue test mass $m$)</span></div>
+            <div id="sec2-2d-stage" class="canvas-stage h-[290px] sm:h-[320px]">
+              <canvas id="sec2-2d-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">3D Surface Slope &amp; Gradient $\nabla \tilde{U}$ <span class="text-slate-400 font-normal">(Drag to orbit, scroll to zoom)</span></span>
+              <button type="button" id="sec2-3d-reset" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Fit</button>
+            </div>
+            <div id="sec2-3d-stage" class="canvas-stage h-[290px] sm:h-[320px]">
+              <div id="sec2-3d-labels" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div><span class="text-slate-500 block font-sans">Position $(x/d, y/d)$</span><strong id="s2-pos" class="text-slate-900">(0.420, 0.360)</strong></div>
+          <div><span class="text-slate-500 block font-sans">$\partial \tilde{U}/\partial x$</span><strong id="s2-ux" class="text-blue-700">0.0000</strong></div>
+          <div><span class="text-slate-500 block font-sans">$\partial \tilde{U}/\partial y$</span><strong id="s2-uy" class="text-blue-700">0.0000</strong></div>
+          <div><span class="text-slate-500 block font-sans">Net $|\nabla \tilde{U}|$</span><strong id="s2-mag" class="text-red-700">0.0000</strong></div>
+        </div>
+      </div>
+
+      <!-- Derivation Steps for Section 2 -->
+      <div class="space-y-4">
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 2.1</span>
+            <h3 class="font-bold text-slate-900">Dimensionless Normalized Potential $\tilde{U}(x, y)$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            Factor $d^{-2}$ out of the first term and use $(1 + \mu)a_2 = d$ in the third term:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            (d \mp \delta)^{-2} &= \left[d\left(1 \mp \frac{\delta}{d}\right)\right]^{-2} \\[6pt]
+            &= d^{-2}\left(1 \mp \frac{\delta}{d}\right)^{-2} \\[8pt]
+            \frac{(1 + \mu)a_2}{d^3} &= \frac{d}{d^3} = d^{-2} \\[8pt]
+            \implies d^{-2}\left(1 \mp \frac{\delta}{d}\right)^{-2} &\mp \mu \delta^{-2} - d^{-2} \pm (1 + \mu)\delta d^{-3} = 0
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Since $\dfrac{\delta}{d} \ll 1$, apply the first-order binomial approximation $(1 + \epsilon)^n \approx 1 + n\epsilon$ with $\epsilon = \mp \dfrac{\delta}{d}$ and $n = -2$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \left(1 \mp \frac{\delta}{d}\right)^{-2} &\approx 1 + (-2)\left(\mp \frac{\delta}{d}\right) = 1 \pm \frac{2\delta}{d}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Substitute this linear approximation back into the equilibrium equation, expand every term, and cancel the leading $d^{-2}$ terms:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            d^{-2}\left(1 \pm \frac{2\delta}{d}\right) \mp \mu \delta^{-2} - d^{-2} \pm (1 + \mu)\delta d^{-3} &\approx 0 \\[8pt]
+            \cancel{d^{-2}} \pm 2\delta d^{-3} \mp \mu \delta^{-2} - \cancel{d^{-2}} \pm \delta d^{-3} \pm \mu \delta d^{-3} &\approx 0 \\[8pt]
+            \pm (2 + 1 + \mu)\delta d^{-3} \mp \mu \delta^{-2} &\approx 0 \\[8pt]
+            \pm (3 + \mu)\delta d^{-3} &\approx \pm \mu \delta^{-2}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Now apply the chain rule $\dfrac{\partial}{\partial x}(r_i^{-1}) = -r_i^{-2} \dfrac{\partial r_i}{\partial x}$ and $\dfrac{\partial}{\partial y}(r_i^{-1}) = -r_i^{-2} \dfrac{\partial r_i}{\partial y}$ to each term of $\tilde{U}(x, y)$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \frac{\partial}{\partial x}\left(-\frac{1}{r_1}\right) &= \frac{1}{r_1^2}\frac{\partial r_1}{\partial x} = \frac{1}{r_1^2}\left(\frac{x + a_1}{r_1}\right) = \frac{x + a_1}{r_1^3} \\[8pt]
+            \frac{\partial}{\partial y}\left(-\frac{1}{r_1}\right) &= \frac{1}{r_1^2}\frac{\partial r_1}{\partial y} = \frac{1}{r_1^2}\left(\frac{y}{r_1}\right) = \frac{y}{r_1^3} \\[8pt]
+            \frac{\partial}{\partial x}\left(-\frac{\mu}{r_2}\right) &= \frac{\mu}{r_2^2}\frac{\partial r_2}{\partial x} = \frac{\mu}{r_2^2}\left(\frac{x - a_2}{r_2}\right) = \mu\frac{x - a_2}{r_2^3} \\[8pt]
+            \frac{\partial}{\partial y}\left(-\frac{\mu}{r_2}\right) &= \frac{\mu}{r_2^2}\frac{\partial r_2}{\partial y} = \frac{\mu}{r_2^2}\left(\frac{y}{r_2}\right) = \mu\frac{y}{r_2^3} \\[8pt]
+            \frac{\partial}{\partial x}\left(-\frac{1 + \mu}{2 d^3} (x^2 + y^2)\right) &= -\frac{1 + \mu}{2 d^3}(2x) = -\frac{1 + \mu}{d^3}x \\[8pt]
+            \frac{\partial}{\partial y}\left(-\frac{1 + \mu}{2 d^3} (x^2 + y^2)\right) &= -\frac{1 + \mu}{2 d^3}(2y) = -\frac{1 + \mu}{d^3}y
+            \end{aligned}$$
+          </div>
+          <div class="result-box">
+            $$\begin{aligned}
+            \text{Eq. (1):}\quad \frac{\partial \tilde{U}}{\partial x} &= \frac{x + a_1}{r_1^3} + \mu \frac{x - a_2}{r_2^3} - \frac{1 + \mu}{d^3}x = 0 \\[8pt]
+            \text{Eq. (2):}\quad \frac{\partial \tilde{U}}{\partial y} &= y\left(\frac{1}{r_1^3} + \frac{\mu}{r_2^3} - \frac{1 + \mu}{d^3}\right) = 0
+            \end{aligned}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: EQUILATERAL TRIANGULAR POINTS L4 & L5 (y ≠ 0)            -->
+    <!-- =================================================================== -->
+    <section id="sec-3" class="space-y-5 pt-2">
+      <div class="border-b border-slate-200 pb-3">
+        <span class="step-badge mb-2">Section 3</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Triangular Lagrange Points $L_4$ and $L_5$ ($y \neq 0$)</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          When $y \neq 0$, we can divide Equation (2) by $y$, immediately yielding an exact, non-approximated geometric solution valid for <em>any</em> mass ratio $\mu$.
+        </p>
+      </div>
+
+      <!-- Interactive Section 3 Equilateral Triangle & 3D Summit -->
+      <div class="graph-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Interactive Equilateral Triangle &amp; 3D Potential Summit</h3>
+            <p class="text-xs text-slate-600">Perturb $\Delta x / d$ away from the exact $60^\circ$ vertex to watch gravity and centrifugal forces misalign, or inspect the $L_4 / L_5$ potential summits in 3D.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+            <label for="l4-perturb-slider" class="text-xs font-semibold text-slate-700">Perturb $\Delta x/d$:</label>
+            <input id="l4-perturb-slider" type="range" min="-0.35" max="0.35" step="0.01" value="0.00" class="w-24 sm:w-28" />
+            <span id="l4-perturb-val" class="text-xs font-mono font-bold text-emerald-700 w-10 text-right">0.00</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">2D Equilateral Force Alignment ($r_1 = r_2 = d$)</span>
+              <span id="sec3-angle-readout" class="font-mono text-emerald-700 font-semibold">Exact Equilibrium: ∇Ũ = 0</span>
+            </div>
+            <div id="sec3-2d-stage" class="canvas-stage h-[280px] sm:h-[310px]">
+              <canvas id="sec3-2d-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">3D Potential Summit Closeup ($L_4$ &amp; $L_5$)</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-summit="L4" class="sec3-summit-btn px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold">Focus L4</button>
+                <button type="button" data-summit="L5" class="sec3-summit-btn px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">Focus L5</button>
+                <button type="button" id="sec3-3d-reset" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Fit</button>
+              </div>
+            </div>
+            <div id="sec3-3d-stage" class="canvas-stage h-[280px] sm:h-[310px]">
+              <div id="sec3-3d-labels" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Derivation Steps for Section 3 -->
+      <div class="space-y-4">
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 3.1</span>
+            <h3 class="font-bold text-slate-900">Proving $r_1 = d$ and $r_2 = d$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            Since $y \neq 0$, divide Equation (2) by $y$ to isolate $\dfrac{\mu}{r_2^3}$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \frac{1}{r_1^3} + \frac{\mu}{r_2^3} - \frac{1 + \mu}{d^3} &= 0 \implies \frac{\mu}{r_2^3} = \frac{1 + \mu}{d^3} - \frac{1}{r_1^3}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Substitute $\dfrac{\mu}{r_2^3} = \dfrac{1 + \mu}{d^3} - \dfrac{1}{r_1^3}$ directly into Equation (1), expand every product, and cancel matching terms:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            &\frac{x + a_1}{r_1^3} + (x - a_2)\left(\frac{1 + \mu}{d^3} - \frac{1}{r_1^3}\right) - \frac{1 + \mu}{d^3}x = 0 \\[8pt]
+            &\frac{x}{r_1^3} + \frac{a_1}{r_1^3} + \frac{1 + \mu}{d^3}x - \frac{x}{r_1^3} \\[6pt]
+            &\quad - \frac{1 + \mu}{d^3}a_2 + \frac{a_2}{r_1^3} - \frac{1 + \mu}{d^3}x = 0 \\[8pt]
+            &\left(\cancel{\frac{x}{r_1^3}} - \cancel{\frac{x}{r_1^3}}\right) + \left(\cancel{\frac{1 + \mu}{d^3}x} - \cancel{\frac{1 + \mu}{d^3}x}\right) \\[6pt]
+            &\quad + \frac{a_1 + a_2}{r_1^3} - \frac{1 + \mu}{d^3}a_2 = 0 \\[8pt]
+            &\frac{a_1 + a_2}{r_1^3} = \frac{1 + \mu}{d^3}a_2
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            From Step 1.1, we know $a_1 + a_2 = d$ and $(1 + \mu)a_2 = d$. Substitute both identities to solve for $r_1$, and then substitute $r_1 = d$ back into $\dfrac{\mu}{r_2^3} = \dfrac{1 + \mu}{d^3} - \dfrac{1}{r_1^3}$ to solve for $r_2$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \frac{d}{r_1^3} &= \frac{d}{d^3} = \frac{1}{d^2} \implies r_1^3 = d^3 \implies r_1 = d \\[8pt]
+            \frac{\mu}{r_2^3} &= \frac{1 + \mu}{d^3} - \frac{1}{d^3} = \frac{\mu}{d^3} \implies r_2^3 = d^3 \implies r_2 = d
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Because $r_1 = r_2 = d$ and the baseline between $M_1$ and $M_2$ has length $d$, the points $M_1$, $M_2$, and $L_{4,5}$ form two exact <strong>equilateral triangles</strong> of side length $d$ (one above the $x$-axis at $+60^\circ$ and one below at $-60^\circ$), independent of the mass ratio $\mu$.
+          </p>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 3.2</span>
+            <h3 class="font-bold text-slate-900">Explicit Cartesian Coordinates $(x_{4,5},\, y_{4,5})$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            Square both distance equations $r_1 = d$ and $r_2 = d$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \text{(A)}\quad (x + a_1)^2 + y^2 &= d^2 \\[6pt]
+            \text{(B)}\quad (x - a_2)^2 + y^2 &= d^2
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Subtract Equation (B) from Equation (A) to eliminate $y^2$, expand the binomial squares $(x + a_1)^2$ and $(x - a_2)^2$, and solve for $x$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \left[(x + a_1)^2 + \cancel{y^2}\right] - \left[(x - a_2)^2 + \cancel{y^2}\right] &= 0 \\[8pt]
+            \left(x^2 + 2 a_1 x + a_1^2\right) - \left(x^2 - 2 a_2 x + a_2^2\right) &= 0 \\[8pt]
+            \cancel{x^2} + 2 a_1 x + a_1^2 - \cancel{x^2} + 2 a_2 x - a_2^2 &= 0 \\[8pt]
+            2(a_1 + a_2)x = a_2^2 - a_1^2 &= (a_2 - a_1)(a_2 + a_1)
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Divide both sides by $2(a_1 + a_2) = 2d \neq 0$, then substitute $a_2 = \dfrac{1}{1+\mu}d$ and $a_1 = \dfrac{\mu}{1+\mu}d$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            x_{4,5} &= \frac{(a_2 - a_1)\cancel{(a_2 + a_1)}}{2\cancel{(a_1 + a_2)}} = \frac{a_2 - a_1}{2} \\[8pt]
+            &= \frac{1}{2}\left(\frac{1}{1 + \mu}d - \frac{\mu}{1 + \mu}d\right) \\[8pt]
+            &= \frac{1}{2}\left(\frac{1 - \mu}{1 + \mu}\right)d = \frac{1}{2}\left(\frac{M_1 - M_2}{M_1 + M_2}\right)d
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            To solve for $y_{4,5}$, first compute $x_{4,5} + a_1$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            x_{4,5} + a_1 &= \frac{a_2 - a_1}{2} + a_1 \\[6pt]
+            &= \frac{a_2 - a_1 + 2a_1}{2} = \frac{a_1 + a_2}{2} = \frac{d}{2}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Substitute $x_{4,5} + a_1 = \dfrac{d}{2}$ back into Equation (A), $(x + a_1)^2 + y^2 = d^2$:
+          </p>
+          <div class="result-box">
+            $$\begin{aligned}
+            \left(\frac{d}{2}\right)^2 + y_{4,5}^2 &= d^2 \\[8pt]
+            \frac{d^2}{4} + y_{4,5}^2 &= d^2 \implies y_{4,5}^2 = \frac{3}{4}d^2 \implies y_{4,5} = \pm \frac{\sqrt{3}}{2}d \\[10pt]
+            (x_{4,5},\, y_{4,5}) &= \left(\frac{1}{2}\frac{1 - \mu}{1 + \mu}d,\; \pm\frac{\sqrt{3}}{2}d\right) \\[8pt]
+            &= \left(\frac{1}{2}\frac{M_1 - M_2}{M_1 + M_2}d,\; \pm\frac{\sqrt{3}}{2}d\right)
+            \end{aligned}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: COLLINEAR LAGRANGE POINTS L1, L2 & L3 (y = 0)            -->
+    <!-- =================================================================== -->
+    <section id="sec-4" class="space-y-5 pt-2">
+      <div class="border-b border-slate-200 pb-3">
+        <span class="step-badge mb-2">Section 4</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Collinear Lagrange Points $L_1, L_2,$ and $L_3$ ($y = 0$)</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Setting $y = 0$ satisfies Equation (2) identically. Expanding Equation (1) to first order via $(1 + \epsilon)^n \approx 1 + n\epsilon$ for $\mu \ll 1$ yields the Hill sphere radius for $L_1, L_2$ and the far-side offset for $L_3$.
+        </p>
+      </div>
+
+      <!-- Interactive Section 4 Collinear Force Balance & Binomial Approximation -->
+      <div class="graph-card p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-slate-700">1D Collinear Force Balance ($y = 0$)</div>
+            <div id="sec4-collinear-stage" class="canvas-stage h-[230px] sm:h-[260px]">
+              <canvas id="sec4-collinear-canvas"></canvas>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">First-Order Binomial Approximation $(1 - \epsilon)^{-2} \approx 1 + 2\epsilon$</span>
+              <span id="sec4-binom-readout" class="font-mono text-slate-500"></span>
+            </div>
+            <div id="sec4-binom-stage" class="canvas-stage h-[230px] sm:h-[260px]">
+              <canvas id="sec4-binom-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Derivation Steps for Section 4 -->
+      <div class="space-y-4">
+        <!-- Part 4A: L1 and L2 -->
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 4.1 — $L_1$ &amp; $L_2$</span>
+            <h3 class="font-bold text-slate-900">Inner and Outer Hill-Sphere Points $x = a_2 \mp \delta$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            Let $x = a_2 - \delta$ (upper sign, $L_1$) and $x = a_2 + \delta$ (lower sign, $L_2$) with $0 < \delta \ll d$. Evaluating $x + a_1$, $x - a_2$, $r_1$, and $r_2$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            x &= a_2 \mp \delta \\[6pt]
+            x + a_1 &= a_1 + a_2 \mp \delta = d \mp \delta \implies r_1 = |x + a_1| = d \mp \delta \\[6pt]
+            x - a_2 &= \mp \delta \implies r_2 = |x - a_2| = \delta
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Substitute these into Equation (1):
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \frac{d \mp \delta}{(d \mp \delta)^3} + \mu \frac{\mp \delta}{\delta^3} - \frac{1 + \mu}{d^3}(a_2 \mp \delta) &= 0 \\[8pt]
+            (d \mp \delta)^{-2} \mp \mu \delta^{-2} - \frac{1 + \mu}{d^3}a_2 \pm \frac{1 + \mu}{d^3}\delta &= 0
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Factor $d^{-2}$ out of the first term and use $(1 + \mu)a_2 = d$ in the third term:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            (d \mp \delta)^{-2} &= \left[d\left(1 \mp \frac{\delta}{d}\right)\right]^{-2} \\[6pt]
+            &= d^{-2}\left(1 \mp \frac{\delta}{d}\right)^{-2} \\[8pt]
+            \frac{(1 + \mu)a_2}{d^3} &= \frac{d}{d^3} = d^{-2} \\[8pt]
+            \implies d^{-2}\left(1 \mp \frac{\delta}{d}\right)^{-2} &\mp \mu \delta^{-2} - d^{-2} \pm (1 + \mu)\delta d^{-3} = 0
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Apply the first-order binomial approximation $\left(1 \mp \dfrac{\delta}{d}\right)^{-2} \approx 1 \pm \dfrac{2\delta}{d}$ for $\delta \ll d$, expand, and cancel $d^{-2}$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            d^{-2}\left(1 \pm \frac{2\delta}{d}\right) \mp \mu \delta^{-2} - d^{-2} \pm (1 + \mu)\delta d^{-3} &\approx 0 \\[8pt]
+            \cancel{d^{-2}} \pm 2\delta d^{-3} \mp \mu \delta^{-2} - \cancel{d^{-2}} \pm \delta d^{-3} \pm \mu \delta d^{-3} &\approx 0 \\[8pt]
+            \pm (3 + \mu)\delta d^{-3} &\approx \pm \mu \delta^{-2}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Multiply both sides by $\pm \delta^2 d^3$ and apply $\mu \ll 3$:
+          </p>
+          <div class="result-box">
+            $$\begin{aligned}
+            (3 + \mu)\delta^3 &\approx \mu d^3 \implies \delta_{1,2} \approx \left(\frac{\mu}{3 + \mu}\right)^{1/3} d \approx \left(\frac{\mu}{3}\right)^{1/3} d = \left(\frac{M_2}{3M_1}\right)^{1/3} d \\[8pt]
+            x_{1,2} &= a_2 \mp \delta_{1,2} \approx \left[\frac{1}{1 + \mu} \mp \left(\frac{\mu}{3}\right)^{1/3}\right] d
+            \end{aligned}$$
+          </div>
+        </div>
+
+        <!-- Part 4B: L3 -->
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 4.2 — $L_3$</span>
+            <h3 class="font-bold text-slate-900">Far-Side Collinear Point $x = -a_1 - d + \delta_3$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            Substitute $\dfrac{\mu}{r_2^3} = \dfrac{1 + \mu}{d^3} - \dfrac{1}{r_1^3}$ directly into Equation (1), expand every product, and cancel matching terms:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            &\frac{x + a_1}{r_1^3} + (x - a_2)\left(\frac{1 + \mu}{d^3} - \frac{1}{r_1^3}\right) - \frac{1 + \mu}{d^3}x = 0 \\[8pt]
+            &\frac{x}{r_1^3} + \frac{a_1}{r_1^3} + \frac{1 + \mu}{d^3}x - \frac{x}{r_1^3} \\[6pt]
+            &\quad - \frac{1 + \mu}{d^3}a_2 + \frac{a_2}{r_1^3} - \frac{1 + \mu}{d^3}x = 0 \\[8pt]
+            &\left(\cancel{\frac{x}{r_1^3}} - \cancel{\frac{x}{r_1^3}}\right) + \left(\cancel{\frac{1 + \mu}{d^3}x} - \cancel{\frac{1 + \mu}{d^3}x}\right) \\[6pt]
+            &\quad + \frac{a_1 + a_2}{r_1^3} - \frac{1 + \mu}{d^3}a_2 = 0 \\[8pt]
+            &\frac{a_1 + a_2}{r_1^3} = \frac{1 + \mu}{d^3}a_2
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            From Step 1.1, we know $a_1 + a_2 = d$ and $(1 + \mu)a_2 = d$. Substitute both identities to solve for $r_1$, and then substitute $r_1 = d$ back into $\dfrac{\mu}{r_2^3} = \dfrac{1 + \mu}{d^3} - \dfrac{1}{r_1^3}$ to solve for $r_2$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \frac{d}{r_1^3} &= \frac{d}{d^3} = \frac{1}{d^2} \implies r_1^3 = d^3 \implies r_1 = d \\[8pt]
+            \frac{\mu}{r_2^3} &= \frac{1 + \mu}{d^3} - \frac{1}{d^3} = \frac{\mu}{d^3} \implies r_2^3 = d^3 \implies r_2 = d
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Because $r_1 = r_2 = d$ and the baseline between $M_1$ and $M_2$ has length $d$, the points $M_1$, $M_2$, and $L_{4,5}$ form two exact <strong>equilateral triangles</strong> of side length $d$ (one above the $x$-axis at $+60^\circ$ and one below at $-60^\circ$), independent of the mass ratio $\mu$.
+          </p>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 3.2</span>
+            <h3 class="font-bold text-slate-900">Explicit Cartesian Coordinates $(x_{4,5},\, y_{4,5})$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            Square both distance equations $r_1 = d$ and $r_2 = d$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \text{(A)}\quad (x + a_1)^2 + y^2 &= d^2 \\[6pt]
+            \text{(B)}\quad (x - a_2)^2 + y^2 &= d^2
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Subtract Equation (B) from Equation (A) to eliminate $y^2$, expand the binomial squares $(x + a_1)^2$ and $(x - a_2)^2$, and solve for $x$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \left[(x + a_1)^2 + \cancel{y^2}\right] - \left[(x - a_2)^2 + \cancel{y^2}\right] &= 0 \\[8pt]
+            \left(x^2 + 2 a_1 x + a_1^2\right) - \left(x^2 - 2 a_2 x + a_2^2\right) &= 0 \\[8pt]
+            \cancel{x^2} + 2 a_1 x + a_1^2 - \cancel{x^2} + 2 a_2 x - a_2^2 &= 0 \\[8pt]
+            2(a_1 + a_2)x = a_2^2 - a_1^2 &= (a_2 - a_1)(a_2 + a_1)
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Divide both sides by $2(a_1 + a_2) = 2d \neq 0$, then substitute $a_2 = \dfrac{1}{1+\mu}d$ and $a_1 = \dfrac{\mu}{1+\mu}d$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            x_{4,5} &= \frac{(a_2 - a_1)\cancel{(a_2 + a_1)}}{2\cancel{(a_1 + a_2)}} = \frac{a_2 - a_1}{2} \\[8pt]
+            &= \frac{1}{2}\left(\frac{1}{1 + \mu}d - \frac{\mu}{1 + \mu}d\right) \\[8pt]
+            &= \frac{1}{2}\left(\frac{1 - \mu}{1 + \mu}\right)d = \frac{1}{2}\left(\frac{M_1 - M_2}{M_1 + M_2}\right)d
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            To solve for $y_{4,5}$, first compute $x_{4,5} + a_1$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            x_{4,5} + a_1 &= \frac{a_2 - a_1}{2} + a_1 \\[6pt]
+            &= \frac{a_2 - a_1 + 2a_1}{2} = \frac{a_1 + a_2}{2} = \frac{d}{2}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Substitute $x_{4,5} + a_1 = \dfrac{d}{2}$ back into Equation (A), $(x + a_1)^2 + y^2 = d^2$:
+          </p>
+          <div class="result-box">
+            $$\begin{aligned}
+            \left(\frac{d}{2}\right)^2 + y_{4,5}^2 &= d^2 \\[8pt]
+            \frac{d^2}{4} + y_{4,5}^2 &= d^2 \implies y_{4,5}^2 = \frac{3}{4}d^2 \implies y_{4,5} = \pm \frac{\sqrt{3}}{2}d \\[10pt]
+            (x_{4,5},\, y_{4,5}) &= \left(\frac{1}{2}\frac{1 - \mu}{1 + \mu}d,\; \pm\frac{\sqrt{3}}{2}d\right) \\[8pt]
+            &= \left(\frac{1}{2}\frac{M_1 - M_2}{M_1 + M_2}d,\; \pm\frac{\sqrt{3}}{2}d\right)
+            \end{aligned}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PART 4B: FAR-SIDE COLLINEAR POINT L3                                -->
+    <!-- =================================================================== -->
+    <section class="space-y-4">
+      <div class="space-y-4">
+        <!-- Part 4B: L3 -->
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="step-badge">Step 4.2 — $L_3$</span>
+            <h3 class="font-bold text-slate-900">Far-Side Collinear Point $x = -a_1 - d + \delta_3$</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            $L_3$ lies on the negative $x$-axis opposite $M_2$, slightly closer to $M_1$ than distance $d$. Set $x = -a_1 - d + \delta_3$ with $0 < \delta_3 \ll d$, and evaluate $x + a_1$, $x - a_2$, $r_1$, and $r_2$ explicitly:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            x &= -a_1 - d + \delta_3 \\[8pt]
+            x + a_1 &= (-a_1 - d + \delta_3) + a_1 = -(d - \delta_3) < 0 \\[4pt]
+            &\implies r_1 = |x + a_1| = d - \delta_3 \\[8pt]
+            x - a_2 &= -(a_1 + a_2) - d + \delta_3 = -(2d - \delta_3) < 0 \\[4pt]
+            &\implies r_2 = |x - a_2| = 2d - \delta_3
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Notice that $\dfrac{x + a_1}{r_1^3} = \dfrac{-r_1}{r_1^3} = -r_1^{-2}$ and $\dfrac{x - a_2}{r_2^3} = \dfrac{-r_2}{r_2^3} = -r_2^{-2}$. Substitute these and $a_1 = \dfrac{\mu}{1 + \mu}d$ into Equation (1):
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            &\frac{x + a_1}{r_1^3} + \mu \frac{x - a_2}{r_2^3} - \frac{1 + \mu}{d^3}x = 0 \\[8pt]
+            &-(d - \delta_3)^{-2} - \mu(2d - \delta_3)^{-2} \\[6pt]
+            &\quad - \frac{1 + \mu}{d^3}\left(-\frac{\mu}{1 + \mu}d - d + \delta_3\right) = 0
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Expand the last term carefully:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            &-\frac{1 + \mu}{d^3}\left(-\frac{\mu}{1 + \mu}d - d + \delta_3\right) \\[8pt]
+            &\quad = \frac{\cancel{1 + \mu}}{d^3}\left(\frac{\mu}{\cancel{1 + \mu}}d\right) + \frac{1 + \mu}{d^3}d - \frac{1 + \mu}{d^3}\delta_3 \\[8pt]
+            &\quad = \mu d^{-2} + (1 + \mu)d^{-2} - (1 + \mu)\delta_3 d^{-3} \\[8pt]
+            &\quad = (1 + 2\mu)d^{-2} - (1 + \mu)\delta_3 d^{-3}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Now factor $d^{-2}$ out of $(d - \delta_3)^{-2}$ and $(2d)^{-2} = \dfrac{1}{4}d^{-2}$ out of $(2d - \delta_3)^{-2}$:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            &-d^{-2}\left(1 - \frac{\delta_3}{d}\right)^{-2} - \frac{\mu}{4d^2}\left(1 - \frac{\delta_3}{2d}\right)^{-2} \\[6pt]
+            &\quad + (1 + 2\mu)d^{-2} - (1 + \mu)\delta_3 d^{-3} = 0
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Apply the first-order binomial approximation $(1 - \epsilon)^{-2} \approx 1 + 2\epsilon$ separately to both inverse-square brackets:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            \left(1 - \frac{\delta_3}{d}\right)^{-2} &\approx 1 + 2\left(\frac{\delta_3}{d}\right) = 1 + \frac{2\delta_3}{d} \\[6pt]
+            \left(1 - \frac{\delta_3}{2d}\right)^{-2} &\approx 1 + 2\left(\frac{\delta_3}{2d}\right) = 1 + \frac{\delta_3}{d}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Substitute both approximations into the equation and expand every single product:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            &-d^{-2}\left(1 + \frac{2\delta_3}{d}\right) - \frac{\mu}{4}d^{-2}\left(1 + \frac{\delta_3}{d}\right) \\[6pt]
+            &\quad + (1 + 2\mu)d^{-2} - (1 + \mu)\delta_3 d^{-3} \approx 0 \\[8pt]
+            &-d^{-2} - 2\delta_3 d^{-3} - \frac{\mu}{4}d^{-2} - \frac{\mu}{4}\delta_3 d^{-3} \\[6pt]
+            &\quad + d^{-2} + 2\mu d^{-2} - \delta_3 d^{-3} - \mu\delta_3 d^{-3} \approx 0
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Cancel $-d^{-2} + d^{-2} = 0$, and group all $d^{-2}$ constant terms together and all $\delta_3 d^{-3}$ linear terms together:
+          </p>
+          <div class="eq-box">
+            $$\begin{aligned}
+            &\left(-\cancel{d^{-2}} + \cancel{d^{-2}}\right) + \left(2\mu - \frac{\mu}{4}\right)d^{-2} \\[6pt]
+            &\quad - \left(2 + 1 + \mu + \frac{\mu}{4}\right)\delta_3 d^{-3} \approx 0 \\[8pt]
+            &\frac{8\mu - \mu}{4}d^{-2} - \left(3 + \frac{5\mu}{4}\right)\delta_3 d^{-3} \approx 0 \\[8pt]
+            &\frac{7}{4}\mu d^{-2} \approx \left(3 + \frac{5}{4}\mu\right)\delta_3 d^{-3}
+            \end{aligned}$$
+          </div>
+          <p class="text-sm text-slate-600">
+            Multiply both sides by $d^3$ and solve for $\delta_3$, noting that for $\mu \ll 1$, $\dfrac{5}{4}\mu \ll 3$ (and $\dfrac{\mu}{1 + \mu} \approx \mu$):
+          </p>
+          <div class="result-box">
+            $$\begin{aligned}
+            \left(3 + \frac{5}{4}\mu\right)\delta_3 &\approx \frac{7}{4}\mu d \\[6pt]
+            \implies \delta_3 &\approx \frac{\frac{7}{4}\mu}{3 + \frac{5}{4}\mu}d \approx \frac{7}{12}\mu d = \frac{7 M_2}{12 M_1}d \\[10pt]
+            x_3 &= -a_1 - d + \delta_3 = -\frac{\mu}{1 + \mu}d - d + \frac{7}{12}\mu d \\[8pt]
+            &\approx -\mu d - d + \frac{7}{12}\mu d \\[6pt]
+            &= -\left(1 + \frac{5}{12}\mu\right)d = -\left(1 + \frac{5 M_2}{12 M_1}\right)d
+            \end{aligned}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SHARED PHYSICS STATE & NUMERICAL ROOT SOLVERS (IN UNITS OF d = 1)
+      // =========================================================================
+      const state = {
+        mu: 0.050,
+        showContours3D: true,
+        showWire3D: true,
+        sec1Playing: true,
+        sec1RotatingFrame: false,
+        sec1Mode: 'combined', // 'combined' | 'gravity' | 'centrifugal'
+        sec1Angle: 0.55,
+        testMass: { x: 0.42, y: 0.36 },
+        draggingTestMass: false,
+        l4Perturb: 0.0,
+        sec3Focus: 'L4',
+        hover2D: null,
+        hover1D: null,
+        exactPoints: null,
+        approxPoints: null
+      };
+
+      function getParams(mu) {
+        const a1 = mu / (1 + mu);
+        const a2 = 1 / (1 + mu);
+        return { mu, a1, a2 };
+      }
+
+      // Dimensionless effective potential U_tilde(x, y) in units where d = 1, G*M1*m = 1
+      function evalPotential(x, y, mu) {
+        const { a1, a2 } = getParams(mu);
+        const r1 = Math.hypot(x + a1, y);
+        const r2 = Math.hypot(x - a2, y);
+        const r2sq = x * x + y * y;
+        const eps = 1e-4;
+        return -1 / Math.max(r1, eps) - mu / Math.max(r2, eps) - 0.5 * (1 + mu) * r2sq;
+      }
+
+      // Gradient (Ux, Uy) of dimensionless effective potential
+      function evalGradient(x, y, mu) {
+        const { a1, a2 } = getParams(mu);
+        const r1 = Math.max(Math.hypot(x + a1, y), 1e-3);
+        const r2 = Math.max(Math.hypot(x - a2, y), 1e-3);
+        const ux = (x + a1) / (r1 * r1 * r1) + (mu * (x - a2)) / (r2 * r2 * r2) - (1 + mu) * x;
+        const uy = y / (r1 * r1 * r1) + (mu * y) / (r2 * r2 * r2) - (1 + mu) * y;
+        return { ux, uy };
+      }
+
+      // 1D Force along x-axis (y = 0)
+      function evalFx1D(x, mu) {
+        const { a1, a2 } = getParams(mu);
+        const dx1 = x + a1;
+        const dx2 = x - a2;
+        return dx1 / Math.pow(Math.abs(dx1), 3) + (mu * dx2) / Math.pow(Math.abs(dx2), 3) - (1 + mu) * x;
+      }
+
+      // Bisection root finder on [lo, hi]
+      function bisectRoot(fn, lo, hi) {
+        let fLo = fn(lo);
+        let fHi = fn(hi);
+        for (let i = 0; i < 65; i++) {
+          const mid = 0.5 * (lo + hi);
+          const fMid = fn(mid);
+          if (Math.abs(fMid) < 1e-13) return mid;
+          if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
+            hi = mid;
+            fHi = fMid;
+          } else {
+            lo = mid;
+            fLo = fMid;
+          }
+        }
+        return 0.5 * (lo + hi);
+      }
+
+      function computeLagrangePoints(mu) {
+        const { a1, a2 } = getParams(mu);
+        const f = (x) => evalFx1D(x, mu);
+
+        const xL1 = bisectRoot(f, -a1 + 1e-4, a2 - 1e-4);
+        const xL2 = bisectRoot(f, a2 + 1e-4, a2 + 1.2);
+        const xL3 = bisectRoot(f, -a1 - 1.5, -a1 - 1e-4);
+        const xL45 = 0.5 * ((1 - mu) / (1 + mu));
+        const yL45 = Math.sqrt(3) / 2;
+
+        const exact = {
+          L1: { x: xL1, y: 0 },
+          L2: { x: xL2, y: 0 },
+          L3: { x: xL3, y: 0 },
+          L4: { x: xL45, y: yL45 },
+          L5: { x: xL45, y: -yL45 }
+        };
+
+        const delta12 = Math.cbrt(mu / 3);
+        const delta3 = (7 / 12) * mu;
+        const approx = {
+          L1: { x: a2 - delta12, y: 0 },
+          L2: { x: a2 + delta12, y: 0 },
+          L3: { x: -a1 - 1 + delta3, y: 0 },
+          L4: { x: xL45, y: yL45 },
+          L5: { x: xL45, y: -yL45 }
+        };
+
+        state.exactPoints = exact;
+        state.approxPoints = approx;
+      }
+
+      // =========================================================================
+      // 2. GLOSSARY FILTERING & MOBILE RENDERING
+      // =========================================================================
+      function initGlossary() {
+        const tbody = document.getElementById('glossary-tbody');
+        const mobileContainer = document.getElementById('glossary-mobile');
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+
+        rows.forEach((tr) => {
+          const cells = tr.querySelectorAll('td');
+          const card = document.createElement('div');
+          card.dataset.cat = tr.dataset.cat;
+          card.className = 'p-3 rounded-xl border border-slate-200 bg-white space-y-1';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-blue-700 text-sm">${cells[0].innerHTML}</span>
+              <span class="text-xs font-semibold text-slate-500">${cells[1].innerHTML}</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${cells[2].innerHTML}</p>
+          `;
+          mobileContainer.appendChild(card);
+        });
+
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = btn.dataset.filter;
+            filterBtns.forEach((b) => {
+              b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition';
+
+            rows.forEach((tr) => {
+              tr.style.display = (cat === 'all' || tr.dataset.cat === cat) ? '' : 'none';
+            });
+            Array.from(mobileContainer.children).forEach((card) => {
+              card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+            });
+          });
+        });
+      }
+
+      // =========================================================================
+      // 3. COLORMAP HELPER FOR EFFECTIVE POTENTIAL ELEVATION
+      // =========================================================================
+      function potentialToColor(t) {
+        const clamped = Math.max(0, Math.min(1, t));
+        const stops = [
+          { pos: 0.00, r: 51,  g: 78,  b: 112 },
+          { pos: 0.25, r: 74,  g: 119, b: 158 },
+          { pos: 0.50, r: 94,  g: 158, b: 168 },
+          { pos: 0.72, r: 122, g: 179, b: 149 },
+          { pos: 0.88, r: 214, g: 179, b: 114 },
+          { pos: 1.00, r: 209, g: 122, b: 114 }
+        ];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const s0 = stops[i];
+          const s1 = stops[i + 1];
+          if (clamped >= s0.pos && clamped <= s1.pos) {
+            const u = (clamped - s0.pos) / (s1.pos - s0.pos);
+            const r = s0.r + u * (s1.r - s0.r);
+            const g = s0.g + u * (s1.g - s0.g);
+            const b = s0.b + u * (s1.b - s0.b);
+            return new THREE.Color(r / 255, g / 255, b / 255);
+          }
+        }
+        return new THREE.Color(209 / 255, 122 / 255, 114 / 255);
+      }
+
+      function createGlowHalo(colorHex, radius) {
+        const ringGeom = new THREE.RingGeometry(radius * 1.2, radius * 1.75, 32);
+        ringGeom.rotateX(-Math.PI / 2);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.24,
+          side: THREE.DoubleSide
+        });
+        return new THREE.Mesh(ringGeom, ringMat);
+      }
+
+      // =========================================================================
+      // 4. THREE.JS MAIN 3D EFFECTIVE POTENTIAL VISUALIZER
+      // =========================================================================
+      let main3D = null;
+
+      function initMain3D() {
+        const container = document.getElementById('three-main-stage');
+        const labelLayer = document.getElementById('three-main-labels');
+        if (!container || typeof THREE === 'undefined') return;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf3f5f8);
+
+        const camera = new THREE.PerspectiveCamera(42, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.insertBefore(renderer.domElement, labelLayer);
+
+        scene.add(new THREE.AmbientLight(0xf8fafc, 0.72));
+        const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0xcbd5e1, 0.32);
+        scene.add(hemiLight);
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.48);
+        dirLight.position.set(4.5, 9, 6);
+        scene.add(dirLight);
+        const rimLight = new THREE.DirectionalLight(0xcbd5e1, 0.25);
+        rimLight.position.set(-5, 4, -6);
+        scene.add(rimLight);
+
+        const basePlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(4.2, 4.2),
+          new THREE.MeshBasicMaterial({ color: 0xeef2f6, transparent: true, opacity: 0.85 })
+        );
+        basePlane.rotation.x = -Math.PI / 2;
+        basePlane.position.y = -1.66;
+        scene.add(basePlane);
+
+        const gridHelper = new THREE.GridHelper(4.2, 16, 0xb6c2d1, 0xdbe2ea);
+        gridHelper.position.y = -1.65;
+        scene.add(gridHelper);
+
+        const segs = 96;
+        const domain = 1.85;
+        const geom = new THREE.PlaneGeometry(domain * 2, domain * 2, segs, segs);
+        geom.rotateX(-Math.PI / 2);
+
+        const mat = new THREE.MeshPhongMaterial({
+          vertexColors: true,
+          shininess: 14,
+          specular: new THREE.Color(0x64748b),
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1
+        });
+        const surfaceMesh = new THREE.Mesh(geom, mat);
+        scene.add(surfaceMesh);
+
+        const wireMat = new THREE.MeshBasicMaterial({
+          color: 0x334155,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.055
+        });
+        const wireMesh = new THREE.Mesh(geom, wireMat);
+        scene.add(wireMesh);
+
+        const contourGroup = new THREE.Group();
+        scene.add(contourGroup);
+
+        const markersGroup = new THREE.Group();
+        scene.add(markersGroup);
+
+        const markerSpecs = [
+          { key: 'M1', color: 0xd97706, radius: 0.080 },
+          { key: 'M2', color: 0x3b82f6, radius: 0.058 },
+          { key: 'L1', color: 0xc2410c, radius: 0.046 },
+          { key: 'L2', color: 0xc2410c, radius: 0.046 },
+          { key: 'L3', color: 0xc2410c, radius: 0.046 },
+          { key: 'L4', color: 0x0d9488, radius: 0.050 },
+          { key: 'L5', color: 0x0d9488, radius: 0.050 }
+        ];
+
+        const markerMeshes = {};
+        const markerHalos = {};
+        const markerLabels = {};
+        markerSpecs.forEach((spec) => {
+          const m = new THREE.Mesh(
+            new THREE.SphereGeometry(spec.radius, 24, 24),
+            new THREE.MeshPhongMaterial({
+              color: spec.color,
+              emissive: spec.color,
+              emissiveIntensity: 0.14,
+              shininess: 24
+            })
+          );
+          const halo = createGlowHalo(spec.color, spec.radius);
+          markersGroup.add(m, halo);
+          markerMeshes[spec.key] = m;
+          markerHalos[spec.key] = halo;
+
+          const tag = document.createElement('div');
+          tag.className = 'float-tag';
+          tag.textContent = spec.key;
+          if (spec.key.startsWith('L4') || spec.key.startsWith('L5')) {
+            tag.style.borderColor = '#99f6e4';
+            tag.style.color = '#115e59';
+          } else if (spec.key.startsWith('L')) {
+            tag.style.borderColor = '#fed7aa';
+            tag.style.color = '#9a3412';
+          } else if (spec.key === 'M1') {
+            tag.style.borderColor = '#fde68a';
+            tag.style.color = '#92400e';
+          } else {
+            tag.style.borderColor = '#bfdbfe';
+            tag.style.color = '#1e40af';
+          }
+          labelLayer.appendChild(tag);
+          markerLabels[spec.key] = tag;
+        });
+
+        const camState = {
+          theta: 0.58,
+          phi: 0.96,
+          radius: 5.4,
+          dragging: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: 0
+        };
+
+        function fitCameraToContainer() {
+          const w = container.clientWidth;
+          const h = Math.max(container.clientHeight, 1);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          const aspectScale = w < 520 ? 1.24 : 1.0;
+          const effectiveRadius = camState.radius * aspectScale;
+          camera.position.set(
+            effectiveRadius * Math.sin(camState.phi) * Math.sin(camState.theta),
+            effectiveRadius * Math.cos(camState.phi),
+            effectiveRadius * Math.sin(camState.phi) * Math.cos(camState.theta)
+          );
+          camera.lookAt(0, -0.32, 0);
+        }
+
+        container.addEventListener('pointerdown', (e) => {
+          camState.dragging = true;
+          camState.lastX = e.clientX;
+          camState.lastY = e.clientY;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!camState.dragging) return;
+          const dx = e.clientX - camState.lastX;
+          const dy = e.clientY - camState.lastY;
+          camState.lastX = e.clientX;
+          camState.lastY = e.clientY;
+          camState.theta -= dx * 0.008;
+          camState.phi = Math.max(0.24, Math.min(1.42, camState.phi - dy * 0.008));
+          fitCameraToContainer();
+        });
+        window.addEventListener('pointerup', () => {
+          camState.dragging = false;
+        });
+        container.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          camState.radius = Math.max(3.2, Math.min(8.5, camState.radius + e.deltaY * 0.003));
+          fitCameraToContainer();
+        }, { passive: false });
+
+        container.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            camState.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+        container.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 2) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            if (camState.pinchDist > 0) {
+              const delta = camState.pinchDist - dist;
+              camState.radius = Math.max(3.2, Math.min(8.5, camState.radius + delta * 0.012));
+              fitCameraToContainer();
+            }
+            camState.pinchDist = dist;
+          }
+        }, { passive: true });
+
+        function mapUtoY(u) {
+          const uClamped = Math.max(-3.3, Math.min(-1.35, u));
+          return (uClamped + 2.2) * 0.85;
+        }
+
+        function updateSurface(mu) {
+          const posAttr = geom.attributes.position;
+          const colors = new Float32Array(posAttr.count * 3);
+          const { a1, a2 } = getParams(mu);
+
+          const uMin = -3.3;
+          const uMax = -1.42;
+
+          for (let i = 0; i < posAttr.count; i++) {
+            const x = posAttr.getX(i);
+            const z = posAttr.getZ(i);
+            const u = evalPotential(x, z, mu);
+            const yHeight = mapUtoY(u);
+            posAttr.setY(i, yHeight);
+
+            const t = (Math.max(uMin, Math.min(uMax, u)) - uMin) / (uMax - uMin);
+            const c = potentialToColor(t);
+            colors[i * 3] = c.r;
+            colors[i * 3 + 1] = c.g;
+            colors[i * 3 + 2] = c.b;
+          }
+          geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+          posAttr.needsUpdate = true;
+          geom.computeVertexNormals();
+
+          while (contourGroup.children.length > 0) {
+            const child = contourGroup.children[0];
+            child.geometry.dispose();
+            contourGroup.remove(child);
+          }
+
+          const levels = [-2.6, -2.25, -1.98, -1.80, -1.66, -1.55];
+          const cRes = 64;
+          const step = (domain * 2) / cRes;
+          const gridU = [];
+          for (let j = 0; j <= cRes; j++) {
+            const row = [];
+            for (let i = 0; i <= cRes; i++) {
+              const gx = -domain + i * step;
+              const gz = -domain + j * step;
+              row.push(evalPotential(gx, gz, mu));
+            }
+            gridU.push(row);
+          }
+
+          levels.forEach((lvl) => {
+            const pts = [];
+            for (let j = 0; j < cRes; j++) {
+              for (let i = 0; i < cRes; i++) {
+                const v00 = gridU[j][i];
+                const v10 = gridU[j][i + 1];
+                const v11 = gridU[j + 1][i + 1];
+                const v01 = gridU[j + 1][i];
+                const x0 = -domain + i * step;
+                const z0 = -domain + j * step;
+
+                const edges = [];
+                if ((v00 - lvl) * (v10 - lvl) < 0) {
+                  const t = (lvl - v00) / (v10 - v00);
+                  edges.push([x0 + t * step, z0]);
+                }
+                if ((v10 - lvl) * (v11 - lvl) < 0) {
+                  const t = (lvl - v10) / (v11 - v10);
+                  edges.push([x0 + step, z0 + t * step]);
+                }
+                if ((v11 - lvl) * (v01 - lvl) < 0) {
+                  const t = (lvl - v11) / (v01 - v11);
+                  edges.push([x0 + (1 - t) * step, z0 + step]);
+                }
+                if ((v01 - lvl) * (v00 - lvl) < 0) {
+                  const t = (lvl - v01) / (v00 - v01);
+                  edges.push([x0, z0 + (1 - t) * step]);
+                }
+                if (edges.length >= 2) {
+                  const h0 = mapUtoY(lvl) + 0.008;
+                  pts.push(edges[0][0], h0, edges[0][1]);
+                  pts.push(edges[1][0], h0, edges[1][1]);
+                }
+              }
+            }
+            if (pts.length > 0) {
+              const lineGeom = new THREE.BufferGeometry();
+              lineGeom.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+              const lineMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.28 });
+              contourGroup.add(new THREE.LineSegments(lineGeom, lineMat));
+            }
+          });
+
+          const ptsMap = {
+            M1: { x: -a1, y: 0, h: mapUtoY(-3.25) },
+            M2: { x: a2, y: 0, h: mapUtoY(-3.15) },
+            L1: { x: state.exactPoints.L1.x, y: 0, h: mapUtoY(evalPotential(state.exactPoints.L1.x, 0, mu)) + 0.035 },
+            L2: { x: state.exactPoints.L2.x, y: 0, h: mapUtoY(evalPotential(state.exactPoints.L2.x, 0, mu)) + 0.035 },
+            L3: { x: state.exactPoints.L3.x, y: 0, h: mapUtoY(evalPotential(state.exactPoints.L3.x, 0, mu)) + 0.035 },
+            L4: { x: state.exactPoints.L4.x, y: state.exactPoints.L4.y, h: mapUtoY(evalPotential(state.exactPoints.L4.x, state.exactPoints.L4.y, mu)) + 0.04 },
+            L5: { x: state.exactPoints.L5.x, y: state.exactPoints.L5.y, h: mapUtoY(evalPotential(state.exactPoints.L5.x, state.exactPoints.L5.y, mu)) + 0.04 }
+          };
+
+          Object.keys(ptsMap).forEach((k) => {
+            const p = ptsMap[k];
+            markerMeshes[k].position.set(p.x, p.h, p.y);
+            markerHalos[k].position.set(p.x, p.h - 0.01, p.y);
+          });
+        }
+
+        function updateLabels() {
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          const proj = new THREE.Vector3();
+          Object.keys(markerMeshes).forEach((k) => {
+            proj.copy(markerMeshes[k].position);
+            proj.project(camera);
+            const sx = (proj.x * 0.5 + 0.5) * w;
+            const sy = (-proj.y * 0.5 + 0.5) * h;
+            const tag = markerLabels[k];
+            if (proj.z > 1 || sx < 14 || sx > w - 14 || sy < 14 || sy > h - 10) {
+              tag.style.opacity = '0';
+            } else {
+              tag.style.opacity = '1';
+              tag.style.left = `${sx}px`;
+              tag.style.top = `${sy}px`;
+            }
+          });
+        }
+
+        function animate() {
+          requestAnimationFrame(animate);
+          updateLabels();
+          renderer.render(scene, camera);
+        }
+
+        fitCameraToContainer();
+        animate();
+
+        main3D = {
+          updateSurface,
+          fitCameraToContainer,
+          setContours: (v) => { contourGroup.visible = v; },
+          setWire: (v) => { wireMesh.visible = v; },
+          resetView: () => {
+            camState.theta = 0.58;
+            camState.phi = 0.96;
+            camState.radius = 5.4;
+            fitCameraToContainer();
+          }
+        };
+      }
+
+      // =========================================================================
+      // 5. HIGH-DPI CANVAS HELPER WITH DYNAMIC MARGINS
+      // =========================================================================
+      function setupHiDPICanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, Math.floor(rect.width));
+        const h = Math.max(10, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.2, headLen = 8) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const angle = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 6. MAIN 2D EQUIPOTENTIAL CONTOUR PLOT & 1D X-AXIS SLICE
+      // =========================================================================
+      function renderMain2DContour() {
+        const canvas = document.getElementById('contour-2d-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+        ctx.fillStyle = '#f4f6f9';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.font = '11px Inter, sans-serif';
+        const padL = Math.ceil(ctx.measureText('-1.5').width) + 16;
+        const padR = 16;
+        const padT = 16;
+        const padB = 28;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const span = 1.65;
+        const scale = Math.min(plotW, plotH) / (2 * span);
+        const cx = padL + plotW * 0.5;
+        const cy = padT + plotH * 0.5;
+        const xSpan = (plotW * 0.5) / scale;
+        const ySpan = (plotH * 0.5) / scale;
+
+        const toPxX = (x) => cx + x * scale;
+        const toPxY = (y) => cy - y * scale;
+
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        const mu = state.mu;
+        const nx = 72;
+        const ny = 58;
+        const dx = (2 * xSpan) / nx;
+        const dy = (2 * ySpan) / ny;
+        const field = [];
+        for (let j = 0; j <= ny; j++) {
+          const row = [];
+          const y = -ySpan + j * dy;
+          for (let i = 0; i <= nx; i++) {
+            const x = -xSpan + i * dx;
+            row.push(evalPotential(x, y, mu));
+          }
+          field.push(row);
+        }
+
+        for (let j = 0; j < ny; j++) {
+          for (let i = 0; i < nx; i++) {
+            const v = 0.25 * (field[j][i] + field[j][i + 1] + field[j + 1][i] + field[j + 1][i + 1]);
+            const t = Math.max(0, Math.min(1, (v + 3.1) / 1.7));
+            const r = Math.round(226 + t * 22);
+            const g = Math.round(236 + t * 14);
+            const b = Math.round(246 - t * 14);
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.42)`;
+            const px0 = toPxX(-xSpan + i * dx);
+            const py1 = toPxY(-ySpan + (j + 1) * dy);
+            ctx.fillRect(px0, py1, dx * scale + 0.6, dy * scale + 0.6);
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.5)';
+        ctx.lineWidth = 1;
+        const ticks = [-1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5];
+        ticks.forEach((t) => {
+          if (Math.abs(t) <= xSpan) {
+            const px = toPxX(t);
+            ctx.beginPath();
+            ctx.moveTo(px, padT);
+            ctx.lineTo(px, padT + plotH);
+            ctx.stroke();
+          }
+          if (Math.abs(t) <= ySpan) {
+            const py = toPxY(t);
+            ctx.beginPath();
+            ctx.moveTo(padL, py);
+            ctx.lineTo(padL + plotW, py);
+            ctx.stroke();
+          }
+        });
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(padL + plotW, cy);
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, padT + plotH);
+        ctx.stroke();
+
+        const uL1 = evalPotential(state.exactPoints.L1.x, 0, mu);
+        const uL2 = evalPotential(state.exactPoints.L2.x, 0, mu);
+        const uL3 = evalPotential(state.exactPoints.L3.x, 0, mu);
+        const uL4 = evalPotential(state.exactPoints.L4.x, state.exactPoints.L4.y, mu);
+
+        const contourSpecs = [
+          { lvl: -2.6, color: '#7da2c9', lw: 1.1 },
+          { lvl: -2.15, color: '#5885b8', lw: 1.2 },
+          { lvl: uL1, color: '#c26d5c', lw: 1.7 },
+          { lvl: uL2, color: '#d48b59', lw: 1.5 },
+          { lvl: uL3, color: '#8a7ab8', lw: 1.4 },
+          { lvl: uL4 + 0.015, color: '#4d9c8e', lw: 1.5 }
+        ];
+
+        contourSpecs.forEach((spec) => {
+          ctx.strokeStyle = spec.color;
+          ctx.lineWidth = spec.lw;
+          ctx.beginPath();
+          for (let j = 0; j < ny; j++) {
+            for (let i = 0; i < nx; i++) {
+              const v00 = field[j][i];
+              const v10 = field[j][i + 1];
+              const v11 = field[j + 1][i + 1];
+              const v01 = field[j + 1][i];
+              const x0 = -xSpan + i * dx;
+              const y0 = -ySpan + j * dy;
+              const seg = [];
+              if ((v00 - spec.lvl) * (v10 - spec.lvl) < 0) seg.push([x0 + ((spec.lvl - v00) / (v10 - v00)) * dx, y0]);
+              if ((v10 - spec.lvl) * (v11 - spec.lvl) < 0) seg.push([x0 + dx, y0 + ((spec.lvl - v10) / (v11 - v10)) * dy]);
+              if ((v11 - spec.lvl) * (v01 - spec.lvl) < 0) seg.push([x0 + (1 - (spec.lvl - v11) / (v01 - v11)) * dx, y0 + dy]);
+              if ((v01 - spec.lvl) * (v00 - spec.lvl) < 0) seg.push([x0, y0 + (1 - (spec.lvl - v01) / (v00 - v01)) * dy]);
+              if (seg.length >= 2) {
+                ctx.moveTo(toPxX(seg[0][0]), toPxY(seg[0][1]));
+                ctx.lineTo(toPxX(seg[1][0]), toPxY(seg[1][1]));
+              }
+            }
+          }
+          ctx.stroke();
+        });
+
+        const { a1, a2 } = getParams(mu);
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(77, 156, 142, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(toPxX(-a1), toPxY(0));
+        ctx.lineTo(toPxX(state.exactPoints.L4.x), toPxY(state.exactPoints.L4.y));
+        ctx.lineTo(toPxX(a2), toPxY(0));
+        ctx.lineTo(toPxX(state.exactPoints.L5.x), toPxY(state.exactPoints.L5.y));
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const drawDot = (x, y, r, color, haloColor, label, dyLabel = -9) => {
+          const px = toPxX(x);
+          const py = toPxY(y);
+          ctx.fillStyle = haloColor;
+          ctx.beginPath();
+          ctx.arc(px, py, r + 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fafbfc';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.fillStyle = '#334155';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = dyLabel < 0 ? 'bottom' : 'top';
+          ctx.fillText(label, px, py + dyLabel);
+        };
+
+        drawDot(-a1, 0, 7.2, '#d97706', 'rgba(217, 119, 6, 0.18)', 'M1', -11);
+        drawDot(a2, 0, 5.4, '#3b82f6', 'rgba(59, 130, 246, 0.18)', 'M2', -10);
+        drawDot(state.exactPoints.L1.x, 0, 4.0, '#c2410c', 'rgba(194, 65, 12, 0.16)', 'L1', 8);
+        drawDot(state.exactPoints.L2.x, 0, 4.0, '#c2410c', 'rgba(194, 65, 12, 0.16)', 'L2', 8);
+        drawDot(state.exactPoints.L3.x, 0, 4.0, '#c2410c', 'rgba(194, 65, 12, 0.16)', 'L3', -9);
+        drawDot(state.exactPoints.L4.x, state.exactPoints.L4.y, 4.6, '#0d9488', 'rgba(13, 148, 136, 0.18)', 'L4', -9);
+        drawDot(state.exactPoints.L5.x, state.exactPoints.L5.y, 4.6, '#0d9488', 'rgba(13, 148, 136, 0.18)', 'L5', 8);
+
+        if (state.hover2D && Math.abs(state.hover2D.x) <= xSpan && Math.abs(state.hover2D.y) <= ySpan) {
+          const hx = toPxX(state.hover2D.x);
+          const hy = toPxY(state.hover2D.y);
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, hy);
+          ctx.lineTo(padL + plotW, hy);
+          ctx.moveTo(hx, padT);
+          ctx.lineTo(hx, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(hx, hy, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, sans-serif';
+        ticks.forEach((t) => {
+          if (Math.abs(t) <= xSpan) {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(t.toFixed(1), toPxX(t), padT + plotH + 6);
+          }
+          if (Math.abs(t) <= ySpan) {
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(t.toFixed(1), padL - 6, toPxY(t));
+          }
+        });
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        canvas._toPhys = (px, py) => ({
+          x: (px - cx) / scale,
+          y: (cy - py) / scale
+        });
+      }
+
+      function renderMain1DSlice() {
+        const canvas = document.getElementById('slice-1d-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+        ctx.fillStyle = '#f4f6f9';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.font = '11px Inter, sans-serif';
+        const padL = Math.ceil(ctx.measureText('-3.5').width) + 16;
+        const padR = 16;
+        const padT = 18;
+        const padB = 28;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        const xMin = -1.65;
+        const xMax = 1.65;
+        const yMin = -3.8;
+        const yMax = -1.2;
+
+        const toPxX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const toPxY = (u) => padT + ((yMax - u) / (yMax - yMin)) * plotH;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#64748b';
+        [-1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5].forEach((tx) => {
+          const px = toPxX(tx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(tx.toFixed(1), px, padT + plotH + 6);
+        });
+
+        [-3.5, -3.0, -2.5, -2.0, -1.5].forEach((tu) => {
+          const py = toPxY(tu);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tu.toFixed(1), padL - 6, py);
+        });
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        const mu = state.mu;
+        const { a1, a2 } = getParams(mu);
+
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(toPxX(-a1), padT);
+        ctx.lineTo(toPxX(-a1), padT + plotH);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#4f83cc';
+        ctx.beginPath();
+        ctx.moveTo(toPxX(a2), padT);
+        ctx.lineTo(toPxX(a2), padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillStyle = '#b45309';
+        ctx.textAlign = 'right';
+        ctx.fillText('M1', toPxX(-a1) - 4, padT + 12);
+        ctx.fillStyle = '#1e40af';
+        ctx.textAlign = 'left';
+        ctx.fillText('M2', toPxX(a2) + 4, padT + 12);
+
+        const areaGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        areaGrad.addColorStop(0, 'rgba(79, 131, 204, 0.16)');
+        areaGrad.addColorStop(1, 'rgba(79, 131, 204, 0.01)');
+
+        const drawBranch = (xStart, xEnd) => {
+          const steps = 110;
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const x = xStart + (i / steps) * (xEnd - xStart);
+            const u = evalPotential(x, 0, mu);
+            if (u >= yMin - 0.35) {
+              pts.push([toPxX(x), toPxY(u)]);
+            }
+          }
+          if (pts.length < 2) return;
+
+          ctx.fillStyle = areaGrad;
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], padT + plotH);
+          pts.forEach(([px, py]) => ctx.lineTo(px, py));
+          ctx.lineTo(pts[pts.length - 1][0], padT + plotH);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#3b6ea5';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          pts.forEach(([px, py], idx) => {
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        };
+
+        drawBranch(xMin, -a1 - 0.024);
+        drawBranch(-a1 + 0.024, a2 - 0.016);
+        drawBranch(a2 + 0.016, xMax);
+
+        ['L3', 'L1', 'L2'].forEach((k) => {
+          const lx = state.exactPoints[k].x;
+          const lu = evalPotential(lx, 0, mu);
+          const px = toPxX(lx);
+          const py = toPxY(lu);
+          ctx.fillStyle = 'rgba(194, 65, 12, 0.16)';
+          ctx.beginPath();
+          ctx.arc(px, py, 8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#c2410c';
+          ctx.beginPath();
+          ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fafbfc';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.fillStyle = '#9a3412';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(k, px, py - 8);
+        });
+
+        if (state.hover1D !== null && state.hover1D >= xMin && state.hover1D <= xMax) {
+          const hx = toPxX(state.hover1D);
+          const hu = evalPotential(state.hover1D, 0, mu);
+          const hy = toPxY(hu);
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, padT);
+          ctx.lineTo(hx, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#1d4ed8';
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        canvas._toPhysX = (px) => xMin + ((px - padL) / plotW) * (xMax - xMin);
+      }
+
+      function updateComparisonTable() {
+        const tbody = document.getElementById('live-coords-tbody');
+        if (!tbody) return;
+        const ex = state.exactPoints;
+        const ap = state.approxPoints;
+        const rows = [
+          { name: 'L1', type: 'Saddle (Inner)', ex: ex.L1, ap: ap.L1 },
+          { name: 'L2', type: 'Saddle (Outer)', ex: ex.L2, ap: ap.L2 },
+          { name: 'L3', type: 'Saddle (Far)', ex: ex.L3, ap: ap.L3 },
+          { name: 'L4', type: 'Summit (+60°)', ex: ex.L4, ap: ap.L4 },
+          { name: 'L5', type: 'Summit (−60°)', ex: ex.L5, ap: ap.L5 }
+        ];
+
+        tbody.innerHTML = rows.map((r) => {
+          const errPct = Math.abs((r.ap.x - r.ex.x) / r.ex.x) * 100;
+          return `
+            <tr class="hover:bg-white">
+              <td class="py-2 px-3 font-bold text-slate-900">${r.name}</td>
+              <td class="py-2 px-3 font-sans text-slate-600">${r.type}</td>
+              <td class="py-2 px-3 text-slate-800">(${r.ex.x.toFixed(4)}, ${r.ex.y.toFixed(4)})</td>
+              <td class="py-2 px-3 text-blue-700">(${r.ap.x.toFixed(4)}, ${r.ap.y.toFixed(4)})</td>
+              <td class="py-2 px-3 ${errPct < 1 ? 'text-emerald-700' : 'text-amber-700'}">${errPct.toFixed(2)}%</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 7. SECTION 1 INTERACTIVE VISUALS: 2D ROTATING LEVER ARM + 3D BOWL
+      // =========================================================================
+      let sec1Three = null;
+
+      function renderSec1_2D() {
+        const canvas = document.getElementById('sec1-2d-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const scale = Math.min(w, h) * 0.34;
+        const { a1, a2 } = getParams(state.mu);
+        const theta = state.sec1RotatingFrame ? 0 : state.sec1Angle;
+
+        ctx.strokeStyle = '#e8edf3';
+        ctx.lineWidth = 1;
+        [0.45, 0.9, 1.35].forEach((r) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, a1 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#5b8cc7';
+        ctx.beginPath();
+        ctx.arc(cx, cy, a2 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        ctx.strokeStyle = '#dde3ec';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(cx - 1.35 * scale * cosT, cy + 1.35 * scale * sinT);
+        ctx.lineTo(cx + 1.35 * scale * cosT, cy - 1.35 * scale * sinT);
+        ctx.moveTo(cx - 1.15 * scale * sinT, cy - 1.15 * scale * cosT);
+        ctx.lineTo(cx + 1.15 * scale * sinT, cy + 1.15 * scale * cosT);
+        ctx.stroke();
+
+        const x1 = cx - a1 * scale * cosT;
+        const y1 = cy + a1 * scale * sinT;
+        const x2 = cx + a2 * scale * cosT;
+        const y2 = cy - a2 * scale * sinT;
+
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const mxLoc = 0.35;
+        const myLoc = 0.55;
+        const xm = cx + (mxLoc * cosT - myLoc * sinT) * scale;
+        const ym = cy - (mxLoc * sinT + myLoc * cosT) * scale;
+
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(xm, ym);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#3b6ea5';
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(xm, ym);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#0d9488';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(xm, ym);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = 'italic 11px Inter, sans-serif';
+        ctx.fillStyle = '#92400e';
+        ctx.fillText('r₁', 0.5 * (x1 + xm) - 8, 0.5 * (y1 + ym) - 4);
+        ctx.fillStyle = '#1e40af';
+        ctx.fillText('r₂', 0.5 * (x2 + xm) + 8, 0.5 * (y2 + ym) + 4);
+        ctx.fillStyle = '#115e59';
+        ctx.fillText('r', 0.5 * (cx + xm) + 6, 0.5 * (cy + ym) - 4);
+
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CM (0,0)', cx, cy + 17);
+
+        const g1 = ctx.createRadialGradient(x1 - 3, y1 - 3, 2, x1, y1, 13);
+        g1.addColorStop(0, '#fcd34d');
+        g1.addColorStop(0.55, '#d97706');
+        g1.addColorStop(1, '#92400e');
+        ctx.fillStyle = g1;
+        ctx.beginPath();
+        ctx.arc(x1, y1, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.fillText('M1', x1, y1 - 17);
+
+        const g2 = ctx.createRadialGradient(x2 - 2, y2 - 2, 1, x2, y2, 8);
+        g2.addColorStop(0, '#93c5fd');
+        g2.addColorStop(0.55, '#3b82f6');
+        g2.addColorStop(1, '#1e40af');
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.arc(x2, y2, 7.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText('M2', x2, y2 - 13);
+
+        ctx.fillStyle = 'rgba(13, 148, 136, 0.18)';
+        ctx.beginPath();
+        ctx.arc(xm, ym, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0d9488';
+        ctx.beginPath();
+        ctx.arc(xm, ym, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fafbfc';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = '#334155';
+        ctx.fillText('m(x,y)', xm, ym - 11);
+
+        const readout = document.getElementById('sec1-lever-readout');
+        if (readout) {
+          readout.textContent = `a1/d = ${a1.toFixed(3)}, a2/d = ${a2.toFixed(3)}`;
+        }
+      }
+
+      function initSec1_3D() {
+        const container = document.getElementById('sec1-3d-stage');
+        const labelLayer = document.getElementById('sec1-3d-labels');
+        if (!container || typeof THREE === 'undefined') return;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf3f5f8);
+        const camera = new THREE.PerspectiveCamera(42, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.insertBefore(renderer.domElement, labelLayer);
+
+        scene.add(new THREE.AmbientLight(0xf8fafc, 0.78));
+        const dLight = new THREE.DirectionalLight(0xfffbeb, 0.44);
+        dLight.position.set(3, 7, 4);
+        scene.add(dLight);
+
+        const gridHelper = new THREE.GridHelper(3.5, 12, 0xb6c2d1, 0xdbe2ea);
+        gridHelper.position.y = -1.25;
+        scene.add(gridHelper);
+
+        const segs = 56;
+        const dom = 1.65;
+        const geom = new THREE.PlaneGeometry(dom * 2, dom * 2, segs, segs);
+        geom.rotateX(-Math.PI / 2);
+
+        const mat = new THREE.MeshPhongMaterial({
+          vertexColors: true,
+          shininess: 14,
+          specular: new THREE.Color(0x64748b),
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geom, mat);
+        scene.add(mesh);
+
+        const wire = new THREE.Mesh(
+          geom,
+          new THREE.MeshBasicMaterial({ color: 0x334155, wireframe: true, transparent: true, opacity: 0.06 })
+        );
+        scene.add(wire);
+
+        const m1Sphere = new THREE.Mesh(
+          new THREE.SphereGeometry(0.072, 20, 20),
+          new THREE.MeshPhongMaterial({ color: 0xd97706, emissive: 0xd97706, emissiveIntensity: 0.14, shininess: 24 })
+        );
+        const m2Sphere = new THREE.Mesh(
+          new THREE.SphereGeometry(0.052, 20, 20),
+          new THREE.MeshPhongMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.14, shininess: 24 })
+        );
+        scene.add(m1Sphere, m2Sphere);
+
+        const tagM1 = document.createElement('div');
+        tagM1.className = 'float-tag';
+        tagM1.textContent = 'M1 Well';
+        const tagM2 = document.createElement('div');
+        tagM2.className = 'float-tag';
+        tagM2.textContent = 'M2 Well';
+        labelLayer.append(tagM1, tagM2);
+
+        const cam = { theta: 0.6, phi: 0.94, radius: 4.5, drag: false, lx: 0, ly: 0 };
+
+        function fitCamera() {
+          const w = container.clientWidth;
+          const h = Math.max(container.clientHeight, 1);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          const r = cam.radius * (w < 460 ? 1.2 : 1.0);
+          camera.position.set(
+            r * Math.sin(cam.phi) * Math.sin(cam.theta),
+            r * Math.cos(cam.phi),
+            r * Math.sin(cam.phi) * Math.cos(cam.theta)
+          );
+          camera.lookAt(0, -0.32, 0);
+        }
+
+        container.addEventListener('pointerdown', (e) => { cam.drag = true; cam.lx = e.clientX; cam.ly = e.clientY; });
+        window.addEventListener('pointermove', (e) => {
+          if (!cam.drag) return;
+          cam.theta -= (e.clientX - cam.lx) * 0.009;
+          cam.phi = Math.max(0.25, Math.min(1.42, cam.phi - (e.clientY - cam.ly) * 0.009));
+          cam.lx = e.clientX;
+          cam.ly = e.clientY;
+          fitCamera();
+        });
+        window.addEventListener('pointerup', () => { cam.drag = false; });
+        container.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          cam.radius = Math.max(2.8, Math.min(7.2, cam.radius + e.deltaY * 0.003));
+          fitCamera();
+        }, { passive: false });
+
+        function update() {
+          const pos = geom.attributes.position;
+          const cols = new Float32Array(pos.count * 3);
+          const { mu, a1, a2 } = getParams(state.mu);
+
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const z = pos.getZ(i);
+            const r1 = Math.max(Math.hypot(x + a1, z), 0.16);
+            const r2 = Math.max(Math.hypot(x - a2, z), 0.12);
+            const uGrav = -1 / r1 - mu / r2;
+            const uCent = -0.5 * (1 + mu) * (x * x + z * z);
+
+            let val = uGrav + uCent;
+            if (state.sec1Mode === 'gravity') val = uGrav;
+            if (state.sec1Mode === 'centrifugal') val = uCent - 1.2;
+
+            const clamped = Math.max(-3.2, Math.min(-1.1, val));
+            pos.setY(i, (clamped + 2.1) * 0.72);
+            const t = (clamped + 3.2) / 2.1;
+            const c = potentialToColor(t);
+            cols[i * 3] = c.r;
+            cols[i * 3 + 1] = c.g;
+            cols[i * 3 + 2] = c.b;
+          }
+          geom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+          pos.needsUpdate = true;
+          geom.computeVertexNormals();
+
+          const showWells = state.sec1Mode !== 'centrifugal';
+          m1Sphere.visible = showWells;
+          m2Sphere.visible = showWells;
+          tagM1.style.display = showWells ? 'block' : 'none';
+          tagM2.style.display = showWells ? 'block' : 'none';
+          m1Sphere.position.set(-a1, (-3.15 + 2.1) * 0.72, 0);
+          m2Sphere.position.set(a2, (-3.05 + 2.1) * 0.72, 0);
+        }
+
+        function updateTag(meshObj, tagEl) {
+          if (tagEl.style.display === 'none') return;
+          const v = meshObj.position.clone().project(camera);
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          const sx = (v.x * 0.5 + 0.5) * w;
+          const sy = (-v.y * 0.5 + 0.5) * h;
+          if (v.z > 1 || sx < 10 || sx > w - 10 || sy < 10 || sy > h - 10) {
+            tagEl.style.opacity = '0';
+          } else {
+            tagEl.style.opacity = '1';
+            tagEl.style.left = `${sx}px`;
+            tagEl.style.top = `${sy}px`;
+          }
+        }
+
+        function animate() {
+          requestAnimationFrame(animate);
+          if (state.sec1Playing && !cam.drag) {
+            cam.theta += 0.004;
+            fitCamera();
+          }
+          updateTag(m1Sphere, tagM1);
+          updateTag(m2Sphere, tagM2);
+          renderer.render(scene, camera);
+        }
+
+        fitCamera();
+        update();
+        animate();
+        sec1Three = {
+          update,
+          resize: fitCamera,
+          reset: () => {
+            cam.theta = 0.6;
+            cam.phi = 0.94;
+            cam.radius = 4.5;
+            fitCamera();
+          }
+        };
+      }
+
+      // =========================================================================
+      // 8. SECTION 2 INTERACTIVE DRAGGABLE GRADIENT & FORCE VECTOR SANDBOX
+      // =========================================================================
+      let sec2Three = null;
+
+      function initSec2_3D() {
+        const container = document.getElementById('sec2-3d-stage');
+        const labelLayer = document.getElementById('sec2-3d-labels');
+        if (!container || typeof THREE === 'undefined') return;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf3f5f8);
+        const camera = new THREE.PerspectiveCamera(42, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.insertBefore(renderer.domElement, labelLayer);
+
+        scene.add(new THREE.AmbientLight(0xf8fafc, 0.78));
+        const dLight = new THREE.DirectionalLight(0xfffbeb, 0.44);
+        dLight.position.set(3.5, 8, 4.5);
+        scene.add(dLight);
+
+        const gridHelper = new THREE.GridHelper(3.5, 14, 0xb6c2d1, 0xdbe2ea);
+        gridHelper.position.y = -1.35;
+        scene.add(gridHelper);
+
+        const segs = 64;
+        const dom = 1.65;
+        const geom = new THREE.PlaneGeometry(dom * 2, dom * 2, segs, segs);
+        geom.rotateX(-Math.PI / 2);
+
+        const mat = new THREE.MeshPhongMaterial({
+          vertexColors: true,
+          shininess: 14,
+          specular: new THREE.Color(0x64748b),
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geom, mat);
+        scene.add(mesh);
+
+        const wire = new THREE.Mesh(
+          geom,
+          new THREE.MeshBasicMaterial({ color: 0x334155, wireframe: true, transparent: true, opacity: 0.055 })
+        );
+        scene.add(wire);
+
+        const testSphere = new THREE.Mesh(
+          new THREE.SphereGeometry(0.055, 22, 22),
+          new THREE.MeshPhongMaterial({ color: 0x2563eb, emissive: 0x2563eb, emissiveIntensity: 0.18, shininess: 24 })
+        );
+        const testHalo = createGlowHalo(0x2563eb, 0.058);
+        scene.add(testSphere, testHalo);
+
+        const tangentPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.46, 0.46),
+          new THREE.MeshBasicMaterial({
+            color: 0x2563eb,
+            transparent: true,
+            opacity: 0.14,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        const tangentBorder = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.46, 0.46)),
+          new THREE.LineBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.42 })
+        );
+        tangentPlane.add(tangentBorder);
+        scene.add(tangentPlane);
+
+        const netForceArrow = new THREE.ArrowHelper(
+          new THREE.Vector3(1, 0, 0),
+          new THREE.Vector3(0, 0, 0),
+          0.35,
+          0xc2410c,
+          0.085,
+          0.055
+        );
+        const gradUpArrow = new THREE.ArrowHelper(
+          new THREE.Vector3(1, 0, 0),
+          new THREE.Vector3(0, 0, 0),
+          0.30,
+          0x0d9488,
+          0.075,
+          0.048
+        );
+        scene.add(netForceArrow, gradUpArrow);
+
+        const lMarkers = {};
+        ['L1', 'L2', 'L3', 'L4', 'L5'].forEach((k) => {
+          const isTri = k === 'L4' || k === 'L5';
+          const m = new THREE.Mesh(
+            new THREE.SphereGeometry(0.032, 16, 16),
+            new THREE.MeshPhongMaterial({ color: isTri ? 0x0d9488 : 0xd97706, shininess: 18 })
+          );
+          scene.add(m);
+          lMarkers[k] = m;
+        });
+
+        const tagTest = document.createElement('div');
+        tagTest.className = 'float-tag';
+        tagTest.style.borderColor = '#93c5fd';
+        tagTest.style.color = '#1e40af';
+        tagTest.textContent = 'm(x, y)';
+        labelLayer.appendChild(tagTest);
+
+        const cam = { theta: 0.62, phi: 0.92, radius: 4.4, drag: false, lx: 0, ly: 0 };
+
+        function fitCamera() {
+          const w = container.clientWidth;
+          const h = Math.max(container.clientHeight, 1);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          const r = cam.radius * (w < 460 ? 1.2 : 1.0);
+          camera.position.set(
+            r * Math.sin(cam.phi) * Math.sin(cam.theta),
+            r * Math.cos(cam.phi),
+            r * Math.sin(cam.phi) * Math.cos(cam.theta)
+          );
+          camera.lookAt(0, -0.32, 0);
+        }
+
+        container.addEventListener('pointerdown', (e) => { cam.drag = true; cam.lx = e.clientX; cam.ly = e.clientY; });
+        window.addEventListener('pointermove', (e) => {
+          if (!cam.drag) return;
+          cam.theta -= (e.clientX - cam.lx) * 0.009;
+          cam.phi = Math.max(0.24, Math.min(1.42, cam.phi - (e.clientY - cam.ly) * 0.009));
+          cam.lx = e.clientX;
+          cam.ly = e.clientY;
+          fitCamera();
+        });
+        window.addEventListener('pointerup', () => { cam.drag = false; });
+        container.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          cam.radius = Math.max(2.6, Math.min(7.2, cam.radius + e.deltaY * 0.003));
+          fitCamera();
+        }, { passive: false });
+
+        function mapU(u) {
+          const clamped = Math.max(-3.2, Math.min(-1.35, u));
+          return (clamped + 2.15) * 0.78;
+        }
+
+        function updateSurface() {
+          const pos = geom.attributes.position;
+          const cols = new Float32Array(pos.count * 3);
+          const mu = state.mu;
+
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const z = pos.getZ(i);
+            const u = evalPotential(x, z, mu);
+            const yH = mapU(u);
+            pos.setY(i, yH);
+            const t = (Math.max(-3.2, Math.min(-1.42, u)) + 3.2) / 1.78;
+            const c = potentialToColor(t);
+            cols[i * 3] = c.r;
+            cols[i * 3 + 1] = c.g;
+            cols[i * 3 + 2] = c.b;
+          }
+          geom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+          pos.needsUpdate = true;
+          geom.computeVertexNormals();
+
+          Object.keys(lMarkers).forEach((k) => {
+            const pt = state.exactPoints[k];
+            const hL = mapU(evalPotential(pt.x, pt.y, mu)) + 0.02;
+            lMarkers[k].position.set(pt.x, hL, pt.y);
+          });
+
+          updateMarker();
+        }
+
+        function updateMarker() {
+          const tx = state.testMass.x;
+          const ty = state.testMass.y;
+          const u = evalPotential(tx, ty, state.mu);
+          const { ux, uy } = evalGradient(tx, ty, state.mu);
+          const ySurf = mapU(u);
+
+          testSphere.position.set(tx, ySurf + 0.035, ty);
+          testHalo.position.set(tx, ySurf + 0.015, ty);
+
+          const slopeScale = 0.78;
+          const nx = -ux * slopeScale;
+          const nz = -uy * slopeScale;
+          const normal = new THREE.Vector3(nx, 1, nz).normalize();
+          tangentPlane.position.set(tx, ySurf + 0.018, ty);
+          tangentPlane.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+
+          const mag = Math.hypot(ux, uy);
+          if (mag > 1e-4) {
+            const fDir = new THREE.Vector3(-ux, -mag * 0.25, -uy).normalize();
+            const fLen = Math.min(0.65, 0.14 + Math.log1p(mag) * 0.26);
+            netForceArrow.visible = true;
+            netForceArrow.position.set(tx, ySurf + 0.04, ty);
+            netForceArrow.setDirection(fDir);
+            netForceArrow.setLength(fLen, Math.min(0.11, fLen * 0.35), Math.min(0.065, fLen * 0.22));
+
+            const gDir = new THREE.Vector3(ux, mag * slopeScale, uy).normalize();
+            const gLen = Math.min(0.55, 0.12 + Math.log1p(mag) * 0.22);
+            gradUpArrow.visible = true;
+            gradUpArrow.position.set(tx, ySurf + 0.04, ty);
+            gradUpArrow.setDirection(gDir);
+            gradUpArrow.setLength(gLen, Math.min(0.095, gLen * 0.35), Math.min(0.055, gLen * 0.22));
+          } else {
+            netForceArrow.visible = false;
+            gradUpArrow.visible = false;
+          }
+        }
+
+        function animate() {
+          requestAnimationFrame(animate);
+          const v = testSphere.position.clone().project(camera);
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          const sx = (v.x * 0.5 + 0.5) * w;
+          const sy = (-v.y * 0.5 + 0.5) * h;
+          if (v.z > 1 || sx < 10 || sx > w - 10 || sy < 10 || sy > h - 10) {
+            tagTest.style.opacity = '0';
+          } else {
+            tagTest.style.opacity = '1';
+            tagTest.style.left = `${sx}px`;
+            tagTest.style.top = `${sy}px`;
+          }
+          renderer.render(scene, camera);
+        }
+
+        fitCamera();
+        updateSurface();
+        animate();
+
+        sec2Three = {
+          updateSurface,
+          updateMarker,
+          resize: fitCamera,
+          reset: () => {
+            cam.theta = 0.62;
+            cam.phi = 0.92;
+            cam.radius = 4.4;
+            fitCamera();
+          }
+        };
+      }
+
+      function renderSec2_Sandbox() {
+        const canvas = document.getElementById('sec2-2d-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(0, 0, w, h);
+
+        const span = 1.55;
+        const scale = Math.min(w, h) / (2 * span);
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const toPxX = (x) => cx + x * scale;
+        const toPxY = (y) => cy - y * scale;
+
+        const mu = state.mu;
+        const { a1, a2 } = getParams(mu);
+        for (let gx = -1.35; gx <= 1.351; gx += 0.27) {
+          for (let gy = -1.08; gy <= 1.081; gy += 0.27) {
+            if (Math.hypot(gx + a1, gy) < 0.18 || Math.hypot(gx - a2, gy) < 0.14) continue;
+            const { ux, uy } = evalGradient(gx, gy, mu);
+            const fx = -ux;
+            const fy = -uy;
+            const mag = Math.hypot(fx, fy);
+            if (mag > 1e-4) {
+              const len = Math.min(14, 5 + Math.log1p(mag) * 6);
+              const px = toPxX(gx);
+              const py = toPxY(gy);
+              drawArrow(ctx, px, py, px + (fx / mag) * len, py - (fy / mag) * len, '#cbd5e1', 1.1, 4);
+            }
+          }
+        }
+
+        ctx.strokeStyle = '#dde3ec';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, h);
+        ctx.stroke();
+
+        Object.keys(state.exactPoints).forEach((k) => {
+          const pt = state.exactPoints[k];
+          const px = toPxX(pt.x);
+          const py = toPxY(pt.y);
+          ctx.fillStyle = k.startsWith('L4') || k.startsWith('L5') ? '#0d9488' : '#d97706';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center';
+          ctx.fillText(k, px, py - 7);
+        });
+
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(toPxX(-a1), cy, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('M1', toPxX(-a1), cy - 14);
+
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(toPxX(a2), cy, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText('M2', toPxX(a2), cy - 11);
+
+        const tx = state.testMass.x;
+        const ty = state.testMass.y;
+        const ptx = toPxX(tx);
+        const pty = toPxY(ty);
+
+        const r1 = Math.max(Math.hypot(tx + a1, ty), 0.15);
+        const r2 = Math.max(Math.hypot(tx - a2, ty), 0.12);
+        const f1x = -(tx + a1) / (r1 * r1 * r1);
+        const f1y = -ty / (r1 * r1 * r1);
+        const f2x = -(mu * (tx - a2)) / (r2 * r2 * r2);
+        const f2y = -(mu * ty) / (r2 * r2 * r2);
+        const fcx = (1 + mu) * tx;
+        const fcy = (1 + mu) * ty;
+        const fNetX = f1x + f2x + fcx;
+        const fNetY = f1y + f2y + fcy;
+
+        const vecScale = 46;
+        drawArrow(ctx, ptx, pty, ptx + f1x * vecScale, pty - f1y * vecScale, '#d97706', 2.0, 7);
+        drawArrow(ctx, ptx, pty, ptx + f2x * vecScale, pty - f2y * vecScale, '#3b82f6', 2.0, 7);
+        drawArrow(ctx, ptx, pty, ptx + fcx * vecScale, pty - fcy * vecScale, '#0d9488', 2.0, 7);
+        drawArrow(ctx, ptx, pty, ptx + fNetX * vecScale, pty - fNetY * vecScale, '#c2410c', 2.5, 8);
+
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.arc(ptx, pty, 7.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fafbfc';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        const items = [
+          { c: '#d97706', t: 'F1 (Gravity M1)' },
+          { c: '#3b82f6', t: 'F2 (Gravity M2)' },
+          { c: '#0d9488', t: 'Fc (Centrifugal)' },
+          { c: '#c2410c', t: 'Net Force (−∇Ũ)' }
+        ];
+        items.forEach((it, idx) => {
+          ctx.fillStyle = it.c;
+          ctx.fillRect(12, 12 + idx * 16, 10, 3);
+          ctx.fillStyle = '#334155';
+          ctx.fillText(it.t, 28, 17 + idx * 16);
+        });
+
+        const ux = -fNetX;
+        const uy = -fNetY;
+        document.getElementById('s2-pos').textContent = `(${tx.toFixed(3)}, ${ty.toFixed(3)})`;
+        document.getElementById('s2-ux').textContent = ux.toFixed(4);
+        document.getElementById('s2-uy').textContent = uy.toFixed(4);
+        document.getElementById('s2-mag').textContent = Math.hypot(ux, uy).toFixed(4);
+
+        if (sec2Three) sec2Three.updateMarker();
+
+        canvas._toPhys = (px, py) => ({
+          x: (px - cx) / scale,
+          y: (cy - py) / scale
+        });
+      }
+
+      // =========================================================================
+      // 9. SECTION 3 INTERACTIVE VISUALS: EQUILATERAL GEOMETRY + 3D SUMMIT
+      // =========================================================================
+      let sec3Three = null;
+
+      function renderSec3_2D() {
+        const canvas = document.getElementById('sec3-2d-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(0, 0, w, h);
+
+        const { mu, a1, a2 } = getParams(state.mu);
+        const x1 = -a1;
+        const x2 = a2;
+        const vx = 0.5 * ((1 - mu) / (1 + mu)) + state.l4Perturb;
+        const vy = Math.sqrt(3) / 2;
+
+        const padX = 32;
+        const padTop = 30;
+        const padBottom = 34;
+        const minX = Math.min(x1, vx - 0.15) - 0.14;
+        const maxX = Math.max(x2, vx + 0.15) + 0.14;
+        const minY = -0.14;
+        const maxY = vy + 0.16;
+
+        const availW = Math.max(40, w - 2 * padX);
+        const availH = Math.max(40, h - padTop - padBottom);
+        const scale = Math.min(availW / (maxX - minX), availH / (maxY - minY));
+
+        const midPhysX = 0.5 * (minX + maxX);
+        const midPhysY = 0.5 * (minY + maxY);
+        const cx = w * 0.5 - midPhysX * scale;
+        const cy = padTop + availH * 0.5 + midPhysY * scale;
+
+        const toPxX = (x) => cx + x * scale;
+        const toPxY = (y) => cy - y * scale;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX * 0.5, toPxY(0));
+        ctx.lineTo(w - padX * 0.5, toPxY(0));
+        ctx.moveTo(toPxX(0), padTop * 0.5);
+        ctx.lineTo(toPxX(0), h - padBottom * 0.4);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(13, 148, 136, 0.08)';
+        ctx.strokeStyle = '#2b8a7e';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(toPxX(x1), toPxY(0));
+        ctx.lineTo(toPxX(x2), toPxY(0));
+        ctx.lineTo(toPxX(vx), toPxY(vy));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = 'italic 11px Inter, sans-serif';
+        ctx.fillStyle = '#0f766e';
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.abs(state.l4Perturb) < 1e-3 ? 'r₁ = d' : 'r₁', 0.5 * (toPxX(x1) + toPxX(vx)) - 7, 0.5 * (toPxY(0) + toPxY(vy)) - 2);
+        ctx.textAlign = 'left';
+        ctx.fillText(Math.abs(state.l4Perturb) < 1e-3 ? 'r₂ = d' : 'r₂', 0.5 * (toPxX(x2) + toPxX(vx)) + 7, 0.5 * (toPxY(0) + toPxY(vy)) - 2);
+
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(toPxX(0), toPxY(0));
+        ctx.lineTo(toPxX(vx), toPxY(vy));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const r1 = Math.hypot(vx - x1, vy);
+        const r2 = Math.hypot(vx - x2, vy);
+        const f1x = -(vx - x1) / Math.pow(r1, 3);
+        const f1y = -vy / Math.pow(r1, 3);
+        const f2x = -(mu * (vx - x2)) / Math.pow(r2, 3);
+        const f2y = -(mu * vy) / Math.pow(r2, 3);
+        const fgx = f1x + f2x;
+        const fgy = f1y + f2y;
+        const fcx = (1 + mu) * vx;
+        const fcy = (1 + mu) * vy;
+
+        const pvx = toPxX(vx);
+        const pvy = toPxY(vy);
+        const fScale = Math.min(scale * 0.44, 68);
+        drawArrow(ctx, pvx, pvy, pvx + f1x * fScale, pvy - f1y * fScale, '#d97706', 2.0, 7);
+        drawArrow(ctx, pvx, pvy, pvx + f2x * fScale * 2.2, pvy - f2y * fScale * 2.2, '#3b82f6', 1.9, 6);
+        drawArrow(ctx, pvx, pvy, pvx + fgx * fScale, pvy - fgy * fScale, '#c2410c', 2.4, 8);
+        drawArrow(ctx, pvx, pvy, pvx + fcx * fScale * 0.55, pvy - fcy * fScale * 0.55, '#0d9488', 2.0, 7);
+
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(toPxX(0), toPxY(0), 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CM (0,0)', toPxX(0), toPxY(0) + 16);
+
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(toPxX(x1), toPxY(0), 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.fillText('M1', toPxX(x1), toPxY(0) + 17);
+
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(toPxX(x2), toPxY(0), 6.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText('M2', toPxX(x2), toPxY(0) + 15);
+
+        ctx.fillStyle = 'rgba(13, 148, 136, 0.2)';
+        ctx.beginPath();
+        ctx.arc(pvx, pvy, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0d9488';
+        ctx.beginPath();
+        ctx.arc(pvx, pvy, 5.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fafbfc';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = '#065f46';
+        ctx.fillText('L4', pvx, pvy - 12);
+
+        ctx.font = '10.5px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        const leg = [
+          { c: '#c2410c', t: 'Net Gravity (F1+F2)' },
+          { c: '#0d9488', t: 'Centrifugal (Fc)' }
+        ];
+        leg.forEach((item, idx) => {
+          ctx.fillStyle = item.c;
+          ctx.fillRect(10, 11 + idx * 14, 9, 2.8);
+          ctx.fillStyle = '#334155';
+          ctx.fillText(item.t, 24, 15 + idx * 14);
+        });
+
+        const { ux, uy } = evalGradient(vx, vy, mu);
+        const err = Math.hypot(ux, uy);
+        const rRead = document.getElementById('sec3-angle-readout');
+        if (rRead) {
+          rRead.textContent = err < 1e-4 ? 'Exact Equilibrium: ∇Ũ = 0' : `Off-Equilibrium |∇Ũ| = ${err.toFixed(3)}`;
+        }
+      }
+
+      function initSec3_3D() {
+        const container = document.getElementById('sec3-3d-stage');
+        const labelLayer = document.getElementById('sec3-3d-labels');
+        if (!container || typeof THREE === 'undefined') return;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf3f5f8);
+        const camera = new THREE.PerspectiveCamera(38, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.insertBefore(renderer.domElement, labelLayer);
+
+        scene.add(new THREE.AmbientLight(0xf8fafc, 0.8));
+        const dLight = new THREE.DirectionalLight(0xfffbeb, 0.42);
+        dLight.position.set(2, 6, 3);
+        scene.add(dLight);
+
+        const segs = 56;
+        const geom = new THREE.PlaneGeometry(2.3, 2.3, segs, segs);
+        geom.rotateX(-Math.PI / 2);
+
+        const mat = new THREE.MeshPhongMaterial({
+          vertexColors: true,
+          shininess: 14,
+          specular: new THREE.Color(0x64748b),
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geom, mat);
+        scene.add(mesh);
+
+        const wire = new THREE.Mesh(
+          geom,
+          new THREE.MeshBasicMaterial({ color: 0x334155, wireframe: true, transparent: true, opacity: 0.065 })
+        );
+        scene.add(wire);
+
+        const summitL4 = new THREE.Mesh(
+          new THREE.SphereGeometry(0.052, 20, 20),
+          new THREE.MeshPhongMaterial({ color: 0x0d9488, emissive: 0x0d9488, emissiveIntensity: 0.16, shininess: 24 })
+        );
+        const haloL4 = createGlowHalo(0x0d9488, 0.054);
+
+        const summitL5 = new THREE.Mesh(
+          new THREE.SphereGeometry(0.052, 20, 20),
+          new THREE.MeshPhongMaterial({ color: 0x0d9488, emissive: 0x0d9488, emissiveIntensity: 0.16, shininess: 24 })
+        );
+        const haloL5 = createGlowHalo(0x0d9488, 0.054);
+        scene.add(summitL4, haloL4, summitL5, haloL5);
+
+        const tagL4 = document.createElement('div');
+        tagL4.className = 'float-tag';
+        tagL4.style.borderColor = '#6ee7b7';
+        tagL4.style.color = '#065f46';
+        tagL4.textContent = 'L4 Summit';
+
+        const tagL5 = document.createElement('div');
+        tagL5.className = 'float-tag';
+        tagL5.style.borderColor = '#6ee7b7';
+        tagL5.style.color = '#065f46';
+        tagL5.textContent = 'L5 Summit';
+
+        labelLayer.append(tagL4, tagL5);
+
+        const cam = { theta: 0.56, phi: 0.94, radius: 3.45, drag: false, lx: 0, ly: 0, pinchDist: 0 };
+
+        function getCenter() {
+          const sign = state.sec3Focus === 'L5' ? -1 : 1;
+          return { cx: 0.35, cz: 0.42 * sign, sign };
+        }
+
+        function fitCamera() {
+          const w = container.clientWidth;
+          const h = Math.max(container.clientHeight, 1);
+          const { cx, cz } = getCenter();
+          const aspect = w / h;
+          camera.aspect = aspect;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          const aspectBoost = aspect < 1.15 ? 1.25 / Math.max(aspect, 0.65) : 1.04;
+          const r = cam.radius * aspectBoost;
+          camera.position.set(
+            cx + r * Math.sin(cam.phi) * Math.sin(cam.theta),
+            r * Math.cos(cam.phi),
+            cz + r * Math.sin(cam.phi) * Math.cos(cam.theta)
+          );
+          camera.lookAt(cx, 0.05, cz);
+        }
+
+        function update() {
+          const { cx, cz } = getCenter();
+          mesh.position.set(cx, 0, cz);
+          wire.position.set(cx, 0, cz);
+
+          const pos = geom.attributes.position;
+          const cols = new Float32Array(pos.count * 3);
+          const pt4 = state.exactPoints.L4;
+          const pt5 = state.exactPoints.L5;
+          const uPeak4 = evalPotential(pt4.x, pt4.y, state.mu);
+          const uPeak5 = evalPotential(pt5.x, pt5.y, state.mu);
+
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i) + cx;
+            const z = pos.getZ(i) + cz;
+            const u = evalPotential(x, z, state.mu);
+            const clamped = Math.max(-2.3, Math.min(-1.35, u));
+            pos.setY(i, (clamped + 1.72) * 1.28);
+            const t = (clamped + 2.3) / 0.95;
+            const c = potentialToColor(t);
+            cols[i * 3] = c.r;
+            cols[i * 3 + 1] = c.g;
+            cols[i * 3 + 2] = c.b;
+          }
+          geom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+          pos.needsUpdate = true;
+          geom.computeVertexNormals();
+
+          const h4 = (uPeak4 + 1.72) * 1.28 + 0.03;
+          summitL4.position.set(pt4.x, h4, pt4.y);
+          haloL4.position.set(pt4.x, h4 - 0.01, pt4.y);
+
+          const h5 = (uPeak5 + 1.72) * 1.28 + 0.03;
+          summitL5.position.set(pt5.x, h5, pt5.y);
+          haloL5.position.set(pt5.x, h5 - 0.01, pt5.y);
+
+          fitCamera();
+        }
+
+        container.addEventListener('pointerdown', (e) => { cam.drag = true; cam.lx = e.clientX; cam.ly = e.clientY; });
+        window.addEventListener('pointermove', (e) => {
+          if (!cam.drag) return;
+          cam.theta -= (e.clientX - cam.lx) * 0.01;
+          cam.phi = Math.max(0.25, Math.min(1.42, cam.phi - (e.clientY - cam.ly) * 0.01));
+          cam.lx = e.clientX;
+          cam.ly = e.clientY;
+          fitCamera();
+        });
+        window.addEventListener('pointerup', () => { cam.drag = false; });
+        container.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          cam.radius = Math.max(2.0, Math.min(5.5, cam.radius + e.deltaY * 0.0025));
+          fitCamera();
+        }, { passive: false });
+
+        container.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            cam.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+        container.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 2) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            if (cam.pinchDist > 0) {
+              cam.radius = Math.max(2.0, Math.min(5.5, cam.radius + (cam.pinchDist - dist) * 0.01));
+              fitCamera();
+            }
+            cam.pinchDist = dist;
+          }
+        }, { passive: true });
+
+        function projectTag(meshObj, tagEl) {
+          const v = meshObj.position.clone().project(camera);
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          const sx = (v.x * 0.5 + 0.5) * w;
+          const sy = (-v.y * 0.5 + 0.5) * h;
+          if (v.z > 1 || sx < 14 || sx > w - 14 || sy < 14 || sy > h - 10) {
+            tagEl.style.opacity = '0';
+          } else {
+            tagEl.style.opacity = '1';
+            tagEl.style.left = `${sx}px`;
+            tagEl.style.top = `${sy}px`;
+          }
+        }
+
+        function animate() {
+          requestAnimationFrame(animate);
+          if (!cam.drag) {
+            cam.theta += 0.0035;
+            fitCamera();
+          }
+          projectTag(summitL4, tagL4);
+          projectTag(summitL5, tagL5);
+          renderer.render(scene, camera);
+        }
+
+        update();
+        animate();
+        sec3Three = {
+          update,
+          resize: fitCamera,
+          reset: () => {
+            cam.theta = 0.56;
+            cam.phi = 0.94;
+            cam.radius = 3.45;
+            fitCamera();
+          }
+        };
+      }
+
+      // =========================================================================
+      // 10. SECTION 4 INTERACTIVE VISUALS: COLLINEAR DIAGRAM & BINOMIAL CURVE
+      // =========================================================================
+      function renderSec4_Collinear() {
+        const canvas = document.getElementById('sec4-collinear-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(0, 0, w, h);
+
+        const padX = 28;
+        const usableW = w - 2 * padX;
+        const cy = h * 0.54;
+        const toPxX = (x) => padX + ((x + 1.55) / 3.1) * usableW;
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padX, cy);
+        ctx.lineTo(w - padX, cy);
+        ctx.stroke();
+
+        const { a1, a2 } = getParams(state.mu);
+        const xL3 = state.exactPoints.L3.x;
+        const xL1 = state.exactPoints.L1.x;
+        const xL2 = state.exactPoints.L2.x;
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(toPxX(-a1), cy + 36);
+        ctx.lineTo(toPxX(a2), cy + 36);
+        ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Separation d = a1 + a2', 0.5 * (toPxX(-a1) + toPxX(a2)), cy + 50);
+
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(toPxX(-a1), cy, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('M1', toPxX(-a1), cy - 16);
+
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(toPxX(a2), cy, 6.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText('M2', toPxX(a2), cy - 13);
+
+        const drawCollinearNode = (x, label, dirGrav, dirCent) => {
+          const px = toPxX(x);
+          ctx.fillStyle = '#c2410c';
+          ctx.beginPath();
+          ctx.arc(px, cy, 4.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#9a3412';
+          ctx.fillText(label, px, cy - 28);
+
+          drawArrow(ctx, px, cy - 10, px + dirGrav * 22, cy - 10, '#3b82f6', 1.9, 6);
+          drawArrow(ctx, px, cy + 10, px + dirCent * 22, cy + 10, '#0d9488', 1.9, 6);
+        };
+
+        drawCollinearNode(xL3, 'L3', +1, -1);
+        drawCollinearNode(xL1, 'L1', -1, +1);
+        drawCollinearNode(xL2, 'L2', -1, +1);
+
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#2563eb';
+        ctx.fillText('→ Net Gravity (F1 + F2)', padX, 20);
+        ctx.fillStyle = '#0d9488';
+        ctx.fillText('→ Outward Centrifugal (Fc)', padX + 145, 20);
+      }
+
+      function renderSec4_Binomial() {
+        const canvas = document.getElementById('sec4-binom-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = setupHiDPICanvas(canvas);
+
+        ctx.fillStyle = '#f4f6f9';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.font = '11px Inter, sans-serif';
+        const padL = Math.ceil(ctx.measureText('3.0').width) + 16;
+        const padR = 16;
+        const padT = 18;
+        const padB = 28;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.fillStyle = '#fafbfc';
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        const eMax = 0.45;
+        const yMin = 0.8;
+        const yMax = 3.2;
+        const toPxX = (e) => padL + (e / eMax) * plotW;
+        const toPxY = (v) => padT + ((yMax - v) / (yMax - yMin)) * plotH;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#64748b';
+        [0, 0.1, 0.2, 0.3, 0.4].forEach((te) => {
+          const px = toPxX(te);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(te.toFixed(1), px, padT + plotH + 6);
+        });
+        [1.0, 1.5, 2.0, 2.5, 3.0].forEach((tv) => {
+          const py = toPxY(tv);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tv.toFixed(1), padL - 6, py);
+        });
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        const binomGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        binomGrad.addColorStop(0, 'rgba(79, 131, 204, 0.14)');
+        binomGrad.addColorStop(1, 'rgba(79, 131, 204, 0.01)');
+
+        ctx.fillStyle = binomGrad;
+        ctx.beginPath();
+        ctx.moveTo(toPxX(0), padT + plotH);
+        for (let i = 0; i <= 120; i++) {
+          const e = (i / 120) * eMax;
+          const v = Math.pow(1 - e, -2);
+          ctx.lineTo(toPxX(e), toPxY(v));
+        }
+        ctx.lineTo(toPxX(eMax), padT + plotH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#3b6ea5';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const e = (i / 120) * eMax;
+          const v = Math.pow(1 - e, -2);
+          const px = toPxX(e);
+          const py = toPxY(v);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#c2410c';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(toPxX(0), toPxY(1));
+        ctx.lineTo(toPxX(eMax), toPxY(1 + 2 * eMax));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const epsHill = Math.cbrt(state.mu / 3);
+        const exactVal = Math.pow(1 - epsHill, -2);
+        const approxVal = 1 + 2 * epsHill;
+
+        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(toPxX(epsHill), toPxY(approxVal));
+        ctx.lineTo(toPxX(epsHill), toPxY(exactVal));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(59, 110, 165, 0.18)';
+        ctx.beginPath();
+        ctx.arc(toPxX(epsHill), toPxY(exactVal), 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3b6ea5';
+        ctx.beginPath();
+        ctx.arc(toPxX(epsHill), toPxY(exactVal), 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(194, 65, 12, 0.18)';
+        ctx.beginPath();
+        ctx.arc(toPxX(epsHill), toPxY(approxVal), 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#c2410c';
+        ctx.beginPath();
+        ctx.arc(toPxX(epsHill), toPxY(approxVal), 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#3b6ea5';
+        ctx.fillText('Exact (1 − ε)⁻²', padL + 10, padT + 14);
+        ctx.fillStyle = '#c2410c';
+        ctx.fillText('1st-Order 1 + 2ε', padL + 10, padT + 30);
+
+        ctx.restore();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        const bRead = document.getElementById('sec4-binom-readout');
+        if (bRead) {
+          bRead.textContent = `ε = ${epsHill.toFixed(3)}: Exact ${exactVal.toFixed(3)} vs Approx ${approxVal.toFixed(3)}`;
+        }
+      }
+
+      // =========================================================================
+      // 11. GLOBAL UPDATE PIPELINE & INTERACTIVE EVENT BINDINGS
+      // =========================================================================
+      function updateAllVisuals() {
+        computeLagrangePoints(state.mu);
+        updateComparisonTable();
+        if (main3D) main3D.updateSurface(state.mu);
+        if (sec1Three) sec1Three.update();
+        if (sec2Three) sec2Three.updateSurface();
+        if (sec3Three) sec3Three.update();
+        renderMain2DContour();
+        renderMain1DSlice();
+        renderSec1_2D();
+        renderSec2_Sandbox();
+        renderSec3_2D();
+        renderSec4_Collinear();
+        renderSec4_Binomial();
+      }
+
+      function bindUIEvents() {
+        const muSlider = document.getElementById('mu-slider');
+        const muDisplay = document.getElementById('mu-display');
+        const presetBtns = document.querySelectorAll('.mu-preset');
+
+        function setMu(val) {
+          state.mu = parseFloat(val);
+          muSlider.value = state.mu.toFixed(3);
+          muDisplay.textContent = state.mu.toFixed(3);
+          presetBtns.forEach((b) => {
+            const active = Math.abs(parseFloat(b.dataset.mu) - state.mu) < 1e-4;
+            b.className = active
+              ? 'mu-preset px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white border border-blue-600 transition'
+              : 'mu-preset px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-700 transition';
+          });
+          updateAllVisuals();
+        }
+
+        muSlider.addEventListener('input', (e) => setMu(e.target.value));
+        presetBtns.forEach((b) => b.addEventListener('click', () => setMu(b.dataset.mu)));
+
+        const btnContours = document.getElementById('toggle-contours-3d');
+        btnContours.addEventListener('click', () => {
+          state.showContours3D = !state.showContours3D;
+          btnContours.textContent = `Contours: ${state.showContours3D ? 'ON' : 'OFF'}`;
+          if (main3D) main3D.setContours(state.showContours3D);
+        });
+
+        const btnWire = document.getElementById('toggle-wire-3d');
+        btnWire.addEventListener('click', () => {
+          state.showWire3D = !state.showWire3D;
+          btnWire.textContent = `Mesh Grid: ${state.showWire3D ? 'ON' : 'OFF'}`;
+          if (main3D) main3D.setWire(state.showWire3D);
+        });
+
+        document.getElementById('reset-cam-3d').addEventListener('click', () => {
+          if (main3D) main3D.resetView();
+        });
+
+        const c2d = document.getElementById('contour-2d-canvas');
+        c2d.addEventListener('pointermove', (e) => {
+          if (!c2d._toPhys) return;
+          const rect = c2d.getBoundingClientRect();
+          const p = c2d._toPhys(e.clientX - rect.left, e.clientY - rect.top);
+          state.hover2D = p;
+          const u = evalPotential(p.x, p.y, state.mu);
+          document.getElementById('contour-readout').textContent = `(${p.x.toFixed(2)}, ${p.y.toFixed(2)})  Ũ = ${u.toFixed(3)}`;
+          renderMain2DContour();
+        });
+        c2d.addEventListener('pointerleave', () => {
+          state.hover2D = null;
+          renderMain2DContour();
+        });
+
+        const s1d = document.getElementById('slice-1d-canvas');
+        s1d.addEventListener('pointermove', (e) => {
+          if (!s1d._toPhysX) return;
+          const rect = s1d.getBoundingClientRect();
+          const x = s1d._toPhysX(e.clientX - rect.left);
+          state.hover1D = x;
+          const u = evalPotential(x, 0, state.mu);
+          document.getElementById('slice-readout').textContent = `x/d = ${x.toFixed(3)},  Ũ(x,0) = ${u.toFixed(3)}`;
+          renderMain1DSlice();
+        });
+        s1d.addEventListener('pointerleave', () => {
+          state.hover1D = null;
+          renderMain1DSlice();
+        });
+
+        const sec1PlayBtn = document.getElementById('sec1-play-btn');
+        sec1PlayBtn.addEventListener('click', () => {
+          state.sec1Playing = !state.sec1Playing;
+          sec1PlayBtn.textContent = state.sec1Playing ? 'Pause Orbit' : 'Play Orbit';
+        });
+
+        const sec1FrameBtn = document.getElementById('sec1-frame-btn');
+        sec1FrameBtn.addEventListener('click', () => {
+          state.sec1RotatingFrame = !state.sec1RotatingFrame;
+          sec1FrameBtn.textContent = `Frame: ${state.sec1RotatingFrame ? 'Co-Rotating' : 'Inertial'}`;
+          renderSec1_2D();
+        });
+
+        const sec1ModeBtns = document.querySelectorAll('.sec1-mode-btn');
+        sec1ModeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.sec1Mode = btn.dataset.mode;
+            sec1ModeBtns.forEach((b) => {
+              b.className = b.dataset.mode === state.sec1Mode
+                ? 'sec1-mode-btn px-2 py-0.5 rounded bg-blue-600 text-white font-semibold'
+                : 'sec1-mode-btn px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold';
+            });
+            if (sec1Three) sec1Three.update();
+          });
+        });
+
+        document.getElementById('sec1-3d-reset').addEventListener('click', () => {
+          if (sec1Three) sec1Three.reset();
+        });
+
+        document.getElementById('sec2-3d-reset').addEventListener('click', () => {
+          if (sec2Three) sec2Three.reset();
+        });
+
+        const s2Canvas = document.getElementById('sec2-2d-canvas');
+        s2Canvas.addEventListener('pointerdown', (e) => {
+          if (!s2Canvas._toPhys) return;
+          state.draggingTestMass = true;
+          const rect = s2Canvas.getBoundingClientRect();
+          const p = s2Canvas._toPhys(e.clientX - rect.left, e.clientY - rect.top);
+          state.testMass.x = Math.max(-1.45, Math.min(1.45, p.x));
+          state.testMass.y = Math.max(-1.25, Math.min(1.25, p.y));
+          renderSec2_Sandbox();
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!state.draggingTestMass || !s2Canvas._toPhys) return;
+          const rect = s2Canvas.getBoundingClientRect();
+          const p = s2Canvas._toPhys(e.clientX - rect.left, e.clientY - rect.top);
+          state.testMass.x = Math.max(-1.45, Math.min(1.45, p.x));
+          state.testMass.y = Math.max(-1.25, Math.min(1.25, p.y));
+          renderSec2_Sandbox();
+        });
+        window.addEventListener('pointerup', () => {
+          state.draggingTestMass = false;
+        });
+
+        document.querySelectorAll('.snap-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pt = state.exactPoints[btn.dataset.snap];
+            if (pt) {
+              state.testMass.x = pt.x;
+              state.testMass.y = pt.y;
+              renderSec2_Sandbox();
+            }
+          });
+        });
+
+        const l4Slider = document.getElementById('l4-perturb-slider');
+        const l4Val = document.getElementById('l4-perturb-val');
+        l4Slider.addEventListener('input', (e) => {
+          state.l4Perturb = parseFloat(e.target.value);
+          l4Val.textContent = state.l4Perturb.toFixed(2);
+          renderSec3_2D();
+        });
+
+        const summitBtns = document.querySelectorAll('.sec3-summit-btn');
+        summitBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.sec3Focus = btn.dataset.summit;
+            summitBtns.forEach((b) => {
+              b.className = b.dataset.summit === state.sec3Focus
+                ? 'sec3-summit-btn px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold'
+                : 'sec3-summit-btn px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold';
+            });
+            if (sec3Three) sec3Three.update();
+          });
+        });
+
+        document.getElementById('sec3-3d-reset').addEventListener('click', () => {
+          if (sec3Three) sec3Three.reset();
+        });
+
+        function orbitTick() {
+          if (state.sec1Playing && !state.sec1RotatingFrame) {
+            state.sec1Angle += 0.015;
+            renderSec1_2D();
+          }
+          requestAnimationFrame(orbitTick);
+        }
+        requestAnimationFrame(orbitTick);
+
+        const ro = new ResizeObserver(() => {
+          if (main3D) main3D.fitCameraToContainer();
+          if (sec1Three) sec1Three.resize();
+          if (sec2Three) sec2Three.resize();
+          if (sec3Three) sec3Three.resize();
+          renderMain2DContour();
+          renderMain1DSlice();
+          renderSec1_2D();
+          renderSec2_Sandbox();
+          renderSec3_2D();
+          renderSec4_Collinear();
+          renderSec4_Binomial();
+        });
+
+        [
+          'three-main-stage',
+          'contour-2d-stage',
+          'slice-1d-stage',
+          'sec1-2d-stage',
+          'sec1-3d-stage',
+          'sec2-2d-stage',
+          'sec2-3d-stage',
+          'sec3-2d-stage',
+          'sec3-3d-stage',
+          'sec4-collinear-stage',
+          'sec4-binom-stage'
+        ].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) ro.observe(el);
+        });
+      }
+
+      function bootstrap() {
+        initGlossary();
+        computeLagrangePoints(state.mu);
+        initMain3D();
+        initSec1_3D();
+        initSec2_3D();
+        initSec3_3D();
+        bindUIEvents();
+        updateAllVisuals();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1498 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2D Wave Equation on a Circular Drum — Mode (0, 1)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet"
+    />
+
+    <!-- KaTeX for crisp mathematical typesetting -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        crossorigin="anonymous"
+    />
+    <script
+        src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+        crossorigin="anonymous"
+    ></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        crossorigin="anonymous"
+    ></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                        coral: {
+                            600: '#e11d48',
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
+        .katex-display {
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.35rem 0;
+        }
+
+        .step-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06);
+        }
+
+        .eq-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+            border: 1px solid #e0e7ff;
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            overflow-x: auto;
+        }
+
+        .step-graph-box {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 0.95rem;
+            padding: 0.95rem 1rem;
+            box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.05);
+        }
+
+        .graph-frame {
+            background: radial-gradient(circle at 18% 12%, #f5f7ff 0%, #ffffff 62%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 0.8rem;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+        }
+
+        .graph-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 9999px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Minimal Header -->
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200/90 sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-rose-500 text-white font-mono font-bold text-xs flex items-center justify-center shadow-xs">
+                    J₀
+                </span>
+                <span class="font-bold text-slate-900 text-sm sm:text-base tracking-tight">2D-Wave Equation on Drum</span>
+            </div>
+            <a
+                href="/"
+                class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-900 text-white hover:bg-indigo-600 transition shadow-2xs"
+            >
+                Back
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+        <!-- Title & Core Equation -->
+        <section class="step-card p-5 sm:p-7">
+            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+                Fundamental Mode of a Circular Drumhead
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 mb-4">
+                Axisymmetric vibration ($m = 0, n = 1$) of a clamped circular membrane of radius $R$ governed by the 2D wave equation:
+            </p>
+            <div class="eq-box text-sm sm:text-base">
+                $$\frac{\partial^2 u}{\partial t^2} = c^2 \nabla^2 u, \qquad u_{01}(r,t) = J_0\!\left(\frac{\alpha_{01}}{R}r\right)\cos(\omega_{01}t), \qquad \alpha_{01} \approx 2.4048, \quad \omega_{01} = \frac{c\alpha_{01}}{R}$$
+            </div>
+        </section>
+
+        <!-- Simple 3D + 2D Simulator -->
+        <section class="step-card overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm font-bold text-slate-900">
+                    Interactive Mode (0, 1) View
+                </div>
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        id="btn-play-pause"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs"
+                    >
+                        Pause
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-reset-view"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+                    >
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12">
+                <!-- 3D View -->
+                <div class="md:col-span-7 p-4 sm:p-5 border-b md:border-b-0 md:border-r border-slate-200/80 bg-white">
+                    <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                        <span>3D Surface $u(r,\theta,t)$</span>
+                        <span>Drag to rotate • Scroll to zoom</span>
+                    </div>
+                    <div
+                        id="canvas-3d-container"
+                        class="w-full h-64 sm:h-72 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden cursor-grab active:cursor-grabbing select-none touch-none"
+                        style="touch-action: none;"
+                    >
+                        <canvas id="drum3dCanvas" class="w-full h-full block touch-none select-none"></canvas>
+                    </div>
+                </div>
+
+                <!-- 2D View & Simple Sliders -->
+                <div class="md:col-span-5 p-4 sm:p-5 bg-slate-50/60 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            <span>2D Top-Down View</span>
+                            <span class="font-mono normal-case text-slate-500">α₀₁ = 2.4048</span>
+                        </div>
+                        <div class="w-full h-40 rounded-xl bg-white border border-slate-200/80 overflow-hidden mb-4 shadow-2xs">
+                            <canvas id="drum2dCanvas" class="w-full h-full block"></canvas>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Wave Speed $c$</span>
+                                    <span id="val-c" class="font-mono text-indigo-600">1.0</span>
+                                </div>
+                                <input type="range" id="slider-c" min="0.2" max="2.5" value="1.0" step="0.1" class="w-full accent-indigo-600 cursor-pointer" />
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Amplitude $A$</span>
+                                    <span id="val-amp" class="font-mono text-rose-600">1.0</span>
+                                </div>
+                                <input type="range" id="slider-amp" min="0.2" max="1.6" value="1.0" step="0.1" class="w-full accent-rose-600 cursor-pointer" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Complete 2D Modes Table -->
+        <section class="step-card overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">2D Circular Drum Modes $(m, n)$</h2>
+                    <p class="text-xs text-slate-500">
+                        Angular diameters $m \in \{0,1,2,3\}$ and radial circles $n \in \{1,2,3\}$. Click any mode to inspect it above.
+                    </p>
+                </div>
+                <span id="active-mode-label" class="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-semibold">
+                    Active: (0, 1)
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left min-w-[680px]">
+                    <thead>
+                        <tr class="bg-slate-50/70 border-b border-slate-200 text-xs font-bold text-slate-700">
+                            <th class="py-3 px-4 w-28 border-r border-slate-200/80 font-mono">n \ m</th>
+                            <th class="py-3 px-4 text-center border-r border-slate-200/80">
+                                <span class="font-mono text-indigo-600">m = 0</span>
+                                <span class="block text-[11px] font-normal text-slate-500">0 Diameters</span>
+                            </th>
+                            <th class="py-3 px-4 text-center border-r border-slate-200/80">
+                                <span class="font-mono text-indigo-600">m = 1</span>
+                                <span class="block text-[11px] font-normal text-slate-500">1 Diameter</span>
+                            </th>
+                            <th class="py-3 px-4 text-center border-r border-slate-200/80">
+                                <span class="font-mono text-indigo-600">m = 2</span>
+                                <span class="block text-[11px] font-normal text-slate-500">2 Diameters</span>
+                            </th>
+                            <th class="py-3 px-4 text-center">
+                                <span class="font-mono text-indigo-600">m = 3</span>
+                                <span class="block text-[11px] font-normal text-slate-500">3 Diameters</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="modes-table-body" class="divide-y divide-slate-200/80"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Complete Step-by-Step Derivation -->
+        <section class="step-card p-5 sm:p-7 space-y-6 text-sm text-slate-700 leading-relaxed">
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Complete Step-by-Step Derivation</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Concise mathematical steps and LaTeX formulas from membrane tension and inertia to Fourier–Bessel series.
+                </p>
+            </div>
+
+            <!-- STEP 0 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 0 — Patch Inertia &amp; Vertical Tension Components</h3>
+                <p>
+                    For a small-slope membrane patch of mass $\rho\,\Delta x\,\Delta y$ and tension $T$, $\sin\alpha \approx \tan\alpha$ and $\cos\alpha \approx 1$ isolate vertical restoring forces along opposite edges.
+                </p>
+                <div class="eq-box">
+                    $$F_{z,\text{right}} - F_{z,\text{left}} \approx T\,\Delta y\!\left[\frac{\partial u}{\partial x}(x+\Delta x, y_1, t) - \frac{\partial u}{\partial x}(x, y_1, t)\right], \qquad F_{z,\text{top}} - F_{z,\text{bottom}} \approx T\,\Delta x\!\left[\frac{\partial u}{\partial y}(x_1, y+\Delta y, t) - \frac{\partial u}{\partial y}(x_1, y, t)\right]$$
+                </div>
+                <p>
+                    Applying Newton's second law $m\,a_z = F_{z,\text{net}}$ balances vertical patch inertia against net edge tension.
+                </p>
+                <div class="eq-box">
+                    $$\rho\,\Delta x\,\Delta y\,\frac{\partial^2 u}{\partial t^2}(x^*, y^*, t) \approx T\,\Delta y\!\left[\frac{\partial u}{\partial x}(x+\Delta x, y_1, t) - \frac{\partial u}{\partial x}(x, y_1, t)\right] + T\,\Delta x\!\left[\frac{\partial u}{\partial y}(x_1, y+\Delta y, t) - \frac{\partial u}{\partial y}(x_1, y, t)\right]$$
+                </div>
+            </div>
+
+            <!-- STEP 1 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 1 — Continuum Limit &amp; Cartesian 2D Wave Equation</h3>
+                <p>
+                    Applying the Mean Value Theorem turns first-derivative differences into second derivatives before dividing by $\rho\,\Delta x\,\Delta y$.
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial u}{\partial x}(x+\Delta x, y_1, t) - \frac{\partial u}{\partial x}(x, y_1, t) = \frac{\partial^2 u}{\partial x^2}(\bar{x}, y_1, t)\,\Delta x, \qquad \frac{\partial u}{\partial y}(x_1, y+\Delta y, t) - \frac{\partial u}{\partial y}(x_1, y, t) = \frac{\partial^2 u}{\partial y^2}(x_1, \bar{y}, t)\,\Delta y$$
+                </div>
+                <p>
+                    Taking $\Delta x, \Delta y \to 0$ with wave speed $c = \sqrt{T/\rho}$ yields the Cartesian 2D wave equation.
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial^2 u}{\partial t^2} = c^2\left(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right) = c^2 \nabla^2 u, \qquad c = \sqrt{\frac{T}{\rho}}$$
+                </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 2 — Polar Coordinate Relations &amp; First-Order Chain Rule</h3>
+                <p>
+                    Using $x = r\cos\theta$ and $y = r\sin\theta$, we differentiate $r = \sqrt{x^2+y^2}$ and $\theta = \arctan(y/x)$ to obtain the partial coordinate derivatives.
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial r}{\partial x} = \cos\theta, \qquad \frac{\partial r}{\partial y} = \sin\theta, \qquad \frac{\partial \theta}{\partial x} = -\frac{\sin\theta}{r}, \qquad \frac{\partial \theta}{\partial y} = \frac{\cos\theta}{r}$$
+                </div>
+                <p>
+                    Substituting these derivatives into the multivariable chain rule gives the first-order Cartesian-to-polar operators.
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial}{\partial x} = \cos\theta\frac{\partial}{\partial r} - \frac{\sin\theta}{r}\frac{\partial}{\partial \theta}, \qquad \frac{\partial}{\partial y} = \sin\theta\frac{\partial}{\partial r} + \frac{\cos\theta}{r}\frac{\partial}{\partial \theta}$$
+                </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 3 — Second Derivatives &amp; Polar 2D Wave Equation</h3>
+                <p>
+                    Applying the first-order operators from Step 2 twice and using $\frac{\partial^2 u}{\partial \theta\partial r} = \frac{\partial^2 u}{\partial r\partial \theta}$ gives $\frac{\partial^2 u}{\partial x^2}$ and $\frac{\partial^2 u}{\partial y^2}$.
+                </p>
+                <div class="eq-box">
+                    $$\begin{aligned}
+                    \frac{\partial^2 u}{\partial x^2} &= \cos^2\theta\frac{\partial^2 u}{\partial r^2} + \frac{\sin^2\theta}{r}\frac{\partial u}{\partial r} - \frac{2\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\partial \theta} + \frac{2\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} + \frac{\sin^2\theta}{r^2}\frac{\partial^2 u}{\partial \theta^2} \\
+                    \frac{\partial^2 u}{\partial y^2} &= \sin^2\theta\frac{\partial^2 u}{\partial r^2} + \frac{\cos^2\theta}{r}\frac{\partial u}{\partial r} + \frac{2\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\partial \theta} - \frac{2\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} + \frac{\cos^2\theta}{r^2}\frac{\partial^2 u}{\partial \theta^2}
+                    \end{aligned}$$
+                </div>
+                <p>
+                    Adding both expressions cancels the cross terms and uses $\cos^2\theta + \sin^2\theta = 1$ to form the polar Laplacian and wave equation.
+                </p>
+                <div class="eq-box">
+                    $$\nabla^2 u = \frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r} + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2} = \frac{1}{r}\frac{\partial}{\partial r}\!\left(r\frac{\partial u}{\partial r}\right) + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2}, \qquad \frac{\partial^2 u}{\partial t^2} = c^2\left(\frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r} + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2}\right)$$
+                </div>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 4 — First Separation of Variables: Time from Space</h3>
+                <p>
+                    Substituting $u(r,\theta,t) = \Phi(r)\Theta(\theta)T(t)$ into the polar wave equation and dividing by $c^2\Phi\Theta T$ separates the $t$-dependence onto one side.
+                </p>
+                <div class="eq-box">
+                    $$\frac{T''(t)}{c^2 T(t)} = \frac{\Phi''(r)}{\Phi(r)} + \frac{1}{r}\frac{\Phi'(r)}{\Phi(r)} + \frac{1}{r^2}\frac{\Theta''(\theta)}{\Theta(\theta)} = K$$
+                </div>
+                <p>
+                    Choosing the oscillatory separation constant $K = -\lambda^2 &lt; 0$ yields harmonic time functions $T(t)$.
+                </p>
+                <div class="eq-box">
+                    $$T''(t) + c^2\lambda^2 T(t) = 0 \quad \Longrightarrow \quad T(t) = C\cos(c\lambda t) + D\sin(c\lambda t)$$
+                </div>
+            </div>
+
+            <!-- STEP 5 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 5 — Second Separation of Variables: Radius from Angle &amp; Periodicity</h3>
+                <p>
+                    Multiplying the spatial equation by $r^2$ separates the radial and angular factors by a constant $\mu$.
+                </p>
+                <div class="eq-box">
+                    $$r^2\frac{\Phi''(r)}{\Phi(r)} + r\frac{\Phi'(r)}{\Phi(r)} + \lambda^2 r^2 = -\frac{\Theta''(\theta)}{\Theta(\theta)} = \mu \quad \Longrightarrow \quad \Theta''(\theta) + \mu\Theta(\theta) = 0$$
+                </div>
+                <p>
+                    Enforcing $2\pi$-periodicity $\Theta(\theta+2\pi) = \Theta(\theta)$ restricts $\mu = m^2$ to non-negative integers $m \in \{0,1,2,\dots\}$.
+                </p>
+                <div class="eq-box">
+                    $$\Theta_m(\theta) = A_m\cos(m\theta) + B_m\sin(m\theta), \qquad m = 0, 1, 2, 3, \dots$$
+                </div>
+                <div class="step-graph-box mt-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-slate-800">Angular Continuity $\Theta(\theta) = \cos(m\theta)$ on $[0, 2\pi]$</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-indigo-600 inline-block"></span>Periodic $m \in \mathbb{Z}$</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-rose-600 inline-block"></span>Mismatch $m \notin \mathbb{Z}$</span>
+                        </div>
+                        <span id="g3-readout" class="font-mono text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200/80 font-semibold">m = 2.0 (2π-Periodic)</span>
+                    </div>
+                    <div class="w-full h-44 graph-frame overflow-hidden">
+                        <canvas id="graphStep3" class="w-full h-full block"></canvas>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <label for="g3-m" class="font-semibold text-slate-700 shrink-0">Wavenumber $m$:</label>
+                        <input id="g3-m" type="range" min="0" max="4" step="0.1" value="2.0" class="w-full accent-indigo-600 cursor-pointer" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 6 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 6 — Radial ODE &amp; Rescaling to Bessel's Equation</h3>
+                <p>
+                    Setting $\mu = m^2$ in the radial equation and substituting $x = \lambda r$ with $\Phi(r) = y(\lambda r)$ transforms derivatives via the chain rule.
+                </p>
+                <div class="eq-box">
+                    $$r^2\frac{d^2\Phi}{dr^2} + r\frac{d\Phi}{dr} + (\lambda^2 r^2 - m^2)\Phi = 0, \qquad \frac{d\Phi}{dr} = \lambda\frac{dy}{dx}, \quad \frac{d^2\Phi}{dr^2} = \lambda^2\frac{d^2 y}{dx^2}$$
+                </div>
+                <p>
+                    Substituting these into the radial ODE produces Bessel's differential equation of order $m$.
+                </p>
+                <div class="eq-box">
+                    $$x^2\frac{d^2 y}{dx^2} + x\frac{dy}{dx} + (x^2 - m^2)y = 0$$
+                </div>
+            </div>
+
+            <!-- STEP 7 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 7 — Frobenius Series &amp; General Radial Solution</h3>
+                <p>
+                    Substituting $y(x) = \sum_{k=0}^{\infty} a_k x^{k+s}$ into Bessel's equation gives indicial roots $s = \pm m$, $a_1 = 0$, and the even recurrence $a_{2j} = -\frac{a_{2j-2}}{2^2 j(m+j)}$.
+                </p>
+                <div class="eq-box">
+                    $$a_0(s^2 - m^2) = 0, \qquad a_k = -\frac{a_{k-2}}{k(k+2m)} \;\;(k \ge 2), \qquad a_{2j} = \frac{(-1)^j}{j!\,(m+j)!}\left(\frac{1}{2}\right)^{m+2j} \;\left(a_0 = \frac{1}{2^m m!}\right)$$
+                </div>
+                <p>
+                    This defines $J_m(x)$ and combines with the second linearly independent solution $Y_m(x)$ to form the general radial solution.
+                </p>
+                <div class="eq-box">
+                    $$J_m(x) = \sum_{j=0}^{\infty}\frac{(-1)^j}{j!\,(m+j)!}\left(\frac{x}{2}\right)^{m+2j}, \qquad \Phi(r) = E\,J_m(\lambda r) + F\,Y_m(\lambda r)$$
+                </div>
+                <div class="step-graph-box mt-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-slate-800">Bessel $J_m(x)$ vs Frobenius Sum $S_N(x)$</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-indigo-600 inline-block"></span>Exact $J_m(x)$</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-rose-600 inline-block"></span>Frobenius $S_N(x)$</span>
+                        </div>
+                        <span id="g4-readout" class="font-mono text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200/80 font-semibold">Order m = 0 • 6 Terms</span>
+                    </div>
+                    <div class="w-full h-44 graph-frame overflow-hidden">
+                        <canvas id="graphStep4" class="w-full h-full block"></canvas>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="flex items-center gap-2">
+                            <label for="g4-m" class="font-semibold text-slate-700 shrink-0">Order $m$:</label>
+                            <input id="g4-m" type="range" min="0" max="3" step="1" value="0" class="w-full accent-indigo-600 cursor-pointer" />
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="g4-terms" class="font-semibold text-slate-700 shrink-0">Terms $N$:</label>
+                            <input id="g4-terms" type="range" min="1" max="10" step="1" value="6" class="w-full accent-rose-600 cursor-pointer" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 8 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 8 — Center Regularity &amp; Clamped Rim Eigenvalues</h3>
+                <p>
+                    Bounded displacement at $r = 0$ eliminates $Y_m$ ($F = 0$), while the clamped rim $u(R,\theta,t) = 0$ quantizes $\lambda_{mn} R$ to the positive zeros $\alpha_{mn}$ of $J_m$.
+                </p>
+                <div class="eq-box">
+                    $$\lim_{r\to 0^+} \Phi(r) \text{ finite} \;\Longrightarrow\; F = 0, \qquad J_m(\lambda_{mn} R) = 0 \;\Longrightarrow\; \lambda_{mn} = \frac{\alpha_{mn}}{R}, \qquad \omega_{mn} = \frac{c\,\alpha_{mn}}{R}$$
+                </div>
+                <div class="step-graph-box mt-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-slate-800">Clamped Rim Eigenvalue Roots $J_0(\lambda R) = 0$</span>
+                            <span class="graph-pill"><span class="w-2 h-2 rounded-full bg-teal-600 inline-block"></span>Zeros $\alpha_{0n}$</span>
+                        </div>
+                        <span id="g5-readout" class="font-mono text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200/80 font-semibold">λR = 2.40 • J₀(λR) = 0.00</span>
+                    </div>
+                    <div class="w-full h-44 graph-frame overflow-hidden">
+                        <canvas id="graphStep5" class="w-full h-full block"></canvas>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <label for="g5-lam" class="font-semibold text-slate-700 shrink-0">Rim $\lambda R$:</label>
+                        <input id="g5-lam" type="range" min="0.5" max="10.0" step="0.02" value="2.40" class="w-full accent-indigo-600 cursor-pointer" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 9 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 9 — Sturm–Liouville Form &amp; Radial Orthogonality</h3>
+                <p>
+                    Dividing the radial ODE by $r$ puts it in Sturm–Liouville form with weight $w(r) = r$; subtracting two eigen-equations and integrating over $[0,R]$ vanishes at both endpoints.
+                </p>
+                <div class="eq-box">
+                    $$\frac{d}{dr}\!\left(r\frac{d\Phi}{dr}\right) - \frac{m^2}{r}\Phi + \lambda^2 r\Phi = 0, \qquad (\lambda_{mn}^2 - \lambda_{mk}^2)\int_0^{R} \Phi_{mn}(r)\Phi_{mk}(r)\,r\,dr = \Big[r\big(\Phi_{mk}\Phi_{mn}' - \Phi_{mn}\Phi_{mk}'\big)\Big]_{0}^{R} = 0$$
+                </div>
+                <p>
+                    Distinct roots give orthogonality for $n \neq k$, while $n = k$ evaluates to the weighted Bessel norm.
+                </p>
+                <div class="eq-box">
+                    $$\int_0^{R} J_m\!\left(\frac{\alpha_{mn}}{R}r\right) J_m\!\left(\frac{\alpha_{mk}}{R}r\right) r\,dr = \frac{R^2}{2}\big[J_{m+1}(\alpha_{mn})\big]^2\,\delta_{nk}$$
+                </div>
+            </div>
+
+            <!-- STEP 10 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <h3 class="text-base font-bold text-slate-900">Step 10 — Superposition &amp; Fourier–Bessel Coefficients</h3>
+                <p>
+                    Summing separated modes over $m \ge 0$ and $n \ge 1$ gives the general drumhead series.
+                </p>
+                <div class="eq-box">
+                    $$\begin{aligned}
+                    u(r,\theta,t) &= \sum_{n=1}^{\infty} J_0\!\left(\frac{\alpha_{0n}}{R}r\right)\!\left[A_{0n}\cos\!\left(\frac{c\alpha_{0n}}{R}t\right) + C_{0n}\sin\!\left(\frac{c\alpha_{0n}}{R}t\right)\right] \\
+                    &\quad + \sum_{m=1}^{\infty}\sum_{n=1}^{\infty} J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\!\left[\big(A_{mn}\cos(m\theta)+B_{mn}\sin(m\theta)\big)\cos\!\left(\frac{c\alpha_{mn}}{R}t\right) + \big(C_{mn}\cos(m\theta)+D_{mn}\sin(m\theta)\big)\sin\!\left(\frac{c\alpha_{mn}}{R}t\right)\right]
+                    \end{aligned}$$
+                </div>
+                <p>
+                    Projecting $u(r,\theta,0) = f(r,\theta)$ and $\frac{\partial u}{\partial t}(r,\theta,0) = g(r,\theta)$ via trigonometric and radial orthogonality determines all coefficients.
+                </p>
+                <div class="eq-box">
+                    $$A_{0n} = \frac{1}{\pi R^2 [J_1(\alpha_{0n})]^2}\int_0^{R}\!\!\int_0^{2\pi} f(r,\theta)\,J_0\!\left(\frac{\alpha_{0n}}{R}r\right)r\,d\theta\,dr, \qquad \begin{Bmatrix}A_{mn} \\ B_{mn}\end{Bmatrix} = \frac{2}{\pi R^2 [J_{m+1}(\alpha_{mn})]^2}\int_0^{R}\!\!\int_0^{2\pi} f(r,\theta)\,J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\begin{Bmatrix}\cos(m\theta) \\ \sin(m\theta)\end{Bmatrix}r\,d\theta\,dr$$
+                    $$C_{0n} = \frac{1}{\pi c R \alpha_{0n} [J_1(\alpha_{0n})]^2}\int_0^{R}\!\!\int_0^{2\pi} g(r,\theta)\,J_0\!\left(\frac{\alpha_{0n}}{R}r\right)r\,d\theta\,dr, \qquad \begin{Bmatrix}C_{mn} \\ D_{mn}\end{Bmatrix} = \frac{2}{\pi c R \alpha_{mn} [J_{m+1}(\alpha_{mn})]^2}\int_0^{R}\!\!\int_0^{2\pi} g(r,\theta)\,J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\begin{Bmatrix}\cos(m\theta) \\ \sin(m\theta)\end{Bmatrix}r\,d\theta\,dr$$
+                </div>
+                <div class="step-graph-box mt-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-slate-800">Fourier–Bessel Reconstruction of $f(r) = 1 - r^2$</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-slate-500 inline-block"></span>Target $f(r)$</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-indigo-600 inline-block"></span>$N$-Mode Sum</span>
+                        </div>
+                        <span id="g6-readout" class="font-mono text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200/80 font-semibold">N = 3 Modes</span>
+                    </div>
+                    <div class="w-full h-44 graph-frame overflow-hidden">
+                        <canvas id="graphStep6" class="w-full h-full block"></canvas>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <label for="g6-modes" class="font-semibold text-slate-700 shrink-0">Modes $N$:</label>
+                        <input id="g6-modes" type="range" min="1" max="3" step="1" value="3" class="w-full accent-indigo-600 cursor-pointer" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const ALPHA_01 = 2.4048255577;
+            const RADIAL_SAMPLES = 96;
+            const BESSEL_ZEROS = {
+                0: [2.4048255577, 5.5200781103, 8.6537279129],
+                1: [3.8317059702, 7.0155866698, 10.1734681351],
+                2: [5.1356223018, 8.4172441404, 11.6198411721],
+                3: [6.3801618959, 9.7610231299, 13.0152007217],
+            };
+            const STEP_GRAPH_IDS = ['graphStep3', 'graphStep4', 'graphStep5', 'graphStep6'];
+
+            const state = {
+                m: 0,
+                n: 1,
+                c: 1.0,
+                amp: 1.0,
+                playing: true,
+                time: 0,
+                rotX: 0.62,
+                rotZ: 0.45,
+                zoom: 1.0,
+                isDragging: false,
+                activePointers: new Map(),
+                lastPinchDist: null,
+                lastX: 0,
+                lastY: 0,
+                radialTable: new Float32Array(RADIAL_SAMPLES + 1),
+                maxAbsVal: 1.0,
+                galleryCells: [],
+                g3M: 2.0,
+                g4M: 0,
+                g4Terms: 6,
+                g5Lam: 2.40,
+                g6Modes: 3,
+            };
+
+            function besselJ(m, x) {
+                if (!Number.isFinite(x)) return 0;
+                if (x === 0) return m === 0 ? 1 : 0;
+                const halfX = x * 0.5;
+                let term = 1;
+                for (let i = 1; i <= m; i++) {
+                    term *= halfX / i;
+                }
+                let sum = term;
+                const negQuarterX2 = -halfX * halfX;
+                for (let j = 1; j <= 45; j++) {
+                    term *= negQuarterX2 / (j * (m + j));
+                    sum += term;
+                    if (Math.abs(term) < 1e-14 * Math.max(1, Math.abs(sum))) break;
+                }
+                return sum;
+            }
+
+            function rebuildRadialTable() {
+                const alpha = BESSEL_ZEROS[state.m][state.n - 1];
+                let peak = 0;
+                for (let i = 0; i <= RADIAL_SAMPLES; i++) {
+                    const rNorm = i / RADIAL_SAMPLES;
+                    const val = besselJ(state.m, alpha * rNorm);
+                    state.radialTable[i] = val;
+                    if (Math.abs(val) > peak) peak = Math.abs(val);
+                }
+                state.maxAbsVal = peak > 1e-6 ? peak : 1.0;
+
+                const label = document.getElementById('active-mode-label');
+                if (label) {
+                    label.textContent = `Active: (${state.m}, ${state.n}) • α = ${alpha.toFixed(4)}`;
+                }
+            }
+
+            function getDpr() {
+                return Math.min(2.5, Math.max(1.25, window.devicePixelRatio || 1));
+            }
+
+            function ensureCanvasSize(canvas) {
+                if (!canvas) return null;
+                const dpr = getDpr();
+                const rect = canvas.getBoundingClientRect();
+                const cssW = Math.max(160, Math.round(rect.width || canvas.parentElement?.clientWidth || 320));
+                const cssH = Math.max(120, Math.round(rect.height || canvas.parentElement?.clientHeight || 176));
+                const targetW = Math.round(cssW * dpr);
+                const targetH = Math.round(cssH * dpr);
+                if (canvas.width !== targetW || canvas.height !== targetH) {
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                }
+                return canvas.getContext('2d');
+            }
+
+            function resizeCanvases() {
+                const ids = ['drum3dCanvas', 'drum2dCanvas', ...STEP_GRAPH_IDS, ...state.galleryCells.map((cell) => cell.canvas.id)];
+                ids.forEach((id) => {
+                    ensureCanvasSize(document.getElementById(id));
+                });
+                drawGalleryModes();
+                drawStepGraphs(performance.now() * 0.001);
+            }
+
+            function dispColor(val, alpha = 0.95) {
+                const cl = Math.max(-1, Math.min(1, val));
+                if (cl >= 0) {
+                    const r = Math.round(241 + (244 - 241) * cl);
+                    const g = Math.round(245 + (63 - 245) * cl);
+                    const b = Math.round(249 + (94 - 249) * cl);
+                    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                }
+                const t = -cl;
+                const r = Math.round(241 + (79 - 241) * t);
+                const g = Math.round(245 + (70 - 245) * t);
+                const b = Math.round(249 + (229 - 249) * t);
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+
+            function drawPolarField(ctx, w, h, m, n, alpha, prof, rSamples, cosWt, lineScale = 1) {
+                const dpr = getDpr();
+                ctx.clearRect(0, 0, w, h);
+
+                const cx = w * 0.5;
+                const cy = h * 0.5;
+                const radius = Math.min(w, h) * 0.41;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.clip();
+
+                const rSteps = 42;
+                const tSteps = 84;
+                for (let ri = 0; ri < rSteps; ri++) {
+                    const r0 = Math.max(0, (ri / rSteps) * radius - 0.3 * dpr);
+                    const r1 = ((ri + 1) / rSteps) * radius + 0.3 * dpr;
+                    const idx = Math.min(rSamples, Math.round(((ri + 0.5) / rSteps) * rSamples));
+                    const jVal = prof[idx];
+
+                    for (let ti = 0; ti < tSteps; ti++) {
+                        const a0 = (ti / tSteps) * Math.PI * 2 - 0.006;
+                        const a1 = ((ti + 1) / tSteps) * Math.PI * 2 + 0.006;
+                        const aMid = (a0 + a1) * 0.5;
+                        const angVal = m === 0 ? 1 : Math.cos(m * aMid);
+                        const disp = jVal * angVal * cosWt;
+
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r1, a0, a1);
+                        ctx.arc(cx, cy, r0, a1, a0, true);
+                        ctx.closePath();
+                        ctx.fillStyle = dispColor(disp, 0.96);
+                        ctx.fill();
+                    }
+                }
+
+                ctx.save();
+                ctx.setLineDash([4 * dpr * lineScale, 3 * dpr * lineScale]);
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.82)';
+                ctx.lineWidth = 1.4 * dpr * lineScale;
+
+                for (let k = 1; k < n; k++) {
+                    const nr = (BESSEL_ZEROS[m][k - 1] / alpha) * radius;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, nr, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                if (m > 0) {
+                    for (let k = 0; k < m; k++) {
+                        const th = ((2 * k + 1) * Math.PI) / (2 * m);
+                        ctx.beginPath();
+                        ctx.moveTo(cx + radius * Math.cos(th), cy + radius * Math.sin(th));
+                        ctx.lineTo(cx - radius * Math.cos(th), cy - radius * Math.sin(th));
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2 * dpr * lineScale;
+                ctx.stroke();
+            }
+
+            function draw2D(canvas, cosWt) {
+                const ctx = ensureCanvasSize(canvas);
+                if (!ctx) return;
+                const normalizedProf = new Float32Array(RADIAL_SAMPLES + 1);
+                for (let i = 0; i <= RADIAL_SAMPLES; i++) {
+                    normalizedProf[i] = state.radialTable[i] / state.maxAbsVal;
+                }
+                drawPolarField(
+                    ctx,
+                    canvas.width,
+                    canvas.height,
+                    state.m,
+                    state.n,
+                    BESSEL_ZEROS[state.m][state.n - 1],
+                    normalizedProf,
+                    RADIAL_SAMPLES,
+                    cosWt,
+                    1
+                );
+            }
+
+            function draw3D(canvas, cosWt) {
+                const ctx = ensureCanvasSize(canvas);
+                if (!ctx) return;
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const cx = w * 0.5;
+                const cy = h * 0.54;
+                const baseR = Math.min(w, h) * 0.38;
+                const scale = baseR * state.zoom;
+                const zScale = baseR * 0.34 * state.amp * state.zoom;
+
+                const cosZ = Math.cos(state.rotZ);
+                const sinZ = Math.sin(state.rotZ);
+                const cosX = Math.cos(state.rotX);
+                const sinX = Math.sin(state.rotX);
+
+                const rSegs = 24;
+                const tSegs = 56;
+                const grid = [];
+
+                for (let ri = 0; ri <= rSegs; ri++) {
+                    const rNorm = ri / rSegs;
+                    const idx = Math.round(rNorm * RADIAL_SAMPLES);
+                    const jNorm = state.radialTable[idx] / state.maxAbsVal;
+                    const ring = [];
+
+                    for (let ti = 0; ti <= tSegs; ti++) {
+                        const th = (ti / tSegs) * Math.PI * 2;
+                        const x = rNorm * Math.cos(th);
+                        const y = rNorm * Math.sin(th);
+                        const angVal = state.m === 0 ? 1 : Math.cos(state.m * th);
+                        const disp = jNorm * angVal * cosWt;
+                        const z = disp * (zScale / Math.max(scale, 1e-6));
+
+                        const x1 = x * cosZ - y * sinZ;
+                        const y1 = x * sinZ + y * cosZ;
+                        const y2 = y1 * cosX + z * sinX;
+
+                        ring.push({
+                            px: cx + x1 * scale,
+                            py: cy + y2 * scale,
+                            depth: y1 * sinX - z * cosX,
+                            disp,
+                        });
+                    }
+                    grid.push(ring);
+                }
+
+                const quads = [];
+                for (let ri = 0; ri < rSegs; ri++) {
+                    for (let ti = 0; ti < tSegs; ti++) {
+                        const p00 = grid[ri][ti];
+                        const p10 = grid[ri + 1][ti];
+                        const p11 = grid[ri + 1][ti + 1];
+                        const p01 = grid[ri][ti + 1];
+                        quads.push({
+                            p00,
+                            p10,
+                            p11,
+                            p01,
+                            depth: (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25,
+                            disp: (p00.disp + p10.disp + p11.disp + p01.disp) * 0.25,
+                        });
+                    }
+                }
+
+                quads.sort((a, b) => a.depth - b.depth);
+                for (let i = 0; i < quads.length; i++) {
+                    const q = quads[i];
+                    ctx.beginPath();
+                    ctx.moveTo(q.p00.px, q.p00.py);
+                    ctx.lineTo(q.p10.px, q.p10.py);
+                    ctx.lineTo(q.p11.px, q.p11.py);
+                    ctx.lineTo(q.p01.px, q.p01.py);
+                    ctx.closePath();
+                    ctx.fillStyle = dispColor(q.disp, 0.94);
+                    ctx.fill();
+                }
+
+                ctx.beginPath();
+                for (let ti = 0; ti <= tSegs; ti++) {
+                    const p = grid[rSegs][ti];
+                    if (ti === 0) ctx.moveTo(p.px, p.py);
+                    else ctx.lineTo(p.px, p.py);
+                }
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = Math.max(2.2, w * 0.004);
+                ctx.stroke();
+            }
+
+            function buildModesTable() {
+                const tbody = document.getElementById('modes-table-body');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                state.galleryCells = [];
+
+                const rSamples = 36;
+                for (let n = 1; n <= 3; n++) {
+                    const tr = document.createElement('tr');
+                    const th = document.createElement('th');
+                    th.className = 'py-4 px-4 bg-slate-50/50 border-r border-slate-200/80 align-middle';
+                    th.innerHTML = `
+                        <div class="font-mono font-bold text-indigo-700 text-sm">n = ${n}</div>
+                        <div class="text-[11px] font-normal text-slate-500 mt-0.5">${n === 1 ? '1 outer circle' : `${n} nodal circles`}</div>
+                    `;
+                    tr.appendChild(th);
+
+                    for (let m = 0; m <= 3; m++) {
+                        const alpha = BESSEL_ZEROS[m][n - 1];
+                        const prof = new Float32Array(rSamples + 1);
+                        let peak = 0;
+                        for (let i = 0; i <= rSamples; i++) {
+                            const val = besselJ(m, alpha * (i / rSamples));
+                            prof[i] = val;
+                            if (Math.abs(val) > peak) peak = Math.abs(val);
+                        }
+                        if (peak > 1e-6) {
+                            for (let i = 0; i <= rSamples; i++) prof[i] /= peak;
+                        }
+
+                        const td = document.createElement('td');
+                        td.className = `p-3 ${m < 3 ? 'border-r border-slate-200/80' : ''} hover:bg-indigo-50/40 transition cursor-pointer group`;
+                        const canvasId = `mode-cell-${m}-${n}`;
+                        td.innerHTML = `
+                            <div class="rounded-xl border border-slate-200/90 bg-white p-2.5 shadow-2xs group-hover:border-indigo-400 transition">
+                                <div class="text-xs font-mono font-bold text-slate-800 group-hover:text-indigo-600 mb-2 text-center">(${m}, ${n})</div>
+                                <div class="w-24 sm:w-28 aspect-square mx-auto rounded-lg bg-slate-50/70 border border-slate-100 overflow-hidden">
+                                    <canvas id="${canvasId}" class="w-full h-full block"></canvas>
+                                </div>
+                            </div>
+                        `;
+                        td.addEventListener('click', () => {
+                            state.m = m;
+                            state.n = n;
+                            rebuildRadialTable();
+                        });
+                        tr.appendChild(td);
+
+                        state.galleryCells.push({
+                            m,
+                            n,
+                            alpha,
+                            prof,
+                            rSamples,
+                            canvas: td.querySelector('canvas'),
+                        });
+                    }
+                    tbody.appendChild(tr);
+                }
+            }
+
+            function drawGalleryModes() {
+                for (let i = 0; i < state.galleryCells.length; i++) {
+                    const cell = state.galleryCells[i];
+                    const ctx = ensureCanvasSize(cell.canvas);
+                    if (!ctx) continue;
+                    drawPolarField(
+                        ctx,
+                        cell.canvas.width,
+                        cell.canvas.height,
+                        cell.m,
+                        cell.n,
+                        cell.alpha,
+                        cell.prof,
+                        cell.rSamples,
+                        1.0,
+                        0.85
+                    );
+                }
+            }
+
+            let mathRendered = false;
+            function formatFallbackMathText(text) {
+                return text
+                    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
+                    .replace(/\\operatorname\{atan2\}/g, 'atan2')
+                    .replace(/\\cos/g, 'cos')
+                    .replace(/\\sin/g, 'sin')
+                    .replace(/\\big\[/g, '[')
+                    .replace(/\\big\]/g, ']')
+                    .replace(/\\left\(/g, '(')
+                    .replace(/\\right\)/g, ')')
+                    .replace(/\\sum_\{([^{}]+)\}\^\{([^{}]+)\}/g, 'Σ($1..$2)')
+                    .replace(/\\int_\{([^{}]+)\}\^\{([^{}]+)\}/g, '∫[$1..$2]')
+                    .replace(/\\alpha/g, 'α')
+                    .replace(/\\omega/g, 'ω')
+                    .replace(/\\theta/g, 'θ')
+                    .replace(/\\lambda/g, 'λ')
+                    .replace(/\\nabla/g, '∇')
+                    .replace(/\\partial/g, '∂')
+                    .replace(/\\rho/g, 'ρ')
+                    .replace(/\\mu/g, 'μ')
+                    .replace(/\\pi/g, 'π')
+                    .replace(/\\infty/g, '∞')
+                    .replace(/\\approx/g, '≈')
+                    .replace(/\\equiv/g, '≡')
+                    .replace(/\\implies/g, '⇒')
+                    .replace(/\\quad/g, '  ')
+                    .replace(/\\,/g, ' ')
+                    .replace(/\\dots/g, '…')
+                    .replace(/\^\{([^{}]+)\}/g, '^($1)')
+                    .replace(/\_\{([^{}]+)\}/g, '_($1)')
+                    .replace(/[\{\}\$]/g, '');
+            }
+
+            function renderFallbackMath() {
+                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                const textNodes = [];
+                let node;
+                while ((node = walker.nextNode())) {
+                    const parentTag = node.parentElement ? node.parentElement.tagName : '';
+                    if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE'].includes(parentTag)) continue;
+                    if (node.parentElement && node.parentElement.closest('.katex')) continue;
+                    if (node.nodeValue && node.nodeValue.includes('$')) {
+                        textNodes.push(node);
+                    }
+                }
+                for (let i = 0; i < textNodes.length; i++) {
+                    const tn = textNodes[i];
+                    const raw = tn.nodeValue;
+                    const formatted = raw.replace(/\$\$([\s\S]*?)\$\$|\$([^$\n]+?)\$/g, (_, blockExpr, inlineExpr) => {
+                        const expr = (blockExpr || inlineExpr || '').trim();
+                        return formatFallbackMathText(expr);
+                    });
+                    if (formatted !== raw) {
+                        const span = document.createElement('span');
+                        span.className = 'font-mono text-indigo-950';
+                        span.textContent = formatted;
+                        tn.parentNode.replaceChild(span, tn);
+                    }
+                }
+                mathRendered = true;
+            }
+
+            function renderMath() {
+                if (mathRendered) return;
+                if (typeof window.renderMathInElement === 'function') {
+                    window.renderMathInElement(document.body, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false },
+                        ],
+                        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+                        throwOnError: false,
+                    });
+                    mathRendered = true;
+                }
+            }
+
+            function frobeniusJ(m, x, nTerms) {
+                const halfX = x * 0.5;
+                let term = 1;
+                for (let i = 1; i <= m; i++) {
+                    term *= halfX / i;
+                }
+                let sum = nTerms >= 1 ? term : 0;
+                const negQ = -halfX * halfX;
+                for (let j = 1; j < nTerms; j++) {
+                    term *= negQ / (j * (m + j));
+                    sum += term;
+                }
+                return sum;
+            }
+
+            function drawAxes(ctx, w, h, padL, padR, padT, padB, midY) {
+                const dpr = getDpr();
+                ctx.save();
+                // Clean major grid
+                ctx.strokeStyle = '#eef2f6';
+                ctx.lineWidth = 1 * dpr;
+                for (let gx = 1; gx <= 4; gx++) {
+                    const x = padL + ((padR - padL) * gx) / 5;
+                    ctx.beginPath();
+                    ctx.moveTo(x, padT);
+                    ctx.lineTo(x, padB);
+                    ctx.stroke();
+                }
+                for (let gy = -2; gy <= 2; gy++) {
+                    if (gy === 0) continue;
+                    const y = midY + ((padB - padT) * 0.2 * gy);
+                    if (y >= padT && y <= padB) {
+                        ctx.beginPath();
+                        ctx.moveTo(padL, y);
+                        ctx.lineTo(padR, y);
+                        ctx.stroke();
+                    }
+                }
+
+                // Crisp axes
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.25 * dpr;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(padL, padT);
+                ctx.lineTo(padL, padB);
+                ctx.moveTo(padL, midY);
+                ctx.lineTo(padR, midY);
+                ctx.stroke();
+
+                // Axis ticks & subtle labels
+                ctx.fillStyle = '#64748b';
+                ctx.font = `600 ${Math.round(9.5 * dpr)}px "JetBrains Mono", monospace`;
+                ctx.fillText('0', padL - 10 * dpr, midY + 11 * dpr);
+                ctx.restore();
+            }
+
+            function drawGraphStep3() {
+                const canvas = document.getElementById('graphStep3');
+                const ctx = ensureCanvasSize(canvas);
+                if (!ctx) return;
+                const dpr = getDpr();
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const padL = 34 * dpr;
+                const padR = w - 20 * dpr;
+                const padT = 18 * dpr;
+                const padB = h - 24 * dpr;
+                const midY = (padT + padB) * 0.5;
+                const plotW = padR - padL;
+                const yScale = (padB - padT) * 0.4;
+
+                drawAxes(ctx, w, h, padL, padR, padT, padB, midY);
+
+                const isPeriodic = Math.abs(state.g3M - Math.round(state.g3M)) < 1e-4;
+                const strokeCol = isPeriodic ? '#4f46e5' : '#e11d48';
+
+                const grad = ctx.createLinearGradient(0, padT, 0, padB);
+                grad.addColorStop(0, isPeriodic ? 'rgba(79, 70, 229, 0.18)' : 'rgba(225, 29, 72, 0.16)');
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+
+                ctx.beginPath();
+                ctx.moveTo(padL, midY);
+                for (let i = 0; i <= 160; i++) {
+                    const u = i / 160;
+                    const th = u * Math.PI * 2;
+                    const px = padL + u * plotW;
+                    const py = midY - Math.cos(state.g3M * th) * yScale;
+                    ctx.lineTo(px, py);
+                }
+                ctx.lineTo(padR, midY);
+                ctx.closePath();
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                ctx.beginPath();
+                for (let i = 0; i <= 160; i++) {
+                    const u = i / 160;
+                    const th = u * Math.PI * 2;
+                    const px = padL + u * plotW;
+                    const py = midY - Math.cos(state.g3M * th) * yScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 2.5 * dpr;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                const y0 = midY - 1 * yScale;
+                const y2pi = midY - Math.cos(state.g3M * Math.PI * 2) * yScale;
+                ctx.beginPath();
+                ctx.arc(padL, y0, 4.2 * dpr, 0, Math.PI * 2);
+                ctx.arc(padR, y2pi, 4.2 * dpr, 0, Math.PI * 2);
+                ctx.fillStyle = strokeCol;
+                ctx.fill();
+                ctx.lineWidth = 1.4 * dpr;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = `600 ${Math.round(9.5 * dpr)}px "JetBrains Mono", monospace`;
+                ctx.fillText('2π', padR - 14 * dpr, midY + 12 * dpr);
+
+                const readEl = document.getElementById('g3-readout');
+                if (readEl) {
+                    readEl.textContent = isPeriodic
+                        ? `m = ${Math.round(state.g3M)} (2π-Periodic)`
+                        : `m = ${state.g3M.toFixed(1)} (Seam Mismatch)`;
+                }
+            }
+
+            function drawGraphStep4() {
+                const canvas = document.getElementById('graphStep4');
+                const ctx = ensureCanvasSize(canvas);
+                if (!ctx) return;
+                const dpr = getDpr();
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const padL = 34 * dpr;
+                const padR = w - 20 * dpr;
+                const padT = 18 * dpr;
+                const padB = h - 24 * dpr;
+                const midY = (padT + padB) * 0.5;
+                const plotW = padR - padL;
+                const yScale = (padB - padT) * 0.4;
+                const xMax = 8.0;
+
+                drawAxes(ctx, w, h, padL, padR, padT, padB, midY);
+
+                ctx.beginPath();
+                for (let i = 0; i <= 140; i++) {
+                    const x = (i / 140) * xMax;
+                    const px = padL + (x / xMax) * plotW;
+                    const py = midY - besselJ(state.g4M, x) * yScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = '#4f46e5';
+                ctx.lineWidth = 2.5 * dpr;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                ctx.save();
+                ctx.setLineDash([5 * dpr, 3 * dpr]);
+                ctx.beginPath();
+                for (let i = 0; i <= 140; i++) {
+                    const x = (i / 140) * xMax;
+                    const approx = Math.max(-1.2, Math.min(1.2, frobeniusJ(state.g4M, x, state.g4Terms)));
+                    const px = padL + (x / xMax) * plotW;
+                    const py = midY - approx * yScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = '#e11d48';
+                ctx.lineWidth = 2.2 * dpr;
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = `600 ${Math.round(9.5 * dpr)}px "JetBrains Mono", monospace`;
+                ctx.fillText('x = 8', padR - 24 * dpr, midY + 12 * dpr);
+
+                const readEl = document.getElementById('g4-readout');
+                if (readEl) {
+                    readEl.textContent = `Order m = ${state.g4M} • ${state.g4Terms} Terms`;
+                }
+            }
+
+            function drawGraphStep5() {
+                const canvas = document.getElementById('graphStep5');
+                const ctx = ensureCanvasSize(canvas);
+                if (!ctx) return;
+                const dpr = getDpr();
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const padL = 34 * dpr;
+                const padR = w - 20 * dpr;
+                const padT = 18 * dpr;
+                const padB = h - 24 * dpr;
+                const midY = (padT + padB) * 0.5;
+                const plotW = padR - padL;
+                const yScale = (padB - padT) * 0.4;
+                const sMax = 10.0;
+
+                drawAxes(ctx, w, h, padL, padR, padT, padB, midY);
+
+                ctx.beginPath();
+                for (let i = 0; i <= 150; i++) {
+                    const s = (i / 150) * sMax;
+                    const px = padL + (s / sMax) * plotW;
+                    const py = midY - besselJ(0, s) * yScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.3 * dpr;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                BESSEL_ZEROS[0].forEach((z) => {
+                    const zx = padL + (z / sMax) * plotW;
+                    ctx.beginPath();
+                    ctx.arc(zx, midY, 4.5 * dpr, 0, Math.PI * 2);
+                    ctx.fillStyle = '#0d9488';
+                    ctx.fill();
+                    ctx.lineWidth = 1.4 * dpr;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+                });
+
+                const curVal = besselJ(0, state.g5Lam);
+                const curX = padL + (state.g5Lam / sMax) * plotW;
+                const curY = midY - curVal * yScale;
+                ctx.beginPath();
+                ctx.arc(curX, curY, 5.4 * dpr, 0, Math.PI * 2);
+                ctx.fillStyle = Math.abs(curVal) < 0.04 ? '#4f46e5' : '#e11d48';
+                ctx.fill();
+                ctx.lineWidth = 1.6 * dpr;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = `600 ${Math.round(9.5 * dpr)}px "JetBrains Mono", monospace`;
+                ctx.fillText('10', padR - 14 * dpr, midY + 12 * dpr);
+
+                const readEl = document.getElementById('g5-readout');
+                if (readEl) {
+                    readEl.textContent = `λR = ${state.g5Lam.toFixed(2)} • J₀(λR) = ${curVal.toFixed(2)}`;
+                }
+            }
+
+            function drawGraphStep6() {
+                const canvas = document.getElementById('graphStep6');
+                const ctx = ensureCanvasSize(canvas);
+                if (!ctx) return;
+                const dpr = getDpr();
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const padL = 34 * dpr;
+                const padR = w - 20 * dpr;
+                const padT = 18 * dpr;
+                const padB = h - 24 * dpr;
+                const midY = padB - 12 * dpr;
+                const plotW = padR - padL;
+                const yScale = (padB - padT) * 0.72;
+
+                drawAxes(ctx, w, h, padL, padR, padT, padB, midY);
+
+                ctx.save();
+                ctx.setLineDash([5 * dpr, 3 * dpr]);
+                ctx.beginPath();
+                for (let i = 0; i <= 110; i++) {
+                    const r = i / 110;
+                    const px = padL + r * plotW;
+                    const py = midY - (1 - r * r) * yScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2 * dpr;
+                ctx.stroke();
+                ctx.restore();
+
+                const coeffs = [1.362, -0.140, 0.036];
+                ctx.beginPath();
+                for (let i = 0; i <= 130; i++) {
+                    const r = i / 130;
+                    let sum = 0;
+                    for (let k = 0; k < state.g6Modes; k++) {
+                        sum += coeffs[k] * besselJ(0, BESSEL_ZEROS[0][k] * r);
+                    }
+                    const px = padL + r * plotW;
+                    const py = midY - sum * yScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = '#4f46e5';
+                ctx.lineWidth = 2.5 * dpr;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = `600 ${Math.round(9.5 * dpr)}px "JetBrains Mono", monospace`;
+                ctx.fillText('r = R', padR - 26 * dpr, midY + 12 * dpr);
+
+                const readEl = document.getElementById('g6-readout');
+                if (readEl) {
+                    readEl.textContent = `N = ${state.g6Modes} ${state.g6Modes === 1 ? 'Mode' : 'Modes'}`;
+                }
+            }
+
+            function drawStepGraphs() {
+                drawGraphStep3();
+                drawGraphStep4();
+                drawGraphStep5();
+                drawGraphStep6();
+            }
+
+            function bindControls() {
+                const sliderC = document.getElementById('slider-c');
+                const sliderAmp = document.getElementById('slider-amp');
+                const btnPlay = document.getElementById('btn-play-pause');
+                const btnReset = document.getElementById('btn-reset-view');
+                const canvas3d = document.getElementById('drum3dCanvas');
+
+                sliderC?.addEventListener('input', (e) => {
+                    state.c = parseFloat(e.target.value);
+                    document.getElementById('val-c').textContent = state.c.toFixed(1);
+                });
+
+                sliderAmp?.addEventListener('input', (e) => {
+                    state.amp = parseFloat(e.target.value);
+                    document.getElementById('val-amp').textContent = state.amp.toFixed(1);
+                });
+
+                document.getElementById('g3-m')?.addEventListener('input', (e) => {
+                    state.g3M = parseFloat(e.target.value);
+                });
+
+                document.getElementById('g4-m')?.addEventListener('input', (e) => {
+                    state.g4M = parseInt(e.target.value, 10);
+                });
+
+                document.getElementById('g4-terms')?.addEventListener('input', (e) => {
+                    state.g4Terms = parseInt(e.target.value, 10);
+                });
+
+                document.getElementById('g5-lam')?.addEventListener('input', (e) => {
+                    state.g5Lam = parseFloat(e.target.value);
+                });
+
+                document.getElementById('g6-modes')?.addEventListener('input', (e) => {
+                    state.g6Modes = parseInt(e.target.value, 10);
+                });
+
+                btnPlay?.addEventListener('click', () => {
+                    state.playing = !state.playing;
+                    btnPlay.textContent = state.playing ? 'Pause' : 'Play';
+                });
+
+                btnReset?.addEventListener('click', () => {
+                    state.rotX = 0.62;
+                    state.rotZ = 0.45;
+                    state.zoom = 1.0;
+                });
+
+                if (canvas3d) {
+                    canvas3d.addEventListener('pointerdown', (e) => {
+                        if (e.cancelable) e.preventDefault();
+                        canvas3d.setPointerCapture(e.pointerId);
+                        state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                        if (state.activePointers.size === 1) {
+                            state.isDragging = true;
+                            state.lastX = e.clientX;
+                            state.lastY = e.clientY;
+                            state.lastPinchDist = null;
+                        } else if (state.activePointers.size >= 2) {
+                            const pts = Array.from(state.activePointers.values());
+                            state.lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                            state.isDragging = false;
+                        }
+                    }, { passive: false });
+
+                    canvas3d.addEventListener('pointermove', (e) => {
+                        if (!state.activePointers.has(e.pointerId)) return;
+                        if (e.cancelable) e.preventDefault();
+                        state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                        if (state.activePointers.size >= 2) {
+                            const pts = Array.from(state.activePointers.values());
+                            const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                            if (state.lastPinchDist && state.lastPinchDist > 1) {
+                                state.zoom = Math.max(0.4, Math.min(2.5, state.zoom * (dist / state.lastPinchDist)));
+                            }
+                            state.lastPinchDist = dist;
+                            return;
+                        }
+
+                        if (state.isDragging) {
+                            const rect = canvas3d.getBoundingClientRect();
+                            const dx = e.clientX - state.lastX;
+                            const dy = e.clientY - state.lastY;
+                            state.lastX = e.clientX;
+                            state.lastY = e.clientY;
+                            state.rotZ -= dx * (Math.PI * 1.8) / Math.max(rect.width, 200);
+                            state.rotX = Math.max(-1.48, Math.min(1.48, state.rotX - dy * (Math.PI * 1.6) / Math.max(rect.height, 200)));
+                        }
+                    }, { passive: false });
+
+                    const endPointer = (e) => {
+                        state.activePointers.delete(e.pointerId);
+                        if (canvas3d.hasPointerCapture(e.pointerId)) {
+                            canvas3d.releasePointerCapture(e.pointerId);
+                        }
+                        if (state.activePointers.size === 0) {
+                            state.isDragging = false;
+                            state.lastPinchDist = null;
+                        }
+                    };
+
+                    canvas3d.addEventListener('pointerup', endPointer, { passive: false });
+                    canvas3d.addEventListener('pointercancel', endPointer, { passive: false });
+
+                    canvas3d.addEventListener('wheel', (e) => {
+                        e.preventDefault();
+                        const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+                        state.zoom = Math.max(0.4, Math.min(2.5, state.zoom * Math.exp(-delta * 0.0014)));
+                    }, { passive: false });
+                }
+
+                window.addEventListener('resize', resizeCanvases);
+            }
+
+            let lastTime = performance.now();
+            function tick(now) {
+                const safeNow = typeof now === 'number' && Number.isFinite(now) ? now : performance.now();
+                const dt = Math.min(0.05, Math.max(0.008, (safeNow - lastTime) * 0.001));
+                lastTime = safeNow;
+
+                if (state.playing) {
+                    const alpha = BESSEL_ZEROS[state.m][state.n - 1];
+                    state.time += dt * state.c * alpha * 1.15;
+                }
+
+                const cosWt = Math.cos(state.time);
+                draw3D(document.getElementById('drum3dCanvas'), cosWt);
+                draw2D(document.getElementById('drum2dCanvas'), cosWt);
+                drawGalleryModes();
+                drawStepGraphs(safeNow * 0.001);
+                window.requestAnimationFrame(tick);
+            }
+
+            buildModesTable();
+            rebuildRadialTable();
+            bindControls();
+            resizeCanvases();
+            draw3D(document.getElementById('drum3dCanvas'), 1);
+            draw2D(document.getElementById('drum2dCanvas'), 1);
+            drawGalleryModes();
+            drawStepGraphs(0);
+            renderMath();
+
+            document.addEventListener('DOMContentLoaded', () => {
+                resizeCanvases();
+                drawGalleryModes();
+                drawStepGraphs(0);
+                renderMath();
+            });
+            window.addEventListener('load', () => {
+                resizeCanvases();
+                drawGalleryModes();
+                drawStepGraphs(0);
+                renderMath();
+                if (!mathRendered) {
+                    renderFallbackMath();
+                }
+            });
+            const mathPollTimer = window.setInterval(() => {
+                renderMath();
+                if (mathRendered) {
+                    window.clearInterval(mathPollTimer);
+                }
+            }, 120);
+            window.setTimeout(() => {
+                window.clearInterval(mathPollTimer);
+                if (!mathRendered) {
+                    renderFallbackMath();
+                }
+            }, 1800);
+            window.requestAnimationFrame(tick);
+        })();
+    </script>
+</body>
+</html>

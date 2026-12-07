@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
@@ -1657,7 +1656,8 @@
                 nodes: [
                     { name: "Torsion of a Cylindrical Rod 🔩", keywords: "torsion cylindrical rod shear stress angle of twist polar moment of inertia torque mechanics of materials shaft", url: "./projects/Engineering/torsion_of_a_cylindrical_rod.html", subnodes: [] },
                     { name: "Rubber Band Stress–Strain Analysis 🎗️", keywords: "rubber band stress strain analysis elastomer hyperelastic hysteresis young's modulus elasticity polymer", url: "./projects/Engineering/rubber_band_stress_strain_analysis.html", subnodes: [] },
-                    { name: "Hand-Sewing Needle Manufacturing 🪡", keywords: "hand sewing needle manufacturing wire drawing stamping eye punching heat treatment tempering nickel plating polishing", url: "./projects/Engineering/hand_sewing_needle_manufacturing.html", subnodes: [] }
+                    { name: "Hand-Sewing Needle Manufacturing 🪡", keywords: "hand sewing needle manufacturing wire drawing stamping eye punching heat treatment tempering nickel plating polishing", url: "./projects/Engineering/hand_sewing_needle_manufacturing.html", subnodes: [] },
+                    { name: "Tensile Strength 🏗️", keywords: "tensile strength ultimate tensile strength yield stress elongation necking fracture stress strain curve universal testing machine utm", url: "./projects/Engineering/tensile_strength.html", subnodes: [] }
                 ]
             }
         };
@@ -1708,7 +1708,6 @@
                     statusBadge.textContent = `${totalMatches} ${totalMatches === 1 ? 'match' : 'matches'}`;
                     statusBadge.classList.remove('hidden');
                 }
-                // Automatically switch to the first category containing matches if current has none
                 const currentMatches = expandedProjCategoryKey
                     ? getFilteredProjNodes(expandedProjCategoryKey).length
                     : 0;
@@ -1792,7 +1791,6 @@
             if (expandedProjCategoryKey && PROJECTS_MINDMAP_DATA[expandedProjCategoryKey]) {
                 const node = PROJECTS_MINDMAP_DATA[expandedProjCategoryKey].nodes[idx];
                 if (node && node.url) {
-                    console.log("Target Project File:", node.url);
                     window.location.href = node.url;
                     return;
                 }
@@ -1807,7 +1805,7 @@
             setTimeout(drawProjSVGConnections, 50);
         }
 
-        // Render Level 1 category buttons (CAD, Math, Physics, Programming, Engineering) with dynamic option counts
+        // Render Level 1 category buttons (CAD, Math, Physics, Programming, Engineering)
         function renderProjL1Nodes() {
             const container = document.getElementById('proj-l1-nodes-col');
             if (!container) return;
@@ -1882,7 +1880,6 @@
                 return;
             }
 
-            // Inner my-auto wrapper safely centers short lists vertically while preventing top-clipping overflow on long lists
             const cardsHTML = filteredItems.map(({ node, originalIdx }, renderIdx) => {
                 const isExpanded = originalIdx === expandedProjL2Index;
                 const activeStyle = isExpanded 
@@ -1938,7 +1935,6 @@
             const l2Container = document.getElementById('proj-l2-nodes-col');
             if (!svg || !container) return;
 
-            // Skip horizontal bezier connectors on stacked mobile layout
             if (window.innerWidth < 768) {
                 svg.innerHTML = '';
                 return;
@@ -1962,7 +1958,6 @@
             const strokeColor = 'rgba(245, 158, 11, 0.75)';
             let pathsHTML = '';
 
-            // Clip curves cleanly to the vertical viewport of the scrollable L2 column
             if (l2Container) {
                 const l2Box = l2Container.getBoundingClientRect();
                 const clipY = Math.max(0, l2Box.top - cRect.top - 4);

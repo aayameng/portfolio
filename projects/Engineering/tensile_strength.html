@@ -55,12 +55,22 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-primary);
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body {
       background-color: #ffffff;
       color: #0f172a;
+      max-width: 100%;
       overflow-x: hidden;
+      overflow-x: clip;
+    }
+
+    main {
+      max-width: 100%;
+      overflow-x: clip;
     }
 
     .font-mono-tech {
@@ -112,6 +122,8 @@
       color: #0f172a;
       line-height: 1.68;
       font-size: 1.05rem;
+      max-width: 100%;
+      overflow-wrap: break-word;
     }
 
     .latex-paper p {
@@ -120,16 +132,41 @@
     }
 
     @media (max-width: 640px) {
+      .latex-paper {
+        font-size: 0.96rem;
+        line-height: 1.62;
+      }
+
       .latex-paper p {
         text-align: left;
+      }
+
+      .latex-eq-block mjx-container[jax="CHTML"][display="true"] {
+        font-size: 92% !important;
+      }
+
+      .latex-definition,
+      .latex-theorem {
+        padding: 0.75rem 0.85rem;
+      }
+
+      .latex-proof {
+        padding-left: 0.8rem;
+        margin-left: 0;
+      }
+
+      .latex-figure {
+        padding: 0.7rem 0.65rem;
       }
     }
 
     .latex-eq-block {
       display: block;
       width: 100%;
+      max-width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
       margin: 0.25rem 0;
       padding: 0.15rem 0.1rem;
       line-height: 1.15;
@@ -146,9 +183,20 @@
 
     .latex-nomenclature-row {
       display: grid;
-      grid-template-columns: minmax(7.25rem, auto) 1fr;
+      grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
       align-items: baseline;
-      gap: 0.65rem;
+      gap: 0.5rem 0.65rem;
+      min-width: 0;
+    }
+
+    .latex-nomenclature-row > * {
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .latex-nomenclature-row {
+        grid-template-columns: minmax(7.25rem, auto) minmax(0, 1fr);
+      }
     }
 
     .latex-theorem {
@@ -157,12 +205,16 @@
       padding: 0.9rem 1.15rem;
       margin: 1.15rem 0;
       border-radius: 0 0.5rem 0.5rem 0;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .latex-proof {
       border-left: 1.5px solid #cbd5e1;
       padding-left: 1.1rem;
       margin: 1rem 0 1.25rem 0.15rem;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .latex-step-label {
@@ -185,6 +237,8 @@
       padding: 0.95rem 1.15rem;
       margin: 1rem 0;
       border-radius: 0 0.5rem 0.5rem 0;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .latex-figure {
@@ -194,11 +248,14 @@
       border-radius: 0.75rem;
       padding: 1rem 1rem 0.85rem 1rem;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .latex-figure svg {
       display: block;
       width: 100%;
+      max-width: 100%;
       height: auto;
       margin: 0 auto;
     }
@@ -217,8 +274,16 @@
     #three-viewport-canvas {
       display: block;
       width: 100%;
+      max-width: 100%;
       height: 100%;
       touch-action: none;
+    }
+
+    .console-rig-stage,
+    .console-curve-stage,
+    .console-fea-stage {
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .console-rig-stage {
@@ -326,7 +391,7 @@
 </head>
 <body class="bg-white text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
   <!-- Non-intrusive Status Toast Banner -->
-  <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm">
+  <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-4 left-4 right-4 z-50 hidden max-w-sm rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:left-auto">
     <div class="flex items-start gap-2.5">
       <span id="toast-dot" class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600"></span>
       <p id="toast-message" class="text-xs font-medium leading-relaxed text-slate-800"></p>
@@ -334,7 +399,7 @@
   </div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+  <header class="sticky top-0 z-40 w-full overflow-x-clip border-b border-slate-200 bg-white/95 backdrop-blur-sm">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-8">
       <a href="#" class="flex min-w-0 items-center gap-2 sm:gap-2.5">
         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-blue-600 font-mono-tech text-[11px] font-bold text-white shadow-sm sm:h-8 sm:w-8 sm:text-xs">
@@ -387,18 +452,18 @@
             </p>
           </div>
 
-          <div class="grid shrink-0 grid-cols-3 gap-2.5 sm:gap-3">
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+          <div class="grid w-full grid-cols-1 gap-2 min-[480px]:grid-cols-3 sm:gap-3 lg:w-auto lg:shrink-0">
+            <div class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 py-2 min-[480px]:block sm:px-3.5 sm:py-2.5">
               <span class="block font-mono-tech text-xs font-semibold text-blue-600">$\sigma_e = F / A_0$</span>
-              <span class="mt-0.5 block text-[11px] text-slate-600">Nominal Stress</span>
+              <span class="block text-[11px] text-slate-600 min-[480px]:mt-0.5">Nominal Stress</span>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+            <div class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 py-2 min-[480px]:block sm:px-3.5 sm:py-2.5">
               <span class="block font-mono-tech text-xs font-semibold text-blue-600">$\varepsilon_e = \Delta L / L_0$</span>
-              <span class="mt-0.5 block text-[11px] text-slate-600">Axial Strain</span>
+              <span class="block text-[11px] text-slate-600 min-[480px]:mt-0.5">Axial Strain</span>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+            <div class="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-3 py-2 min-[480px]:block sm:px-3.5 sm:py-2.5">
               <span class="block font-mono-tech text-xs font-semibold text-blue-600">$d\sigma_t/d\varepsilon_t = \sigma_t$</span>
-              <span class="mt-0.5 block text-[11px] text-slate-600">Necking Limit</span>
+              <span class="block text-[11px] text-slate-600 min-[480px]:mt-0.5">Necking Limit</span>
             </div>
           </div>
         </div>
@@ -508,8 +573,8 @@
     </section>
 
     <!-- Section 2: Complete Mathematical Derivations (Research Paper LaTeX Format) -->
-    <section id="derivations" class="border-b border-slate-200 bg-slate-50/70 py-14 sm:py-20">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <section id="derivations" class="border-b border-slate-200 bg-slate-50/70 py-12 sm:py-20">
+      <div class="mx-auto max-w-5xl px-3 sm:px-6 lg:px-8">
         <!-- Section Eyebrow -->
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -520,7 +585,7 @@
         </div>
 
         <!-- LaTeX Research Paper Sheet -->
-        <article class="latex-paper rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-sm sm:px-12 sm:py-14">
+        <article class="latex-paper rounded-2xl border border-slate-200 bg-white px-4 py-6 shadow-sm sm:px-12 sm:py-14">
           <!-- Academic Title Block -->
           <header class="border-b border-slate-300 pb-7 text-center">
             <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Mechanics of Solids &amp; Continuum Plasticity · Self-Contained Lecture Monograph</p>
@@ -929,7 +994,13 @@
               2.4 &nbsp; Linear Elasticity, Strain Energy Density ($u_r$), and Toughness ($u_T$)
             </h3>
             <p class="mt-3">
-              <span class="latex-step-label">Step 1 (Reduction of 3D Generalized Hooke’s Law to 1D).</span> For an isotropic linear elastic solid with Young’s modulus $E$ and Poisson’s ratio $\nu$, generalized 3D Hooke’s law relates axial strain $\varepsilon_{zz}$ to all three normal stresses via $\varepsilon_{zz} = \frac{1}{E}\big[\sigma_{zz} - \nu(\sigma_{xx} + \sigma_{yy})\big]$. Substituting the uniaxial stress condition $\sigma_{xx} = \sigma_{yy} = 0$ from Eq. (8) and setting $\sigma_{zz} \approx \sigma_e, \varepsilon_{zz} \approx \varepsilon_e$ in the small-strain elastic regime gives:
+              <span class="latex-step-label">Step 1 (Reduction of 3D Generalized Hooke’s Law to 1D).</span> For an isotropic linear elastic solid with Young’s modulus $E$ and Poisson’s ratio $\nu$, generalized 3D Hooke’s law relates axial strain $\varepsilon_{zz}$ to all three normal stresses via:
+            </p>
+            <div class="latex-eq-block">
+              \[\varepsilon_{zz} = \frac{1}{E}\big[\sigma_{zz} - \nu(\sigma_{xx} + \sigma_{yy})\big].\]
+            </div>
+            <p>
+              Substituting the uniaxial stress condition $\sigma_{xx} = \sigma_{yy} = 0$ from Eq. (8) and setting $\sigma_{zz} \approx \sigma_e, \varepsilon_{zz} \approx \varepsilon_e$ in the small-strain elastic regime gives:
             </p>
             <div class="latex-eq-block">
               \[\varepsilon_e = \frac{1}{E}\big[\sigma_e - \nu(0 + 0)\big] = \frac{\sigma_e}{E} \quad \Longleftrightarrow \quad \sigma_e = E\,\varepsilon_e \qquad (0 \le \sigma_e \le \sigma_y). \tag{18}\]
@@ -995,7 +1066,7 @@
             </figure>
 
             <p>
-              <span class="latex-step-label">Step 2 (Mechanical Work &amp; Strain Energy Density Integral).</span> When axial force $F = \sigma_e A_0$ stretches the specimen by an infinitesimal displacement $d\delta = d(\Delta L) = L_0\,d\varepsilon_e$, the incremental external mechanical work done on the rod is $dW = F\,d\delta = (\sigma_e A_0)(L_0\,d\varepsilon_e) = (A_0 L_0)\sigma_e\,d\varepsilon_e = V_0\,\sigma_e\,d\varepsilon_e$. Dividing by the initial gauge volume $V_0 = A_0 L_0$ defines the <em>strain energy density</em> $u$ (energy absorbed per unit volume, $\mathrm{J/m^3}$):
+              <span class="latex-step-label">Step 2 (Mechanical Work &amp; Strain Energy Density Integral).</span> When axial force $F = \sigma_e A_0$ stretches the specimen by an infinitesimal displacement $d\delta = d(\Delta L) = L_0\,d\varepsilon_e$, the incremental external mechanical work done on the rod is $dW = F\,d\delta = (\sigma_e A_0)(L_0\,d\varepsilon_e)$, which simplifies to $(A_0 L_0)\sigma_e\,d\varepsilon_e = V_0\,\sigma_e\,d\varepsilon_e$. Dividing by the initial gauge volume $V_0 = A_0 L_0$ defines the <em>strain energy density</em> $u$ (energy absorbed per unit volume, $\mathrm{J/m^3}$):
             </p>
             <div class="latex-eq-block">
               \[du = \frac{dW}{V_0} = \sigma_e\,d\varepsilon_e \quad \Longrightarrow \quad u(\varepsilon_e) = \int_{0}^{\varepsilon_e} \sigma_e(\tilde{\varepsilon})\,d\tilde{\varepsilon}. \tag{19}\]
@@ -1086,7 +1157,7 @@
                 <text x="476" y="202" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="700" fill="#dc2626">• Instability: A dσ<tspan dy="2" font-size="9">t</tspan><tspan dy="-2"> + σ</tspan><tspan dy="2" font-size="9">t</tspan><tspan dy="-2"> dA = 0</tspan></text>
               </svg>
               <figcaption class="latex-figcaption">
-                <strong>Figure 5:</strong> (a) Considère’s geometric construction: the tangent line drawn from $\varepsilon_t = -1$ touches the true stress–strain curve $\sigma_t = K\varepsilon_t^n$ at the point of maximum load, where $\frac{d\sigma_t}{d\varepsilon_t} = \frac{\sigma_t}{\varepsilon_t - (-1)} = \sigma_t$ and $\varepsilon_t^{\mathrm{neck}} = n$. (b) Beyond this critical point, geometric area reduction dominates and strain localizes into a neck.
+                <strong>Figure 5:</strong> (a) Considère’s geometric construction: the tangent line drawn from $\varepsilon_t = -1$ touches the true stress–strain curve $\sigma_t = K\varepsilon_t^n$ at the point of maximum load, where $\frac{d\sigma_t}{d\varepsilon_t} = \frac{\sigma_t}{\varepsilon_t - (-1)}$ $= \sigma_t$ and $\varepsilon_t^{\mathrm{neck}} = n$. (b) Beyond this critical point, geometric area reduction dominates and strain localizes into a neck.
               </figcaption>
             </figure>
 
@@ -1103,8 +1174,7 @@
             <!-- Step-by-step Proof -->
             <div class="latex-proof">
               <p>
-                <em>Step-by-Step Proof.</em><br />
-                <span class="latex-step-label">1. Differentiate the axial load $F = \sigma_t A$.</span> Using the product rule Eq. (1) with $u = \sigma_t$ and $v = A$, and setting $dF = 0$ at the load maximum $F_{\max}$:
+                <span class="latex-step-label">4. Transform to engineering strain via the Chain Rule.</span> Applying Eq. (1) with $\frac{d\varepsilon_t}{d\varepsilon_e} = \frac{d}{d\varepsilon_e}\ln(1+\varepsilon_e)$ $= \frac{1}{1+\varepsilon_e}$ from Eq. (2):
               </p>
               <div class="latex-eq-block">
                 \begin{align}
@@ -1131,15 +1201,7 @@
                 \[\frac{d\sigma_t}{\sigma_t} = d\varepsilon_t \quad \Longrightarrow \quad \frac{d\sigma_t}{d\varepsilon_t} = \sigma_t. \tag{25}\]
               </div>
               <p>
-                <span class="latex-step-label">4. Transform to engineering strain via the Chain Rule.</span> Applying Eq. (1) with $\frac{d\varepsilon_t}{d\varepsilon_e} = \frac{d}{d\varepsilon_e}\ln(1+\varepsilon_e) = \frac{1}{1+\varepsilon_e}$ from Eq. (2):
-              </p>
-              <div class="latex-eq-block">
-                \[\frac{d\sigma_t}{d\varepsilon_e} = \frac{d\sigma_t}{d\varepsilon_t}\cdot\frac{d\varepsilon_t}{d\varepsilon_e} = \sigma_t\left(\frac{1}{1 + \varepsilon_e}\right) = \frac{\sigma_t}{1 + \varepsilon_e}. \qquad \blacksquare \tag{26}\]
-              </div>
-            </div>
-
-            <p class="mt-4">
-              <span class="latex-step-label">Closed-Form Ultimate Tensile Strength ($\sigma_{\mathrm{UTS}}$) via Hollomon’s Law.</span> In the uniform plastic regime, ductile metals follow Hollomon’s power law $\sigma_t = K\,\varepsilon_t^n$, where $K$ is the strength coefficient and $n \in (0, 1)$ is the strain-hardening exponent. Differentiating $\sigma_t$ via the power rule Eq. (4) and substituting into Theorem 1 ($\frac{d\sigma_t}{d\varepsilon_t} = \sigma_t$):
+              Applying volume constancy $A_0 L_0 = A_f L_f$, which implies $\frac{L_f}{L_0} = \frac{A_0}{A_f} = (d_0/d_f)^2$, inside Eq. (13) gives the true fracture strain and percentage reduction in area:
             </p>
             <div class="latex-eq-block">
               \begin{align}
@@ -1297,7 +1359,7 @@
         <!-- Visual Comparison Bar Chart + Responsive Table -->
         <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
           <!-- UTS Comparison Chart -->
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 lg:col-span-5">
+          <div class="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6 lg:col-span-5">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-semibold text-slate-900">Top Matching UTS ($\sigma_{\text{UTS}}$, $\text{MPa}$)</h3>
               <span class="text-xs text-slate-500">Top 12 in filter</span>
@@ -1311,8 +1373,8 @@
           </div>
 
           <!-- Comparison Table -->
-          <div class="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-7">
-            <div class="overflow-x-auto">
+          <div class="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-7">
+            <div class="w-full overflow-x-auto">
               <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <tr>
@@ -1364,12 +1426,12 @@
         </div>
 
         <!-- Unified All-in-One Testing Dashboard Frame -->
-        <div class="mt-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm sm:mt-3.5">
+        <div class="mt-2.5 max-w-full rounded-2xl border border-slate-200 bg-white shadow-sm sm:mt-3.5">
           <!-- Compact Integrated Toolbar: Controls + Specimen Fit Search Bar -->
           <div class="rounded-t-2xl border-b border-slate-200 bg-slate-50/90 px-2.5 py-2 sm:px-4 sm:py-2.5">
             <div class="grid grid-cols-1 gap-2 lg:grid-cols-12 lg:items-center lg:gap-4">
               <!-- Primary Action Buttons + Searchable Material Combobox -->
-              <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap lg:col-span-7">
+              <div class="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap lg:col-span-7">
                 <div class="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
                   <button id="btn-run-test" type="button" class="inline-flex items-center justify-center gap-1 rounded-xl bg-blue-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:gap-1.5 sm:px-3.5 sm:text-sm">
                     <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1456,19 +1518,19 @@
               </div>
 
               <!-- Compact Inline Sliders (Diameter & Pull Speed) -->
-              <div class="grid grid-cols-2 gap-2.5 lg:col-span-5 lg:gap-4">
-                <div class="flex flex-col justify-center">
-                  <div class="flex items-center justify-between text-[11px] sm:text-xs">
-                    <label for="rod-diameter-slider" class="font-semibold text-slate-600">Diameter ($d_0$)</label>
-                    <span class="font-mono-tech font-semibold text-slate-900"><span id="rod-diameter-val">10.0</span> mm</span>
+              <div class="grid min-w-0 grid-cols-2 gap-2.5 lg:col-span-5 lg:gap-4">
+                <div class="flex min-w-0 flex-col justify-center">
+                  <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                    <label for="rod-diameter-slider" class="truncate font-semibold text-slate-600">Diameter ($d_0$)</label>
+                    <span class="shrink-0 font-mono-tech font-semibold text-slate-900"><span id="rod-diameter-val">10.0</span> mm</span>
                   </div>
                   <input id="rod-diameter-slider" type="range" min="6" max="16" step="0.5" value="10" class="clean-slider mt-1 w-full" />
                 </div>
 
-                <div class="flex flex-col justify-center">
-                  <div class="flex items-center justify-between text-[11px] sm:text-xs">
-                    <label for="test-speed-slider" class="font-semibold text-slate-600">Pull Speed</label>
-                    <span class="font-mono-tech font-semibold text-slate-900"><span id="test-speed-val">1.0</span>×</span>
+                <div class="flex min-w-0 flex-col justify-center">
+                  <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                    <label for="test-speed-slider" class="truncate font-semibold text-slate-600">Pull Speed</label>
+                    <span class="shrink-0 font-mono-tech font-semibold text-slate-900"><span id="test-speed-val">1.0</span>×</span>
                   </div>
                   <input id="test-speed-slider" type="range" min="0.25" max="3.0" step="0.25" value="1.0" class="clean-slider mt-1 w-full" />
                 </div>
@@ -1537,7 +1599,7 @@
               </div>
 
               <div class="console-curve-stage w-full bg-white p-1 sm:p-2 lg:p-2.5">
-                <canvas id="stress-strain-canvas" class="block h-full w-full"></canvas>
+                <canvas id="stress-strain-canvas" class="block h-full w-full max-w-full"></canvas>
               </div>
 
               <!-- Desktop/Laptop Embedded Live Telemetry (Shown inside right column on lg+) -->
@@ -1578,27 +1640,27 @@
             </div>
 
             <!-- PANEL 3 (Mobile & Tablet <1024px): Full-Width Compact Live Telemetry Strip -->
-            <div class="col-span-12 bg-slate-50/80 px-2 py-2 sm:px-4 sm:py-2.5 lg:hidden">
+            <div class="col-span-12 min-w-0 bg-slate-50/80 px-2 py-2 sm:px-4 sm:py-2.5 lg:hidden">
               <div class="mb-1 flex items-center justify-between gap-2 text-[10px] sm:text-[11px]">
                 <span class="shrink-0 font-bold uppercase tracking-wider text-slate-600">Live Telemetry</span>
                 <span id="telemetry-material-name-mobile" class="truncate font-semibold text-slate-800">Structural Steel (A36)</span>
               </div>
-              <div class="grid grid-cols-2 gap-1.5 min-[400px]:grid-cols-4 sm:gap-2.5">
-                <div class="rounded-lg border border-slate-200 bg-white px-2 py-1 sm:rounded-xl sm:px-3 sm:py-1.5">
+              <div class="grid grid-cols-2 gap-1.5 min-[440px]:grid-cols-4 sm:gap-2.5">
+                <div class="min-w-0 rounded-lg border border-slate-200 bg-white px-2 py-1 sm:rounded-xl sm:px-3 sm:py-1.5">
                   <span class="block text-[10px] font-medium leading-normal text-slate-500">Stress $\sigma_e$</span>
-                  <span id="tel-stress-mobile" class="font-mono-tech text-[11px] font-bold text-slate-900 sm:text-sm">0.0 MPa</span>
+                  <span id="tel-stress-mobile" class="block truncate font-mono-tech text-[11px] font-bold text-slate-900 sm:text-sm">0.0 MPa</span>
                 </div>
-                <div class="rounded-lg border border-slate-200 bg-white px-2 py-1 sm:rounded-xl sm:px-3 sm:py-1.5">
+                <div class="min-w-0 rounded-lg border border-slate-200 bg-white px-2 py-1 sm:rounded-xl sm:px-3 sm:py-1.5">
                   <span class="block text-[10px] font-medium leading-normal text-slate-500">Strain $\varepsilon_e$</span>
-                  <span id="tel-strain-mobile" class="font-mono-tech text-[11px] font-bold text-slate-900 sm:text-sm">0.00 %</span>
+                  <span id="tel-strain-mobile" class="block truncate font-mono-tech text-[11px] font-bold text-slate-900 sm:text-sm">0.00 %</span>
                 </div>
-                <div class="rounded-lg border border-slate-200 bg-white px-2 py-1 sm:rounded-xl sm:px-3 sm:py-1.5">
+                <div class="min-w-0 rounded-lg border border-slate-200 bg-white px-2 py-1 sm:rounded-xl sm:px-3 sm:py-1.5">
                   <span class="block text-[10px] font-medium leading-normal text-slate-500">Force $F$</span>
-                  <span id="tel-force-mobile" class="font-mono-tech text-[11px] font-bold text-blue-700 sm:text-sm">0.00 kN</span>
+                  <span id="tel-force-mobile" class="block truncate font-mono-tech text-[11px] font-bold text-blue-700 sm:text-sm">0.00 kN</span>
                 </div>
-                <div class="rounded-lg border border-slate-200 bg-white px-2 py-1 sm:rounded-xl sm:px-3 sm:py-1.5">
+                <div class="min-w-0 rounded-lg border border-slate-200 bg-white px-2 py-1 sm:rounded-xl sm:px-3 sm:py-1.5">
                   <span class="block text-[10px] font-medium leading-normal text-slate-500">Stretch $\Delta L$</span>
-                  <span id="tel-elongation-mobile" class="font-mono-tech text-[11px] font-bold text-slate-900 sm:text-sm">0.00 mm</span>
+                  <span id="tel-elongation-mobile" class="block truncate font-mono-tech text-[11px] font-bold text-slate-900 sm:text-sm">0.00 mm</span>
                 </div>
               </div>
               <div class="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] leading-normal text-slate-600 sm:px-3 sm:text-[11px]">
@@ -1609,7 +1671,7 @@
             </div>
 
             <!-- PANEL 4 (Very Bottom Full-Width across all devices): Horizontal FEA Von Mises Stress Simulation -->
-            <div class="col-span-12 flex flex-col rounded-b-2xl border-t border-slate-200 bg-white">
+            <div class="col-span-12 flex min-w-0 flex-col rounded-b-2xl border-t border-slate-200 bg-white">
               <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-slate-200 bg-slate-50/70 px-2.5 py-1.5 sm:px-4 sm:py-2">
                 <div class="flex min-w-0 items-center gap-1.5 sm:gap-2">
                   <span class="h-2 w-2 shrink-0 rounded-full bg-blue-600"></span>
@@ -1651,7 +1713,7 @@
 
               <!-- Full-Width Horizontal FEA Canvas -->
               <div class="console-fea-stage w-full rounded-b-2xl bg-white px-1.5 py-1 sm:px-3 sm:py-1.5">
-                <canvas id="fea-stress-canvas" class="block h-full w-full"></canvas>
+                <canvas id="fea-stress-canvas" class="block h-full w-full max-w-full"></canvas>
               </div>
             </div>
           </div>

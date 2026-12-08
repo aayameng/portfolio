@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -67,7 +68,44 @@
             background-color: #f8fafc;
             color: #1e293b;
             max-width: 100%;
-            overflow-x: hidden;
+            overflow-x: clip;
+        }
+
+        main,
+        section,
+        .step-card,
+        .paper,
+        .step-graph-box,
+        .graph-frame {
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        /* Card & equation panel styling */
+        .step-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.07);
+        }
+
+        .eq-box {
+            background: #f8faff;
+            border: 1px solid #e0e7ff;
+            border-left: 4px solid #4f46e5;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            margin: 0.6rem 0 0.85rem;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .katex-display {
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
         }
 
         /* Card & equation panel styling */
@@ -207,6 +245,7 @@
             color: #57534e;
             line-height: 1.52;
             margin-top: 0.45rem;
+            overflow-wrap: anywhere;
         }
 
         figure.fig figcaption::before {
@@ -225,6 +264,7 @@
 
         .booktabs {
             width: 100%;
+            min-width: 520px;
             border-collapse: collapse;
             font-size: 0.92rem;
             font-family: Georgia, 'Times New Roman', serif;
@@ -258,36 +298,36 @@
 <body id="page-top" class="bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
 
     <!-- Minimal Header -->
-    <header class="bg-white/95 backdrop-blur border-b border-slate-200/90 sticky top-0 z-20">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200/90 sticky top-0 z-20 max-w-full overflow-x-clip">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
             <a href="#page-top" class="flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <span class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-rose-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center shadow-sm">
                     $J_0$
                 </span>
                 <span class="font-bold text-slate-900 text-xs sm:text-base tracking-tight truncate">2D Wave Equation on a Circular Drum</span>
             </a>
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
                 <a
                     href="#simulator-section"
-                    class="text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition"
+                    class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition whitespace-nowrap"
                 >
                     Simulator
                 </a>
                 <a
                     href="#modes-section"
-                    class="text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition"
+                    class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition whitespace-nowrap"
                 >
                     Modes
                 </a>
                 <a
                     href="#derivation-section"
-                    class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-indigo-600 transition shadow-sm"
+                    class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-indigo-600 transition shadow-sm whitespace-nowrap"
                 >
                     Derivation
                 </a>
                 <a
                     href="/"
-                    class="text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition shadow-sm"
+                    class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition shadow-sm whitespace-nowrap"
                 >
                     Back
                 </a>
@@ -295,7 +335,7 @@
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <main class="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-6 sm:space-y-8 overflow-x-clip">
 
         <!-- Title & Core Equation -->
         <section class="step-card p-5 sm:p-7">
@@ -1719,7 +1759,8 @@
                 if (!canvas) return null;
                 const dpr = getDpr();
                 const rect = canvas.getBoundingClientRect();
-                const cssW = Math.min(1800, Math.max(120, Math.round(rect.width || canvas.parentElement?.clientWidth || 320)));
+                const parentWidth = canvas.parentElement?.clientWidth || 320;
+                const cssW = Math.min(1800, Math.max(120, Math.round(Math.min(rect.width || parentWidth, parentWidth))));
                 const cssH = Math.min(900, Math.max(110, Math.round(rect.height || canvas.parentElement?.clientHeight || 176)));
                 const targetW = Math.round(cssW * dpr);
                 const targetH = Math.round(cssH * dpr);
@@ -2796,4 +2837,4 @@
         })();
     </script>
 </body>
-</html>
+</html

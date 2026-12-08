@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7 Crystal Lattices</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js for 3D Crystal Lattice Rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* Pure white minimalist canvas and subtle staggered entrance */
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes revealItem {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .lattice-item {
+      opacity: 0;
+      animation: revealItem 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes panelFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-reveal {
+      animation: panelFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Crisp 18-column Periodic Table Grid */
+    .ptable-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    @media (min-width: 640px) {
+      .ptable-grid {
+        gap: 3px;
+      }
+    }
+
+    /* Prevent unwanted touch scrolling while rotating 3D canvas */
+    #lattice-canvas-wrap {
+      touch-action: none;
+    }
+
+    /* Smooth spring-hover elevation on periodic table tiles */
+    .pt-tile {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .pt-tile:hover {
+      transform: translateY(-2px) scale(1.22);
+      z-index: 20;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col justify-center px-4 sm:px-8 pt-16 pb-8 sm:py-16 selection:bg-indigo-600 selection:text-white">
+
+  <!-- Top-Right Back Button -->
+  <a
+    href="/"
+    aria-label="Back to home"
+    class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 inline-flex items-center gap-1.5 font-mono text-xs px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/80 text-slate-600 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50 shadow-xs transition-all"
+  >
+    <span>&larr;</span>
+    <span>Back</span>
+  </a>
+
+  <main id="app-shell" class="w-full max-w-sm sm:max-w-md mx-auto transition-all duration-300">
+
+    <!-- Minimalist Top Navigation Bar (Visible when a lattice is selected) -->
+    <div id="top-nav" class="hidden flex items-center justify-between pb-5 mb-6 border-b border-slate-100">
+      <button
+        id="reset-view-btn"
+        type="button"
+        class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-400 hover:text-slate-900 transition-colors py-1"
+      >
+        <span>&larr;</span>
+        <span>All 7 Lattices</span>
+      </button>
+      <span id="nav-breadcrumb" class="font-mono text-xs text-slate-400"></span>
+    </div>
+
+    <!-- Workspace Grid (Single centered column initially; 12-col split when exploring) -->
+    <div id="workspace-grid" class="grid grid-cols-1 gap-8 items-start">
+
+      <!-- Left / Primary Column: The 7 Crystal Lattices List -->
+      <section id="list-column" class="w-full">
+        <ol id="lattice-list" class="divide-y divide-slate-100 border-y border-slate-100">
+          <li>
+            <button type="button" data-lattice="cubic" style="animation-delay: 40ms" class="lattice-item w-full text-left group py-4 sm:py-5 px-3 -mx-3 rounded-xl flex items-center justify-between transition-all hover:bg-blue-50/50">
+              <span class="flex items-center gap-4 sm:gap-5">
+                <span class="item-num font-mono text-xs sm:text-sm text-slate-300 group-hover:text-blue-600 transition-colors duration-300 select-none">01</span>
+                <span class="w-2 h-2 rounded-full bg-blue-500/30 group-hover:bg-blue-600 group-hover:scale-125 transition-all"></span>
+                <span class="item-name text-xl sm:text-2xl font-normal tracking-tight text-slate-900 group-hover:translate-x-1 transition-transform duration-300">Cubic</span>
+              </span>
+              <span class="item-arrow font-mono text-xs text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" data-lattice="tetragonal" style="animation-delay: 80ms" class="lattice-item w-full text-left group py-4 sm:py-5 px-3 -mx-3 rounded-xl flex items-center justify-between transition-all hover:bg-violet-50/50">
+              <span class="flex items-center gap-4 sm:gap-5">
+                <span class="item-num font-mono text-xs sm:text-sm text-slate-300 group-hover:text-violet-600 transition-colors duration-300 select-none">02</span>
+                <span class="w-2 h-2 rounded-full bg-violet-500/30 group-hover:bg-violet-600 group-hover:scale-125 transition-all"></span>
+                <span class="item-name text-xl sm:text-2xl font-normal tracking-tight text-slate-900 group-hover:translate-x-1 transition-transform duration-300">Tetragonal</span>
+              </span>
+              <span class="item-arrow font-mono text-xs text-violet-500 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" data-lattice="orthorhombic" style="animation-delay: 120ms" class="lattice-item w-full text-left group py-4 sm:py-5 px-3 -mx-3 rounded-xl flex items-center justify-between transition-all hover:bg-emerald-50/50">
+              <span class="flex items-center gap-4 sm:gap-5">
+                <span class="item-num font-mono text-xs sm:text-sm text-slate-300 group-hover:text-emerald-600 transition-colors duration-300 select-none">03</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500/30 group-hover:bg-emerald-600 group-hover:scale-125 transition-all"></span>
+                <span class="item-name text-xl sm:text-2xl font-normal tracking-tight text-slate-900 group-hover:translate-x-1 transition-transform duration-300">Orthorhombic</span>
+              </span>
+              <span class="item-arrow font-mono text-xs text-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" data-lattice="hexagonal" style="animation-delay: 160ms" class="lattice-item w-full text-left group py-4 sm:py-5 px-3 -mx-3 rounded-xl flex items-center justify-between transition-all hover:bg-amber-50/50">
+              <span class="flex items-center gap-4 sm:gap-5">
+                <span class="item-num font-mono text-xs sm:text-sm text-slate-300 group-hover:text-amber-600 transition-colors duration-300 select-none">04</span>
+                <span class="w-2 h-2 rounded-full bg-amber-500/30 group-hover:bg-amber-500 group-hover:scale-125 transition-all"></span>
+                <span class="item-name text-xl sm:text-2xl font-normal tracking-tight text-slate-900 group-hover:translate-x-1 transition-transform duration-300">Hexagonal</span>
+              </span>
+              <span class="item-arrow font-mono text-xs text-amber-500 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" data-lattice="rhombohedral" style="animation-delay: 200ms" class="lattice-item w-full text-left group py-4 sm:py-5 px-3 -mx-3 rounded-xl flex items-center justify-between transition-all hover:bg-rose-50/50">
+              <span class="flex items-center gap-4 sm:gap-5">
+                <span class="item-num font-mono text-xs sm:text-sm text-slate-300 group-hover:text-rose-600 transition-colors duration-300 select-none">05</span>
+                <span class="w-2 h-2 rounded-full bg-rose-500/30 group-hover:bg-rose-600 group-hover:scale-125 transition-all"></span>
+                <span class="item-name text-xl sm:text-2xl font-normal tracking-tight text-slate-900 group-hover:translate-x-1 transition-transform duration-300">Rhombohedral</span>
+              </span>
+              <span class="item-arrow font-mono text-xs text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" data-lattice="monoclinic" style="animation-delay: 240ms" class="lattice-item w-full text-left group py-4 sm:py-5 px-3 -mx-3 rounded-xl flex items-center justify-between transition-all hover:bg-indigo-50/50">
+              <span class="flex items-center gap-4 sm:gap-5">
+                <span class="item-num font-mono text-xs sm:text-sm text-slate-300 group-hover:text-indigo-600 transition-colors duration-300 select-none">06</span>
+                <span class="w-2 h-2 rounded-full bg-indigo-500/30 group-hover:bg-indigo-600 group-hover:scale-125 transition-all"></span>
+                <span class="item-name text-xl sm:text-2xl font-normal tracking-tight text-slate-900 group-hover:translate-x-1 transition-transform duration-300">Monoclinic</span>
+              </span>
+              <span class="item-arrow font-mono text-xs text-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" data-lattice="triclinic" style="animation-delay: 280ms" class="lattice-item w-full text-left group py-4 sm:py-5 px-3 -mx-3 rounded-xl flex items-center justify-between transition-all hover:bg-teal-50/50">
+              <span class="flex items-center gap-4 sm:gap-5">
+                <span class="item-num font-mono text-xs sm:text-sm text-slate-300 group-hover:text-teal-600 transition-colors duration-300 select-none">07</span>
+                <span class="w-2 h-2 rounded-full bg-teal-500/30 group-hover:bg-teal-600 group-hover:scale-125 transition-all"></span>
+                <span class="item-name text-xl sm:text-2xl font-normal tracking-tight text-slate-900 group-hover:translate-x-1 transition-transform duration-300">Triclinic</span>
+              </span>
+              <span class="item-arrow font-mono text-xs text-teal-500 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
+            </button>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Right Column: 3D Crystal Structure + Atomic Arrangement + Mini Periodic Table (Hidden until clicked) -->
+      <section id="detail-column" class="hidden lg:col-span-8 space-y-6 panel-reveal">
+
+        <!-- Card 1: Interactive 3D Atomic Lattice Structure -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
+          <!-- Header & Variant Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <span id="detail-index" class="font-mono text-xs font-medium px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/60">01</span>
+                <h1 id="detail-title" class="text-xl sm:text-2xl font-medium tracking-tight text-slate-900">Cubic</h1>
+              </div>
+              <p id="detail-params" class="font-mono text-xs text-slate-500 mt-1">a = b = c &nbsp;&middot;&nbsp; &alpha; = &beta; = &gamma; = 90&deg;</p>
+            </div>
+
+            <!-- Bravais Sub-Type Pills -->
+            <div id="variant-pills" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
+          <!-- 3D Viewport Container -->
+          <div id="lattice-canvas-wrap" class="relative w-full h-96 sm:h-[440px] lg:h-[470px] my-3 rounded-xl bg-[radial-gradient(circle_at_50%_48%,#f8fafc_0%,#ffffff_76%)] border border-slate-100 overflow-hidden cursor-grab active:cursor-grabbing">
+            <canvas id="lattice-canvas" class="block w-full h-full"></canvas>
+
+            <!-- Top Overlay Bar: Symmetry Badge & Atom Color Key -->
+            <div class="absolute top-3 inset-x-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <span id="variant-badge" class="inline-block font-mono text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/80 text-slate-700 shadow-sm">
+                Face-Centered Cubic (FCC)
+              </span>
+
+              <div class="flex items-center gap-2.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/80 text-[10px] font-mono text-slate-600 shadow-sm">
+                <span class="inline-flex items-center gap-1">
+                  <span id="atom-swatch-corner" class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+                  Corner
+                </span>
+                <span id="atom-swatch-interior-wrap" class="inline-flex items-center gap-1">
+                  <span id="atom-swatch-interior" class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
+                  Centered
+                </span>
+              </div>
+            </div>
+
+            <!-- Bottom Overlay Bar: Interaction Hint & View Mode Controls -->
+            <div class="absolute bottom-3 inset-x-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <span class="font-mono text-[10px] text-slate-400">Drag to rotate &middot; Scroll to zoom</span>
+
+              <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 ml-auto">
+                <button
+                  id="toggle-array-btn"
+                  type="button"
+                  class="cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200 shadow-xs transition-colors"
+                >
+                  2&times;2&times;2 Array
+                </button>
+                <button
+                  id="toggle-packing-btn"
+                  type="button"
+                  class="cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200 shadow-xs transition-colors"
+                >
+                  Space-Filling
+                </button>
+                <button
+                  id="toggle-spin-btn"
+                  type="button"
+                  class="cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-slate-900 text-white border border-slate-900 shadow-xs transition-colors"
+                >
+                  Auto-Spin
+                </button>
+                <button
+                  id="reset-camera-btn"
+                  type="button"
+                  title="Reset 3D orientation and zoom"
+                  class="cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200 shadow-xs transition-colors"
+                >
+                  Reset View
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Atomic Arrangement Breakdown Strip -->
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Atomic Arrangement</span>
+                <p id="arrangement-desc" class="text-xs sm:text-sm text-slate-700 mt-0.5 leading-relaxed">
+                  Closest-packed {111} layers staggered in an ABCABC sequence; atoms touch along face diagonals.
+                </p>
+              </div>
+
+              <!-- Layer Stacking Sequence Pills -->
+              <div class="shrink-0 flex items-center gap-1.5 bg-slate-50/90 border border-slate-200/70 rounded-xl px-2.5 py-1.5 self-start sm:self-center">
+                <span class="font-mono text-[10px] text-slate-400 mr-1">Layers</span>
+                <div id="stacking-layers" class="flex items-center gap-1"></div>
+              </div>
+            </div>
+
+            <!-- Quantitative Packing Metrics -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-xl bg-slate-50/80 border border-slate-200/60 px-3 py-2">
+                <span class="block font-mono text-[10px] text-slate-400">Coordination</span>
+                <span id="metric-cn" class="font-mono text-xs sm:text-sm font-medium text-slate-900">12 neighbors</span>
+              </div>
+              <div class="rounded-xl bg-slate-50/80 border border-slate-200/60 px-3 py-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[10px] text-slate-400">Packing (APF)</span>
+                  <span id="metric-apf" class="font-mono text-xs sm:text-sm font-medium text-slate-900">74%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden mt-1.5">
+                  <div id="metric-apf-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 74%"></div>
+                </div>
+              </div>
+              <div class="rounded-xl bg-slate-50/80 border border-slate-200/60 px-3 py-2">
+                <span class="block font-mono text-[10px] text-slate-400">Atoms / Cell</span>
+                <span id="metric-atoms" class="font-mono text-xs sm:text-sm font-medium text-slate-900">4 atoms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Mini Periodic Table of Metals -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-sm font-medium text-slate-900">Metals with <span id="ptable-lattice-name" class="font-semibold text-blue-600">Cubic</span> Lattice</h2>
+              <p id="ptable-summary" class="text-xs text-slate-500 mt-0.5">33 elemental metals at room temperature</p>
+            </div>
+
+            <!-- Live Element Inspector Pill -->
+            <div id="element-inspector" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50/90 border border-slate-200/80 min-h-[32px]">
+              <span id="inspector-dot" class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+              <span id="inspector-text" class="font-mono text-xs text-slate-700">Hover or tap a highlighted metal</span>
+            </div>
+          </div>
+
+          <!-- 18-Column Mini Periodic Table -->
+          <div class="mt-4 overflow-x-auto pb-1">
+            <div class="min-w-[460px] sm:min-w-0">
+              <!-- Main s-, d-, p-block Grid (Periods 1 to 7) -->
+              <div id="ptable-main" class="ptable-grid"></div>
+
+              <!-- f-block Grid (Lanthanides & Actinides) -->
+              <div id="ptable-fblock" class="ptable-grid mt-2"></div>
+            </div>
+          </div>
+
+          <!-- Modern Colorful Metal-Category Legend -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-slate-500">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-[3px] bg-gradient-to-br from-rose-500 to-pink-600 inline-block"></span>
+                Alkali
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-[3px] bg-gradient-to-br from-amber-500 to-orange-500 inline-block"></span>
+                Alkaline
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-[3px] bg-gradient-to-br from-blue-600 to-cyan-500 inline-block"></span>
+                Transition
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-[3px] bg-gradient-to-br from-emerald-500 to-teal-600 inline-block"></span>
+                Post-Trans.
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-[3px] bg-gradient-to-br from-violet-600 to-purple-600 inline-block"></span>
+                Lanthanide
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-[3px] bg-gradient-to-br from-fuchsia-600 to-pink-600 inline-block"></span>
+                Actinide
+              </span>
+            </div>
+            <span id="ptable-footnote" class="text-slate-400">STP Crystal Structure</span>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Complete Crystallographic Dataset for the 7 Crystal Systems
+     * Includes Bravais variants, lattice geometry parameters, atomic arrangement metrics,
+     * vibrant 3D atom palettes, and STP elemental metals.
+     */
+    const LATTICE_DATA = {
+      cubic: {
+        index: '01',
+        name: 'Cubic',
+        params: 'a = b = c  ·  α = β = γ = 90°',
+        footnote: 'Includes FCC, BCC & Simple Cubic metals',
+        theme: {
+          cornerHex: 0x2563eb,
+          interiorHex: 0x06b6d4,
+          edgeHex: 0x3b82f6,
+          cornerCss: '#2563eb',
+          interiorCss: '#06b6d4',
+          textClass: 'text-blue-600',
+          badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/70',
+          rowBgClass: 'bg-blue-50/70',
+          dotClass: 'bg-blue-600'
+        },
+        variants: [
+          {
+            id: 'FCC', label: 'FCC', fullName: 'Face-Centered Cubic (FCC)',
+            a: 1.55, b: 1.55, c: 1.55, alpha: 90, beta: 90, gamma: 90, centering: 'F', radius: 0.24,
+            cn: '12 neighbors', apf: 74, atomsPerCell: '4 atoms',
+            stacking: ['A', 'B', 'C', 'A'],
+            arrangementDesc: 'Closest-packed {111} layers staggered in an ABCABC sequence; atoms touch along face diagonals.'
+          },
+          {
+            id: 'BCC', label: 'BCC', fullName: 'Body-Centered Cubic (BCC)',
+            a: 1.5, b: 1.5, c: 1.5, alpha: 90, beta: 90, gamma: 90, centering: 'I', radius: 0.26,
+            cn: '8 neighbors', apf: 68, atomsPerCell: '2 atoms',
+            stacking: ['A', 'B', 'A', 'B'],
+            arrangementDesc: 'One central atom nested inside a cube of 8 corner neighbors; atoms touch along body diagonals.'
+          },
+          {
+            id: 'SC', label: 'Simple', fullName: 'Simple Cubic (Primitive)',
+            a: 1.45, b: 1.45, c: 1.45, alpha: 90, beta: 90, gamma: 90, centering: 'P', radius: 0.28,
+            cn: '6 neighbors', apf: 52, atomsPerCell: '1 atom',
+            stacking: ['A', 'A', 'A'],
+            arrangementDesc: 'Square atomic grids stacked directly atop one another; atoms touch along cube edges.'
+          }
+        ],
+        metals: {
+          Li: 'BCC', Na: 'BCC', K: 'BCC', Rb: 'BCC', Cs: 'BCC', Fr: 'BCC',
+          Ca: 'FCC', Sr: 'FCC', Ba: 'BCC', Ra: 'BCC',
+          V: 'BCC', Cr: 'BCC', Fe: 'BCC', Ni: 'FCC', Cu: 'FCC',
+          Nb: 'BCC', Mo: 'BCC', Rh: 'FCC', Pd: 'FCC', Ag: 'FCC',
+          Ta: 'BCC', W: 'BCC', Ir: 'FCC', Pt: 'FCC', Au: 'FCC',
+          Al: 'FCC', Pb: 'FCC', Po: 'SC',
+          Ce: 'FCC', Eu: 'BCC', Yb: 'FCC',
+          Ac: 'FCC', Th: 'FCC'
+        }
+      },
+
+      tetragonal: {
+        index: '02',
+        name: 'Tetragonal',
+        params: 'a = b ≠ c  ·  α = β = γ = 90°',
+        footnote: 'Stretched cubic lattice along c-axis (In, Sn, Pa)',
+        theme: {
+          cornerHex: 0x7c3aed,
+          interiorHex: 0xec4899,
+          edgeHex: 0x8b5cf6,
+          cornerCss: '#7c3aed',
+          interiorCss: '#ec4899',
+          textClass: 'text-violet-600',
+          badgeClass: 'bg-violet-50 text-violet-700 border-violet-200/70',
+          rowBgClass: 'bg-violet-50/70',
+          dotClass: 'bg-violet-600'
+        },
+        variants: [
+          {
+            id: 'BCT', label: 'Body-Centered', fullName: 'Body-Centered Tetragonal (BCT)',
+            a: 1.25, b: 1.25, c: 1.95, alpha: 90, beta: 90, gamma: 90, centering: 'I', radius: 0.24,
+            cn: '8 (+4) neighbors', apf: 70, atomsPerCell: '2 atoms',
+            stacking: ['A', 'B', 'A', 'B'],
+            arrangementDesc: 'Elongated body-centered cage stretched along the c-axis with alternating corner and center planes.'
+          },
+          {
+            id: 'PT', label: 'Primitive', fullName: 'Primitive Tetragonal',
+            a: 1.25, b: 1.25, c: 1.95, alpha: 90, beta: 90, gamma: 90, centering: 'P', radius: 0.25,
+            cn: '6 neighbors', apf: 52, atomsPerCell: '1 atom',
+            stacking: ['A', 'A', 'A'],
+            arrangementDesc: 'Square atomic nets stacked vertically with wider spacing along the c-axis.'
+          }
+        ],
+        metals: {
+          In: 'BCT',
+          Sn: 'BCT',
+          Pa: 'BCT'
+        }
+      },
+
+      orthorhombic: {
+        index: '03',
+        name: 'Orthorhombic',
+        params: 'a ≠ b ≠ c  ·  α = β = γ = 90°',
+        footnote: 'Three unequal perpendicular axes (Ga, U, Np)',
+        theme: {
+          cornerHex: 0x059669,
+          interiorHex: 0x10b981,
+          edgeHex: 0x10b981,
+          cornerCss: '#059669',
+          interiorCss: '#10b981',
+          textClass: 'text-emerald-600',
+          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+          rowBgClass: 'bg-emerald-50/70',
+          dotClass: 'bg-emerald-600'
+        },
+        variants: [
+          {
+            id: 'BCO', label: 'Base-Centered', fullName: 'Base-Centered Orthorhombic',
+            a: 1.15, b: 1.5, c: 1.95, alpha: 90, beta: 90, gamma: 90, centering: 'C', radius: 0.23,
+            cn: '8 neighbors', apf: 56, atomsPerCell: '2 atoms',
+            stacking: ['A', 'B', 'A', 'B'],
+            arrangementDesc: 'Rectangular nets with centered basal faces arranged along three unequal perpendicular axes.'
+          },
+          {
+            id: 'PO', label: 'Primitive', fullName: 'Primitive Orthorhombic',
+            a: 1.15, b: 1.5, c: 1.95, alpha: 90, beta: 90, gamma: 90, centering: 'P', radius: 0.24,
+            cn: '6 neighbors', apf: 52, atomsPerCell: '1 atom',
+            stacking: ['A', 'A', 'A'],
+            arrangementDesc: 'Rectangular atomic grids aligned directly above one another along three unequal axes.'
+          },
+          {
+            id: 'FCO', label: 'Face-Centered', fullName: 'Face-Centered Orthorhombic',
+            a: 1.15, b: 1.5, c: 1.95, alpha: 90, beta: 90, gamma: 90, centering: 'F', radius: 0.21,
+            cn: '12 neighbors', apf: 74, atomsPerCell: '4 atoms',
+            stacking: ['A', 'B', 'C', 'A'],
+            arrangementDesc: 'Anisotropic close-packed arrangement with atoms centered on all six rectangular faces.'
+          }
+        ],
+        metals: {
+          Ga: 'BCO',
+          U: 'BCO',
+          Np: 'PO'
+        }
+      },
+
+      hexagonal: {
+        index: '04',
+        name: 'Hexagonal',
+        params: 'a = b ≠ c  ·  α = β = 90°, γ = 120°',
+        footnote: 'Includes HCP & Double-HCP lanthanide/actinide metals',
+        theme: {
+          cornerHex: 0xd97706,
+          interiorHex: 0xf43f5e,
+          edgeHex: 0xf59e0b,
+          cornerCss: '#d97706',
+          interiorCss: '#f43f5e',
+          textClass: 'text-amber-600',
+          badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/70',
+          rowBgClass: 'bg-amber-50/70',
+          dotClass: 'bg-amber-500'
+        },
+        variants: [
+          {
+            id: 'HCP', label: 'HCP', fullName: 'Hexagonal Close-Packed (HCP)',
+            a: 1.1, b: 1.1, c: 1.85, alpha: 90, beta: 90, gamma: 120, centering: 'HCP_PRISM', radius: 0.23,
+            cn: '12 neighbors', apf: 74, atomsPerCell: '6 atoms',
+            stacking: ['A', 'B', 'A', 'B'],
+            arrangementDesc: 'Closest-packed hexagonal planes alternating in an ABAB sequence with 3 mid-plane atoms.'
+          },
+          {
+            id: 'SH', label: 'Simple Hex', fullName: 'Simple Hexagonal Prism',
+            a: 1.1, b: 1.1, c: 1.85, alpha: 90, beta: 90, gamma: 120, centering: 'HEX_PRISM', radius: 0.23,
+            cn: '8 neighbors', apf: 60, atomsPerCell: '3 atoms',
+            stacking: ['A', 'A', 'A'],
+            arrangementDesc: 'Hexagonal atomic rings stacked directly in vertical columns without mid-plane offset.'
+          }
+        ],
+        metals: {
+          Be: 'HCP', Mg: 'HCP',
+          Sc: 'HCP', Ti: 'HCP', Co: 'HCP', Zn: 'HCP',
+          Y: 'HCP', Zr: 'HCP', Tc: 'HCP', Ru: 'HCP', Cd: 'HCP',
+          Hf: 'HCP', Re: 'HCP', Os: 'HCP', Tl: 'HCP',
+          La: 'SH', Pr: 'SH', Nd: 'SH', Pm: 'SH',
+          Gd: 'HCP', Tb: 'HCP', Dy: 'HCP', Ho: 'HCP', Er: 'HCP', Tm: 'HCP', Lu: 'HCP',
+          Am: 'SH', Cm: 'SH', Bk: 'SH', Cf: 'SH'
+        }
+      },
+
+      rhombohedral: {
+        index: '05',
+        name: 'Rhombohedral',
+        params: 'a = b = c  ·  α = β = γ ≠ 90°',
+        footnote: 'Trigonal distortion along body diagonal (Sm, Hg, Bi)',
+        theme: {
+          cornerHex: 0xe11d48,
+          interiorHex: 0xf97316,
+          edgeHex: 0xf43f5e,
+          cornerCss: '#e11d48',
+          interiorCss: '#f97316',
+          textClass: 'text-rose-600',
+          badgeClass: 'bg-rose-50 text-rose-700 border-rose-200/70',
+          rowBgClass: 'bg-rose-50/70',
+          dotClass: 'bg-rose-600'
+        },
+        variants: [
+          {
+            id: 'R', label: 'Primitive', fullName: 'Primitive Rhombohedral',
+            a: 1.55, b: 1.55, c: 1.55, alpha: 68, beta: 68, gamma: 68, centering: 'P', radius: 0.25,
+            cn: '6 (+6) neighbors', apf: 63, atomsPerCell: '1 atom',
+            stacking: ['A', 'B', 'C', 'A'],
+            arrangementDesc: 'Puckered trigonal bilayers shifted along the body diagonal (characteristic of Bi, Hg, and Sm).'
+          }
+        ],
+        metals: {
+          Sm: 'R',
+          Hg: 'R',
+          Bi: 'R'
+        }
+      },
+
+      monoclinic: {
+        index: '06',
+        name: 'Monoclinic',
+        params: 'a ≠ b ≠ c  ·  α = γ = 90°, β ≠ 90°',
+        footnote: 'Single oblique tilt angle β (α-Plutonium at STP)',
+        theme: {
+          cornerHex: 0x4f46e5,
+          interiorHex: 0x38bdf8,
+          edgeHex: 0x6366f1,
+          cornerCss: '#4f46e5',
+          interiorCss: '#38bdf8',
+          textClass: 'text-indigo-600',
+          badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
+          rowBgClass: 'bg-indigo-50/70',
+          dotClass: 'bg-indigo-600'
+        },
+        variants: [
+          {
+            id: 'PM', label: 'Primitive', fullName: 'Primitive Monoclinic',
+            a: 1.2, b: 1.45, c: 1.85, alpha: 90, beta: 112, gamma: 90, centering: 'P', radius: 0.24,
+            cn: '6 neighbors', apf: 54, atomsPerCell: '1 atom',
+            stacking: ['A', 'A′', 'A″'],
+            arrangementDesc: 'Parallelogram atomic sheets sheared at oblique angle β, producing low-symmetry packing.'
+          },
+          {
+            id: 'BCM', label: 'Base-Centered', fullName: 'Base-Centered Monoclinic',
+            a: 1.2, b: 1.45, c: 1.85, alpha: 90, beta: 112, gamma: 90, centering: 'C', radius: 0.23,
+            cn: '8 neighbors', apf: 58, atomsPerCell: '2 atoms',
+            stacking: ['A', 'B', 'A', 'B'],
+            arrangementDesc: 'Tilted monoclinic layers reinforced by centered atoms on the top and bottom parallelogram faces.'
+          }
+        ],
+        metals: {
+          Pu: 'PM'
+        }
+      },
+
+      triclinic: {
+        index: '07',
+        name: 'Triclinic',
+        params: 'a ≠ b ≠ c  ·  α ≠ β ≠ γ ≠ 90°',
+        footnote: 'No pure elemental metal at STP (formed by intermetallics)',
+        theme: {
+          cornerHex: 0x0d9488,
+          interiorHex: 0x8b5cf6,
+          edgeHex: 0x14b8a6,
+          cornerCss: '#0d9488',
+          interiorCss: '#8b5cf6',
+          textClass: 'text-teal-600',
+          badgeClass: 'bg-teal-50 text-teal-700 border-teal-200/70',
+          rowBgClass: 'bg-teal-50/70',
+          dotClass: 'bg-teal-600'
+        },
+        variants: [
+          {
+            id: 'TRI', label: 'Primitive', fullName: 'Primitive Triclinic',
+            a: 1.2, b: 1.45, c: 1.8, alpha: 74, beta: 108, gamma: 82, centering: 'P', radius: 0.24,
+            cn: '6 neighbors', apf: 50, atomsPerCell: '1 atom',
+            stacking: ['A', 'A′', 'A″'],
+            arrangementDesc: 'Fully oblique 3D lattice with three unequal axes and three non-90° tilt angles.'
+          }
+        ],
+        metals: {}
+      }
+    };
+
+    /**
+     * Complete 118-Element Periodic Table Layout Coordinates
+     */
+    const ELEMENTS = [
+      // Period 1
+      { z: 1, sym: 'H', name: 'Hydrogen', cat: 'nonmetal', row: 1, col: 1, isMetal: false },
+      { z: 2, sym: 'He', name: 'Helium', cat: 'noble', row: 1, col: 18, isMetal: false },
+      // Period 2
+      { z: 3, sym: 'Li', name: 'Lithium', cat: 'alkali', row: 2, col: 1, isMetal: true },
+      { z: 4, sym: 'Be', name: 'Beryllium', cat: 'alkaline', row: 2, col: 2, isMetal: true },
+      { z: 5, sym: 'B', name: 'Boron', cat: 'metalloid', row: 2, col: 13, isMetal: false },
+      { z: 6, sym: 'C', name: 'Carbon', cat: 'nonmetal', row: 2, col: 14, isMetal: false },
+      { z: 7, sym: 'N', name: 'Nitrogen', cat: 'nonmetal', row: 2, col: 15, isMetal: false },
+      { z: 8, sym: 'O', name: 'Oxygen', cat: 'nonmetal', row: 2, col: 16, isMetal: false },
+      { z: 9, sym: 'F', name: 'Fluorine', cat: 'nonmetal', row: 2, col: 17, isMetal: false },
+      { z: 10, sym: 'Ne', name: 'Neon', cat: 'noble', row: 2, col: 18, isMetal: false },
+      // Period 3
+      { z: 11, sym: 'Na', name: 'Sodium', cat: 'alkali', row: 3, col: 1, isMetal: true },
+      { z: 12, sym: 'Mg', name: 'Magnesium', cat: 'alkaline', row: 3, col: 2, isMetal: true },
+      { z: 13, sym: 'Al', name: 'Aluminium', cat: 'post-transition', row: 3, col: 13, isMetal: true },
+      { z: 14, sym: 'Si', name: 'Silicon', cat: 'metalloid', row: 3, col: 14, isMetal: false },
+      { z: 15, sym: 'P', name: 'Phosphorus', cat: 'nonmetal', row: 3, col: 15, isMetal: false },
+      { z: 16, sym: 'S', name: 'Sulfur', cat: 'nonmetal', row: 3, col: 16, isMetal: false },
+      { z: 17, sym: 'Cl', name: 'Chlorine', cat: 'nonmetal', row: 3, col: 17, isMetal: false },
+      { z: 18, sym: 'Ar', name: 'Argon', cat: 'noble', row: 3, col: 18, isMetal: false },
+      // Period 4
+      { z: 19, sym: 'K', name: 'Potassium', cat: 'alkali', row: 4, col: 1, isMetal: true },
+      { z: 20, sym: 'Ca', name: 'Calcium', cat: 'alkaline', row: 4, col: 2, isMetal: true },
+      { z: 21, sym: 'Sc', name: 'Scandium', cat: 'transition', row: 4, col: 3, isMetal: true },
+      { z: 22, sym: 'Ti', name: 'Titanium', cat: 'transition', row: 4, col: 4, isMetal: true },
+      { z: 23, sym: 'V', name: 'Vanadium', cat: 'transition', row: 4, col: 5, isMetal: true },
+      { z: 24, sym: 'Cr', name: 'Chromium', cat: 'transition', row: 4, col: 6, isMetal: true },
+      { z: 25, sym: 'Mn', name: 'Manganese', cat: 'transition', row: 4, col: 7, isMetal: true },
+      { z: 26, sym: 'Fe', name: 'Iron', cat: 'transition', row: 4, col: 8, isMetal: true },
+      { z: 27, sym: 'Co', name: 'Cobalt', cat: 'transition', row: 4, col: 9, isMetal: true },
+      { z: 28, sym: 'Ni', name: 'Nickel', cat: 'transition', row: 4, col: 10, isMetal: true },
+      { z: 29, sym: 'Cu', name: 'Copper', cat: 'transition', row: 4, col: 11, isMetal: true },
+      { z: 30, sym: 'Zn', name: 'Zinc', cat: 'transition', row: 4, col: 12, isMetal: true },
+      { z: 31, sym: 'Ga', name: 'Gallium', cat: 'post-transition', row: 4, col: 13, isMetal: true },
+      { z: 32, sym: 'Ge', name: 'Germanium', cat: 'metalloid', row: 4, col: 14, isMetal: false },
+      { z: 33, sym: 'As', name: 'Arsenic', cat: 'metalloid', row: 4, col: 15, isMetal: false },
+      { z: 34, sym: 'Se', name: 'Selenium', cat: 'nonmetal', row: 4, col: 16, isMetal: false },
+      { z: 35, sym: 'Br', name: 'Bromine', cat: 'nonmetal', row: 4, col: 17, isMetal: false },
+      { z: 36, sym: 'Kr', name: 'Krypton', cat: 'noble', row: 4, col: 18, isMetal: false },
+      // Period 5
+      { z: 37, sym: 'Rb', name: 'Rubidium', cat: 'alkali', row: 5, col: 1, isMetal: true },
+      { z: 38, sym: 'Sr', name: 'Strontium', cat: 'alkaline', row: 5, col: 2, isMetal: true },
+      { z: 39, sym: 'Y', name: 'Yttrium', cat: 'transition', row: 5, col: 3, isMetal: true },
+      { z: 40, sym: 'Zr', name: 'Zirconium', cat: 'transition', row: 5, col: 4, isMetal: true },
+      { z: 41, sym: 'Nb', name: 'Niobium', cat: 'transition', row: 5, col: 5, isMetal: true },
+      { z: 42, sym: 'Mo', name: 'Molybdenum', cat: 'transition', row: 5, col: 6, isMetal: true },
+      { z: 43, sym: 'Tc', name: 'Technetium', cat: 'transition', row: 5, col: 7, isMetal: true },
+      { z: 44, sym: 'Ru', name: 'Ruthenium', cat: 'transition', row: 5, col: 8, isMetal: true },
+      { z: 45, sym: 'Rh', name: 'Rhodium', cat: 'transition', row: 5, col: 9, isMetal: true },
+      { z: 46, sym: 'Pd', name: 'Palladium', cat: 'transition', row: 5, col: 10, isMetal: true },
+      { z: 47, sym: 'Ag', name: 'Silver', cat: 'transition', row: 5, col: 11, isMetal: true },
+      { z: 48, sym: 'Cd', name: 'Cadmium', cat: 'transition', row: 5, col: 12, isMetal: true },
+      { z: 49, sym: 'In', name: 'Indium', cat: 'post-transition', row: 5, col: 13, isMetal: true },
+      { z: 50, sym: 'Sn', name: 'Tin', cat: 'post-transition', row: 5, col: 14, isMetal: true },
+      { z: 51, sym: 'Sb', name: 'Antimony', cat: 'metalloid', row: 5, col: 15, isMetal: false },
+      { z: 52, sym: 'Te', name: 'Tellurium', cat: 'metalloid', row: 5, col: 16, isMetal: false },
+      { z: 53, sym: 'I', name: 'Iodine', cat: 'nonmetal', row: 5, col: 17, isMetal: false },
+      { z: 54, sym: 'Xe', name: 'Xenon', cat: 'noble', row: 5, col: 18, isMetal: false },
+      // Period 6
+      { z: 55, sym: 'Cs', name: 'Caesium', cat: 'alkali', row: 6, col: 1, isMetal: true },
+      { z: 56, sym: 'Ba', name: 'Barium', cat: 'alkaline', row: 6, col: 2, isMetal: true },
+      { z: 72, sym: 'Hf', name: 'Hafnium', cat: 'transition', row: 6, col: 4, isMetal: true },
+      { z: 73, sym: 'Ta', name: 'Tantalum', cat: 'transition', row: 6, col: 5, isMetal: true },
+      { z: 74, sym: 'W', name: 'Tungsten', cat: 'transition', row: 6, col: 6, isMetal: true },
+      { z: 75, sym: 'Re', name: 'Rhenium', cat: 'transition', row: 6, col: 7, isMetal: true },
+      { z: 76, sym: 'Os', name: 'Osmium', cat: 'transition', row: 6, col: 8, isMetal: true },
+      { z: 77, sym: 'Ir', name: 'Iridium', cat: 'transition', row: 6, col: 9, isMetal: true },
+      { z: 78, sym: 'Pt', name: 'Platinum', cat: 'transition', row: 6, col: 10, isMetal: true },
+      { z: 79, sym: 'Au', name: 'Gold', cat: 'transition', row: 6, col: 11, isMetal: true },
+      { z: 80, sym: 'Hg', name: 'Mercury', cat: 'transition', row: 6, col: 12, isMetal: true },
+      { z: 81, sym: 'Tl', name: 'Thallium', cat: 'post-transition', row: 6, col: 13, isMetal: true },
+      { z: 82, sym: 'Pb', name: 'Lead', cat: 'post-transition', row: 6, col: 14, isMetal: true },
+      { z: 83, sym: 'Bi', name: 'Bismuth', cat: 'post-transition', row: 6, col: 15, isMetal: true },
+      { z: 84, sym: 'Po', name: 'Polonium', cat: 'post-transition', row: 6, col: 16, isMetal: true },
+      { z: 85, sym: 'At', name: 'Astatine', cat: 'metalloid', row: 6, col: 17, isMetal: false },
+      { z: 86, sym: 'Rn', name: 'Radon', cat: 'noble', row: 6, col: 18, isMetal: false },
+      // Period 7
+      { z: 87, sym: 'Fr', name: 'Francium', cat: 'alkali', row: 7, col: 1, isMetal: true },
+      { z: 88, sym: 'Ra', name: 'Radium', cat: 'alkaline', row: 7, col: 2, isMetal: true },
+      { z: 104, sym: 'Rf', name: 'Rutherfordium', cat: 'transition', row: 7, col: 4, isMetal: true },
+      { z: 105, sym: 'Db', name: 'Dubnium', cat: 'transition', row: 7, col: 5, isMetal: true },
+      { z: 106, sym: 'Sg', name: 'Seaborgium', cat: 'transition', row: 7, col: 6, isMetal: true },
+      { z: 107, sym: 'Bh', name: 'Bohrium', cat: 'transition', row: 7, col: 7, isMetal: true },
+      { z: 108, sym: 'Hs', name: 'Hassium', cat: 'transition', row: 7, col: 8, isMetal: true },
+      { z: 109, sym: 'Mt', name: 'Meitnerium', cat: 'transition', row: 7, col: 9, isMetal: true },
+      { z: 110, sym: 'Ds', name: 'Darmstadtium', cat: 'transition', row: 7, col: 10, isMetal: true },
+      { z: 111, sym: 'Rg', name: 'Roentgenium', cat: 'transition', row: 7, col: 11, isMetal: true },
+      { z: 112, sym: 'Cn', name: 'Copernicium', cat: 'transition', row: 7, col: 12, isMetal: true },
+      { z: 113, sym: 'Nh', name: 'Nihonium', cat: 'post-transition', row: 7, col: 13, isMetal: true },
+      { z: 114, sym: 'Fl', name: 'Flerovium', cat: 'post-transition', row: 7, col: 14, isMetal: true },
+      { z: 115, sym: 'Mc', name: 'Moscovium', cat: 'post-transition', row: 7, col: 15, isMetal: true },
+      { z: 116, sym: 'Lv', name: 'Livermorium', cat: 'post-transition', row: 7, col: 16, isMetal: true },
+      { z: 117, sym: 'Ts', name: 'Tennessine', cat: 'metalloid', row: 7, col: 17, isMetal: false },
+      { z: 118, sym: 'Og', name: 'Oganesson', cat: 'noble', row: 7, col: 18, isMetal: false },
+      // Lanthanides (f-block row 1)
+      { z: 57, sym: 'La', name: 'Lanthanum', cat: 'lanthanide', row: 8, col: 3, isMetal: true },
+      { z: 58, sym: 'Ce', name: 'Cerium', cat: 'lanthanide', row: 8, col: 4, isMetal: true },
+      { z: 59, sym: 'Pr', name: 'Praseodymium', cat: 'lanthanide', row: 8, col: 5, isMetal: true },
+      { z: 60, sym: 'Nd', name: 'Neodymium', cat: 'lanthanide', row: 8, col: 6, isMetal: true },
+      { z: 61, sym: 'Pm', name: 'Promethium', cat: 'lanthanide', row: 8, col: 7, isMetal: true },
+      { z: 62, sym: 'Sm', name: 'Samarium', cat: 'lanthanide', row: 8, col: 8, isMetal: true },
+      { z: 63, sym: 'Eu', name: 'Europium', cat: 'lanthanide', row: 8, col: 9, isMetal: true },
+      { z: 64, sym: 'Gd', name: 'Gadolinium', cat: 'lanthanide', row: 8, col: 10, isMetal: true },
+      { z: 65, sym: 'Tb', name: 'Terbium', cat: 'lanthanide', row: 8, col: 11, isMetal: true },
+      { z: 66, sym: 'Dy', name: 'Dysprosium', cat: 'lanthanide', row: 8, col: 12, isMetal: true },
+      { z: 67, sym: 'Ho', name: 'Holmium', cat: 'lanthanide', row: 8, col: 13, isMetal: true },
+      { z: 68, sym: 'Er', name: 'Erbium', cat: 'lanthanide', row: 8, col: 14, isMetal: true },
+      { z: 69, sym: 'Tm', name: 'Thulium', cat: 'lanthanide', row: 8, col: 15, isMetal: true },
+      { z: 70, sym: 'Yb', name: 'Ytterbium', cat: 'lanthanide', row: 8, col: 16, isMetal: true },
+      { z: 71, sym: 'Lu', name: 'Lutetium', cat: 'lanthanide', row: 8, col: 17, isMetal: true },
+      // Actinides (f-block row 2)
+      { z: 89, sym: 'Ac', name: 'Actinium', cat: 'actinide', row: 9, col: 3, isMetal: true },
+      { z: 90, sym: 'Th', name: 'Thorium', cat: 'actinide', row: 9, col: 4, isMetal: true },
+      { z: 91, sym: 'Pa', name: 'Protactinium', cat: 'actinide', row: 9, col: 5, isMetal: true },
+      { z: 92, sym: 'U', name: 'Uranium', cat: 'actinide', row: 9, col: 6, isMetal: true },
+      { z: 93, sym: 'Np', name: 'Neptunium', cat: 'actinide', row: 9, col: 7, isMetal: true },
+      { z: 94, sym: 'Pu', name: 'Plutonium', cat: 'actinide', row: 9, col: 8, isMetal: true },
+      { z: 95, sym: 'Am', name: 'Americium', cat: 'actinide', row: 9, col: 9, isMetal: true },
+      { z: 96, sym: 'Cm', name: 'Curium', cat: 'actinide', row: 9, col: 10, isMetal: true },
+      { z: 97, sym: 'Bk', name: 'Berkelium', cat: 'actinide', row: 9, col: 11, isMetal: true },
+      { z: 98, sym: 'Cf', name: 'Californium', cat: 'actinide', row: 9, col: 12, isMetal: true },
+      { z: 99, sym: 'Es', name: 'Einsteinium', cat: 'actinide', row: 9, col: 13, isMetal: true },
+      { z: 100, sym: 'Fm', name: 'Fermium', cat: 'actinide', row: 9, col: 14, isMetal: true },
+      { z: 101, sym: 'Md', name: 'Mendelevium', cat: 'actinide', row: 9, col: 15, isMetal: true },
+      { z: 102, sym: 'No', name: 'Nobelium', cat: 'actinide', row: 9, col: 16, isMetal: true },
+      { z: 103, sym: 'Lr', name: 'Lawrencium', cat: 'actinide', row: 9, col: 17, isMetal: true }
+    ];
+
+    const CATEGORY_STYLES = {
+      alkali: {
+        label: 'Alkali Metal',
+        active: 'bg-gradient-to-br from-rose-500 to-pink-600 text-white border-rose-600/40 shadow-sm shadow-rose-500/20',
+        dim: 'bg-rose-50/55 text-rose-300 border-rose-100/70'
+      },
+      alkaline: {
+        label: 'Alkaline Earth',
+        active: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white border-amber-500/40 shadow-sm shadow-amber-500/20',
+        dim: 'bg-amber-50/55 text-amber-300 border-amber-100/70'
+      },
+      transition: {
+        label: 'Transition Metal',
+        active: 'bg-gradient-to-br from-blue-600 to-cyan-500 text-white border-blue-600/40 shadow-sm shadow-blue-500/20',
+        dim: 'bg-sky-50/55 text-sky-300 border-sky-100/70'
+      },
+      'post-transition': {
+        label: 'Post-Transition',
+        active: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-600/40 shadow-sm shadow-emerald-500/20',
+        dim: 'bg-emerald-50/55 text-emerald-300 border-emerald-100/70'
+      },
+      lanthanide: {
+        label: 'Lanthanide',
+        active: 'bg-gradient-to-br from-violet-600 to-purple-600 text-white border-violet-600/40 shadow-sm shadow-violet-500/20',
+        dim: 'bg-violet-50/55 text-violet-300 border-violet-100/70'
+      },
+      actinide: {
+        label: 'Actinide',
+        active: 'bg-gradient-to-br from-fuchsia-600 to-pink-600 text-white border-fuchsia-600/40 shadow-sm shadow-fuchsia-500/20',
+        dim: 'bg-fuchsia-50/55 text-fuchsia-300 border-fuchsia-100/70'
+      },
+      metalloid: {
+        label: 'Metalloid',
+        active: 'bg-slate-200 text-slate-600 border-slate-300',
+        dim: 'bg-slate-50/70 text-slate-300 border-slate-100'
+      },
+      nonmetal: {
+        label: 'Nonmetal',
+        active: 'bg-slate-200 text-slate-600 border-slate-300',
+        dim: 'bg-slate-50/70 text-slate-300 border-slate-100'
+      },
+      noble: {
+        label: 'Noble Gas',
+        active: 'bg-slate-200 text-slate-600 border-slate-300',
+        dim: 'bg-slate-50/70 text-slate-300 border-slate-100'
+      }
+    };
+
+    // Application State
+    let activeLatticeKey = null;
+    let activeVariantIndex = 0;
+    let isSupercell = false;
+    let isSpaceFilling = false;
+    let isAutoSpin = true;
+
+    // Three.js Scene Globals
+    let scene, camera, renderer, latticeGroup;
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let cameraZ = 6.0;
+    let animationStarted = false;
+
+    /**
+     * Resets the 3D crystal structure orientation and camera zoom to default.
+     */
+    function resetCameraView() {
+      cameraZ = 6.0;
+      if (camera) {
+        camera.position.set(0, 0.15, cameraZ);
+      }
+      if (latticeGroup) {
+        latticeGroup.rotation.set(0.36, -0.58, 0.06);
+      }
+    }
+
+    /**
+     * Initializes the WebGL Three.js scene, studio lighting, and 360-degree drag/zoom controls.
+     */
+    function initThreeScene() {
+      if (renderer) return;
+      const wrap = document.getElementById('lattice-canvas-wrap');
+      const canvas = document.getElementById('lattice-canvas');
+      if (!wrap || !canvas || typeof THREE === 'undefined') return;
+
+      try {
+        scene = new THREE.Scene();
+
+        const width = wrap.clientWidth || 560;
+        const height = wrap.clientHeight || 440;
+        camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+        camera.position.set(0, 0.15, cameraZ);
+
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height, false);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+
+        // Balanced studio lighting for glossy clearcoat metallic atoms
+        const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+        scene.add(ambient);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+        keyLight.position.set(5, 8, 7);
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.55);
+        fillLight.position.set(-6, -4, 5);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.PointLight(0xffffff, 0.45);
+        rimLight.position.set(0, 5, -6);
+        scene.add(rimLight);
+
+        latticeGroup = new THREE.Group();
+        latticeGroup.rotation.set(0.36, -0.58, 0.06);
+        scene.add(latticeGroup);
+
+        // Attach pointer drag directly to the canvas so overlay buttons remain 100% clickable
+        canvas.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+          if (canvas.setPointerCapture) {
+            canvas.setPointerCapture(e.pointerId);
+          }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!isDragging || !latticeGroup) return;
+          const dx = e.clientX - prevPointer.x;
+          const dy = e.clientY - prevPointer.y;
+          prevPointer = { x: e.clientX, y: e.clientY };
+
+          latticeGroup.rotation.y += dx * 0.011;
+          latticeGroup.rotation.x += dy * 0.011;
+        });
+
+        const endDrag = (e) => {
+          isDragging = false;
+          if (e.pointerId !== undefined && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        };
+
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+
+        // Smooth scroll-wheel zoom on the 3D canvas
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          cameraZ = Math.min(10.5, Math.max(3.4, cameraZ + e.deltaY * 0.004));
+          if (camera) {
+            camera.position.z = cameraZ;
+          }
+        }, { passive: false });
+
+        window.addEventListener('resize', handleResize);
+
+        if (!animationStarted) {
+          animationStarted = true;
+          const animate = () => {
+            requestAnimationFrame(animate);
+            if (isAutoSpin && !isDragging && latticeGroup) {
+              latticeGroup.rotation.y += 0.0065;
+            }
+            if (renderer && scene && camera) {
+              renderer.render(scene, camera);
+            }
+          };
+          animate();
+        }
+      } catch (err) {
+        console.error('3D Renderer initialization error:', err);
+      }
+    }
+
+    /**
+     * Resizes the Three.js renderer and updates camera aspect ratio to fit its container.
+     */
+    function handleResize() {
+      const wrap = document.getElementById('lattice-canvas-wrap');
+      if (!wrap || !renderer || !camera) return;
+      const width = wrap.clientWidth;
+      const height = wrap.clientHeight;
+      if (width > 0 && height > 0) {
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+      }
+    }
+
+    /**
+     * Converts crystallographic axial lengths (a, b, c) and interaxial angles (alpha, beta, gamma)
+     * into 3D Cartesian basis vectors.
+     */
+    function computeBasisVectors(a, b, c, alphaDeg, betaDeg, gammaDeg) {
+      const deg2rad = Math.PI / 180;
+      const alpha = alphaDeg * deg2rad;
+      const beta = betaDeg * deg2rad;
+      const gamma = gammaDeg * deg2rad;
+
+      const sinGamma = Math.sin(gamma) || 1e-6;
+      const cosGamma = Math.cos(gamma);
+      const cosBeta = Math.cos(beta);
+      const cosAlpha = Math.cos(alpha);
+
+      const va = new THREE.Vector3(a, 0, 0);
+      const vb = new THREE.Vector3(b * cosGamma, b * sinGamma, 0);
+
+      const cx = c * cosBeta;
+      const cy = (c * (cosAlpha - cosBeta * cosGamma)) / sinGamma;
+      const czSq = Math.max(0.01, c * c - cx * cx - cy * cy);
+      const cz = Math.sqrt(czSq);
+      const vc = new THREE.Vector3(cx, cy, cz);
+
+      return { va, vb, vc };
+    }
+
+    /**
+     * Creates a cylindrical 3D strut between two points in space.
+     */
+    function createStrut(p1, p2, material, radius = 0.022) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 1e-5) return null;
+
+      const geo = new THREE.CylinderGeometry(radius, radius, len, 12);
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return mesh;
+    }
+
+    /**
+     * Disposes old geometries/materials and builds the 3D crystal unit cell or 2x2x2 array.
+     */
+    function build3DLattice(latticeKey, variantIdx = 0) {
+      if (!latticeGroup) return;
+      const lattice = LATTICE_DATA[latticeKey];
+      if (!lattice) return;
+      const variant = lattice.variants[variantIdx] || lattice.variants[0];
+
+      // Clear previous 3D meshes and dispose geometries/materials cleanly
+      while (latticeGroup.children.length > 0) {
+        const child = latticeGroup.children[0];
+        child.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach((m) => m.dispose());
+            } else {
+              obj.material.dispose();
+            }
+          }
+        });
+        latticeGroup.remove(child);
+      }
+
+      // Sync top-right atom color legend swatches
+      const cornerSwatch = document.getElementById('atom-swatch-corner');
+      const interiorSwatch = document.getElementById('atom-swatch-interior');
+      const interiorWrap = document.getElementById('atom-swatch-interior-wrap');
+      const hasCenteredAtoms = variant.centering !== 'P' && variant.centering !== 'HEX_PRISM';
+
+      if (cornerSwatch) cornerSwatch.style.backgroundColor = lattice.theme.cornerCss;
+      if (interiorSwatch) interiorSwatch.style.backgroundColor = lattice.theme.interiorCss;
+      if (interiorWrap) {
+        interiorWrap.classList.toggle('hidden', !hasCenteredAtoms);
+      }
+
+      const modelContainer = new THREE.Group();
+
+      // Glossy clearcoat materials for atoms & high-contrast architectural struts
+      const cornerMat = new THREE.MeshPhysicalMaterial({
+        color: lattice.theme.cornerHex,
+        metalness: 0.2,
+        roughness: 0.22,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.14
+      });
+
+      const interiorMat = new THREE.MeshPhysicalMaterial({
+        color: lattice.theme.interiorHex,
+        metalness: 0.2,
+        roughness: 0.22,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.14
+      });
+
+      const edgeMat = new THREE.MeshStandardMaterial({
+        color: 0x475569,
+        metalness: 0.35,
+        roughness: 0.45
+      });
+
+      const bondMat = new THREE.MeshStandardMaterial({
+        color: lattice.theme.edgeHex,
+        metalness: 0.2,
+        roughness: 0.4,
+        transparent: true,
+        opacity: 0.72
+      });
+
+      let atomRadius = isSpaceFilling ? variant.radius * 1.92 : variant.radius;
+      if (isSupercell) atomRadius *= 0.78;
+      const sphereGeo = new THREE.SphereGeometry(atomRadius, 28, 28);
+
+      // Spatial deduplication map so shared atoms in 2x2x2 supercells never overlap
+      const atomMap = new Map();
+      const registerAtom = (pos, isInterior = false) => {
+        const key = `${Math.round(pos.x * 1000)}_${Math.round(pos.y * 1000)}_${Math.round(pos.z * 1000)}`;
+        if (!atomMap.has(key)) {
+          atomMap.set(key, { pos: pos.clone(), isInterior });
+        } else if (isInterior) {
+          atomMap.get(key).isInterior = true;
+        }
+      };
+
+      const nx = isSupercell ? 2 : 1;
+      const ny = isSupercell ? 2 : 1;
+      const nz = isSupercell ? 2 : 1;
+      const edgeRadius = isSupercell ? 0.018 : 0.023;
+      const bondRadius = isSupercell ? 0.013 : 0.017;
+
+      if (variant.centering === 'HCP_PRISM' || variant.centering === 'HEX_PRISM') {
+        const aLen = variant.a;
+        const cLen = variant.c;
+        const e1 = new THREE.Vector3(aLen * Math.sqrt(3), 0, 0);
+        const e2 = new THREE.Vector3((aLen * Math.sqrt(3)) / 2, aLen * 1.5, 0);
+        const e3 = new THREE.Vector3(0, 0, cLen);
+
+        for (let ix = 0; ix < nx; ix++) {
+          for (let iy = 0; iy < ny; iy++) {
+            for (let iz = 0; iz < nz; iz++) {
+              const origin = new THREE.Vector3()
+                .addScaledVector(e1, ix)
+                .addScaledVector(e2, iy)
+                .addScaledVector(e3, iz);
+
+              const botRing = [];
+              const topRing = [];
+
+              for (let k = 0; k < 6; k++) {
+                const angle = (k * Math.PI) / 3 + Math.PI / 6;
+                const offset = new THREE.Vector3(aLen * Math.cos(angle), aLen * Math.sin(angle), 0);
+                const pBot = origin.clone().add(offset);
+                const pTop = pBot.clone().add(e3);
+                botRing.push(pBot);
+                topRing.push(pTop);
+                registerAtom(pBot, false);
+                registerAtom(pTop, false);
+              }
+
+              // Basal center atoms
+              const botCenter = origin.clone();
+              const topCenter = origin.clone().add(e3);
+              registerAtom(botCenter, false);
+              registerAtom(topCenter, false);
+
+              // Outer hexagonal prism frame struts
+              for (let k = 0; k < 6; k++) {
+                const next = (k + 1) % 6;
+                const sBot = createStrut(botRing[k], botRing[next], edgeMat, edgeRadius);
+                const sTop = createStrut(topRing[k], topRing[next], edgeMat, edgeRadius);
+                const sVert = createStrut(botRing[k], topRing[k], edgeMat, edgeRadius);
+                if (sBot) modelContainer.add(sBot);
+                if (sTop) modelContainer.add(sTop);
+                if (sVert) modelContainer.add(sVert);
+
+                // Radial spokes on basal faces
+                const rBot = createStrut(botCenter, botRing[k], bondMat, bondRadius * 0.85);
+                const rTop = createStrut(topCenter, topRing[k], bondMat, bondRadius * 0.85);
+                if (rBot) modelContainer.add(rBot);
+                if (rTop) modelContainer.add(rTop);
+              }
+
+              // Mid-plane interior triad for HCP
+              if (variant.centering === 'HCP_PRISM') {
+                const midAtoms = [];
+                const midDist = aLen / Math.sqrt(3);
+                for (let k = 0; k < 3; k++) {
+                  const angle = (k * 2 * Math.PI) / 3;
+                  const pMid = origin
+                    .clone()
+                    .addScaledVector(e3, 0.5)
+                    .add(new THREE.Vector3(midDist * Math.cos(angle), midDist * Math.sin(angle), 0));
+                  midAtoms.push(pMid);
+                  registerAtom(pMid, true);
+                }
+
+                for (let k = 0; k < 3; k++) {
+                  const next = (k + 1) % 3;
+                  const sTri = createStrut(midAtoms[k], midAtoms[next], bondMat, bondRadius);
+                  const sUp = createStrut(midAtoms[k], topCenter, bondMat, bondRadius * 0.9);
+                  const sDown = createStrut(midAtoms[k], botCenter, bondMat, bondRadius * 0.9);
+                  if (sTri) modelContainer.add(sTri);
+                  if (sUp) modelContainer.add(sUp);
+                  if (sDown) modelContainer.add(sDown);
+                }
+              }
+            }
+          }
+        }
+      } else {
+        const { va, vb, vc } = computeBasisVectors(
+          variant.a,
+          variant.b,
+          variant.c,
+          variant.alpha,
+          variant.beta,
+          variant.gamma
+        );
+
+        const toWorld = (u, v, w) =>
+          new THREE.Vector3().addScaledVector(va, u).addScaledVector(vb, v).addScaledVector(vc, w);
+
+        const edgePairs = [
+          [[0, 0, 0], [1, 0, 0]], [[0, 1, 0], [1, 1, 0]],
+          [[0, 0, 1], [1, 0, 1]], [[0, 1, 1], [1, 1, 1]],
+          [[0, 0, 0], [0, 1, 0]], [[1, 0, 0], [1, 1, 0]],
+          [[0, 0, 1], [0, 1, 1]], [[1, 0, 1], [1, 1, 1]],
+          [[0, 0, 0], [0, 0, 1]], [[1, 0, 0], [1, 0, 1]],
+          [[0, 1, 0], [0, 1, 1]], [[1, 1, 0], [1, 1, 1]]
+        ];
+
+        for (let ix = 0; ix < nx; ix++) {
+          for (let iy = 0; iy < ny; iy++) {
+            for (let iz = 0; iz < nz; iz++) {
+              // 8 cell corners
+              const corners = [];
+              for (let du = 0; du <= 1; du++) {
+                for (let dv = 0; dv <= 1; dv++) {
+                  for (let dw = 0; dw <= 1; dw++) {
+                    const p = toWorld(ix + du, iy + dv, iz + dw);
+                    corners.push(p);
+                    registerAtom(p, false);
+                  }
+                }
+              }
+
+              // 12 outer unit-cell edges
+              edgePairs.forEach(([aIdx, bIdx]) => {
+                const p1 = toWorld(ix + aIdx[0], iy + aIdx[1], iz + aIdx[2]);
+                const p2 = toWorld(ix + bIdx[0], iy + bIdx[1], iz + bIdx[2]);
+                const strut = createStrut(p1, p2, edgeMat, edgeRadius);
+                if (strut) modelContainer.add(strut);
+              });
+
+              // Body-centered (I)
+              if (variant.centering === 'I') {
+                const bodyCenter = toWorld(ix + 0.5, iy + 0.5, iz + 0.5);
+                registerAtom(bodyCenter, true);
+                corners.forEach((cPos) => {
+                  const bond = createStrut(bodyCenter, cPos, bondMat, bondRadius);
+                  if (bond) modelContainer.add(bond);
+                });
+              }
+
+              // Face-centered (F)
+              if (variant.centering === 'F') {
+                const faces = [
+                  [0.5, 0.5, 0], [0.5, 0.5, 1],
+                  [0.5, 0, 0.5], [0.5, 1, 0.5],
+                  [0, 0.5, 0.5], [1, 0.5, 0.5]
+                ];
+                faces.forEach(([fu, fv, fw]) => {
+                  const fPos = toWorld(ix + fu, iy + fv, iz + fw);
+                  registerAtom(fPos, true);
+                });
+
+                // Subtle face-diagonal cross-ties on each of the 6 faces
+                const faceDiagonals = [
+                  [[0, 0, 0], [1, 1, 0]], [[1, 0, 0], [0, 1, 0]],
+                  [[0, 0, 1], [1, 1, 1]], [[1, 0, 1], [0, 1, 1]],
+                  [[0, 0, 0], [1, 0, 1]], [[1, 0, 0], [0, 0, 1]],
+                  [[0, 1, 0], [1, 1, 1]], [[1, 1, 0], [0, 1, 1]],
+                  [[0, 0, 0], [0, 1, 1]], [[0, 1, 0], [0, 0, 1]],
+                  [[1, 0, 0], [1, 1, 1]], [[1, 1, 0], [1, 0, 1]]
+                ];
+                faceDiagonals.forEach(([d1, d2]) => {
+                  const p1 = toWorld(ix + d1[0], iy + d1[1], iz + d1[2]);
+                  const p2 = toWorld(ix + d2[0], iy + d2[1], iz + d2[2]);
+                  const diag = createStrut(p1, p2, bondMat, bondRadius * 0.78);
+                  if (diag) modelContainer.add(diag);
+                });
+              }
+
+              // Base-centered (C)
+              if (variant.centering === 'C') {
+                const botBase = toWorld(ix + 0.5, iy + 0.5, iz);
+                const topBase = toWorld(ix + 0.5, iy + 0.5, iz + 1);
+                registerAtom(botBase, true);
+                registerAtom(topBase, true);
+
+                const baseDiags = [
+                  [[0, 0, 0], [1, 1, 0]], [[1, 0, 0], [0, 1, 0]],
+                  [[0, 0, 1], [1, 1, 1]], [[1, 0, 1], [0, 1, 1]]
+                ];
+                baseDiags.forEach(([d1, d2]) => {
+                  const p1 = toWorld(ix + d1[0], iy + d1[1], iz + d1[2]);
+                  const p2 = toWorld(ix + d2[0], iy + d2[1], iz + d2[2]);
+                  const diag = createStrut(p1, p2, bondMat, bondRadius * 0.85);
+                  if (diag) modelContainer.add(diag);
+                });
+              }
+            }
+          }
+        }
+      }
+
+      // Instantiate deduplicated atom spheres
+      atomMap.forEach(({ pos, isInterior }) => {
+        const mesh = new THREE.Mesh(sphereGeo, isInterior ? interiorMat : cornerMat);
+        mesh.position.copy(pos);
+        modelContainer.add(mesh);
+      });
+
+      // Center the model geometrically and normalize scale so it always fits cleanly in view
+      const box = new THREE.Box3().setFromObject(modelContainer);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const targetSpan = isSupercell ? 3.15 : 2.55;
+      const normScale = targetSpan / maxDim;
+
+      modelContainer.children.forEach((child) => {
+        child.position.sub(center);
+      });
+      modelContainer.scale.setScalar(normScale);
+
+      latticeGroup.add(modelContainer);
+    }
+
+    /**
+     * Renders Bravais sub-type selector pills (e.g. FCC / BCC / Simple) for the active lattice.
+     */
+    function renderVariantPills(lattice) {
+      const container = document.getElementById('variant-pills');
+      if (!container) return;
+      container.innerHTML = '';
+
+      lattice.variants.forEach((variant, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = idx === activeVariantIndex;
+        btn.textContent = variant.label;
+        btn.className = isSelected
+          ? 'cursor-pointer touch-manipulation font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white border border-slate-900 shadow-xs transition-colors'
+          : 'cursor-pointer touch-manipulation font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/80 transition-colors';
+
+        btn.addEventListener('click', () => {
+          activeVariantIndex = idx;
+          renderVariantPills(lattice);
+          document.getElementById('variant-badge').textContent = variant.fullName;
+          updateArrangementUI(lattice, variant);
+          build3DLattice(activeLatticeKey, activeVariantIndex);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * Updates the Atomic Arrangement description, layer stacking sequence pills, and packing metrics.
+     */
+    function updateArrangementUI(lattice, variant) {
+      const descEl = document.getElementById('arrangement-desc');
+      const layersEl = document.getElementById('stacking-layers');
+      const cnEl = document.getElementById('metric-cn');
+      const apfEl = document.getElementById('metric-apf');
+      const apfBarEl = document.getElementById('metric-apf-bar');
+      const atomsEl = document.getElementById('metric-atoms');
+
+      if (descEl) descEl.textContent = variant.arrangementDesc;
+      if (cnEl) cnEl.textContent = variant.cn;
+      if (apfEl) apfEl.textContent = `${variant.apf}%`;
+      if (atomsEl) atomsEl.textContent = variant.atomsPerCell;
+
+      if (apfBarEl) {
+        apfBarEl.style.width = `${variant.apf}%`;
+        apfBarEl.style.backgroundColor = lattice.theme.cornerCss;
+      }
+
+      if (layersEl) {
+        layersEl.innerHTML = '';
+        variant.stacking.forEach((layer, idx) => {
+          const pill = document.createElement('span');
+          const isAlt = layer !== 'A';
+          pill.textContent = layer;
+          pill.className = 'font-mono text-[11px] font-medium px-2 py-0.5 rounded-md border';
+          if (isAlt) {
+            pill.style.backgroundColor = `${lattice.theme.interiorCss}18`;
+            pill.style.borderColor = `${lattice.theme.interiorCss}55`;
+            pill.style.color = lattice.theme.interiorCss;
+          } else {
+            pill.style.backgroundColor = `${lattice.theme.cornerCss}14`;
+            pill.style.borderColor = `${lattice.theme.cornerCss}45`;
+            pill.style.color = lattice.theme.cornerCss;
+          }
+          layersEl.appendChild(pill);
+
+          if (idx < variant.stacking.length - 1) {
+            const sep = document.createElement('span');
+            sep.textContent = '·';
+            sep.className = 'text-slate-300 font-mono text-xs';
+            layersEl.appendChild(sep);
+          }
+        });
+      }
+    }
+
+    /**
+     * Renders the 18-column Mini Periodic Table highlighting all metals for the chosen lattice.
+     */
+    function renderMiniPeriodicTable(latticeKey) {
+      const lattice = LATTICE_DATA[latticeKey];
+      if (!lattice) return;
+
+      const metalEntries = Object.keys(lattice.metals || {});
+      const count = metalEntries.length;
+
+      const nameSpan = document.getElementById('ptable-lattice-name');
+      if (nameSpan) {
+        nameSpan.textContent = lattice.name;
+        nameSpan.className = `font-semibold ${lattice.theme.textClass}`;
+      }
+
+      const summaryEl = document.getElementById('ptable-summary');
+      if (summaryEl) {
+        summaryEl.textContent =
+          count === 0
+            ? '0 pure elemental metals at standard temperature & pressure'
+            : `${count} elemental metal${count === 1 ? '' : 's'} at room temperature`;
+      }
+
+      const footnoteEl = document.getElementById('ptable-footnote');
+      if (footnoteEl) {
+        footnoteEl.textContent = lattice.footnote;
+      }
+
+      const inspectorDot = document.getElementById('inspector-dot');
+      const inspectorText = document.getElementById('inspector-text');
+      if (inspectorDot) inspectorDot.style.backgroundColor = lattice.theme.cornerCss;
+      if (inspectorText) {
+        inspectorText.textContent =
+          count === 0
+            ? 'Tap any metal tile to inspect its crystal system'
+            : 'Hover or tap a highlighted metal';
+      }
+
+      const mainGrid = document.getElementById('ptable-main');
+      const fblockGrid = document.getElementById('ptable-fblock');
+      if (!mainGrid || !fblockGrid) return;
+
+      mainGrid.innerHTML = '';
+      fblockGrid.innerHTML = '';
+
+      // Subtle f-block placeholder markers in Period 6 & 7 Group 3
+      const placeholders = [
+        { row: 6, col: 3, label: '57–71', cls: 'bg-violet-50/70 text-violet-400 border-violet-100' },
+        { row: 7, col: 3, label: '89–103', cls: 'bg-fuchsia-50/70 text-fuchsia-400 border-fuchsia-100' }
+      ];
+      placeholders.forEach((ph) => {
+        const marker = document.createElement('div');
+        marker.style.gridRow = ph.row;
+        marker.style.gridColumn = ph.col;
+        marker.textContent = ph.label;
+        marker.className = `rounded-[4px] border text-[7px] sm:text-[8px] font-mono flex items-center justify-center select-none ${ph.cls}`;
+        mainGrid.appendChild(marker);
+      });
+
+      // Row labels for f-block
+      const fLabels = [
+        { row: 1, col: 2, label: 'Ln' },
+        { row: 2, col: 2, label: 'An' }
+      ];
+      fLabels.forEach((fl) => {
+        const lbl = document.createElement('div');
+        lbl.style.gridRow = fl.row;
+        lbl.style.gridColumn = fl.col;
+        lbl.textContent = fl.label;
+        lbl.className = 'text-[9px] font-mono text-slate-400 flex items-center justify-end pr-1 select-none';
+        fblockGrid.appendChild(lbl);
+      });
+
+      ELEMENTS.forEach((el) => {
+        const cell = createElementCell(el, latticeKey);
+        if (el.row <= 7) {
+          cell.style.gridRow = el.row;
+          cell.style.gridColumn = el.col;
+          mainGrid.appendChild(cell);
+        } else {
+          cell.style.gridRow = el.row - 7;
+          cell.style.gridColumn = el.col;
+          fblockGrid.appendChild(cell);
+        }
+      });
+    }
+
+    /**
+     * Builds an individual interactive element tile for the Mini Periodic Table.
+     */
+    function createElementCell(el, latticeKey) {
+      const lattice = LATTICE_DATA[latticeKey];
+      const matchedVariantId = lattice.metals ? lattice.metals[el.sym] : null;
+      const isHighlighted = Boolean(matchedVariantId);
+      const style = CATEGORY_STYLES[el.cat] || CATEGORY_STYLES.nonmetal;
+
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.title = `${el.z} · ${el.name}${matchedVariantId ? ` (${matchedVariantId})` : ''}`;
+      cell.className = [
+        'pt-tile relative rounded-[4px] sm:rounded-[5px] border py-1 sm:py-1.5 px-0.5 flex flex-col items-center justify-center leading-none select-none cursor-pointer focus:outline-none',
+        isHighlighted
+          ? `${style.active} font-semibold ring-2 ring-offset-1 ring-slate-900/15 scale-[1.03]`
+          : `${style.dim} font-normal`
+      ].join(' ');
+
+      cell.innerHTML = `
+        <span class="text-[6px] sm:text-[7px] opacity-80 font-mono">${el.z}</span>
+        <span class="text-[9px] sm:text-[11px] tracking-tight mt-0.5">${el.sym}</span>
+      `;
+
+      const inspectElement = (jumpOnClick = false) => {
+        const inspectorDot = document.getElementById('inspector-dot');
+        const inspectorText = document.getElementById('inspector-text');
+        if (!inspectorDot || !inspectorText) return;
+
+        if (isHighlighted) {
+          inspectorDot.style.backgroundColor = lattice.theme.cornerCss;
+          inspectorText.textContent = `${el.sym} (${el.name}) · Z=${el.z} · ${matchedVariantId}`;
+
+          // Automatically switch the 3D crystal structure to match the selected metal's Bravais type
+          const targetIdx = lattice.variants.findIndex((v) => v.id === matchedVariantId);
+          if (targetIdx !== -1 && targetIdx !== activeVariantIndex) {
+            activeVariantIndex = targetIdx;
+            renderVariantPills(lattice);
+            const chosenVariant = lattice.variants[activeVariantIndex];
+            document.getElementById('variant-badge').textContent = chosenVariant.fullName;
+            updateArrangementUI(lattice, chosenVariant);
+            build3DLattice(activeLatticeKey, activeVariantIndex);
+          }
+        } else {
+          // Find if this metal belongs to another of the 7 crystal systems
+          let otherLatticeKey = null;
+          let otherVariantId = null;
+          for (const [k, lData] of Object.entries(LATTICE_DATA)) {
+            if (lData.metals && lData.metals[el.sym]) {
+              otherLatticeKey = k;
+              otherVariantId = lData.metals[el.sym];
+              break;
+            }
+          }
+
+          if (otherLatticeKey) {
+            const otherLattice = LATTICE_DATA[otherLatticeKey];
+            inspectorDot.style.backgroundColor = otherLattice.theme.cornerCss;
+            inspectorText.innerHTML = `${el.sym} (${el.name}) &middot; <button type="button" class="underline font-medium ${otherLattice.theme.textClass} cursor-pointer" data-jump-lattice="${otherLatticeKey}">${otherLattice.name} (${otherVariantId}) &rarr;</button>`;
+            const jumpBtn = inspectorText.querySelector('[data-jump-lattice]');
+            if (jumpBtn) {
+              jumpBtn.addEventListener('click', () => selectLattice(otherLatticeKey, 0));
+            }
+            if (jumpOnClick) {
+              selectLattice(otherLatticeKey, 0);
+            }
+          } else {
+            inspectorDot.style.backgroundColor = '#cbd5e1';
+            inspectorText.textContent = `${el.sym} (${el.name}) · ${style.label}`;
+          }
+        }
+      };
+
+      cell.addEventListener('mouseenter', () => inspectElement(false));
+      cell.addEventListener('focus', () => inspectElement(false));
+      cell.addEventListener('click', () => inspectElement(true));
+
+      return cell;
+    }
+
+    /**
+     * Collapses the detail workspace back to the simple centered list of 7 lattices.
+     */
+    function resetToListView() {
+      activeLatticeKey = null;
+
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('max-w-6xl');
+      shell.classList.add('max-w-sm', 'sm:max-w-md');
+
+      const grid = document.getElementById('workspace-grid');
+      grid.classList.remove('lg:grid-cols-12');
+
+      const listCol = document.getElementById('list-column');
+      listCol.classList.remove('lg:col-span-4');
+
+      document.getElementById('detail-column').classList.add('hidden');
+      document.getElementById('top-nav').classList.add('hidden');
+
+      document.querySelectorAll('#lattice-list [data-lattice]').forEach((btn) => {
+        const key = btn.getAttribute('data-lattice');
+        const itemData = LATTICE_DATA[key];
+        const nameEl = btn.querySelector('.item-name');
+        const numEl = btn.querySelector('.item-num');
+        const arrowEl = btn.querySelector('.item-arrow');
+
+        btn.classList.remove(itemData.theme.rowBgClass);
+        nameEl.classList.remove('font-medium');
+        numEl.classList.remove(itemData.theme.textClass);
+        arrowEl.classList.add('opacity-0');
+      });
+    }
+
+    /**
+     * Selects one of the 7 crystal lattices and expands the interactive 3D + Periodic Table workspace.
+     */
+    function selectLattice(latticeKey, variantIdx = 0) {
+      const lattice = LATTICE_DATA[latticeKey];
+      if (!lattice) return;
+
+      activeLatticeKey = latticeKey;
+      activeVariantIndex = variantIdx;
+
+      // Expand container from centered narrow list to responsive 12-column workbench
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('max-w-sm', 'sm:max-w-md');
+      shell.classList.add('max-w-6xl');
+
+      const grid = document.getElementById('workspace-grid');
+      grid.classList.add('lg:grid-cols-12');
+
+      const listCol = document.getElementById('list-column');
+      listCol.classList.add('lg:col-span-4');
+
+      const detailCol = document.getElementById('detail-column');
+      detailCol.classList.remove('hidden');
+
+      const topNav = document.getElementById('top-nav');
+      topNav.classList.remove('hidden');
+      document.getElementById('nav-breadcrumb').textContent = `${lattice.index} / 07 · ${lattice.name.toUpperCase()}`;
+
+      // Highlight selected row in the 7-lattice list
+      document.querySelectorAll('#lattice-list [data-lattice]').forEach((btn) => {
+        const key = btn.getAttribute('data-lattice');
+        const itemData = LATTICE_DATA[key];
+        const nameEl = btn.querySelector('.item-name');
+        const numEl = btn.querySelector('.item-num');
+        const arrowEl = btn.querySelector('.item-arrow');
+
+        // Clear any previous active row tint
+        Object.values(LATTICE_DATA).forEach((d) => btn.classList.remove(d.theme.rowBgClass));
+
+        if (key === latticeKey) {
+          btn.classList.add(itemData.theme.rowBgClass);
+          nameEl.classList.add('font-medium');
+          numEl.classList.add(itemData.theme.textClass);
+          arrowEl.classList.remove('opacity-0');
+        } else {
+          nameEl.classList.remove('font-medium');
+          numEl.classList.remove(itemData.theme.textClass);
+          arrowEl.classList.add('opacity-0');
+        }
+      });
+
+      // Update Detail Header & Atomic Arrangement
+      const idxBadge = document.getElementById('detail-index');
+      idxBadge.textContent = lattice.index;
+      idxBadge.className = `font-mono text-xs font-medium px-2.5 py-0.5 rounded-md border ${lattice.theme.badgeClass}`;
+
+      document.getElementById('detail-title').textContent = lattice.name;
+      document.getElementById('detail-params').textContent = lattice.params;
+
+      const currentVariant = lattice.variants[activeVariantIndex];
+      document.getElementById('variant-badge').textContent = currentVariant.fullName;
+
+      renderVariantPills(lattice);
+      updateArrangementUI(lattice, currentVariant);
+      renderMiniPeriodicTable(latticeKey);
+
+      // Initialize WebGL Three.js scene on first interaction
+      if (!renderer) {
+        initThreeScene();
+      }
+
+      // Ensure accurate canvas sizing after panel reveal
+      requestAnimationFrame(() => {
+        handleResize();
+        build3DLattice(latticeKey, activeVariantIndex);
+      });
+    }
+
+    /**
+     * Binds all UI controls safely regardless of when the script executes.
+     */
+    function initApp() {
+      // 7 Lattice list item clicks
+      document.querySelectorAll('#lattice-list [data-lattice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectLattice(btn.getAttribute('data-lattice'), 0);
+        });
+      });
+
+      // Back to All 7 Lattices button
+      const resetViewBtn = document.getElementById('reset-view-btn');
+      if (resetViewBtn) {
+        resetViewBtn.addEventListener('click', resetToListView);
+      }
+
+      // 2x2x2 Multi-Cell Array Toggle
+      const arrayBtn = document.getElementById('toggle-array-btn');
+      if (arrayBtn) {
+        arrayBtn.addEventListener('click', () => {
+          isSupercell = !isSupercell;
+          arrayBtn.className = isSupercell
+            ? 'cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-slate-900 text-white border border-slate-900 shadow-xs transition-colors'
+            : 'cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200 shadow-xs transition-colors';
+          if (activeLatticeKey) {
+            build3DLattice(activeLatticeKey, activeVariantIndex);
+          }
+        });
+      }
+
+      // Space-Filling Atomic Radius Toggle
+      const packingBtn = document.getElementById('toggle-packing-btn');
+      if (packingBtn) {
+        packingBtn.addEventListener('click', () => {
+          isSpaceFilling = !isSpaceFilling;
+          packingBtn.className = isSpaceFilling
+            ? 'cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-slate-900 text-white border border-slate-900 shadow-xs transition-colors'
+            : 'cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200 shadow-xs transition-colors';
+          if (activeLatticeKey) {
+            build3DLattice(activeLatticeKey, activeVariantIndex);
+          }
+        });
+      }
+
+      // Auto-Spin Toggle
+      const spinBtn = document.getElementById('toggle-spin-btn');
+      if (spinBtn) {
+        spinBtn.addEventListener('click', () => {
+          isAutoSpin = !isAutoSpin;
+          spinBtn.className = isAutoSpin
+            ? 'cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-slate-900 text-white border border-slate-900 shadow-xs transition-colors'
+            : 'cursor-pointer touch-manipulation font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/95 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200 shadow-xs transition-colors';
+        });
+      }
+
+      // Reset 3D Camera Orientation & Zoom
+      const resetCameraBtn = document.getElementById('reset-camera-btn');
+      if (resetCameraBtn) {
+        resetCameraBtn.addEventListener('click', resetCameraView);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    window.addEventListener('load', () => {
+      handleResize();
+    });
+  </script>
+</body>
+</html>

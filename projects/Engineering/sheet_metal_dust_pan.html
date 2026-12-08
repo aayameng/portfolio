@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sheet Metal Dust Pan Fabrication</title>
+    <!-- Inter Font for Clean Engineering Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            position: fixed;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
+        }
+
+        /* Responsive Frosted-Glass Process Banner */
+        .process-hud {
+            position: fixed;
+            top: clamp(12px, 2.6vh, 26px);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            width: min(92vw, 540px);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .hud-card {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(15, 23, 42, 0.09);
+            border-radius: 18px;
+            padding: clamp(10px, 1.8vw, 15px) clamp(14px, 2.6vw, 22px);
+            box-shadow:
+                0 10px 30px -8px rgba(15, 23, 42, 0.08),
+                0 2px 8px -2px rgba(15, 23, 42, 0.04);
+            text-align: center;
+        }
+        .hud-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .hud-step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(10px, 1.4vw, 11.5px);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #1e3a5f;
+            background: rgba(30, 58, 95, 0.08);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+        .hud-pulse {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+            animation: hudPulse 1.8s ease-in-out infinite;
+        }
+        @keyframes hudPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.65; }
+        }
+        .hud-title {
+            font-size: clamp(15px, 2.8vw, 21px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            line-height: 1.25;
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+        .hud-subtitle {
+            margin-top: 3px;
+            font-size: clamp(11.5px, 1.9vw, 13.5px);
+            font-weight: 500;
+            color: #475569;
+            line-height: 1.35;
+            min-height: 1.35em;
+            transition: opacity 0.28s ease;
+        }
+        .hud-progress-track {
+            margin-top: 10px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .hud-seg {
+            height: 3.5px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.09);
+            overflow: hidden;
+        }
+        .hud-seg-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #1e3a5f, #2563eb);
+            transition: width 0.12s linear;
+        }
+
+        /* Top-Right Back Button */
+        .back-btn {
+            position: fixed;
+            top: clamp(12px, 2.6vh, 26px);
+            right: clamp(12px, 2.4vw, 24px);
+            z-index: 30;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            min-height: 40px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(15, 23, 42, 0.10);
+            box-shadow:
+                0 8px 24px -6px rgba(15, 23, 42, 0.08),
+                0 2px 6px -2px rgba(15, 23, 42, 0.04);
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            text-decoration: none;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.98);
+            transform: translateY(-1px);
+            box-shadow:
+                0 12px 28px -6px rgba(15, 23, 42, 0.12),
+                0 3px 8px -2px rgba(15, 23, 42, 0.06);
+        }
+        .back-btn:active {
+            transform: translateY(0) scale(0.97);
+        }
+        .back-btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        /* Prevent overlap between top-right Back button and centered HUD on narrow screens */
+        @media (max-width: 780px) {
+            .process-hud {
+                top: 62px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top-Right Back Navigation Button -->
+    <a href="/" class="back-btn" aria-label="Back to home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+        <span>Back</span>
+    </a>
+
+    <!-- Top Responsive Process Overlay -->
+    <header class="process-hud" aria-live="polite">
+        <div class="hud-card">
+            <div class="hud-top-row">
+                <span class="hud-step-pill">
+                    <span class="hud-pulse"></span>
+                    <span id="hud-step-label">STEP 1 OF 4</span>
+                </span>
+            </div>
+            <h1 id="hud-title" class="hud-title">Measuring &amp; Layout Marking</h1>
+            <p id="hud-subtitle" class="hud-subtitle">Aligning 300 mm steel ruler on galvanized sheet</p>
+            <div class="hud-progress-track" aria-hidden="true">
+                <div class="hud-seg"><div id="hud-seg-0" class="hud-seg-fill"></div></div>
+                <div class="hud-seg"><div id="hud-seg-1" class="hud-seg-fill"></div></div>
+                <div class="hud-seg"><div id="hud-seg-2" class="hud-seg-fill"></div></div>
+                <div class="hud-seg"><div id="hud-seg-3" class="hud-seg-fill"></div></div>
+            </div>
+        </div>
+    </header>
+
+    <script>
+        (function () {
+            // =========================================================================
+            // 1. ENGINEERING DIMENSIONS (Scale: 1 Three.js unit = 10 mm)
+            //    Derived from Drawing: DUST PAN (S.M. 4, Scale 1:2)
+            //    - Base length: 200 mm (20.0)
+            //    - Base front width: 208 mm (20.8)
+            //    - Base back width: 180 mm (18.0) -> 14 mm taper per side at front
+            //    - Back wall height: 40 mm (4.0) + 6 mm (0.6) top safety hem
+            //    - Side walls: taper from 40 mm (4.0) at back to 6 mm (0.6) at front
+            //      + 6 mm (0.6) safety hem along outer sloped edge
+            //    - Corner lap tabs: 45 deg triangles, 32 mm (3.2) leg
+            //    - Handle: 100 mm (10.0) length, tapers 40 mm (4.0) -> 30 mm (3.0)
+            // =========================================================================
+            const T = 0.09; // Sheet metal thickness (~0.9 mm galvanized steel)
+
+            // Raw rectangular sheet blank bounds surrounding dust pan + handle
+            const RAW_MIN_X = -15.2;
+            const RAW_MAX_X = 15.2;
+            const RAW_MIN_Z = -28.2;
+            const RAW_MAX_Z = 11.4;
+            const SPLIT_Z = -15.05; // Clean horizontal split between dust pan & handle scrap
+
+            // Derived exact side-wall & hem geometry constants
+            const SIDE_EDGE_LEN = Math.hypot(1.4, 20.0);
+            const SIDE_SLOPE_ANGLE = Math.atan2(1.4, 20.0);
+            const HEM_EDGE_LEN = Math.hypot(3.4, SIDE_EDGE_LEN);
+            const HEM_SLOPE_ANGLE = Math.atan2(3.4, SIDE_EDGE_LEN);
+
+            let scene, camera, renderer;
+            let rawSheetGroup, dustPanRoot, animHandles, dimensionsGroup;
+            let scrapPieces = [];
+            let measureMarksGroup, measureMarkItems = [];
+            let scribedLinesGroup, scribedSegments = [];
+            let rulerTool, scriberTool, snipsTool;
+            let dimItems = [];
+            let sheetMaterial, edgeLineMaterial, foldLineMaterial;
+            let clock = new THREE.Clock();
+            let elapsedTime = 0;
+
+            // Top HUD DOM references & cached state
+            const hudStepEl = document.getElementById('hud-step-label');
+            const hudTitleEl = document.getElementById('hud-title');
+            const hudSubEl = document.getElementById('hud-subtitle');
+            const hudSegFills = [
+                document.getElementById('hud-seg-0'),
+                document.getElementById('hud-seg-1'),
+                document.getElementById('hud-seg-2'),
+                document.getElementById('hud-seg-3')
+            ];
+            let lastHudKey = '';
+
+            function updateProcessHUD(stepText, titleText, subText, segProgressArr) {
+                const key = stepText + '|' + titleText + '|' + subText;
+                if (key !== lastHudKey) {
+                    lastHudKey = key;
+                    if (hudStepEl) hudStepEl.textContent = stepText;
+                    if (hudTitleEl) hudTitleEl.textContent = titleText;
+                    if (hudSubEl) hudSubEl.textContent = subText;
+                }
+                for (let i = 0; i < 4; i++) {
+                    if (hudSegFills[i]) {
+                        const pct = Math.max(0, Math.min(1, segProgressArr[i] || 0)) * 100;
+                        hudSegFills[i].style.width = pct.toFixed(1) + '%';
+                    }
+                }
+            }
+
+            // Smooth interactive & cinematic spherical orbit camera state
+            const orbit = {
+                theta: 0.30,
+                phi: 0.50,
+                radius: 62,
+                targetTheta: 0.30,
+                targetPhi: 0.50,
+                targetRadius: 62,
+                target: new THREE.Vector3(0, 0.5, -8.2),
+                desiredTarget: new THREE.Vector3(0, 0.5, -8.2),
+                isDragging: false,
+                prevX: 0,
+                prevY: 0,
+                pinchDist: 0,
+                userInteracted: false,
+                userZoomed: false,
+                lastInteractTime: 0
+            };
+
+            function computeFitRadius(aspect, fovDeg, boundingRadius) {
+                const safeAspect = (isFinite(aspect) && aspect > 0.05) ? aspect : 1.0;
+                const vHalfFov = THREE.MathUtils.degToRad(fovDeg) * 0.5;
+                const hHalfFov = Math.atan(Math.tan(vHalfFov) * Math.max(safeAspect, 0.35));
+                const limitingHalfFov = Math.min(vHalfFov, hHalfFov);
+                return (boundingRadius / Math.sin(limitingHalfFov)) * 0.86;
+            }
+
+            // Helper: transform a local 2D XZ point through a Y-rotation and translation
+            function transformXZ(px, pz, rotY, ox, oz) {
+                const c = Math.cos(rotY);
+                const s = Math.sin(rotY);
+                return [
+                    ox + px * c + pz * s,
+                    oz - px * s + pz * c
+                ];
+            }
+
+            // Compute exact outer flat-pattern corners of left/right side walls & hems
+            function computeSideHemCorners(isRight) {
+                const sign = isRight ? 1 : -1;
+                const wallRotY = isRight ? SIDE_SLOPE_ANGLE : -SIDE_SLOPE_ANGLE;
+                const hemRotY = isRight ? -HEM_SLOPE_ANGLE : HEM_SLOPE_ANGLE;
+                const wallOx = sign * 9.0;
+                const wallOz = -10.0;
+
+                // Hem outer corners in wall-local coordinates
+                const hemBackLocal = transformXZ(sign * 0.6, 0.0, hemRotY, sign * 4.0, 0.0);
+                const hemFrontLocal = transformXZ(sign * 0.6, HEM_EDGE_LEN, hemRotY, sign * 4.0, 0.0);
+
+                // Transform into world XZ coordinates
+                const hemBackWorld = transformXZ(hemBackLocal[0], hemBackLocal[1], wallRotY, wallOx, wallOz);
+                const hemFrontWorld = transformXZ(hemFrontLocal[0], hemFrontLocal[1], wallRotY, wallOx, wallOz);
+                const wallFrontOuter = transformXZ(sign * 0.6, SIDE_EDGE_LEN, wallRotY, wallOx, wallOz);
+
+                return {
+                    hemBack: hemBackWorld,
+                    hemFront: hemFrontWorld,
+                    wallFrontOuter: wallFrontOuter
+                };
+            }
+
+            const LEFT_CORNERS = computeSideHemCorners(false);
+            const RIGHT_CORNERS = computeSideHemCorners(true);
+
+            // =========================================================================
+            // 2. PROCEDURAL BRUSHED GALVANIZED STEEL, BUMP/ROUGHNESS & STUDIO ENV MAP
+            // =========================================================================
+            function createBrushedMetalMaps() {
+                const size = 1024;
+                const colorCanvas = document.createElement('canvas');
+                colorCanvas.width = size;
+                colorCanvas.height = size;
+                const cCtx = colorCanvas.getContext('2d');
+
+                const bumpCanvas = document.createElement('canvas');
+                bumpCanvas.width = size;
+                bumpCanvas.height = size;
+                const bCtx = bumpCanvas.getContext('2d');
+
+                const roughCanvas = document.createElement('canvas');
+                roughCanvas.width = size;
+                roughCanvas.height = size;
+                const rCtx = roughCanvas.getContext('2d');
+
+                // Base satin galvanized silver-steel gradient
+                const grad = cCtx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0.0, '#d2dce7');
+                grad.addColorStop(0.35, '#e5ecf3');
+                grad.addColorStop(0.7, '#ced9e5');
+                grad.addColorStop(1.0, '#dce5ef');
+                cCtx.fillStyle = grad;
+                cCtx.fillRect(0, 0, size, size);
+
+                bCtx.fillStyle = '#808080';
+                bCtx.fillRect(0, 0, size, size);
+
+                rCtx.fillStyle = '#626262';
+                rCtx.fillRect(0, 0, size, size);
+
+                // Subtle galvanized zinc spangle crystalline facets
+                for (let i = 0; i < 240; i++) {
+                    const cx = Math.random() * size;
+                    const cy = Math.random() * size;
+                    const rad = 18 + Math.random() * 42;
+                    const sides = 5 + Math.floor(Math.random() * 3);
+                    const shade = Math.random();
+
+                    cCtx.beginPath();
+                    bCtx.beginPath();
+                    rCtx.beginPath();
+                    for (let s = 0; s < sides; s++) {
+                        const a = (s / sides) * Math.PI * 2 + shade * 2.0;
+                        const rr = rad * (0.72 + Math.random() * 0.35);
+                        const px = cx + Math.cos(a) * rr;
+                        const py = cy + Math.sin(a) * rr;
+                        if (s === 0) {
+                            cCtx.moveTo(px, py);
+                            bCtx.moveTo(px, py);
+                            rCtx.moveTo(px, py);
+                        } else {
+                            cCtx.lineTo(px, py);
+                            bCtx.lineTo(px, py);
+                            rCtx.lineTo(px, py);
+                        }
+                    }
+                    cCtx.closePath();
+                    bCtx.closePath();
+                    rCtx.closePath();
+
+                    cCtx.fillStyle = shade > 0.5
+                        ? 'rgba(255, 255, 255, 0.075)'
+                        : 'rgba(100, 116, 139, 0.065)';
+                    cCtx.fill();
+
+                    bCtx.fillStyle = shade > 0.5
+                        ? 'rgba(220, 220, 220, 0.14)'
+                        : 'rgba(70, 70, 70, 0.14)';
+                    bCtx.fill();
+
+                    rCtx.fillStyle = shade > 0.5
+                        ? 'rgba(145, 145, 145, 0.18)'
+                        : 'rgba(65, 65, 65, 0.18)';
+                    rCtx.fill();
+                }
+
+                // Fine directional brushed steel streaks
+                for (let i = 0; i < 4200; i++) {
+                    const y = Math.random() * size;
+                    const x = Math.random() * size;
+                    const w = 55 + Math.random() * 240;
+                    const h = 0.8 + Math.random() * 1.3;
+                    const light = Math.random() > 0.48;
+
+                    cCtx.fillStyle = light
+                        ? 'rgba(255, 255, 255, 0.24)'
+                        : 'rgba(71, 85, 105, 0.13)';
+                    cCtx.fillRect(x, y, w, h);
+
+                    bCtx.fillStyle = light
+                        ? 'rgba(255, 255, 255, 0.16)'
+                        : 'rgba(30, 30, 30, 0.16)';
+                    bCtx.fillRect(x, y, w, h);
+
+                    rCtx.fillStyle = light
+                        ? 'rgba(80, 80, 80, 0.15)'
+                        : 'rgba(135, 135, 135, 0.15)';
+                    rCtx.fillRect(x, y, w, h);
+                }
+
+                function makeWrapTex(canvas, isColor) {
+                    const tex = new THREE.CanvasTexture(canvas);
+                    tex.wrapS = THREE.RepeatWrapping;
+                    tex.wrapT = THREE.RepeatWrapping;
+                    tex.repeat.set(2.2, 2.2);
+                    tex.anisotropy = 8;
+                    if (isColor) tex.encoding = THREE.sRGBEncoding;
+                    return tex;
+                }
+
+                return {
+                    map: makeWrapTex(colorCanvas, true),
+                    bumpMap: makeWrapTex(bumpCanvas, false),
+                    roughnessMap: makeWrapTex(roughCanvas, false)
+                };
+            }
+
+            // Procedural bright studio softbox reflection environment for realistic metallic sheen
+            function createStudioEnvMap(targetRenderer) {
+                const envCanvas = document.createElement('canvas');
+                envCanvas.width = 512;
+                envCanvas.height = 256;
+                const ctx = envCanvas.getContext('2d');
+
+                // Clean architectural studio cyclorama gradient
+                const bg = ctx.createLinearGradient(0, 0, 0, 256);
+                bg.addColorStop(0.0, '#ffffff');
+                bg.addColorStop(0.38, '#eef3f9');
+                bg.addColorStop(0.54, '#cbd5e1');
+                bg.addColorStop(0.75, '#e2e8f0');
+                bg.addColorStop(1.0, '#f8fafc');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, 512, 256);
+
+                // Overhead primary softbox panel
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(70, 16, 170, 54);
+                ctx.fillRect(290, 24, 150, 48);
+
+                // Subtle dark studio flags for crisp metallic edge contrast
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.34)';
+                ctx.fillRect(0, 118, 512, 24);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                ctx.fillRect(245, 70, 32, 72);
+
+                const equirect = new THREE.CanvasTexture(envCanvas);
+                equirect.mapping = THREE.EquirectangularReflectionMapping;
+                equirect.encoding = THREE.sRGBEncoding;
+
+                const pmrem = new THREE.PMREMGenerator(targetRenderer);
+                pmrem.compileEquirectangularShader();
+                const envRT = pmrem.fromEquirectangular(equirect);
+                equirect.dispose();
+                pmrem.dispose();
+                return envRT.texture;
+            }
+
+            function createRulerTexture() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 2048;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+
+                // Bright satin brushed stainless steel base for maximum marking contrast
+                const grad = ctx.createLinearGradient(0, 0, 0, 512);
+                grad.addColorStop(0, '#f1f5f9');
+                grad.addColorStop(0.3, '#f8fafc');
+                grad.addColorStop(0.7, '#e2e8f0');
+                grad.addColorStop(1, '#cbd5e1');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 2048, 512);
+
+                // Subtle horizontal brushed steel grain
+                for (let i = 0; i < 500; i++) {
+                    const y = Math.random() * 512;
+                    const x = Math.random() * 2048;
+                    const w = 90 + Math.random() * 340;
+                    ctx.fillStyle = Math.random() > 0.5
+                        ? 'rgba(255, 255, 255, 0.28)'
+                        : 'rgba(100, 116, 139, 0.08)';
+                    ctx.fillRect(x, y, w, 2);
+                }
+
+                // Crisp etched center hairline
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+                ctx.fillRect(48, 254, 1892, 4);
+
+                // Millimeter & centimeter engraved scales along both edges (0 - 300 mm)
+                const totalMM = 300;
+                const margin = 52;
+                const usableW = 2048 - margin * 2 - 56; // Room for hanging hole on right
+
+                ctx.fillStyle = '#020617';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                for (let mm = 0; mm <= totalMM; mm++) {
+                    const x = margin + (mm / totalMM) * usableW;
+                    let hTop = 58;
+                    let hBot = 46;
+                    let w = 3.2;
+
+                    if (mm % 10 === 0) {
+                        hTop = 138;
+                        hBot = 108;
+                        w = 6.5;
+                    } else if (mm % 5 === 0) {
+                        hTop = 98;
+                        hBot = 78;
+                        w = 4.8;
+                    }
+
+                    // Top edge graduation (cm side)
+                    ctx.fillRect(x - w * 0.5, 0, w, hTop);
+                    // Bottom edge graduation (mm side)
+                    ctx.fillRect(x - w * 0.5, 512 - hBot, w, hBot);
+
+                    // Bold cm & mm numbers every 10 mm
+                    if (mm % 10 === 0) {
+                        const cm = mm / 10;
+                        ctx.font = '800 54px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                        ctx.fillText(String(cm), x, 190);
+
+                        if (mm > 0 && mm < totalMM && mm % 20 === 0) {
+                            ctx.font = '700 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                            ctx.fillText(String(mm), x, 352);
+                        }
+                    }
+                }
+
+                // Unit labels
+                ctx.font = '800 38px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText('cm', 24, 190);
+                ctx.fillText('mm', 30, 352);
+
+                // Hanging hole near right end
+                ctx.beginPath();
+                ctx.arc(1988, 256, 30, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#334155';
+                ctx.stroke();
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.anisotropy = 8;
+                return tex;
+            }
+
+            function initMaterials() {
+                const metalMaps = createBrushedMetalMaps();
+
+                sheetMaterial = new THREE.MeshStandardMaterial({
+                    color: 0xd9e2ec,
+                    map: metalMaps.map,
+                    bumpMap: metalMaps.bumpMap,
+                    bumpScale: 0.035,
+                    roughnessMap: metalMaps.roughnessMap,
+                    roughness: 0.36,
+                    metalness: 0.68,
+                    envMapIntensity: 1.15,
+                    side: THREE.DoubleSide
+                });
+
+                edgeLineMaterial = new THREE.LineBasicMaterial({
+                    color: 0x1e293b,
+                    transparent: true,
+                    opacity: 0.78
+                });
+
+                foldLineMaterial = new THREE.LineDashedMaterial({
+                    color: 0x0f172a,
+                    dashSize: 0.45,
+                    gapSize: 0.25,
+                    transparent: true,
+                    opacity: 0.86
+                });
+            }
+
+            // =========================================================================
+            // 3. SHEET METAL PANEL & FOLD CREASE BUILDERS
+            // =========================================================================
+            function createSheetPanel(points, customMat, customEdgeMat) {
+                const group = new THREE.Group();
+                const shape = new THREE.Shape();
+
+                shape.moveTo(points[0][0], -points[0][1]);
+                for (let i = 1; i < points.length; i++) {
+                    shape.lineTo(points[i][0], -points[i][1]);
+                }
+                shape.closePath();
+
+                const geom = new THREE.ExtrudeGeometry(shape, {
+                    depth: T,
+                    bevelEnabled: false,
+                    curveSegments: 4
+                });
+                geom.rotateX(-Math.PI / 2);
+                geom.translate(0, -T * 0.5, 0);
+
+                const mesh = new THREE.Mesh(geom, customMat || sheetMaterial);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                group.add(mesh);
+
+                // Crisp perimeter outlines on both faces + vertical thickness edges
+                const eMat = customEdgeMat || edgeLineMaterial;
+                const yTop = T * 0.5 + 0.008;
+                const yBot = -T * 0.5 - 0.008;
+                const lineVerts = [];
+
+                for (let i = 0; i < points.length; i++) {
+                    const p0 = points[i];
+                    const p1 = points[(i + 1) % points.length];
+                    // Top edge
+                    lineVerts.push(p0[0], yTop, p0[1], p1[0], yTop, p1[1]);
+                    // Bottom edge
+                    lineVerts.push(p0[0], yBot, p0[1], p1[0], yBot, p1[1]);
+                    // Vertical corner thickness edge
+                    lineVerts.push(p0[0], yBot, p0[1], p0[0], yTop, p0[1]);
+                }
+
+                const edgeGeom = new THREE.BufferGeometry();
+                edgeGeom.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
+                group.add(new THREE.LineSegments(edgeGeom, eMat));
+
+                return group;
+            }
+
+            function createFoldCrease(p1, p2) {
+                const group = new THREE.Group();
+                const offset = T * 0.5 + 0.015;
+
+                [offset, -offset].forEach((yOff) => {
+                    const geom = new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(p1[0], yOff, p1[1]),
+                        new THREE.Vector3(p2[0], yOff, p2[1])
+                    ]);
+                    const line = new THREE.Line(geom, foldLineMaterial);
+                    line.computeLineDistances();
+                    group.add(line);
+                });
+
+                return group;
+            }
+
+            // =========================================================================
+            // 3B. CAD ENGINEERING DIMENSIONS (REVEALED RIGHT AFTER RULER + SCRIBER)
+            // =========================================================================
+            function prepDimMaterial(mat, baseOpacity, bucket) {
+                const alpha = baseOpacity !== undefined ? baseOpacity : 1.0;
+                mat.transparent = true;
+                mat.opacity = 0.0;
+                mat.userData.baseOpacity = alpha;
+                bucket.push(mat);
+                return mat;
+            }
+
+            function createDimensionLabelSprite(text, scale, bucket) {
+                const labelScale = scale || 2.1;
+                const canvas = document.createElement('canvas');
+                canvas.width = 256;
+                canvas.height = 112;
+                const ctx = canvas.getContext('2d');
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const padX = 28;
+                const padY = 16;
+                const w = canvas.width - padX * 2;
+                const h = canvas.height - padY * 2;
+                const r = 24;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                ctx.beginPath();
+                ctx.moveTo(padX + r, padY);
+                ctx.lineTo(padX + w - r, padY);
+                ctx.quadraticCurveTo(padX + w, padY, padX + w, padY + r);
+                ctx.lineTo(padX + w, padY + h - r);
+                ctx.quadraticCurveTo(padX + w, padY + h, padX + w - r, padY + h);
+                ctx.lineTo(padX + r, padY + h);
+                ctx.quadraticCurveTo(padX, padY + h, padX, padY + h - r);
+                ctx.lineTo(padX, padY + r);
+                ctx.quadraticCurveTo(padX, padY, padX + r, padY);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.font = '700 54px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillStyle = '#0f172a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.minFilter = THREE.LinearFilter;
+                tex.magFilter = THREE.LinearFilter;
+
+                const mat = prepDimMaterial(new THREE.SpriteMaterial({
+                    map: tex,
+                    depthTest: false,
+                    depthWrite: false
+                }), 0.98, bucket);
+
+                const sprite = new THREE.Sprite(mat);
+                sprite.scale.set(labelScale * (canvas.width / canvas.height), labelScale, 1);
+                sprite.renderOrder = 20;
+                return sprite;
+            }
+
+            function buildDimensionsGroup() {
+                const group = new THREE.Group();
+                const yDim = T * 0.5 + 0.12;
+                dimItems = [];
+
+                function addArrowhead(targetGroup, arrowMat, tipX, tipZ, dirX, dirZ, len, halfW) {
+                    const aLen = len || 0.72;
+                    const aHalfW = halfW || 0.24;
+                    const px = -dirZ;
+                    const pz = dirX;
+                    const bx = tipX - dirX * aLen;
+                    const bz = tipZ - dirZ * aLen;
+
+                    const geom = new THREE.BufferGeometry();
+                    const verts = new Float32Array([
+                        tipX, yDim, tipZ,
+                        bx + px * aHalfW, yDim, bz + pz * aHalfW,
+                        bx - px * aHalfW, yDim, bz - pz * aHalfW
+                    ]);
+                    geom.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+                    targetGroup.add(new THREE.Mesh(geom, arrowMat));
+                }
+
+                function addLinearDim(p1, p2, offset, labelText, revealT, opts) {
+                    const o = opts || {};
+                    const dx = p2[0] - p1[0];
+                    const dz = p2[1] - p1[1];
+                    const dist = Math.hypot(dx, dz);
+                    if (dist < 0.001) return;
+
+                    const itemGroup = new THREE.Group();
+                    itemGroup.visible = false;
+                    const mats = [];
+
+                    const dimLineMat = prepDimMaterial(new THREE.LineBasicMaterial({ color: 0x1e3a5f }), 0.88, mats);
+                    const extLineMat = prepDimMaterial(new THREE.LineBasicMaterial({ color: 0x475569 }), 0.62, mats);
+                    const arrowMat = prepDimMaterial(new THREE.MeshBasicMaterial({ color: 0x1e3a5f, side: THREE.DoubleSide }), 0.92, mats);
+
+                    const ux = dx / dist;
+                    const uz = dz / dist;
+                    const nx = -uz;
+                    const nz = ux;
+
+                    const sign = offset >= 0 ? 1 : -1;
+                    const gap = 0.35;
+                    const overshoot = 0.55;
+
+                    const d1 = [p1[0] + nx * offset, p1[1] + nz * offset];
+                    const d2 = [p2[0] + nx * offset, p2[1] + nz * offset];
+
+                    if (Math.abs(offset) > 0.05) {
+                        const e1Start = [p1[0] + nx * sign * gap, p1[1] + nz * sign * gap];
+                        const e1End = [d1[0] + nx * sign * overshoot, d1[1] + nz * sign * overshoot];
+                        const e2Start = [p2[0] + nx * sign * gap, p2[1] + nz * sign * gap];
+                        const e2End = [d2[0] + nx * sign * overshoot, d2[1] + nz * sign * overshoot];
+
+                        const extGeom = new THREE.BufferGeometry().setFromPoints([
+                            new THREE.Vector3(e1Start[0], yDim, e1Start[1]),
+                            new THREE.Vector3(e1End[0], yDim, e1End[1]),
+                            new THREE.Vector3(e2Start[0], yDim, e2Start[1]),
+                            new THREE.Vector3(e2End[0], yDim, e2End[1])
+                        ]);
+                        itemGroup.add(new THREE.LineSegments(extGeom, extLineMat));
+                    }
+
+                    const outsideArrows = o.outsideArrows || dist < 1.9;
+                    if (outsideArrows) {
+                        const tail = 1.6;
+                        const extA = [d1[0] - ux * tail, d1[1] - uz * tail];
+                        const extB = [d2[0] + ux * tail, d2[1] + uz * tail];
+                        const lineGeom = new THREE.BufferGeometry().setFromPoints([
+                            new THREE.Vector3(extA[0], yDim, extA[1]),
+                            new THREE.Vector3(extB[0], yDim, extB[1])
+                        ]);
+                        itemGroup.add(new THREE.Line(lineGeom, dimLineMat));
+                        addArrowhead(itemGroup, arrowMat, d1[0], d1[1], ux, uz, 0.58, 0.2);
+                        addArrowhead(itemGroup, arrowMat, d2[0], d2[1], -ux, -uz, 0.58, 0.2);
+                    } else {
+                        const lineGeom = new THREE.BufferGeometry().setFromPoints([
+                            new THREE.Vector3(d1[0], yDim, d1[1]),
+                            new THREE.Vector3(d2[0], yDim, d2[1])
+                        ]);
+                        itemGroup.add(new THREE.Line(lineGeom, dimLineMat));
+                        addArrowhead(itemGroup, arrowMat, d1[0], d1[1], -ux, -uz);
+                        addArrowhead(itemGroup, arrowMat, d2[0], d2[1], ux, uz);
+                    }
+
+                    const midX = (d1[0] + d2[0]) * 0.5 + (o.labelShiftX || 0);
+                    const midZ = (d1[1] + d2[1]) * 0.5 + (o.labelShiftZ || 0);
+                    const sprite = createDimensionLabelSprite(labelText, o.labelScale || 1.95, mats);
+                    sprite.position.set(midX, yDim + 0.35, midZ);
+                    itemGroup.add(sprite);
+
+                    group.add(itemGroup);
+                    dimItems.push({ group: itemGroup, materials: mats, revealT });
+                }
+
+                // Dimensions reveal (in seconds) right after each ruler + scriber pass completes:
+
+                // Pass 1 (0.00s -> 2.15s): Front width edge (14, 14, 208)
+                addLinearDim([-10.4, 10.0], [-9.0, 10.0], -5.8, '14', 2.05, {
+                    outsideArrows: true, labelShiftX: -1.8, labelScale: 1.7
+                });
+                addLinearDim([9.0, 10.0], [10.4, 10.0], -5.8, '14', 2.05, {
+                    outsideArrows: true, labelShiftX: 1.8, labelScale: 1.7
+                });
+                addLinearDim([-10.4, 10.0], [10.4, 10.0], -3.0, '208', 2.12);
+
+                // Pass 2 (2.15s -> 4.00s): Right length & back wall/hem/tab (200, 32, 45°, 40, 6)
+                addLinearDim([10.4, 10.0], [9.0, -10.0], -7.4, '200', 3.90);
+                addLinearDim([9.0, -13.2], [12.2, -13.2], 2.0, '32', 3.94, { labelScale: 1.75 });
+
+                // 45 deg corner lap tab angle (reveals right after Pass 2)
+                const arcGroup = new THREE.Group();
+                arcGroup.visible = false;
+                const arcMats = [];
+                const arcLineMat = prepDimMaterial(new THREE.LineBasicMaterial({ color: 0x1e3a5f }), 0.88, arcMats);
+                const arcPts = [];
+                const arcR = 1.55;
+                for (let i = 0; i <= 14; i++) {
+                    const a = -Math.PI * 0.5 + (i / 14) * (Math.PI * 0.25);
+                    arcPts.push(new THREE.Vector3(9.0 + Math.cos(a) * arcR, yDim, -10.0 + Math.sin(a) * arcR));
+                }
+                arcGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts), arcLineMat));
+                const degSprite = createDimensionLabelSprite('45°', 1.6, arcMats);
+                degSprite.position.set(11.3, yDim + 0.35, -11.3);
+                arcGroup.add(degSprite);
+                group.add(arcGroup);
+                dimItems.push({ group: arcGroup, materials: arcMats, revealT: 3.96 });
+
+                addLinearDim([9.0, -10.0], [9.0, -14.0], -8.4, '40', 3.98);
+                addLinearDim([9.0, -14.0], [9.0, -14.6], -8.4, '6', 4.00, {
+                    outsideArrows: true, labelShiftZ: -1.4, labelScale: 1.65
+                });
+
+                // Pass 3 (4.00s -> 5.85s): Left wall/hem & back width (40, 6, 180, 180)
+                addLinearDim([-9.0, -10.0], [-13.0, -10.0], -2.2, '40', 5.75, { labelScale: 1.8 });
+                addLinearDim([-13.0, -10.0], [-13.6, -10.0], -2.2, '6', 5.78, {
+                    outsideArrows: true, labelShiftX: -1.6, labelScale: 1.65
+                });
+                addLinearDim([-9.0, -7.8], [9.0, -7.8], 0, '180', 5.82);
+                addLinearDim([-9.0, -14.6], [9.0, -14.6], 1.7, '180', 5.85, { labelScale: 1.85 });
+
+                // Pass 4 (5.85s -> 7.20s): Handle layout (40, 30, 100)
+                addLinearDim([-2.0, -16.8], [2.0, -16.8], 1.5, '40', 7.10, { labelScale: 1.8 });
+                addLinearDim([-1.5, -26.8], [1.5, -26.8], 2.6, '30', 7.14, { labelScale: 1.8 });
+                addLinearDim([2.0, -16.8], [2.0, -26.8], -2.6, '100', 7.18);
+
+                return group;
+            }
+
+            // =========================================================================
+            // 4. RAW SHEET BLANK, SCRAP OFF-CUT PIECES & PROGRESSIVE SCRIBED LINES
+            // =========================================================================
+            function buildRawSheetBlank() {
+                return createSheetPanel([
+                    [RAW_MIN_X, RAW_MAX_Z],
+                    [RAW_MAX_X, RAW_MAX_Z],
+                    [RAW_MAX_X, RAW_MIN_Z],
+                    [RAW_MIN_X, RAW_MIN_Z]
+                ]);
+            }
+
+            // 4 interlocking scrap pieces that fill the exact rectangle around dust pan & handle
+            function buildScrapPieces() {
+                const pieces = [];
+
+                const defs = [
+                    // Scrap 0: Left Dust Pan Off-Cut
+                    {
+                        slideDir: new THREE.Vector3(-12.0, -0.8, 1.8),
+                        rotTarget: new THREE.Vector3(0.06, -0.22, 0.16),
+                        points: [
+                            [0.0, RAW_MAX_Z],
+                            [RAW_MIN_X, RAW_MAX_Z],
+                            [RAW_MIN_X, SPLIT_Z],
+                            [0.0, SPLIT_Z],
+                            [0.0, -14.6],
+                            [-9.0, -14.6],
+                            [-9.0, -13.2],
+                            [-12.2, -13.2],
+                            [-9.0, -10.0],
+                            LEFT_CORNERS.hemBack,
+                            LEFT_CORNERS.hemFront,
+                            LEFT_CORNERS.wallFrontOuter,
+                            [-10.4, 10.0],
+                            [0.0, 10.0]
+                        ]
+                    },
+                    // Scrap 1: Right Dust Pan Off-Cut
+                    {
+                        slideDir: new THREE.Vector3(12.0, -0.8, 1.8),
+                        rotTarget: new THREE.Vector3(0.06, 0.22, -0.16),
+                        points: [
+                            [0.0, 10.0],
+                            [10.4, 10.0],
+                            RIGHT_CORNERS.wallFrontOuter,
+                            RIGHT_CORNERS.hemFront,
+                            RIGHT_CORNERS.hemBack,
+                            [9.0, -10.0],
+                            [12.2, -13.2],
+                            [9.0, -13.2],
+                            [9.0, -14.6],
+                            [0.0, -14.6],
+                            [0.0, SPLIT_Z],
+                            [RAW_MAX_X, SPLIT_Z],
+                            [RAW_MAX_X, RAW_MAX_Z],
+                            [0.0, RAW_MAX_Z]
+                        ]
+                    },
+                    // Scrap 2: Left Handle Off-Cut
+                    {
+                        slideDir: new THREE.Vector3(-11.5, -0.8, -2.5),
+                        rotTarget: new THREE.Vector3(-0.05, 0.18, 0.14),
+                        points: [
+                            [0.0, SPLIT_Z],
+                            [RAW_MIN_X, SPLIT_Z],
+                            [RAW_MIN_X, RAW_MIN_Z],
+                            [0.0, RAW_MIN_Z],
+                            [0.0, -26.8],
+                            [-1.5, -26.8],
+                            [-2.0, -16.8],
+                            [-1.0, -16.8],
+                            [-1.0, -15.5],
+                            [0.0, -15.5]
+                        ]
+                    },
+                    // Scrap 3: Right Handle Off-Cut
+                    {
+                        slideDir: new THREE.Vector3(11.5, -0.8, -2.5),
+                        rotTarget: new THREE.Vector3(-0.05, -0.18, -0.14),
+                        points: [
+                            [0.0, -15.5],
+                            [1.0, -15.5],
+                            [1.0, -16.8],
+                            [2.0, -16.8],
+                            [1.5, -26.8],
+                            [0.0, -26.8],
+                            [0.0, RAW_MIN_Z],
+                            [RAW_MAX_X, RAW_MIN_Z],
+                            [RAW_MAX_X, SPLIT_Z],
+                            [0.0, SPLIT_Z]
+                        ]
+                    }
+                ];
+
+                defs.forEach((d) => {
+                    const mat = sheetMaterial.clone();
+                    mat.transparent = true;
+                    mat.opacity = 1.0;
+
+                    const eMat = edgeLineMaterial.clone();
+                    eMat.transparent = true;
+                    eMat.opacity = 0.82;
+
+                    const group = createSheetPanel(d.points, mat, eMat);
+                    scene.add(group);
+                    pieces.push({
+                        group,
+                        mat,
+                        edgeMat: eMat,
+                        slideDir: d.slideDir,
+                        rotTarget: d.rotTarget
+                    });
+                });
+
+                return pieces;
+            }
+
+            // Polyline paths for scribing & tin-snips cutting
+            const CUT_PATHS = {
+                leftPan: [
+                    [0.0, 10.0],
+                    [-10.4, 10.0],
+                    LEFT_CORNERS.wallFrontOuter,
+                    LEFT_CORNERS.hemFront,
+                    LEFT_CORNERS.hemBack,
+                    [-9.0, -10.0],
+                    [-12.2, -13.2],
+                    [-9.0, -13.2],
+                    [-9.0, -14.6],
+                    [0.0, -14.6]
+                ],
+                rightPan: [
+                    [0.0, 10.0],
+                    [10.4, 10.0],
+                    RIGHT_CORNERS.wallFrontOuter,
+                    RIGHT_CORNERS.hemFront,
+                    RIGHT_CORNERS.hemBack,
+                    [9.0, -10.0],
+                    [12.2, -13.2],
+                    [9.0, -13.2],
+                    [9.0, -14.6],
+                    [0.0, -14.6]
+                ],
+                leftHandle: [
+                    [0.0, -15.5],
+                    [-1.0, -15.5],
+                    [-1.0, -16.8],
+                    [-2.0, -16.8],
+                    [-1.5, -26.8],
+                    [0.0, -26.8]
+                ],
+                rightHandle: [
+                    [0.0, -15.5],
+                    [1.0, -15.5],
+                    [1.0, -16.8],
+                    [2.0, -16.8],
+                    [1.5, -26.8],
+                    [0.0, -26.8]
+                ]
+            };
+
+            // Resample a polyline into evenly spaced vertices so setDrawRange animates smoothly
+            function resamplePolyline(points, step) {
+                const out = [];
+                const cumLen = [0];
+                let total = 0;
+
+                for (let i = 0; i < points.length - 1; i++) {
+                    const p0 = points[i];
+                    const p1 = points[i + 1];
+                    const dist = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+                    const steps = Math.max(2, Math.ceil(dist / step));
+                    for (let s = 0; s < steps; s++) {
+                        const f = s / steps;
+                        out.push([
+                            p0[0] + (p1[0] - p0[0]) * f,
+                            p0[1] + (p1[1] - p0[1]) * f
+                        ]);
+                        if (out.length > 1) {
+                            const prev = out[out.length - 2];
+                            const cur = out[out.length - 1];
+                            total += Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+                            cumLen.push(total);
+                        }
+                    }
+                }
+                const last = points[points.length - 1];
+                out.push([last[0], last[1]]);
+                if (out.length > 1) {
+                    const prev = out[out.length - 2];
+                    total += Math.hypot(last[0] - prev[0], last[1] - prev[1]);
+                    cumLen.push(total);
+                }
+
+                return { points: out, cumLen, total };
+            }
+
+            // Sample position & tangent along a resampled polyline at progress u in [0, 1]
+            function samplePath(resampled, u) {
+                const pts = resampled.points;
+                const clamped = Math.max(0, Math.min(1, u));
+                const idxFloat = clamped * (pts.length - 1);
+                const i0 = Math.floor(idxFloat);
+                const i1 = Math.min(pts.length - 1, i0 + 1);
+                const frac = idxFloat - i0;
+
+                const x = pts[i0][0] + (pts[i1][0] - pts[i0][0]) * frac;
+                const z = pts[i0][1] + (pts[i1][1] - pts[i0][1]) * frac;
+
+                // Look slightly ahead/behind for clean tangent direction
+                const t0 = Math.max(0, i0 - 1);
+                const t1 = Math.min(pts.length - 1, i1 + 1);
+                let dx = pts[t1][0] - pts[t0][0];
+                let dz = pts[t1][1] - pts[t0][1];
+                const len = Math.hypot(dx, dz) || 1;
+                dx /= len;
+                dz /= len;
+
+                return { x, z, dx, dz, count: Math.max(2, Math.floor(idxFloat) + 1) };
+            }
+
+            // Synchronized Stage 1 ruler placements & exact edge-aligned scriber marks
+            // Ruler width is 3.4 (half-width = 1.7), so each ruler center is offset by +/-1.7
+            // from the exact line being measured & marked by the scriber tip.
+            const MEASURE_PASSES = [
+                {
+                    // Pass 1: Front width edge (z = 10.0) -> ruler center at z = 8.3 (+Z edge at 10.0)
+                    start: 0.0, settle: 0.55, end: 2.15,
+                    rulerPos: [0.0, 8.3], rulerRotY: 0,
+                    marks: [
+                        [-10.4, 10.0],
+                        [-9.0,  10.0],
+                        [ 0.0,  10.0],
+                        [ 9.0,  10.0],
+                        [10.4,  10.0]
+                    ]
+                },
+                {
+                    // Pass 2: Right length edge (x = 9.0) -> ruler center at x = 7.3 (+X edge at 9.0)
+                    start: 2.15, settle: 2.70, end: 4.00,
+                    rulerPos: [7.3, -2.3], rulerRotY: Math.PI * 0.5,
+                    marks: [
+                        [9.0, -10.0],
+                        [9.0, -13.2],
+                        [9.0, -14.0],
+                        [9.0, -14.6]
+                    ]
+                },
+                {
+                    // Pass 3: Left length edge (x = -9.0) -> ruler center at x = -7.3 (-X edge at -9.0)
+                    start: 4.00, settle: 4.55, end: 5.85,
+                    rulerPos: [-7.3, -2.3], rulerRotY: Math.PI * 0.5,
+                    marks: [
+                        [-9.0, -10.0],
+                        [-9.0, -13.2],
+                        [-9.0, -14.0],
+                        [-9.0, -14.6]
+                    ]
+                },
+                {
+                    // Pass 4: Handle layout edge (x = 2.0) -> ruler center at x = 3.7 (-X edge at 2.0)
+                    start: 5.85, settle: 6.30, end: 7.20,
+                    rulerPos: [3.7, -21.0], rulerRotY: Math.PI * 0.5,
+                    marks: [
+                        [2.0, -15.5],
+                        [2.0, -16.8],
+                        [2.0, -26.8]
+                    ]
+                }
+            ];
+
+            // Build crisp cross-hair / witness layout markings placed by the scriber against the ruler edge
+            function buildMeasureMarks() {
+                const group = new THREE.Group();
+                const yMark = T * 0.5 + 0.042;
+                const items = [];
+
+                const tickLen = 0.65;
+                const tickW = 0.095;
+
+                MEASURE_PASSES.forEach((pass) => {
+                    const slotDur = (pass.end - pass.settle) / pass.marks.length;
+                    pass.marks.forEach((pt, idx) => {
+                        // Reveal mark at the exact moment the scriber tip touches down on this point
+                        const revealT = pass.settle + (idx + 0.48) * slotDur;
+
+                        const markGroup = new THREE.Group();
+                        markGroup.position.set(pt[0], yMark, pt[1]);
+                        markGroup.visible = false;
+
+                        const mat = new THREE.MeshBasicMaterial({
+                            color: 0x0f172a,
+                            transparent: true,
+                            opacity: 0.0,
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        });
+
+                        // Crisp '+' witness mark (two crossed bars + center punch dot)
+                        const barX = new THREE.Mesh(new THREE.PlaneGeometry(tickLen, tickW), mat);
+                        barX.rotation.x = -Math.PI * 0.5;
+                        markGroup.add(barX);
+
+                        const barZ = new THREE.Mesh(new THREE.PlaneGeometry(tickW, tickLen), mat);
+                        barZ.rotation.x = -Math.PI * 0.5;
+                        markGroup.add(barZ);
+
+                        const dot = new THREE.Mesh(new THREE.CircleGeometry(0.13, 12), mat);
+                        dot.rotation.x = -Math.PI * 0.5;
+                        dot.position.y = 0.004;
+                        markGroup.add(dot);
+
+                        group.add(markGroup);
+                        items.push({ group: markGroup, mat, revealT });
+                    });
+                });
+
+                return { group, items };
+            }
+
+            // Build a flat ribbon strip geometry along a resampled polyline so markings have real width on all GPUs
+            function createRibbonGeometry(points, yHeight, halfWidth, dashed) {
+                const segCount = Math.max(0, points.length - 1);
+                const positions = new Float32Array(segCount * 6 * 3);
+
+                for (let i = 0; i < segCount; i++) {
+                    const base = i * 18;
+                    const p0 = points[i];
+                    const p1 = points[i + 1];
+
+                    // Skip alternating pairs of segments to form crisp dashed fold markings
+                    if (dashed && (i % 4 >= 2)) {
+                        for (let k = 0; k < 6; k++) {
+                            positions[base + k * 3] = p0[0];
+                            positions[base + k * 3 + 1] = yHeight;
+                            positions[base + k * 3 + 2] = p0[1];
+                        }
+                        continue;
+                    }
+
+                    const dx = p1[0] - p0[0];
+                    const dz = p1[1] - p0[1];
+                    const len = Math.hypot(dx, dz) || 1;
+                    const nx = (-dz / len) * halfWidth;
+                    const nz = (dx / len) * halfWidth;
+
+                    const x0L = p0[0] - nx, z0L = p0[1] - nz;
+                    const x0R = p0[0] + nx, z0R = p0[1] + nz;
+                    const x1R = p1[0] + nx, z1R = p1[1] + nz;
+                    const x1L = p1[0] - nx, z1L = p1[1] - nz;
+
+                    // Triangle 1: (0L, 0R, 1R)
+                    positions[base + 0]  = x0L; positions[base + 1]  = yHeight; positions[base + 2]  = z0L;
+                    positions[base + 3]  = x0R; positions[base + 4]  = yHeight; positions[base + 5]  = z0R;
+                    positions[base + 6]  = x1R; positions[base + 7]  = yHeight; positions[base + 8]  = z1R;
+                    // Triangle 2: (0L, 1R, 1L)
+                    positions[base + 9]  = x0L; positions[base + 10] = yHeight; positions[base + 11] = z0L;
+                    positions[base + 12] = x1R; positions[base + 13] = yHeight; positions[base + 14] = z1R;
+                    positions[base + 15] = x1L; positions[base + 16] = yHeight; positions[base + 17] = z1L;
+                }
+
+                const geom = new THREE.BufferGeometry();
+                geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geom.setDrawRange(0, 0);
+                return geom;
+            }
+
+            function buildScribedLines() {
+                const group = new THREE.Group();
+                const yScribe = T * 0.5 + 0.036;
+
+                const cutMarkMat = new THREE.MeshBasicMaterial({
+                    color: 0x0f172a,
+                    transparent: true,
+                    opacity: 0.94,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+
+                const foldMarkMat = new THREE.MeshBasicMaterial({
+                    color: 0x1e3a5f,
+                    transparent: true,
+                    opacity: 0.88,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+
+                const pathList = [
+                    { raw: CUT_PATHS.leftPan, dashed: false },
+                    { raw: CUT_PATHS.rightPan, dashed: false },
+                    { raw: [[-9.0, -10.0], [9.0, -10.0]], dashed: true },
+                    { raw: [[-9.0, -14.0], [9.0, -14.0]], dashed: true },
+                    { raw: [[-9.0, -10.0], [-10.4, 10.0]], dashed: true },
+                    { raw: [[9.0, -10.0], [10.4, 10.0]], dashed: true },
+                    { raw: CUT_PATHS.leftHandle, dashed: false },
+                    { raw: CUT_PATHS.rightHandle, dashed: false },
+                    { raw: [[-1.0, -16.8], [-0.7, -26.8]], dashed: true },
+                    { raw: [[1.0, -16.8], [0.7, -26.8]], dashed: true }
+                ];
+
+                const segments = [];
+                pathList.forEach((item) => {
+                    const resampled = resamplePolyline(item.raw, 0.25);
+                    const hw = item.dashed ? 0.055 : 0.075;
+                    const geom = createRibbonGeometry(resampled.points, yScribe, hw, item.dashed);
+                    const mesh = new THREE.Mesh(geom, item.dashed ? foldMarkMat : cutMarkMat);
+                    group.add(mesh);
+                    segments.push({ mesh, geom, resampled });
+                });
+
+                return { group, segments };
+            }
+
+            // =========================================================================
+            // 5. 3D WORKSHOP TOOLS (STEEL RULER, ENGINEER'S SCRIBER, AVIATION TIN SNIPS)
+            // =========================================================================
+            function buildSteelRuler() {
+                const group = new THREE.Group();
+                const rulerTex = createRulerTexture();
+                rulerTex.encoding = THREE.sRGBEncoding;
+
+                const topMat = new THREE.MeshStandardMaterial({
+                    map: rulerTex,
+                    roughness: 0.34,
+                    metalness: 0.28,
+                    envMapIntensity: 0.85
+                });
+                const sideMat = new THREE.MeshStandardMaterial({
+                    color: 0xdbe4ef,
+                    roughness: 0.28,
+                    metalness: 0.72,
+                    envMapIntensity: 1.1
+                });
+
+                // 300 mm workshop steel ruler (30.0 x 0.18 x 3.4) with engraved cm/mm scales
+                const rulerLen = 30.0;
+                const rulerThick = 0.18;
+                const rulerWidth = 3.4;
+                const geom = new THREE.BoxGeometry(rulerLen, rulerThick, rulerWidth);
+                const mesh = new THREE.Mesh(geom, [
+                    sideMat, sideMat, topMat, sideMat, sideMat, sideMat
+                ]);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                group.add(mesh);
+
+                // Crisp 3D engraved graduation ticks on top face so markings stay razor-sharp at any zoom
+                const tickMat = new THREE.MeshBasicMaterial({
+                    color: 0x020617,
+                    side: THREE.DoubleSide
+                });
+                const yTick = rulerThick * 0.5 + 0.008;
+                const marginX = (52 / 2048) * rulerLen;
+                const usableLen = ((2048 - 52 * 2 - 56) / 2048) * rulerLen;
+                const startX = -rulerLen * 0.5 + marginX;
+
+                for (let mm = 0; mm <= 300; mm += 5) {
+                    const isCm = (mm % 10 === 0);
+                    const xPos = startX + (mm / 300) * usableLen;
+                    const tickW = isCm ? 0.085 : 0.052;
+                    const topLen = isCm ? 0.88 : 0.58;
+                    const botLen = isCm ? 0.68 : 0.45;
+
+                    // Top edge graduation bar (cm side)
+                    const topBar = new THREE.Mesh(new THREE.PlaneGeometry(tickW, topLen), tickMat);
+                    topBar.rotation.x = -Math.PI * 0.5;
+                    topBar.position.set(xPos, yTick, -rulerWidth * 0.5 + topLen * 0.5);
+                    group.add(topBar);
+
+                    // Bottom edge graduation bar (mm side)
+                    const botBar = new THREE.Mesh(new THREE.PlaneGeometry(tickW, botLen), tickMat);
+                    botBar.rotation.x = -Math.PI * 0.5;
+                    botBar.position.set(xPos, yTick, rulerWidth * 0.5 - botLen * 0.5);
+                    group.add(botBar);
+                }
+
+                const edge = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(geom),
+                    new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.78 })
+                );
+                group.add(edge);
+
+                return group;
+            }
+
+            function buildScriberTool() {
+                const group = new THREE.Group();
+                // Tip sits precisely at local (0, 0, 0), body angles upward & backward
+                const body = new THREE.Group();
+                body.rotation.z = -0.34;
+                body.rotation.x = 0.22;
+                group.add(body);
+
+                const steelMat = new THREE.MeshStandardMaterial({
+                    color: 0xe2e8f0,
+                    roughness: 0.2,
+                    metalness: 0.88,
+                    envMapIntensity: 1.3
+                });
+                const gripMat = new THREE.MeshStandardMaterial({
+                    color: 0x1e293b,
+                    roughness: 0.52,
+                    metalness: 0.42,
+                    envMapIntensity: 0.9
+                });
+                const brassMat = new THREE.MeshStandardMaterial({
+                    color: 0xe3a832,
+                    roughness: 0.24,
+                    metalness: 0.86,
+                    envMapIntensity: 1.35
+                });
+
+                // Hardened conical carbide tip (0 -> 2.4 along +Y)
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 2.4, 16), steelMat);
+                tip.rotation.x = Math.PI;
+                tip.position.y = 1.2;
+                tip.castShadow = true;
+                body.add(tip);
+
+                // Brass collar
+                const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.23, 0.7, 16), brassMat);
+                collar.position.y = 2.75;
+                collar.castShadow = true;
+                body.add(collar);
+
+                // Knurled dark handle barrel
+                const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.30, 8.2, 16), gripMat);
+                handle.position.y = 7.2;
+                handle.castShadow = true;
+                body.add(handle);
+
+                // Top steel cap
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 1.2, 16), steelMat);
+                cap.position.y = 11.9;
+                cap.castShadow = true;
+                body.add(cap);
+
+                return group;
+            }
+
+            function buildTinSnipsTool() {
+                const root = new THREE.Group();
+                // Cutting contact point sits at local (0, 0, 0), snips point along +Z
+                const carrier = new THREE.Group();
+                carrier.position.set(0, 1.05, -2.1);
+                carrier.rotation.x = 0.22;
+                root.add(carrier);
+
+                const bladeMat = new THREE.MeshStandardMaterial({
+                    color: 0xdbe4ef,
+                    roughness: 0.22,
+                    metalness: 0.86,
+                    envMapIntensity: 1.3
+                });
+                const boltMat = new THREE.MeshStandardMaterial({
+                    color: 0x334155,
+                    roughness: 0.32,
+                    metalness: 0.78,
+                    envMapIntensity: 1.1
+                });
+                const gripRedMat = new THREE.MeshStandardMaterial({
+                    color: 0xdc2626,
+                    roughness: 0.48,
+                    metalness: 0.08,
+                    envMapIntensity: 0.65
+                });
+                const gripDarkMat = new THREE.MeshStandardMaterial({
+                    color: 0x0f172a,
+                    roughness: 0.58,
+                    metalness: 0.15,
+                    envMapIntensity: 0.7
+                });
+
+                // Upper & lower pivoting halves around pivot at carrier origin
+                function makeSnipHalf(isUpper) {
+                    const half = new THREE.Group();
+                    const s = isUpper ? 1 : -1;
+
+                    // Forged steel shearing blade extending forward (+Z)
+                    const bladeShape = new THREE.Shape();
+                    bladeShape.moveTo(-0.4, -0.35 * s);
+                    bladeShape.lineTo(2.7, -0.05 * s);
+                    bladeShape.lineTo(2.7, 0.28 * s);
+                    bladeShape.lineTo(-0.4, 0.45 * s);
+                    bladeShape.closePath();
+
+                    const bladeGeom = new THREE.ExtrudeGeometry(bladeShape, {
+                        depth: 0.16,
+                        bevelEnabled: false
+                    });
+                    // Map shape X -> +Z, shape Y -> +Y, depth -> X
+                    bladeGeom.rotateY(-Math.PI * 0.5);
+                    bladeGeom.translate(isUpper ? 0.09 : -0.09, 0, 0);
+                    const bladeMesh = new THREE.Mesh(bladeGeom, bladeMat);
+                    bladeMesh.castShadow = true;
+                    half.add(bladeMesh);
+
+                    // Steel tang & ergonomic red handle extending backward (-Z)
+                    const tang = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 2.2), boltMat);
+                    tang.position.set(0, 0.35 * s, -1.3);
+                    tang.rotation.x = -0.22 * s;
+                    tang.castShadow = true;
+                    half.add(tang);
+
+                    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 5.4, 14), gripRedMat);
+                    grip.rotation.x = Math.PI * 0.5 - 0.18 * s;
+                    grip.position.set(0, 1.05 * s, -4.5);
+                    grip.castShadow = true;
+                    half.add(grip);
+
+                    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.5, 14), gripDarkMat);
+                    collar.rotation.x = Math.PI * 0.5 - 0.18 * s;
+                    collar.position.set(0, 0.62 * s, -2.15);
+                    half.add(collar);
+
+                    return half;
+                }
+
+                const upperHalf = makeSnipHalf(true);
+                const lowerHalf = makeSnipHalf(false);
+                carrier.add(upperHalf);
+                carrier.add(lowerHalf);
+
+                // Center pivot bolt
+                const pivotBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.46, 16), boltMat);
+                pivotBolt.rotation.z = Math.PI * 0.5;
+                carrier.add(pivotBolt);
+
+                return { root, upperHalf, lowerHalf };
+            }
+
+            // =========================================================================
+            // 6. BUILD DUST PAN & HANDLE HIERARCHICAL FOLDING RIG
+            // =========================================================================
+            function buildDustPanAssembly() {
+                const root = new THREE.Group();
+
+                // --- A. BASE PANEL (208 mm front, 180 mm back, 200 mm length) ---
+                const basePanel = createSheetPanel([
+                    [-10.4, 10.0],
+                    [10.4, 10.0],
+                    [9.0, -10.0],
+                    [-9.0, -10.0]
+                ]);
+                root.add(basePanel);
+
+                // --- B. BACK WALL (180 mm x 40 mm) + 6 mm TOP SAFETY HEM ---
+                const backWallHinge = new THREE.Group();
+                backWallHinge.position.set(0, 0, -10.0);
+                root.add(backWallHinge);
+                root.add(createFoldCrease([-9.0, -10.0], [9.0, -10.0]));
+
+                const backWallPanel = createSheetPanel([
+                    [-9.0, 0.0],
+                    [9.0, 0.0],
+                    [9.0, -4.0],
+                    [-9.0, -4.0]
+                ]);
+                backWallHinge.add(backWallPanel);
+
+                const backHemHinge = new THREE.Group();
+                backHemHinge.position.set(0, 0, -4.0);
+                backWallHinge.add(backHemHinge);
+                backWallHinge.add(createFoldCrease([-9.0, -4.0], [9.0, -4.0]));
+
+                const backHemPanel = createSheetPanel([
+                    [-9.0, 0.0],
+                    [9.0, 0.0],
+                    [9.0, -0.6],
+                    [-9.0, -0.6]
+                ]);
+                backHemHinge.add(backHemPanel);
+
+                // --- C. CORNER LAP TABS (45 deg triangles, 32 mm leg) ---
+                const leftTabHinge = new THREE.Group();
+                leftTabHinge.position.set(-9.0, 0, 0);
+                backWallHinge.add(leftTabHinge);
+                backWallHinge.add(createFoldCrease([-9.0, 0.0], [-9.0, -3.2]));
+
+                leftTabHinge.add(createSheetPanel([
+                    [0.0, 0.0],
+                    [0.0, -3.2],
+                    [-3.2, -3.2]
+                ]));
+
+                const rightTabHinge = new THREE.Group();
+                rightTabHinge.position.set(9.0, 0, 0);
+                backWallHinge.add(rightTabHinge);
+                backWallHinge.add(createFoldCrease([9.0, 0.0], [9.0, -3.2]));
+
+                rightTabHinge.add(createSheetPanel([
+                    [0.0, 0.0],
+                    [3.2, -3.2],
+                    [0.0, -3.2]
+                ]));
+
+                // --- D. LEFT SIDE WALL (tapers 40 mm -> 6 mm) + 6 mm SAFETY HEM ---
+                const leftWallPivot = new THREE.Group();
+                leftWallPivot.position.set(-9.0, 0, -10.0);
+                leftWallPivot.rotation.y = -SIDE_SLOPE_ANGLE;
+                root.add(leftWallPivot);
+                root.add(createFoldCrease([-9.0, -10.0], [-10.4, 10.0]));
+
+                const leftWallFold = new THREE.Group();
+                leftWallPivot.add(leftWallFold);
+                leftWallFold.add(createSheetPanel([
+                    [0.0, 0.0],
+                    [0.0, SIDE_EDGE_LEN],
+                    [-0.6, SIDE_EDGE_LEN],
+                    [-4.0, 0.0]
+                ]));
+
+                const leftHemPivot = new THREE.Group();
+                leftHemPivot.position.set(-4.0, 0, 0);
+                leftHemPivot.rotation.y = HEM_SLOPE_ANGLE;
+                leftWallFold.add(leftHemPivot);
+                leftWallFold.add(createFoldCrease([-4.0, 0.0], [-0.6, SIDE_EDGE_LEN]));
+
+                const leftHemFold = new THREE.Group();
+                leftHemPivot.add(leftHemFold);
+                leftHemFold.add(createSheetPanel([
+                    [0.0, 0.0],
+                    [0.0, HEM_EDGE_LEN],
+                    [-0.6, HEM_EDGE_LEN],
+                    [-0.6, 0.0]
+                ]));
+
+                // --- E. RIGHT SIDE WALL (tapers 40 mm -> 6 mm) + 6 mm SAFETY HEM ---
+                const rightWallPivot = new THREE.Group();
+                rightWallPivot.position.set(9.0, 0, -10.0);
+                rightWallPivot.rotation.y = SIDE_SLOPE_ANGLE;
+                root.add(rightWallPivot);
+                root.add(createFoldCrease([9.0, -10.0], [10.4, 10.0]));
+
+                const rightWallFold = new THREE.Group();
+                rightWallPivot.add(rightWallFold);
+                rightWallFold.add(createSheetPanel([
+                    [0.0, 0.0],
+                    [4.0, 0.0],
+                    [0.6, SIDE_EDGE_LEN],
+                    [0.0, SIDE_EDGE_LEN]
+                ]));
+
+                const rightHemPivot = new THREE.Group();
+                rightHemPivot.position.set(4.0, 0, 0);
+                rightHemPivot.rotation.y = -HEM_SLOPE_ANGLE;
+                rightWallFold.add(rightHemPivot);
+                rightWallFold.add(createFoldCrease([4.0, 0.0], [0.6, SIDE_EDGE_LEN]));
+
+                const rightHemFold = new THREE.Group();
+                rightHemPivot.add(rightHemFold);
+                rightHemFold.add(createSheetPanel([
+                    [0.0, 0.0],
+                    [0.6, 0.0],
+                    [0.6, HEM_EDGE_LEN],
+                    [0.0, HEM_EDGE_LEN]
+                ]));
+
+                // --- F. TAPERED U-CHANNEL HANDLE (100 mm length, 40 mm -> 30 mm flat width) ---
+                const handleRoot = new THREE.Group();
+                handleRoot.position.set(0, 0, -16.8);
+                root.add(handleRoot);
+
+                handleRoot.add(createSheetPanel([
+                    [-1.0, 0.0],
+                    [1.0, 0.0],
+                    [0.7, -10.0],
+                    [-0.7, -10.0]
+                ]));
+
+                const handleMountHinge = new THREE.Group();
+                handleMountHinge.position.set(0, 0, 0);
+                handleRoot.add(handleMountHinge);
+                handleRoot.add(createFoldCrease([-1.0, 0.0], [1.0, 0.0]));
+                handleMountHinge.add(createSheetPanel([
+                    [-1.0, 0.0],
+                    [1.0, 0.0],
+                    [1.0, 1.3],
+                    [-1.0, 1.3]
+                ]));
+
+                const hFlangeLen = Math.hypot(0.3, 10.0);
+
+                const handleLeftPivot = new THREE.Group();
+                handleLeftPivot.position.set(-1.0, 0, 0);
+                handleLeftPivot.rotation.y = Math.atan2(0.3, -10.0) - Math.PI;
+                handleRoot.add(handleLeftPivot);
+                handleRoot.add(createFoldCrease([-1.0, 0.0], [-0.7, -10.0]));
+
+                const handleLeftFold = new THREE.Group();
+                handleLeftPivot.add(handleLeftFold);
+                handleLeftFold.add(createSheetPanel([
+                    [0.0, 0.0],
+                    [-1.0, 0.0],
+                    [-0.8, -hFlangeLen],
+                    [0.0, -hFlangeLen]
+                ]));
+
+                const handleRightPivot = new THREE.Group();
+                handleRightPivot.position.set(1.0, 0, 0);
+                handleRightPivot.rotation.y = Math.atan2(-0.3, -10.0) + Math.PI;
+                handleRoot.add(handleRightPivot);
+                handleRoot.add(createFoldCrease([1.0, 0.0], [0.7, -10.0]));
+
+                const handleRightFold = new THREE.Group();
+                handleRightPivot.add(handleRightFold);
+                handleRightFold.add(createSheetPanel([
+                    [0.0, 0.0],
+                    [0.0, -hFlangeLen],
+                    [0.8, -hFlangeLen],
+                    [1.0, 0.0]
+                ]));
+
+                return {
+                    root,
+                    handles: {
+                        backWallHinge,
+                        backHemHinge,
+                        leftTabHinge,
+                        rightTabHinge,
+                        leftWallFold,
+                        leftHemFold,
+                        rightWallFold,
+                        rightHemFold,
+                        handleRoot,
+                        handleMountHinge,
+                        handleLeftFold,
+                        handleRightFold
+                    }
+                };
+            }
+
+            // =========================================================================
+            // 7. MASTER 4-STAGE PROCESS ANIMATION TIMELINE
+            //    Stage 1 (0.0s - 5.2s):   Measuring raw sheet metal with steel ruler
+            //    Stage 2 (5.2s - 11.4s):  Marking cutting & fold lines with scriber
+            //    Stage 3 (11.4s - 18.6s): Cutting along scribed lines with tin snips
+            //    Stage 4 (18.6s - 29.8s): Smooth sequential folding & auto-zoom
+            // =========================================================================
+            function smoothstep01(x) {
+                const t = Math.max(0, Math.min(1, x));
+                return t * t * (3 - 2 * t);
+            }
+
+            function segmentProgress(val, start, end) {
+                return smoothstep01((val - start) / (end - start));
+            }
+
+            function applyFoldingPose(p) {
+                const h = animHandles;
+                if (!h) return;
+
+                // Stage 4.1: Fold 6 mm safety hems
+                const s1 = segmentProgress(p, 0.00, 0.22);
+                const hemAngle = Math.PI * 0.96;
+                h.backHemHinge.rotation.x = s1 * hemAngle;
+                h.leftHemFold.rotation.z = -s1 * hemAngle;
+                h.rightHemFold.rotation.z = s1 * hemAngle;
+
+                // Stage 4.2: Fold 45 deg corner lap tabs
+                const s2 = segmentProgress(p, 0.20, 0.42);
+                const tabAngle = Math.PI * 0.49;
+                h.leftTabHinge.rotation.z = -s2 * tabAngle;
+                h.rightTabHinge.rotation.z = s2 * tabAngle;
+
+                // Stage 4.3: Fold tapered side walls 90 deg
+                const s3 = segmentProgress(p, 0.38, 0.64);
+                h.leftWallFold.rotation.z = -s3 * (Math.PI * 0.5);
+                h.rightWallFold.rotation.z = s3 * (Math.PI * 0.5);
+
+                // Stage 4.4: Fold back wall 90 deg
+                const s4 = segmentProgress(p, 0.58, 0.80);
+                h.backWallHinge.rotation.x = s4 * (Math.PI * 0.5);
+
+                // Stage 4.5: Fold handle flanges & mounting tab
+                const s5 = segmentProgress(p, 0.68, 0.88);
+                h.handleLeftFold.rotation.z = s5 * (Math.PI * 0.5);
+                h.handleRightFold.rotation.z = -s5 * (Math.PI * 0.5);
+                h.handleMountHinge.rotation.x = s5 * (Math.PI * 0.5);
+
+                // Stage 4.6: Attach handle to back wall
+                const s6 = segmentProgress(p, 0.82, 1.00);
+                h.handleRoot.position.set(
+                    0,
+                    THREE.MathUtils.lerp(0.0, 2.25, s6),
+                    THREE.MathUtils.lerp(-16.8, -10.12, s6)
+                );
+                h.handleRoot.rotation.x = THREE.MathUtils.lerp(0.0, 0.14, s6);
+            }
+
+            // Pre-resampled cutting paths for the tin snips
+            const SNIPS_PATHS = [
+                resamplePolyline(CUT_PATHS.leftPan, 0.25),
+                resamplePolyline(CUT_PATHS.rightPan, 0.25),
+                resamplePolyline(CUT_PATHS.leftHandle, 0.25),
+                resamplePolyline(CUT_PATHS.rightHandle, 0.25)
+            ];
+
+            function updateMasterAnimation(time) {
+                const cycle = 34.4;
+                const t = time % cycle;
+
+                // Stage boundaries (seconds)
+                const T_MEASURE_END = 7.6;
+                const T_SCRIBE_END = 15.0;
+                const T_CUT_END = 22.2;
+                const T_FOLD_END = 29.8;
+                const T_HOLD_END = 33.4;
+
+                const isBeforeCut = t < T_SCRIBE_END;
+
+                // Swap raw rectangular sheet seamlessly to cuttable assembly at start of Stage 3
+                rawSheetGroup.visible = isBeforeCut;
+                dustPanRoot.visible = !isBeforeCut;
+                scribedLinesGroup.visible = t >= T_MEASURE_END && t < T_SCRIBE_END + 0.12;
+
+                // --- 0. STAGE 1 WITNESS LAYOUT MARKS (APPEAR RIGHT UNDER SCRIBER TIP) ---
+                if (measureMarksGroup) {
+                    measureMarksGroup.visible = isBeforeCut;
+                    if (isBeforeCut) {
+                        for (let i = 0; i < measureMarkItems.length; i++) {
+                            const mk = measureMarkItems[i];
+                            const alpha = segmentProgress(t, mk.revealT, mk.revealT + 0.16);
+                            mk.group.visible = alpha > 0.01;
+                            if (mk.group.visible) {
+                                mk.mat.opacity = 0.92 * alpha;
+                            }
+                        }
+                    }
+                }
+
+                // --- 1. CAD DIMENSIONS (APPEAR RIGHT AFTER MEASURING WITH RULER & MARKING WITH SCRIBER) ---
+                if (dimensionsGroup) {
+                    let foldFade = 1.0;
+                    if (t >= T_CUT_END) {
+                        foldFade = 1.0 - segmentProgress(t, T_CUT_END, T_CUT_END + 0.85);
+                    }
+                    const showAny = foldFade > 0.01 && t >= 2.04;
+                    dimensionsGroup.visible = showAny;
+                    if (showAny) {
+                        for (let i = 0; i < dimItems.length; i++) {
+                            const item = dimItems[i];
+                            const revealAlpha = segmentProgress(t, item.revealT, item.revealT + 0.45);
+                            const finalAlpha = revealAlpha * foldFade;
+                            item.group.visible = finalAlpha > 0.01;
+                            if (item.group.visible) {
+                                for (let m = 0; m < item.materials.length; m++) {
+                                    const mat = item.materials[m];
+                                    mat.opacity = (mat.userData.baseOpacity || 1.0) * finalAlpha;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // --- 2. STAGE 1: MEASURING WITH STEEL RULER + ACCURATE SCRIBER MARKING ---
+                const yRulerBase = T * 0.5 + 0.11;
+                const yTipTouch = T * 0.5 + 0.03;
+
+                if (t < T_MEASURE_END + 0.35) {
+                    rulerTool.visible = true;
+                    const lastPass = MEASURE_PASSES[MEASURE_PASSES.length - 1];
+
+                    if (t < lastPass.end) {
+                        // Find active measurement pass
+                        let pIdx = 0;
+                        for (let i = 0; i < MEASURE_PASSES.length; i++) {
+                            if (t < MEASURE_PASSES[i].end) {
+                                pIdx = i;
+                                break;
+                            }
+                        }
+                        const pass = MEASURE_PASSES[pIdx];
+                        const prevPass = pIdx > 0 ? MEASURE_PASSES[pIdx - 1] : null;
+
+                        // Animate ruler gliding smoothly into exact edge alignment
+                        if (t < pass.settle) {
+                            const k = segmentProgress(t, pass.start, pass.settle);
+                            const fromX = prevPass ? prevPass.rulerPos[0] : -24.0;
+                            const fromZ = prevPass ? prevPass.rulerPos[1] : pass.rulerPos[1];
+                            const fromRot = prevPass ? prevPass.rulerRotY : pass.rulerRotY;
+                            const lift = prevPass
+                                ? Math.sin(k * Math.PI) * 1.4
+                                : THREE.MathUtils.lerp(4.2, 0.0, k);
+
+                            rulerTool.position.set(
+                                THREE.MathUtils.lerp(fromX, pass.rulerPos[0], k),
+                                yRulerBase + lift,
+                                THREE.MathUtils.lerp(fromZ, pass.rulerPos[1], k)
+                            );
+                            rulerTool.rotation.set(0, THREE.MathUtils.lerp(fromRot, pass.rulerRotY, k), 0);
+
+                            // Scriber lifts and glides to hover over the first mark of this pass
+                            const prevEndMark = prevPass
+                                ? prevPass.marks[prevPass.marks.length - 1]
+                                : [-16.0, pass.marks[0][1]];
+                            const nextFirstMark = pass.marks[0];
+                            scriberTool.visible = true;
+                            scriberTool.position.set(
+                                THREE.MathUtils.lerp(prevEndMark[0], nextFirstMark[0], k),
+                                yTipTouch + 2.4 + Math.sin(k * Math.PI) * 1.1,
+                                THREE.MathUtils.lerp(prevEndMark[1], nextFirstMark[1], k)
+                            );
+                        } else {
+                            // Ruler sits firmly locked on the sheet while scriber taps each mark along its edge
+                            rulerTool.position.set(pass.rulerPos[0], yRulerBase, pass.rulerPos[1]);
+                            rulerTool.rotation.set(0, pass.rulerRotY, 0);
+
+                            const nMarks = pass.marks.length;
+                            const slotDur = (pass.end - pass.settle) / nMarks;
+                            const elapsedInPass = t - pass.settle;
+                            const mIdx = Math.min(nMarks - 1, Math.floor(elapsedInPass / slotDur));
+                            const u = Math.max(0, Math.min(1, (elapsedInPass - mIdx * slotDur) / slotDur));
+
+                            const curPt = pass.marks[mIdx];
+                            const fromPt = mIdx > 0 ? pass.marks[mIdx - 1] : curPt;
+
+                            let sx = curPt[0];
+                            let sz = curPt[1];
+                            let sy = yTipTouch;
+
+                            if (u < 0.45) {
+                                // Smooth hop from previous mark (or hover down for first mark) to exact touch point
+                                const moveK = smoothstep01(u / 0.45);
+                                sx = THREE.MathUtils.lerp(fromPt[0], curPt[0], moveK);
+                                sz = THREE.MathUtils.lerp(fromPt[1], curPt[1], moveK);
+                                sy = mIdx === 0
+                                    ? THREE.MathUtils.lerp(yTipTouch + 2.4, yTipTouch, moveK)
+                                    : yTipTouch + Math.sin(moveK * Math.PI) * 1.15;
+                            } else if (u < 0.78) {
+                                // Tip presses firmly onto sheet right against ruler edge
+                                sy = yTipTouch;
+                            } else {
+                                // Slight release lift after placing mark
+                                const liftK = smoothstep01((u - 0.78) / 0.22);
+                                sy = yTipTouch + liftK * 0.45;
+                            }
+
+                            scriberTool.visible = true;
+                            scriberTool.position.set(sx, sy, sz);
+                        }
+                    } else {
+                        // Ruler lifts and exits cleanly while scriber glides to start of Stage 2
+                        const exitK = segmentProgress(t, lastPass.end, T_MEASURE_END + 0.35);
+                        rulerTool.position.set(
+                            THREE.MathUtils.lerp(lastPass.rulerPos[0], 26.0, exitK),
+                            THREE.MathUtils.lerp(yRulerBase, 6.0, exitK),
+                            lastPass.rulerPos[1]
+                        );
+                        rulerTool.rotation.set(0, lastPass.rulerRotY, 0);
+
+                        if (t < T_MEASURE_END) {
+                            const transK = segmentProgress(t, lastPass.end, T_MEASURE_END);
+                            const lastPt = lastPass.marks[lastPass.marks.length - 1];
+                            const stage2Start = CUT_PATHS.leftPan[0];
+                            scriberTool.visible = true;
+                            scriberTool.position.set(
+                                THREE.MathUtils.lerp(lastPt[0], stage2Start[0], transK),
+                                yTipTouch + 0.45 + Math.sin(transK * Math.PI) * 2.8,
+                                THREE.MathUtils.lerp(lastPt[1], stage2Start[1], transK)
+                            );
+                        }
+                    }
+                } else {
+                    rulerTool.visible = false;
+                }
+
+                // --- 3. STAGE 2: MARKING CUTTING LINES WITH SCRIBER ---
+                if (t >= T_MEASURE_END && t < T_SCRIBE_END + 0.35) {
+                    const scribeP = Math.max(0, Math.min(1, (t - T_MEASURE_END) / (T_SCRIBE_END - T_MEASURE_END)));
+                    const segCount = scribedSegments.length;
+                    const scaled = scribeP * segCount;
+                    const activeIdx = Math.min(segCount - 1, Math.floor(scaled));
+                    const localU = scaled - activeIdx;
+
+                    let tipX = 0, tipZ = 0, liftY = 0;
+
+                    for (let i = 0; i < segCount; i++) {
+                        const seg = scribedSegments[i];
+                        const totalSegs = Math.max(0, seg.resampled.points.length - 1);
+                        if (i < activeIdx) {
+                            seg.geom.setDrawRange(0, totalSegs * 6);
+                        } else if (i === activeIdx) {
+                            const sample = samplePath(seg.resampled, Math.min(1, localU));
+                            const drawnSegs = Math.max(0, Math.min(totalSegs, sample.count - 1));
+                            seg.geom.setDrawRange(0, drawnSegs * 6);
+                            tipX = sample.x;
+                            tipZ = sample.z;
+                            // Brief micro-lift at the very start/end of each stroke
+                            if (localU < 0.06) liftY = (1 - localU / 0.06) * 0.9;
+                            else if (localU > 0.94) liftY = ((localU - 0.94) / 0.06) * 0.9;
+                        } else {
+                            seg.geom.setDrawRange(0, 0);
+                        }
+                    }
+
+                    scriberTool.visible = true;
+                    const exitK = segmentProgress(t, T_SCRIBE_END - 0.1, T_SCRIBE_END + 0.35);
+                    scriberTool.position.set(
+                        THREE.MathUtils.lerp(tipX, tipX + 14.0, exitK),
+                        yTipTouch + liftY + exitK * 6.5,
+                        tipZ
+                    );
+                } else if (t >= T_MEASURE_END) {
+                    scriberTool.visible = false;
+                }
+
+                // Reset scribed draw ranges when looping back to Stage 1
+                if (t < T_MEASURE_END) {
+                    for (let i = 0; i < scribedSegments.length; i++) {
+                        scribedSegments[i].geom.setDrawRange(0, 0);
+                    }
+                }
+
+                // --- 4. STAGE 3: CUTTING ALONG SCRIBED LINES WITH TIN SNIPS ---
+                const cutDuration = T_CUT_END - T_SCRIBE_END;
+                // Time windows for the 4 cut passes (leftPan, rightPan, leftHandle, rightHandle)
+                const passWindows = [
+                    [0.00, 0.31],
+                    [0.32, 0.63],
+                    [0.64, 0.81],
+                    [0.82, 0.99]
+                ];
+
+                if (t >= T_SCRIBE_END && t < T_CUT_END + 0.45) {
+                    const cutP = Math.max(0, Math.min(1, (t - T_SCRIBE_END) / cutDuration));
+                    snipsTool.root.visible = true;
+
+                    let activePass = 3;
+                    let passU = 1.0;
+                    for (let i = 0; i < 4; i++) {
+                        if (cutP <= passWindows[i][1]) {
+                            activePass = i;
+                            passU = Math.max(0, Math.min(1, (cutP - passWindows[i][0]) / (passWindows[i][1] - passWindows[i][0])));
+                            break;
+                        }
+                    }
+
+                    const sample = samplePath(SNIPS_PATHS[activePass], passU);
+                    const heading = Math.atan2(sample.dx, sample.dz);
+                    const exitK = segmentProgress(t, T_CUT_END - 0.05, T_CUT_END + 0.45);
+
+                    snipsTool.root.position.set(
+                        THREE.MathUtils.lerp(sample.x, sample.x + 16.0, exitK),
+                        T * 0.5 + 0.05 + exitK * 5.0,
+                        sample.z
+                    );
+                    snipsTool.root.rotation.y = heading;
+
+                    // Rhythmic shearing chomp while actively cutting
+                    const chomp = (exitK < 0.1) ? Math.abs(Math.sin(time * 24.0)) * 0.22 : 0.05;
+                    snipsTool.upperHalf.rotation.x = -chomp;
+                    snipsTool.lowerHalf.rotation.x = chomp;
+                } else {
+                    snipsTool.root.visible = false;
+                }
+
+                // Animate each of the 4 scrap off-cuts detaching & sliding away right after its cut finishes
+                for (let i = 0; i < scrapPieces.length; i++) {
+                    const sp = scrapPieces[i];
+                    if (isBeforeCut) {
+                        sp.group.visible = false;
+                        sp.group.position.set(0, 0, 0);
+                        sp.group.rotation.set(0, 0, 0);
+                        sp.mat.opacity = 1.0;
+                        sp.edgeMat.opacity = 0.82;
+                    } else {
+                        const cutP = (t - T_SCRIBE_END) / cutDuration;
+                        const releaseStart = passWindows[i][1] - 0.04;
+                        const slideK = segmentProgress(cutP, releaseStart, releaseStart + 0.22);
+
+                        if (slideK >= 0.995) {
+                            sp.group.visible = false;
+                        } else {
+                            sp.group.visible = true;
+                            sp.group.position.set(
+                                sp.slideDir.x * slideK,
+                                sp.slideDir.y * slideK,
+                                sp.slideDir.z * slideK
+                            );
+                            sp.group.rotation.set(
+                                sp.rotTarget.x * slideK,
+                                sp.rotTarget.y * slideK,
+                                sp.rotTarget.z * slideK
+                            );
+                            const fade = 1.0 - segmentProgress(slideK, 0.45, 1.0);
+                            sp.mat.opacity = fade;
+                            sp.edgeMat.opacity = 0.82 * fade;
+                        }
+                    }
+                }
+
+                // --- 5. STAGE 4: SMOOTH SEQUENTIAL FOLDING & AUTO-ZOOM ---
+                let foldP = 0.0;
+                if (t >= T_CUT_END && t < T_FOLD_END) {
+                    foldP = (t - T_CUT_END) / (T_FOLD_END - T_CUT_END);
+                } else if (t >= T_FOLD_END && t < T_HOLD_END) {
+                    foldP = 1.0;
+                } else if (t >= T_HOLD_END) {
+                    foldP = 1.0 - (t - T_HOLD_END) / (cycle - T_HOLD_END);
+                }
+
+                applyFoldingPose(foldP);
+
+                // --- 6. RESPONSIVE TOP PROCESS HUD TEXT & PROGRESS BARS ---
+                const pMeasure = Math.max(0, Math.min(1, t / T_MEASURE_END));
+                const pScribe = Math.max(0, Math.min(1, (t - T_MEASURE_END) / (T_SCRIBE_END - T_MEASURE_END)));
+                const pCut = Math.max(0, Math.min(1, (t - T_SCRIBE_END) / (T_CUT_END - T_SCRIBE_END)));
+                const pFold = Math.max(0, Math.min(1, (t - T_CUT_END) / (T_FOLD_END - T_CUT_END)));
+
+                if (t < T_MEASURE_END) {
+                    let sub = 'Aligning 300 mm steel ruler on galvanized sheet';
+                    if (t < 2.15) sub = 'Measuring front edge width (208 mm) & 14 mm side tapers';
+                    else if (t < 4.00) sub = 'Measuring 200 mm length, 40 mm back wall & 6 mm hem';
+                    else if (t < 5.85) sub = 'Marking opposite 180 mm back width & left wall layout';
+                    else sub = 'Measuring tapered handle blank (100 mm × 40 → 30 mm)';
+                    updateProcessHUD('STEP 1 OF 4', 'Measuring & Layout Marking', sub, [pMeasure, 0, 0, 0]);
+                } else if (t < T_SCRIBE_END) {
+                    let sub = 'Scribing outer cutting profile with carbide scriber';
+                    if (pScribe < 0.35) sub = 'Scribing dust pan perimeter & 45° corner lap tabs';
+                    else if (pScribe < 0.68) sub = 'Marking dashed bend creases for walls & 6 mm hems';
+                    else sub = 'Scribing tapered U-channel handle cut & fold lines';
+                    updateProcessHUD('STEP 2 OF 4', 'Scribing Cut & Fold Lines', sub, [1, pScribe, 0, 0]);
+                } else if (t < T_CUT_END) {
+                    let sub = 'Shearing along scribed lines with aviation tin snips';
+                    if (pCut < 0.32) sub = 'Cutting left side wall, hem & 45° lap tab off-cut';
+                    else if (pCut < 0.64) sub = 'Cutting right side wall & releasing outer scrap';
+                    else sub = 'Trimming tapered handle blank from sheet metal';
+                    updateProcessHUD('STEP 3 OF 4', 'Cutting with Aviation Snips', sub, [1, 1, pCut, 0]);
+                } else if (t < T_FOLD_END) {
+                    let sub = 'Forming sheet metal along scribed bend lines';
+                    if (foldP < 0.22) sub = 'Folding 6 mm safety hems along top & side edges';
+                    else if (foldP < 0.42) sub = 'Bending 45° corner lap tabs inward to 90°';
+                    else if (foldP < 0.64) sub = 'Raising tapered left & right side walls to 90°';
+                    else if (foldP < 0.80) sub = 'Folding 40 mm back wall up to lock corners';
+                    else sub = 'Forming U-channel handle & mounting to back wall';
+                    updateProcessHUD('STEP 4 OF 4', 'Sequential 3D Sheet Folding', sub, [1, 1, 1, pFold]);
+                } else {
+                    updateProcessHUD(
+                        'COMPLETE',
+                        'Finished Dust Pan Assembly',
+                        'Brushed galvanized sheet metal with rolled 6 mm safety hems',
+                        [1, 1, 1, 1]
+                    );
+                }
+
+                // --- 7. CINEMATIC CAMERA CHOREOGRAPHY ---
+                const autoCameraActive = !orbit.isDragging && (!orbit.userInteracted || elapsedTime - orbit.lastInteractTime > 5.0);
+
+                // Subtle focus tracking + smooth framing across all 4 fabrication stages
+                let focusX = 0.0;
+                let focusY = 0.45;
+                let focusZ = -8.2;
+                let cineTheta = 0.26;
+                let cinePhi = 0.48;
+                let cineBoundR = 23.0;
+
+                if (t < T_MEASURE_END) {
+                    // Stage 1: Clean overhead-angled drafting sweep following the steel ruler
+                    const u = pMeasure;
+                    cineTheta = THREE.MathUtils.lerp(0.22, -0.20, smoothstep01(u));
+                    cinePhi = THREE.MathUtils.lerp(0.46, 0.54, Math.sin(u * Math.PI));
+                    focusX = rulerTool.visible ? rulerTool.position.x * 0.14 : 0;
+                    focusZ = THREE.MathUtils.lerp(-5.8, -10.8, smoothstep01(u));
+                    cineBoundR = 22.8;
+                } else if (t < T_SCRIBE_END) {
+                    // Stage 2: Smooth lateral tracking sweep across the scribed layout
+                    const u = pScribe;
+                    cineTheta = THREE.MathUtils.lerp(-0.20, 0.36, smoothstep01(u));
+                    cinePhi = THREE.MathUtils.lerp(0.52, 0.60, smoothstep01(u));
+                    focusX = scriberTool.visible ? scriberTool.position.x * 0.16 : 0;
+                    focusZ = THREE.MathUtils.lerp(-6.5, -10.0, smoothstep01(u));
+                    cineBoundR = 21.5;
+                } else if (t < T_CUT_END) {
+                    // Stage 3: Dramatic workshop three-quarter angle following the aviation snips
+                    const u = pCut;
+                    cineTheta = THREE.MathUtils.lerp(0.36, -0.42, smoothstep01(u));
+                    cinePhi = THREE.MathUtils.lerp(0.60, 0.72, Math.sin(u * Math.PI * 0.85));
+                    focusX = snipsTool.root.visible ? snipsTool.root.position.x * 0.18 : 0;
+                    focusZ = THREE.MathUtils.lerp(-6.2, -9.2, smoothstep01(u));
+                    cineBoundR = 20.8;
+                } else if (t < T_FOLD_END) {
+                    // Stage 4: Hero dolly-in & low-angle orbit as the 3D dust pan forms
+                    const u = smoothstep01(pFold);
+                    cineTheta = THREE.MathUtils.lerp(-0.42, 0.82, u);
+                    cinePhi = THREE.MathUtils.lerp(0.66, 0.96, u);
+                    focusY = THREE.MathUtils.lerp(0.5, 2.1, u);
+                    focusZ = THREE.MathUtils.lerp(-8.0, -3.2, u);
+                    cineBoundR = THREE.MathUtils.lerp(19.8, 12.2, u);
+                } else {
+                    // Showcase hold & graceful return transition
+                    const holdU = Math.max(0, Math.min(1, (t - T_FOLD_END) / (T_HOLD_END - T_FOLD_END)));
+                    const resetU = t >= T_HOLD_END ? smoothstep01((t - T_HOLD_END) / (cycle - T_HOLD_END)) : 0;
+                    const showcaseTheta = 0.82 + holdU * 0.95;
+                    cineTheta = THREE.MathUtils.lerp(showcaseTheta, 0.22, resetU);
+                    cinePhi = THREE.MathUtils.lerp(0.96 + Math.sin(holdU * Math.PI) * 0.08, 0.46, resetU);
+                    focusY = THREE.MathUtils.lerp(2.1, 0.45, resetU);
+                    focusZ = THREE.MathUtils.lerp(-3.2, -5.8, resetU);
+                    cineBoundR = THREE.MathUtils.lerp(12.0, 22.8, resetU);
+                }
+
+                orbit.desiredTarget.set(focusX, focusY, focusZ);
+
+                if (autoCameraActive) {
+                    orbit.targetTheta = cineTheta;
+                    orbit.targetPhi = cinePhi;
+                }
+                if (!orbit.userZoomed && camera) {
+                    orbit.targetRadius = computeFitRadius(camera.aspect, camera.fov, cineBoundR);
+                }
+            }
+
+            // =========================================================================
+            // 8. INTERACTIVE CAMERA CONTROLS & RENDER LOOP
+            // =========================================================================
+            function setupControls(domElement) {
+                domElement.addEventListener('mousedown', (e) => {
+                    orbit.isDragging = true;
+                    orbit.userInteracted = true;
+                    orbit.lastInteractTime = elapsedTime;
+                    orbit.prevX = e.clientX;
+                    orbit.prevY = e.clientY;
+                });
+
+                window.addEventListener('mousemove', (e) => {
+                    if (!orbit.isDragging) return;
+                    const dx = e.clientX - orbit.prevX;
+                    const dy = e.clientY - orbit.prevY;
+                    orbit.prevX = e.clientX;
+                    orbit.prevY = e.clientY;
+                    orbit.targetTheta -= dx * 0.007;
+                    orbit.targetPhi = Math.max(0.16, Math.min(Math.PI * 0.48, orbit.targetPhi - dy * 0.007));
+                    orbit.lastInteractTime = elapsedTime;
+                });
+
+                window.addEventListener('mouseup', () => {
+                    orbit.isDragging = false;
+                });
+
+                domElement.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    orbit.userInteracted = true;
+                    orbit.userZoomed = true;
+                    orbit.lastInteractTime = elapsedTime;
+                    orbit.targetRadius = Math.max(14, Math.min(180, orbit.targetRadius + e.deltaY * 0.05));
+                }, { passive: false });
+
+                domElement.addEventListener('touchstart', (e) => {
+                    orbit.userInteracted = true;
+                    orbit.lastInteractTime = elapsedTime;
+                    if (e.touches.length === 1) {
+                        orbit.isDragging = true;
+                        orbit.prevX = e.touches[0].clientX;
+                        orbit.prevY = e.touches[0].clientY;
+                    } else if (e.touches.length === 2) {
+                        orbit.isDragging = false;
+                        orbit.userZoomed = true;
+                        orbit.pinchDist = Math.hypot(
+                            e.touches[0].clientX - e.touches[1].clientX,
+                            e.touches[0].clientY - e.touches[1].clientY
+                        );
+                    }
+                }, { passive: false });
+
+                domElement.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    orbit.lastInteractTime = elapsedTime;
+                    if (e.touches.length === 1 && orbit.isDragging) {
+                        const dx = e.touches[0].clientX - orbit.prevX;
+                        const dy = e.touches[0].clientY - orbit.prevY;
+                        orbit.prevX = e.touches[0].clientX;
+                        orbit.prevY = e.touches[0].clientY;
+                        orbit.targetTheta -= dx * 0.008;
+                        orbit.targetPhi = Math.max(0.16, Math.min(Math.PI * 0.48, orbit.targetPhi - dy * 0.008));
+                    } else if (e.touches.length === 2) {
+                        const dist = Math.hypot(
+                            e.touches[0].clientX - e.touches[1].clientX,
+                            e.touches[0].clientY - e.touches[1].clientY
+                        );
+                        const delta = orbit.pinchDist - dist;
+                        orbit.pinchDist = dist;
+                        orbit.targetRadius = Math.max(14, Math.min(180, orbit.targetRadius + delta * 0.14));
+                    }
+                }, { passive: false });
+
+                domElement.addEventListener('touchend', () => {
+                    orbit.isDragging = false;
+                });
+            }
+
+            function updateCameraPosition(dt) {
+                const step = dt || 0.016;
+                const smoothRot = 1 - Math.exp(-3.4 * step);
+                const smoothZoom = 1 - Math.exp(-2.8 * step);
+
+                if (!isFinite(orbit.targetRadius) || orbit.targetRadius <= 0) {
+                    orbit.targetRadius = computeFitRadius(camera.aspect, camera.fov, 23.0);
+                }
+                if (!isFinite(orbit.radius) || orbit.radius <= 0) {
+                    orbit.radius = orbit.targetRadius;
+                }
+
+                orbit.theta += (orbit.targetTheta - orbit.theta) * smoothRot;
+                orbit.phi += (orbit.targetPhi - orbit.phi) * smoothRot;
+                orbit.radius += (orbit.targetRadius - orbit.radius) * smoothZoom;
+                orbit.target.lerp(orbit.desiredTarget, smoothZoom);
+
+                const sinPhi = Math.sin(orbit.phi);
+                camera.position.set(
+                    orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+                    orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+                    orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+                );
+                camera.lookAt(orbit.target);
+            }
+
+            function onWindowResize() {
+                if (!camera || !renderer) return;
+                const w = Math.max(window.innerWidth || document.documentElement.clientWidth || 1, 1);
+                const h = Math.max(window.innerHeight || document.documentElement.clientHeight || 1, 1);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+                if (!orbit.userZoomed) {
+                    const fit = computeFitRadius(camera.aspect, camera.fov, 23.0);
+                    orbit.targetRadius = fit;
+                    if (!isFinite(orbit.radius) || orbit.radius <= 0) {
+                        orbit.radius = fit;
+                    }
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                elapsedTime += dt;
+
+                updateMasterAnimation(elapsedTime);
+                updateCameraPosition(dt);
+                renderer.render(scene, camera);
+            }
+
+            function init() {
+                try {
+                    if (typeof THREE === 'undefined') return;
+
+                    scene = new THREE.Scene();
+                    const initW = Math.max(window.innerWidth || document.documentElement.clientWidth || 800, 1);
+                    const initH = Math.max(window.innerHeight || document.documentElement.clientHeight || 600, 1);
+                    const aspect = initW / initH;
+                    camera = new THREE.PerspectiveCamera(35, aspect, 0.2, 600);
+
+                    const initialFit = computeFitRadius(aspect, camera.fov, 22.8);
+                    orbit.radius = initialFit;
+                    orbit.targetRadius = initialFit;
+
+                    // Alpha canvas over pure #ffffff page preserves 100% crisp white background with ACES tone mapping
+                    renderer = new THREE.WebGLRenderer({
+                        antialias: true,
+                        alpha: true,
+                        powerPreference: 'high-performance'
+                    });
+                    renderer.setClearColor(0x000000, 0);
+                    renderer.setSize(initW, initH);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.shadowMap.enabled = true;
+                    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                    renderer.toneMappingExposure = 1.12;
+                    renderer.outputEncoding = THREE.sRGBEncoding;
+                    document.body.appendChild(renderer.domElement);
+
+                    // Attach procedural softbox studio reflections to all PBR materials
+                    scene.environment = createStudioEnvMap(renderer);
+
+                    // Sculpted three-point studio lighting + rim accent
+                    const ambientLight = new THREE.AmbientLight(0xffffff, 0.34);
+                    scene.add(ambientLight);
+
+                    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbe5f0, 0.48);
+                    hemiLight.position.set(0, 60, 0);
+                    scene.add(hemiLight);
+
+                    const keyLight = new THREE.DirectionalLight(0xfffcf5, 0.95);
+                    keyLight.position.set(28, 48, 30);
+                    keyLight.castShadow = true;
+                    keyLight.shadow.mapSize.width = 2048;
+                    keyLight.shadow.mapSize.height = 2048;
+                    keyLight.shadow.camera.near = 5;
+                    keyLight.shadow.camera.far = 140;
+                    keyLight.shadow.camera.left = -38;
+                    keyLight.shadow.camera.right = 38;
+                    keyLight.shadow.camera.top = 38;
+                    keyLight.shadow.camera.bottom = -38;
+                    keyLight.shadow.bias = -0.0004;
+                    scene.add(keyLight);
+
+                    const fillLight = new THREE.DirectionalLight(0xe0ecff, 0.42);
+                    fillLight.position.set(-34, 24, -22);
+                    scene.add(fillLight);
+
+                    const rimLight = new THREE.DirectionalLight(0xffffff, 0.52);
+                    rimLight.position.set(8, 22, -40);
+                    scene.add(rimLight);
+
+                    // Soft ground contact shadow plane
+                    const shadowPlane = new THREE.Mesh(
+                        new THREE.PlaneGeometry(200, 200),
+                        new THREE.ShadowMaterial({ opacity: 0.13 })
+                    );
+                    shadowPlane.rotation.x = -Math.PI / 2;
+                    shadowPlane.position.y = -T * 0.5 - 0.04;
+                    shadowPlane.receiveShadow = true;
+                    scene.add(shadowPlane);
+
+                    initMaterials();
+
+                    // 1. Raw rectangular sheet metal blank (Stages 1 & 2)
+                    rawSheetGroup = buildRawSheetBlank();
+                    scene.add(rawSheetGroup);
+
+                    // 2. Dust Pan & Handle Assembly (Stages 3 & 4)
+                    const built = buildDustPanAssembly();
+                    dustPanRoot = built.root;
+                    animHandles = built.handles;
+                    dustPanRoot.visible = false;
+                    scene.add(dustPanRoot);
+
+                    // 3. Interlocking scrap off-cut pieces (detach during Stage 3)
+                    scrapPieces = buildScrapPieces();
+
+                    // 3B. Layout witness markings placed during Stage 1 measuring
+                    const marks = buildMeasureMarks();
+                    measureMarksGroup = marks.group;
+                    measureMarkItems = marks.items;
+                    scene.add(measureMarksGroup);
+
+                    // 4. Progressive scribed lines (drawn by scriber during Stage 2)
+                    const scribed = buildScribedLines();
+                    scribedLinesGroup = scribed.group;
+                    scribedSegments = scribed.segments;
+                    scene.add(scribedLinesGroup);
+
+                    // 5. CAD Dimensions Overlay
+                    dimensionsGroup = buildDimensionsGroup();
+                    scene.add(dimensionsGroup);
+
+                    // 6. 3D Workshop Tools
+                    rulerTool = buildSteelRuler();
+                    scene.add(rulerTool);
+
+                    scriberTool = buildScriberTool();
+                    scriberTool.visible = false;
+                    scene.add(scriberTool);
+
+                    snipsTool = buildTinSnipsTool();
+                    snipsTool.root.visible = false;
+                    scene.add(snipsTool.root);
+
+                    setupControls(renderer.domElement);
+                    window.addEventListener('resize', onWindowResize);
+                    if (typeof ResizeObserver !== 'undefined') {
+                        const ro = new ResizeObserver(() => onWindowResize());
+                        ro.observe(document.body);
+                    }
+
+                    updateMasterAnimation(0);
+                    updateCameraPosition(0.016);
+                    animate();
+                } catch (err) {
+                    console.error('Initialization error:', err);
+                }
+            }
+
+            if (document.readyState === 'complete') {
+                init();
+            } else {
+                window.addEventListener('load', init);
+            }
+        })();
+    </script>
+</body>
+</html>

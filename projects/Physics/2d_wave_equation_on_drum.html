@@ -64,7 +64,9 @@
             color: #1e293b;
             width: 100%;
             max-width: 100%;
+            overflow-x: hidden;
             overflow-x: clip;
+            position: relative;
         }
 
         header,
@@ -92,6 +94,7 @@
             border-radius: 1rem;
             box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.07);
             width: 100%;
+            overflow: hidden;
         }
 
         .eq-box {
@@ -106,6 +109,7 @@
             max-width: 100%;
             overflow-x: auto;
             overflow-y: hidden;
+            overscroll-behavior-x: contain;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -126,6 +130,13 @@
             white-space: normal;
         }
 
+        p .katex .katex-html,
+        h1 .katex .katex-html,
+        h2 .katex .katex-html,
+        h3 .katex .katex-html {
+            white-space: normal;
+        }
+
         .eq-box .katex {
             white-space: nowrap;
         }
@@ -139,13 +150,13 @@
 
         @media (max-width: 640px) {
             .katex {
-                font-size: 0.94em;
+                font-size: 0.92em;
             }
             .eq-box .katex {
-                font-size: 0.84em;
+                font-size: 0.82em;
             }
             .eq-box {
-                padding: 0.6rem 0.7rem;
+                padding: 0.55rem 0.65rem;
             }
         }
 
@@ -198,15 +209,15 @@
 <body id="page-top" class="bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
 
     <!-- Minimal Header -->
-    <header class="bg-white/95 backdrop-blur border-b border-slate-200/90 sticky top-0 z-20 w-full max-w-full overflow-x-clip">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 min-h-14 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 min-w-0">
-            <a href="#page-top" class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200/90 sticky top-0 z-20 w-full max-w-full overflow-hidden">
+        <div class="w-full max-w-5xl mx-auto px-3 sm:px-6 min-h-14 py-2 flex items-center justify-between gap-2 min-w-0">
+            <a href="#page-top" class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
                 <span class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-rose-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center shadow-sm">
                     $J_0$
                 </span>
                 <span class="font-bold text-slate-900 text-xs sm:text-base tracking-tight truncate">2D Wave Equation on a Circular Drum</span>
             </a>
-            <nav class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <a
                     href="#simulator-section"
                     class="hidden sm:inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition whitespace-nowrap"
@@ -235,7 +246,7 @@
         </div>
     </header>
 
-    <main class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-8 overflow-x-clip">
+    <main class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-8 overflow-x-hidden">
 
         <!-- Title & Core Equation -->
         <section class="step-card p-4 sm:p-7">
@@ -247,8 +258,9 @@
             </p>
             <div class="eq-box text-sm sm:text-base">
                 $$\begin{gathered}
-                    \frac{\partial^2 u}{\partial t^2} = c^2 \nabla^2 u, \quad u_{mn}(r,\theta,t) = J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\big(A_{mn}\cos m\theta + B_{mn}\sin m\theta\big)\cos(\omega_{mn}t) \\[4pt]
-                    \omega_{mn} = \frac{c\,\alpha_{mn}}{R}, \quad u_{01}(r,t) = J_0\!\left(\frac{\alpha_{01}}{R}r\right)\cos(\omega_{01}t), \quad \alpha_{01} \approx 2.4048
+                    \frac{\partial^2 u}{\partial t^2} = c^2 \nabla^2 u, \qquad \omega_{mn} = \frac{c\,\alpha_{mn}}{R} \\[6pt]
+                    u_{mn}(r,\theta,t) = J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\big(A_{mn}\cos m\theta + B_{mn}\sin m\theta\big)\cos(\omega_{mn}t) \\[6pt]
+                    u_{01}(r,t) = J_0\!\left(\frac{\alpha_{01}}{R}r\right)\cos(\omega_{01}t), \qquad \alpha_{01} \approx 2.4048
                 \end{gathered}$$
             </div>
         </section>
@@ -352,34 +364,31 @@
                     <p class="text-xs text-slate-500">
                         Angular diameters $m \in \{0,1,2,3\}$ and radial index $n \in \{1,2,3\}$ ($n-1$ interior nodal circles; the rim $r = R$ is always clamped). Click any mode to view it above.
                     </p>
-                    <p class="text-[11px] font-medium text-indigo-600 mt-1 sm:hidden">
-                        Swipe table horizontally to explore all modes &rarr;
-                    </p>
                 </div>
                 <span id="active-mode-label" class="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-semibold max-w-full truncate">
                     Active: (0, 1)
                 </span>
             </div>
             <div class="w-full max-w-full overflow-x-auto" style="-webkit-overflow-scrolling: touch;">
-                <table class="w-full border-collapse text-left min-w-[540px] sm:min-w-[680px]">
+                <table class="w-full table-fixed sm:table-auto border-collapse text-left">
                     <thead>
-                        <tr class="bg-slate-50/70 border-b border-slate-200 text-xs font-bold text-slate-700">
-                            <th class="py-3 px-3 sm:px-4 w-24 sm:w-28 border-r border-slate-200/80">$n \backslash m$</th>
-                            <th class="py-3 px-2.5 sm:px-4 text-center border-r border-slate-200/80">
+                        <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] sm:text-xs font-bold text-slate-700">
+                            <th class="py-2.5 px-1.5 sm:py-3 sm:px-4 w-12 sm:w-28 border-r border-slate-200/80">$n \backslash m$</th>
+                            <th class="py-2.5 px-1 sm:py-3 sm:px-4 text-center border-r border-slate-200/80">
                                 <span class="text-indigo-600">$m = 0$</span>
-                                <span class="block text-[11px] font-normal text-slate-500">0 Diameters</span>
+                                <span class="hidden sm:block text-[11px] font-normal text-slate-500">0 Diameters</span>
                             </th>
-                            <th class="py-3 px-2.5 sm:px-4 text-center border-r border-slate-200/80">
+                            <th class="py-2.5 px-1 sm:py-3 sm:px-4 text-center border-r border-slate-200/80">
                                 <span class="text-indigo-600">$m = 1$</span>
-                                <span class="block text-[11px] font-normal text-slate-500">1 Diameter</span>
+                                <span class="hidden sm:block text-[11px] font-normal text-slate-500">1 Diameter</span>
                             </th>
-                            <th class="py-3 px-2.5 sm:px-4 text-center border-r border-slate-200/80">
+                            <th class="py-2.5 px-1 sm:py-3 sm:px-4 text-center border-r border-slate-200/80">
                                 <span class="text-indigo-600">$m = 2$</span>
-                                <span class="block text-[11px] font-normal text-slate-500">2 Diameters</span>
+                                <span class="hidden sm:block text-[11px] font-normal text-slate-500">2 Diameters</span>
                             </th>
-                            <th class="py-3 px-2.5 sm:px-4 text-center">
+                            <th class="py-2.5 px-1 sm:py-3 sm:px-4 text-center">
                                 <span class="text-indigo-600">$m = 3$</span>
-                                <span class="block text-[11px] font-normal text-slate-500">3 Diameters</span>
+                                <span class="hidden sm:block text-[11px] font-normal text-slate-500">3 Diameters</span>
                             </th>
                         </tr>
                     </thead>
@@ -390,6 +399,17 @@
 
         <!-- Simple Step-by-Step Derivation -->
         <section id="derivation-section" class="step-card p-4 sm:p-7 space-y-6 text-sm text-slate-700 leading-relaxed scroll-mt-20">
+            <!-- Step 1 -->
+            <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 1</span>
+                    <h3 class="text-base font-bold text-slate-900">Derive the 2D Wave Equation from Newton&apos;s Second Law</h3>
+                </div>
+                <p>
+                    Consider a tiny rectangular patch of stretched drumhead of side lengths $\Delta x$ and $\Delta y$, uniform surface mass density $\rho$ (mass per unit area), and uniform membrane tension $T$ (force per unit edge length). Its mass is $\Delta m = \rho\,\Delta x\,\Delta y$, and for small vertical deflections $u(x,y,t)$, Newton&apos;s second law in the vertical $z$-direction states:
+                </p>
+                <div class="eq-box">
+                    $$\Delta m\,\frac{\partial^2 u}{\partial t^2} = F_{\text{vertical}} \implies (\rho\,\Delta x\,\Delta y)\frac{\partial^2 u}{\partial t^2} = F_{x,\text{net}} + F_{y,\text{net}}$$
                 </div>
                 <p>
                     Along the right edge at $x + \Delta x$ (length $\Delta y$), the tension force has magnitude $T\,\Delta y$ and makes an angle $\psi_R$ with the horizontal, where $\tan\psi_R = \dfrac{\partial u}{\partial x}(x+\Delta x, y, t)$. Using the trigonometric identity $\sin\psi = \dfrac{\tan\psi}{\sqrt{1 + \tan^2\psi}}$ and the small-slope approximation $(\partial u/\partial x)^2 \approx 0$:
@@ -1668,10 +1688,10 @@
                 for (let n = 1; n <= 3; n++) {
                     const tr = document.createElement('tr');
                     const th = document.createElement('th');
-                    th.className = 'py-4 px-4 bg-slate-50/50 border-r border-slate-200/80 align-middle';
+                    th.className = 'py-2.5 px-1.5 sm:py-4 sm:px-4 bg-slate-50/50 border-r border-slate-200/80 align-middle';
                     th.innerHTML = `
-                        <div class="font-bold text-indigo-700 text-sm">n = ${n}</div>
-                        <div class="text-[11px] font-normal text-slate-500 mt-0.5">${n === 1 ? 'no interior nodal circle' : `${n - 1} interior nodal circle${n > 2 ? 's' : ''}`}</div>
+                        <div class="font-bold text-indigo-700 text-xs sm:text-sm">n = ${n}</div>
+                        <div class="hidden sm:block text-[11px] font-normal text-slate-500 mt-0.5">${n === 1 ? 'no interior nodal circle' : `${n - 1} interior nodal circle${n > 2 ? 's' : ''}`}</div>
                     `;
                     tr.appendChild(th);
 
@@ -1691,15 +1711,15 @@
                         const offscreen = renderPolarBitmap(null, 120, m, prof, rSamples, 1.0);
 
                         const td = document.createElement('td');
-                        td.className = `p-3 ${m < 3 ? 'border-r border-slate-200/80' : ''} hover:bg-indigo-50/40 transition cursor-pointer group`;
+                        td.className = `p-1.5 sm:p-3 ${m < 3 ? 'border-r border-slate-200/80' : ''} hover:bg-indigo-50/40 transition cursor-pointer group`;
                         const canvasId = `mode-cell-${m}-${n}`;
                         td.innerHTML = `
-                            <div class="rounded-xl border border-slate-200/90 bg-white p-2.5 shadow-sm group-hover:border-indigo-400 transition">
-                                <div class="flex items-center justify-between text-xs font-bold text-slate-800 group-hover:text-indigo-600 mb-2 px-1">
-                                    <span>(${m}, ${n})</span>
-                                    <span class="font-mono text-[10px] font-medium text-slate-500">&alpha;=${alpha.toFixed(2)}</span>
+                            <div class="rounded-lg sm:rounded-xl border border-slate-200/90 bg-white p-1.5 sm:p-2.5 shadow-sm group-hover:border-indigo-400 transition">
+                                <div class="flex items-center justify-between text-[10px] sm:text-xs font-bold text-slate-800 group-hover:text-indigo-600 mb-1 sm:mb-2 px-0.5 sm:px-1">
+                                    <span>(${m},${n})</span>
+                                    <span class="hidden sm:inline font-mono text-[10px] font-medium text-slate-500">&alpha;=${alpha.toFixed(2)}</span>
                                 </div>
-                                <div class="w-24 sm:w-28 aspect-square mx-auto rounded-lg bg-slate-50/70 border border-slate-100 overflow-hidden">
+                                <div class="w-11 sm:w-24 md:w-28 aspect-square mx-auto rounded-md sm:rounded-lg bg-slate-50/70 border border-slate-100 overflow-hidden">
                                     <canvas id="${canvasId}" class="w-full h-full block"></canvas>
                                 </div>
                             </div>
@@ -1844,26 +1864,46 @@
                         if (match.index > lastIndex) {
                             frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
                         }
-                        const raw = match[0];
-                        const isDisplay = raw.startsWith('$$') || raw.startsWith('\\[');
-                        const inner = raw.startsWith('$$') || raw.startsWith('\\[')
-                            ? raw.slice(2, -2)
-                            : raw.startsWith('$')
-                                ? raw.slice(1, -1)
-                                : raw.slice(2, -2);
+                        const token = match[0];
+                        const isDisplay = token.startsWith('$$') || token.startsWith('\\[');
+                        const inner = (token.startsWith('$') && !token.startsWith('$$'))
+                            ? token.slice(1, -1)
+                            : token.slice(2, -2);
                         frag.appendChild(formatPlainMath(inner, isDisplay));
-                        lastIndex = tokenRegex.lastIndex;
+                        lastIndex = match.index + token.length;
                     }
                     if (lastIndex < text.length) {
                         frag.appendChild(document.createTextNode(text.slice(lastIndex)));
                     }
-                    node.parentNode.replaceChild(frag, node);
+                    if (node.parentNode) {
+                        node.parentNode.replaceChild(frag, node);
+                    }
+                }
+            }
+
+            function fitDisplayEquations() {
+                const boxes = document.querySelectorAll('.eq-box');
+                for (let i = 0; i < boxes.length; i++) {
+                    const box = boxes[i];
+                    const target = box.querySelector('.katex-display > .katex') || box.querySelector('mjx-container');
+                    if (!target) continue;
+                    target.style.fontSize = '';
+                    const style = window.getComputedStyle(box);
+                    const padL = parseFloat(style.paddingLeft) || 0;
+                    const padR = parseFloat(style.paddingRight) || 0;
+                    const availW = box.clientWidth - padL - padR - 4;
+                    const eqW = target.scrollWidth;
+                    if (availW > 80 && eqW > availW) {
+                        const scale = Math.max(0.62, Math.min(1, availW / eqW));
+                        target.style.fontSize = `${scale.toFixed(3)}em`;
+                    }
                 }
             }
 
             function renderMath() {
                 if (document.querySelector('.katex') || document.querySelector('mjx-container')) {
                     mathRendered = true;
+                    fitDisplayEquations();
                     return true;
                 }
 
@@ -1872,6 +1912,7 @@
                         window.renderMathInElement(document.body, KATEX_OPTS);
                         if (document.querySelector('.katex')) {
                             mathRendered = true;
+                            fitDisplayEquations();
                             return true;
                         }
                     }
@@ -1882,6 +1923,7 @@
                         window.MathJax.typesetPromise([document.body]).then(() => {
                             if (document.querySelector('mjx-container')) {
                                 mathRendered = true;
+                                fitDisplayEquations();
                             }
                         }).catch(() => {});
                         return true;
@@ -2407,12 +2449,14 @@
             window.addEventListener('resize', () => {
                 state.simDirty = true;
                 resizeCanvases();
+                fitDisplayEquations();
             });
 
             window.addEventListener('orientationchange', () => {
                 setTimeout(() => {
                     state.simDirty = true;
                     resizeCanvases();
+                    fitDisplayEquations();
                 }, 150);
             });
 
@@ -2422,12 +2466,15 @@
                     renderMath();
                     state.simDirty = true;
                     resizeCanvases();
+                    fitDisplayEquations();
                 }, 300);
                 setTimeout(() => {
                     renderMath();
+                    fitDisplayEquations();
                 }, 1000);
                 setTimeout(() => {
                     renderFallbackMath();
+                    fitDisplayEquations();
                 }, 2500);
             });
 

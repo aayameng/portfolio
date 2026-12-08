@@ -24,41 +24,36 @@
         crossorigin="anonymous"
     />
     <script
-        defer
         src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
         crossorigin="anonymous"
     ></script>
     <script
-        defer
         src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
         crossorigin="anonymous"
     ></script>
-
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                        },
-                        coral: {
-                            600: '#e11d48',
-                        },
-                    },
-                },
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            },
+            startup: {
+                typeset: false,
             },
         };
     </script>
-
+    <script
+        id="mathjax-fallback"
+        async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    ></script>
     <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
         html {
             scroll-behavior: smooth;
         }
@@ -67,85 +62,122 @@
         body {
             background-color: #f8fafc;
             color: #1e293b;
+            width: 100%;
             max-width: 100%;
             overflow-x: clip;
         }
 
+        header,
         main,
         section,
         .step-card,
-        .paper,
+        .step-card > div,
         .step-graph-box,
         .graph-frame {
             max-width: 100%;
             min-width: 0;
         }
 
-        /* Card & equation panel styling */
+        p,
+        h1,
+        h2,
+        h3 {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
         .step-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 1rem;
             box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.07);
+            width: 100%;
         }
 
         .eq-box {
+            display: block;
+            width: 100%;
             background: #f8faff;
             border: 1px solid #e0e7ff;
             border-left: 4px solid #4f46e5;
             border-radius: 0.75rem;
-            padding: 0.75rem 1rem;
-            margin: 0.6rem 0 0.85rem;
-            max-width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .katex-display {
+            padding: 0.7rem 0.85rem;
+            margin: 0.55rem 0 0.85rem;
             max-width: 100%;
             overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
         }
 
-        /* Card & equation panel styling */
-        .step-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 1rem;
-            box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.07);
-        }
-
-        .eq-box {
-            background: #f8faff;
-            border: 1px solid #e0e7ff;
-            border-left: 4px solid #4f46e5;
-            border-radius: 0.75rem;
-            padding: 0.75rem 1rem;
-            margin: 0.6rem 0 0.85rem;
+        .katex-display {
+            margin: 0.35rem 0 !important;
             overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            padding: 0.15rem 0;
+            -webkit-overflow-scrolling: touch;
         }
 
-        .katex {
-            font-size: 1.04em;
+        /* Allow long inline formulas in prose to wrap cleanly at operators on narrow screens */
+        p .katex,
+        h1 .katex,
+        h2 .katex,
+        h3 .katex {
+            white-space: normal;
         }
 
         .eq-box .katex {
-            font-size: 1.15em;
+            white-space: nowrap;
         }
 
-        /* Interactive graph frames */
+        mjx-container[display="true"] {
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 640px) {
+            .katex {
+                font-size: 0.94em;
+            }
+            .eq-box .katex {
+                font-size: 0.84em;
+            }
+            .eq-box {
+                padding: 0.6rem 0.7rem;
+            }
+        }
+
         .step-graph-box {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 0.85rem;
-            padding: 0.8rem 0.9rem;
+            padding: 0.75rem 0.8rem;
+            width: 100%;
         }
 
         .graph-frame {
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 0.65rem;
+            width: 100%;
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.15rem 0.6rem;
+            border-radius: 9999px;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
         }
 
         .graph-pill {
@@ -159,218 +191,86 @@
             font-size: 11px;
             font-weight: 600;
             color: #475569;
-        }
-
-        /* Research-paper typography & layout */
-        .paper {
-            counter-reset: fig;
-        }
-
-        .paper h2 {
-            font-family: Georgia, 'Times New Roman', serif !important;
-            text-align: center;
-            font-size: 1.7rem !important;
-            font-weight: 700 !important;
-            color: #0f172a;
-        }
-
-        .paper h3 {
-            font-family: Georgia, 'Times New Roman', serif !important;
-            font-size: 1.25rem !important;
-            font-weight: 700 !important;
-            color: #1c1917;
-            border-bottom: 1.5px solid #292524;
-            padding-bottom: 0.25rem;
-            margin-bottom: 0.4rem;
-        }
-
-        .paper h4 {
-            font-family: Georgia, 'Times New Roman', serif !important;
-            font-style: italic;
-            font-weight: 600 !important;
-            font-size: 1.02rem !important;
-            color: #3730a3 !important;
-            margin-top: 0.65rem;
-        }
-
-        .paper p:not(.text-xs),
-        .paper li {
-            font-family: Georgia, 'Times New Roman', serif;
-            font-size: 0.98rem;
-            line-height: 1.72;
-            color: #292524;
-        }
-
-        .paper p:not(.text-xs) {
-            text-align: justify;
-            hyphens: auto;
-        }
-
-        .abstract {
-            font-family: Georgia, 'Times New Roman', serif;
-            font-size: 0.94rem;
-            line-height: 1.65;
-            margin: 0 auto;
-            max-width: 44rem;
-            padding: 0.9rem 1.2rem;
-            border-top: 2px solid #292524;
-            border-bottom: 1.5px solid #292524;
-            background: #fafaf9;
-            text-align: justify;
-            color: #292524;
-        }
-
-        .abstract b:first-child {
-            font-variant: small-caps;
-            letter-spacing: 0.06em;
-        }
-
-        figure.fig {
-            margin: 1rem auto;
             max-width: 100%;
-        }
-
-        figure.fig svg {
-            width: 100%;
-            height: auto;
-            background: #ffffff;
-            border: 1px solid #e7e5e4;
-            border-radius: 0.65rem;
-        }
-
-        figcaption,
-        .step-graph-box::after {
-            font-family: Georgia, 'Times New Roman', serif;
-            font-size: 0.88rem;
-            color: #57534e;
-            line-height: 1.52;
-            margin-top: 0.45rem;
-            overflow-wrap: anywhere;
-        }
-
-        figure.fig figcaption::before {
-            counter-increment: fig;
-            content: "Figure " counter(fig) ". ";
-            font-weight: 700;
-            color: #292524;
-        }
-
-        .step-graph-box::after {
-            counter-increment: fig;
-            content: "Figure " counter(fig) " (interactive). Use the controls above to vary the parameters.";
-            display: block;
-            font-style: italic;
-        }
-
-        .booktabs {
-            width: 100%;
-            min-width: 520px;
-            border-collapse: collapse;
-            font-size: 0.92rem;
-            font-family: Georgia, 'Times New Roman', serif;
-        }
-
-        .booktabs th {
-            border-top: 2px solid #292524;
-            border-bottom: 1.5px solid #292524;
-            padding: 0.45rem 0.65rem;
-            text-align: left;
-            background: #fafaf9;
-            color: #1c1917;
-        }
-
-        .booktabs td {
-            padding: 0.45rem 0.65rem;
-            border-bottom: 1px solid #e7e5e4;
-            vertical-align: middle;
-        }
-
-        .booktabs tr:last-child td {
-            border-bottom: 2px solid #292524;
-        }
-
-        .refs li {
-            font-size: 0.9rem !important;
-            line-height: 1.5 !important;
         }
     </style>
 </head>
 <body id="page-top" class="bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
 
     <!-- Minimal Header -->
-    <header class="bg-white/95 backdrop-blur border-b border-slate-200/90 sticky top-0 z-20 max-w-full overflow-x-clip">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
-            <a href="#page-top" class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200/90 sticky top-0 z-20 w-full max-w-full overflow-x-clip">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 min-h-14 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 min-w-0">
+            <a href="#page-top" class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                 <span class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-rose-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center shadow-sm">
                     $J_0$
                 </span>
                 <span class="font-bold text-slate-900 text-xs sm:text-base tracking-tight truncate">2D Wave Equation on a Circular Drum</span>
             </a>
-            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <nav class="flex items-center gap-1 sm:gap-2 shrink-0">
                 <a
                     href="#simulator-section"
-                    class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition whitespace-nowrap"
+                    class="hidden sm:inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition whitespace-nowrap"
                 >
                     Simulator
                 </a>
                 <a
                     href="#modes-section"
-                    class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition whitespace-nowrap"
+                    class="hidden sm:inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-full text-slate-700 hover:bg-slate-100 transition whitespace-nowrap"
                 >
                     Modes
                 </a>
                 <a
                     href="#derivation-section"
-                    class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-indigo-600 transition shadow-sm whitespace-nowrap"
+                    class="inline-flex items-center text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-indigo-600 transition shadow-sm whitespace-nowrap"
                 >
                     Derivation
                 </a>
                 <a
                     href="/"
-                    class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition shadow-sm whitespace-nowrap"
+                    class="inline-flex items-center text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition shadow-sm whitespace-nowrap"
                 >
                     Back
                 </a>
-            </div>
+            </nav>
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-6 sm:space-y-8 overflow-x-clip">
+    <main class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-8 overflow-x-clip">
 
         <!-- Title & Core Equation -->
-        <section class="step-card p-5 sm:p-7">
-            <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
-                Fundamental Mode of a Circular Drumhead
+        <section class="step-card p-4 sm:p-7">
+            <h1 class="text-lg sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+                Simple Step-by-Step Derivation for a Circular Drumhead
             </h1>
             <p class="text-sm sm:text-base text-slate-600 mb-4">
-                Axisymmetric vibration ($m = 0,\; n = 1$) of a clamped circular membrane of radius $R$ governed by the 2D wave equation:
+                Starting straight from Newton&apos;s second law on a tiny patch of stretched membrane, every step below leads smoothly to the circular drum solution:
             </p>
             <div class="eq-box text-sm sm:text-base">
                 $$\begin{gathered}
-                    \frac{\partial^2 u}{\partial t^2} = c^2 \nabla^2 u, \quad u_{01}(r,t) = J_0\!\left(\frac{\alpha_{01}}{R}r\right)\cos(\omega_{01}t) \\[4pt]
-                    \alpha_{01} \approx 2.4048, \quad \omega_{01} = \frac{c\,\alpha_{01}}{R}
+                    \frac{\partial^2 u}{\partial t^2} = c^2 \nabla^2 u, \quad u_{mn}(r,\theta,t) = J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\big(A_{mn}\cos m\theta + B_{mn}\sin m\theta\big)\cos(\omega_{mn}t) \\[4pt]
+                    \omega_{mn} = \frac{c\,\alpha_{mn}}{R}, \quad u_{01}(r,t) = J_0\!\left(\frac{\alpha_{01}}{R}r\right)\cos(\omega_{01}t), \quad \alpha_{01} \approx 2.4048
                 \end{gathered}$$
             </div>
         </section>
 
-        <!-- Simple 3D + 2D Simulator -->
+        <!-- Interactive 3D + 2D Simulator -->
         <section id="simulator-section" class="step-card overflow-hidden scroll-mt-20">
-            <div class="px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs sm:text-sm font-bold text-slate-900">
-                    <span id="interactive-mode-title">Interactive Mode $(0, 1)$ View</span>
+            <div class="px-4 sm:px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm font-bold text-slate-900 min-w-0">
+                    <span id="interactive-mode-title">Interactive Mode (0, 1) View</span>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                     <button
                         type="button"
                         id="btn-play-pause"
-                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm"
+                        class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm"
                     >
                         Pause
                     </button>
                     <button
                         type="button"
                         id="btn-reset-view"
-                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+                        class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
                     >
                         Reset
                     </button>
@@ -378,15 +278,14 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12">
-                <!-- 3D View -->
-                <div class="md:col-span-7 p-4 sm:p-5 border-b md:border-b-0 md:border-r border-slate-200/80 bg-white">
+                <div class="md:col-span-7 min-w-0 p-3.5 sm:p-5 border-b md:border-b-0 md:border-r border-slate-200/80 bg-white">
                     <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                         <span>3D Surface $u(r,\theta,t)$</span>
                         <span>Drag to rotate &bull; Scroll to zoom</span>
                     </div>
                     <div
                         id="canvas-3d-container"
-                        class="relative w-full h-64 sm:h-72 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden cursor-grab active:cursor-grabbing select-none touch-none"
+                        class="relative w-full max-w-full h-60 sm:h-72 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden cursor-grab active:cursor-grabbing select-none touch-none"
                     >
                         <canvas id="drum3dCanvas" class="w-full h-full block"></canvas>
                         <span class="pointer-events-none absolute bottom-2 left-2.5 text-[11px] font-medium text-slate-600 bg-white/90 px-2 py-0.5 rounded border border-slate-200/80">
@@ -398,25 +297,24 @@
                     </div>
                 </div>
 
-                <!-- 2D View & Simple Sliders -->
-                <div class="md:col-span-5 p-4 sm:p-5 bg-slate-50/60 flex flex-col justify-between gap-4">
-                    <div>
-                        <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                <div class="md:col-span-5 min-w-0 p-3.5 sm:p-5 bg-slate-50/60 flex flex-col justify-between gap-4">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                             <span>2D Top-Down View</span>
                             <span id="active-alpha-label" class="normal-case text-slate-600">$\alpha_{01} = 2.4048$</span>
                         </div>
-                        <div class="relative w-full h-40 rounded-xl bg-white border border-slate-200/80 overflow-hidden mb-3.5 shadow-sm">
+                        <div class="relative w-full max-w-full h-40 rounded-xl bg-white border border-slate-200/80 overflow-hidden mb-3.5 shadow-sm">
                             <canvas id="drum2dCanvas" class="w-full h-full block"></canvas>
                             <span class="pointer-events-none absolute bottom-1.5 left-2 text-[10px] font-medium text-slate-600 bg-white/90 px-1.5 py-0.5 rounded border border-slate-200/80">
                                 Rim $r = R$
                             </span>
-                            <label class="absolute bottom-1.5 right-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-700 bg-white/95 px-2 py-0.5 rounded border border-slate-200/80 cursor-pointer select-none">
+                            <label class="absolute bottom-1.5 right-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-700 bg-white/95 px-2 py-1 rounded border border-slate-200/80 cursor-pointer select-none">
                                 <input type="checkbox" id="toggle-nodal" checked class="accent-indigo-600 cursor-pointer" />
                                 <span>Nodal lines</span>
                             </label>
                         </div>
 
-                        <div class="space-y-2.5 text-xs">
+                        <div class="space-y-3 text-xs">
                             <div>
                                 <div class="flex justify-between font-semibold text-slate-700 mb-1">
                                     <span>Wave Speed $c$</span>
@@ -448,35 +346,38 @@
 
         <!-- Complete 2D Modes Table -->
         <section id="modes-section" class="step-card overflow-hidden scroll-mt-20">
-            <div class="px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-                <div>
+            <div class="px-4 sm:px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
                     <h2 class="text-sm sm:text-base font-bold text-slate-900">2D Circular Drum Modes $(m, n)$</h2>
                     <p class="text-xs text-slate-500">
-                        Angular diameters $m \in \{0,1,2,3\}$ and radial index $n \in \{1,2,3\}$ ($n-1$ interior nodal circles; the rim is always a node). Click any mode to inspect it above.
+                        Angular diameters $m \in \{0,1,2,3\}$ and radial index $n \in \{1,2,3\}$ ($n-1$ interior nodal circles; the rim $r = R$ is always clamped). Click any mode to view it above.
+                    </p>
+                    <p class="text-[11px] font-medium text-indigo-600 mt-1 sm:hidden">
+                        Swipe table horizontally to explore all modes &rarr;
                     </p>
                 </div>
-                <span id="active-mode-label" class="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-semibold">
+                <span id="active-mode-label" class="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-semibold max-w-full truncate">
                     Active: (0, 1)
                 </span>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full border-collapse text-left min-w-[680px]">
+            <div class="w-full max-w-full overflow-x-auto" style="-webkit-overflow-scrolling: touch;">
+                <table class="w-full border-collapse text-left min-w-[540px] sm:min-w-[680px]">
                     <thead>
                         <tr class="bg-slate-50/70 border-b border-slate-200 text-xs font-bold text-slate-700">
-                            <th class="py-3 px-4 w-28 border-r border-slate-200/80">$n \backslash m$</th>
-                            <th class="py-3 px-4 text-center border-r border-slate-200/80">
+                            <th class="py-3 px-3 sm:px-4 w-24 sm:w-28 border-r border-slate-200/80">$n \backslash m$</th>
+                            <th class="py-3 px-2.5 sm:px-4 text-center border-r border-slate-200/80">
                                 <span class="text-indigo-600">$m = 0$</span>
                                 <span class="block text-[11px] font-normal text-slate-500">0 Diameters</span>
                             </th>
-                            <th class="py-3 px-4 text-center border-r border-slate-200/80">
+                            <th class="py-3 px-2.5 sm:px-4 text-center border-r border-slate-200/80">
                                 <span class="text-indigo-600">$m = 1$</span>
                                 <span class="block text-[11px] font-normal text-slate-500">1 Diameter</span>
                             </th>
-                            <th class="py-3 px-4 text-center border-r border-slate-200/80">
+                            <th class="py-3 px-2.5 sm:px-4 text-center border-r border-slate-200/80">
                                 <span class="text-indigo-600">$m = 2$</span>
                                 <span class="block text-[11px] font-normal text-slate-500">2 Diameters</span>
                             </th>
-                            <th class="py-3 px-4 text-center">
+                            <th class="py-3 px-2.5 sm:px-4 text-center">
                                 <span class="text-indigo-600">$m = 3$</span>
                                 <span class="block text-[11px] font-normal text-slate-500">3 Diameters</span>
                             </th>
@@ -487,184 +388,59 @@
             </div>
         </section>
 
-        <!-- Complete Step-by-Step Derivation -->
-        <section id="derivation-section" class="step-card paper p-5 sm:p-7 space-y-6 text-sm text-slate-700 leading-relaxed scroll-mt-20">
-            <div class="text-center border-b border-slate-200/80 pb-4">
-                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Complete Step-by-Step Derivation</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl mx-auto">
-                    Every step is written out: each line says which rule, identity or theorem produces the next line, and every result that is used later is proved here rather than quoted.
-                </p>
-            </div>
-
-            <div class="abstract"><b>Abstract.</b> We derive the normal modes of a clamped circular membrane from first principles. Newton&#8217;s second law on a small patch gives the two-dimensional wave equation; a change to polar coordinates, two successive separations of variables and the requirement of $2\pi$-periodicity reduce it to Bessel&#8217;s equation; regularity at the centre and the clamped rim select the discrete frequencies $\omega_{mn} = c\,\alpha_{mn}/R$; orthogonality of the Bessel functions then gives the Fourier&#8211;Bessel coefficients for arbitrary initial data. Every identity that is used is derived in the text, apart from the two facts listed in Step 10.7.</div>
-            <p class="text-xs" style="text-align:center"><b>Keywords:</b> wave equation &middot; separation of variables &middot; Bessel functions &middot; Sturm&#8211;Liouville theory &middot; Fourier&#8211;Bessel series</p>
-
-            <!-- Figure 1: Derivation Roadmap SVG -->
-            <figure class="fig">
-                <svg viewBox="0 0 760 424" role="img" aria-label="Roadmap of the derivation" xmlns="http://www.w3.org/2000/svg" style="font-family:Georgia,serif">
-                    <defs>
-                        <marker id="ah-roadmap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                            <path d="M0,0L10,5L0,10z" fill="#475569" />
-                        </marker>
-                    </defs>
-
-                    <rect x="175" y="8" width="410" height="48" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" />
-                    <text x="380" y="27" text-anchor="middle" font-size="13" font-weight="600" fill="#1e1b4b">Newton&#8217;s second law on a patch (Steps 0&#8211;1)</text>
-                    <text x="380" y="45" text-anchor="middle" font-size="12.5" fill="#1e293b">
-                        <tspan font-style="italic">u</tspan><tspan dy="3" font-size="9.5" font-style="italic">tt</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">c</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">(</tspan><tspan font-style="italic">u</tspan><tspan dy="3" font-size="9.5" font-style="italic">xx</tspan><tspan dy="-3"> + </tspan><tspan font-style="italic">u</tspan><tspan dy="3" font-size="9.5" font-style="italic">yy</tspan><tspan dy="-3">)</tspan>
-                    </text>
-
-                    <line x1="380" y1="56" x2="380" y2="76" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-
-                    <rect x="175" y="76" width="410" height="48" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" />
-                    <text x="380" y="95" text-anchor="middle" font-size="13" font-weight="600" fill="#1e1b4b">Polar coordinates (Steps 2&#8211;3)</text>
-                    <text x="380" y="113" text-anchor="middle" font-size="12.5" fill="#1e293b">
-                        <tspan font-style="italic">u</tspan><tspan dy="3" font-size="9.5" font-style="italic">tt</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">c</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">(</tspan><tspan font-style="italic">u</tspan><tspan dy="3" font-size="9.5" font-style="italic">rr</tspan><tspan dy="-3"> + </tspan><tspan font-style="italic">u</tspan><tspan dy="3" font-size="9.5" font-style="italic">r</tspan><tspan dy="-3">/</tspan><tspan font-style="italic">r</tspan><tspan> + </tspan><tspan font-style="italic">u</tspan><tspan dy="3" font-size="9.5" font-style="italic">&#952;&#952;</tspan><tspan dy="-3">/</tspan><tspan font-style="italic">r</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">)</tspan>
-                    </text>
-
-                    <line x1="380" y1="124" x2="380" y2="144" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-
-                    <rect x="145" y="144" width="470" height="48" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" />
-                    <text x="380" y="163" text-anchor="middle" font-size="13" font-weight="600" fill="#78350f">
-                        Separation <tspan font-style="italic">u</tspan> = &#934;(<tspan font-style="italic">r</tspan>)&#920;(&#952;)&#915;(<tspan font-style="italic">t</tspan>) (Steps 4&#8211;5)
-                    </text>
-                    <text x="380" y="181" text-anchor="middle" font-size="12.5" fill="#1e293b">
-                        &#915;&#8242;&#8242; / (<tspan font-style="italic">c</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">&#915;) = &#8722;&#955;</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">,&#160;&#160;&#160;&#160;&#920;&#8242;&#8242; / &#920; = &#8722;</tspan><tspan font-style="italic">m</tspan><tspan dy="-4" font-size="9.5">2</tspan>
-                    </text>
-
-                    <line x1="380" y1="192" x2="125" y2="222" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-                    <line x1="380" y1="192" x2="380" y2="222" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-                    <line x1="380" y1="192" x2="635" y2="222" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-
-                    <rect x="10" y="222" width="230" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
-                    <text x="125" y="242" text-anchor="middle" font-size="13" font-weight="600" fill="#064e3b">Time (Step 4)</text>
-                    <text x="125" y="260" text-anchor="middle" font-size="12.5" fill="#1e293b">
-                        &#915;&#8242;&#8242; + <tspan font-style="italic">c</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">&#955;</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">&#915; = 0</tspan>
-                    </text>
-                    <text x="125" y="278" text-anchor="middle" font-size="12" fill="#1e293b">
-                        &#915; = <tspan font-style="italic">C</tspan> cos(<tspan font-style="italic">c</tspan>&#955;<tspan font-style="italic">t</tspan>) + <tspan font-style="italic">D</tspan> sin(<tspan font-style="italic">c</tspan>&#955;<tspan font-style="italic">t</tspan>)
-                    </text>
-
-                    <rect x="265" y="222" width="230" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
-                    <text x="380" y="242" text-anchor="middle" font-size="13" font-weight="600" fill="#064e3b">Angle (Step 5)</text>
-                    <text x="380" y="260" text-anchor="middle" font-size="12.5" fill="#1e293b">
-                        &#920;&#8242;&#8242; + <tspan font-style="italic">m</tspan><tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4">&#920; = 0,&#160;&#160;2&#960;-periodic</tspan>
-                    </text>
-                    <text x="380" y="278" text-anchor="middle" font-size="12" fill="#1e293b">
-                        &#8658;&#160;<tspan font-style="italic">m</tspan> = 0, 1, 2, &#8230;
-                    </text>
-
-                    <rect x="520" y="222" width="230" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
-                    <text x="635" y="242" text-anchor="middle" font-size="13" font-weight="600" fill="#064e3b">Radius (Steps 6&#8211;7)</text>
-                    <text x="635" y="260" text-anchor="middle" font-size="12" fill="#1e293b">
-                        <tspan font-style="italic">r</tspan><tspan dy="-4" font-size="9">2</tspan><tspan dy="4">&#934;&#8242;&#8242; + </tspan><tspan font-style="italic">r</tspan><tspan>&#934;&#8242; + (&#955;</tspan><tspan dy="-4" font-size="9">2</tspan><tspan dy="4" font-style="italic">r</tspan><tspan dy="-4" font-size="9">2</tspan><tspan dy="4"> &#8722; </tspan><tspan font-style="italic">m</tspan><tspan dy="-4" font-size="9">2</tspan><tspan dy="4">)&#934; = 0</tspan>
-                    </text>
-                    <text x="635" y="278" text-anchor="middle" font-size="12" fill="#1e293b">
-                        &#934; = <tspan font-style="italic">E J</tspan><tspan dy="3" font-size="9.5" font-style="italic">m</tspan><tspan dy="-3">(&#955;</tspan><tspan font-style="italic">r</tspan><tspan>) + </tspan><tspan font-style="italic">F Y</tspan><tspan dy="3" font-size="9.5" font-style="italic">m</tspan><tspan dy="-3">(&#955;</tspan><tspan font-style="italic">r</tspan><tspan>)</tspan>
-                    </text>
-
-                    <line x1="125" y1="290" x2="125" y2="316" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-                    <line x1="380" y1="290" x2="380" y2="316" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-                    <line x1="635" y1="290" x2="635" y2="316" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-
-                    <rect x="40" y="316" width="680" height="46" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" />
-                    <text x="380" y="343" text-anchor="middle" font-size="12.5" fill="#881337">
-                        Finite centre &#8658; <tspan font-style="italic">F</tspan> = 0;&#160;&#160;clamped rim &#8658; <tspan font-style="italic">J</tspan><tspan dy="3" font-size="9.5" font-style="italic">m</tspan><tspan dy="-3">(&#955;</tspan><tspan font-style="italic">R</tspan><tspan>) = 0&#160;&#160;&#8658;&#160;&#160;&#969;</tspan><tspan dy="3" font-size="9.5" font-style="italic">mn</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">c</tspan><tspan>&#945;</tspan><tspan dy="3" font-size="9.5" font-style="italic">mn</tspan><tspan dy="-3"> / </tspan><tspan font-style="italic">R</tspan><tspan>&#160;&#160;(Step 8)</tspan>
-                    </text>
-
-                    <line x1="380" y1="362" x2="380" y2="380" stroke="#475569" stroke-width="1.4" marker-end="url(#ah-roadmap)" />
-
-                    <rect x="100" y="380" width="560" height="36" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3" />
-                    <text x="380" y="402" text-anchor="middle" font-size="12.5" fill="#4c1d95">
-                        Orthogonality + Fourier&#8211;Bessel superposition (Steps 9&#8211;10) &#8658; <tspan font-style="italic">u</tspan>(<tspan font-style="italic">r</tspan>, &#952;, <tspan font-style="italic">t</tspan>)
-                    </text>
-                </svg>
-                <figcaption>Roadmap of the derivation. Each box is proved in the step named in brackets; the three coloured ODEs come from the single separation constant pair $(\lambda, m)$.</figcaption>
-            </figure>
-
-            <!-- NOTATION -->
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
-                <h3 class="text-base font-bold text-slate-900">Notation and conventions</h3>
-                <ul class="list-disc pl-5 space-y-1">
-                    <li>$u(x,y,t)$ is the vertical displacement of the membrane from its flat rest position $z = 0$. Subscripts denote partial derivatives: $u_x = \partial u/\partial x$, $u_{xx} = \partial^2 u/\partial x^2$, $u_{r\theta} = \partial^2 u/\partial r\,\partial\theta$, $u_{tt} = \partial^2 u/\partial t^2$.</li>
-                    <li>$\rho$ is the mass per unit area, $T$ is the tension (force per unit length), $R$ is the drum radius, and the rim $r = R$ is clamped.</li>
-                    <li>A prime on a function of one variable means the ordinary derivative with respect to that variable: $\Phi' = \mathrm{d}\Phi/\mathrm{d}r$, $\Theta'' = \mathrm{d}^2\Theta/\mathrm{d}\theta^2$, $\Gamma'' = \mathrm{d}^2\Gamma/\mathrm{d}t^2$.</li>
-                    <li>To avoid a clash with the tension $T$, the time factor in the separated solution is called $\Gamma(t)$.</li>
-                    <li>$\alpha_{mn}$ always means the $n$-th positive zero of $J_m$; the membrane slope angle is $\psi$. The disk is $\Omega$ (to avoid a clash with the operators $D_x, D_y$ of Step 3 and the coefficients $D_{mn}$ of Step 10).</li>
-                    <li>In Steps 6&ndash;10 the letters $x$ and $y$ denote the dimensionless Bessel variable and the unknown function $y(x)$, <b>not</b> Cartesian coordinates; $s$ in Step 7 is the Frobenius exponent, not an integration variable.</li>
-                </ul>
-            </div>
-
-            <!-- STEP 0 -->
-            <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 0 — Patch Inertia &amp; Vertical Tension Components</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">0.1 — Model assumptions</h4>
-                <ul class="list-disc pl-5 space-y-1">
-                    <li>The membrane lies flat in the plane $z = 0$ at rest and moves only vertically, so the point above $(x,y)$ is at height $z = u(x,y,t)$.</li>
-                    <li>The mass per unit area $\rho$ and the tension $T$ are uniform. A cut of length $\mathrm{d}s$ through the membrane is pulled by a force $T\,\mathrm{d}s$ that is tangent to the surface and perpendicular to the cut.</li>
-                    <li>The slopes are small: $|u_x| \ll 1$ and $|u_y| \ll 1$. Every term of second order in the slopes ($u_x^2$, $u_x u_y$, $u_y^2$) is dropped.</li>
-                    <li>There is no gravity, no damping, no bending stiffness and no external load.</li>
-                </ul>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">0.2 — Choose a small patch</h4>
-                <p>
-                    Cut out the rectangle $[x, x+\Delta x]\times[y, y+\Delta y]$ of the rest plane and look at the piece of membrane above it. It has a left edge at $x$, a right edge at $x+\Delta x$, a bottom edge at $y$ and a top edge at $y+\Delta y$. The rest of the membrane pulls on each of the four edges.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">0.3 — Slope angle: why $\sin\psi \approx \tan\psi$ and $\cos\psi \approx 1$</h4>
-                <p>
-                    Along a cut of constant $y$ the surface is the curve $(x, y, u(x,y,t))$, whose tangent vector is $(1, 0, u_x)$. If $\psi$ is the angle between this tangent and the horizontal (the letter $\alpha$ is kept for Bessel zeros), then $\tan\psi = u_x$. Therefore
-                </p>
-                <div class="eq-box">
-                    $$F_{z,\mathrm{right}} = \int_y^{y+\Delta y} T\,u_x(x+\Delta x, s, t)\,\mathrm{d}s, \quad F_{z,\mathrm{left}} = -\int_y^{y+\Delta y} T\,u_x(x, s, t)\,\mathrm{d}s\tag{3}$$
-                    $$F_{z,\mathrm{top}} = \int_x^{x+\Delta x} T\,u_y(s, y+\Delta y, t)\,\mathrm{d}s, \quad F_{z,\mathrm{bottom}} = -\int_x^{x+\Delta x} T\,u_y(s, y, t)\,\mathrm{d}s\tag{4}$$
+        <!-- Simple Step-by-Step Derivation -->
+        <section id="derivation-section" class="step-card p-4 sm:p-7 space-y-6 text-sm text-slate-700 leading-relaxed scroll-mt-20">
                 </div>
                 <p>
-                    Here the binomial series $(1+\varepsilon)^{-1/2} = 1 - \varepsilon/2 + \cdots$ was used. The same statements hold for the slope $u_y$ in the $y$-direction.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">0.4 — Forces on the four edges</h4>
-                <p>
-                    A short piece of the right edge has length $\mathrm{d}s = \sqrt{1+u_y^2}\,\mathrm{d}y \approx \mathrm{d}y$. The membrane beyond that edge pulls it along $+(1,0,u_x)$ with magnitude $T\,\mathrm{d}s$. Its horizontal component is $T\cos\psi\,\mathrm{d}y \approx T\,\mathrm{d}y$ and its vertical component is $T\sin\psi\,\mathrm{d}y \approx T\,u_x(x+\Delta x, s, t)\,\mathrm{d}y$. On the left edge the pull is along $-(1,0,u_x)$, so the horizontal component is $-T\,\mathrm{d}y$ and the vertical component is $-T\,u_x(x, s, t)\,\mathrm{d}y$.
-                </p>
-                <p>
-                    <b>Horizontal check.</b> The right and left horizontal forces are $+T\cos\psi_R$ and $-T\cos\psi_L$ per unit length. Since $\cos\psi = 1 - O(u_x^2)$, their sum is $O(u_x^2)$ and is neglected. The same holds for the top and bottom edges. So there is no net horizontal force at first order, which is consistent with purely vertical motion. Adding the vertical components over each edge gives (with upward positive):
+                    Along the right edge at $x + \Delta x$ (length $\Delta y$), the tension force has magnitude $T\,\Delta y$ and makes an angle $\psi_R$ with the horizontal, where $\tan\psi_R = \dfrac{\partial u}{\partial x}(x+\Delta x, y, t)$. Using the trigonometric identity $\sin\psi = \dfrac{\tan\psi}{\sqrt{1 + \tan^2\psi}}$ and the small-slope approximation $(\partial u/\partial x)^2 \approx 0$:
                 </p>
                 <div class="eq-box">
-                    $$\boxed{\frac{\partial^2 u}{\partial t^2} = c^2\left(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right) = c^2 \nabla^2 u, \quad c^2 \equiv \frac{T}{\rho}, \quad c = \sqrt{\frac{T}{\rho}}}\tag{12}$$
+                    $$\sin\psi_R = \frac{\tan\psi_R}{\sqrt{1 + \tan^2\psi_R}} = \frac{\frac{\partial u}{\partial x}(x+\Delta x, y, t)}{\sqrt{1 + \left(\frac{\partial u}{\partial x}\right)^2}} \approx \frac{\partial u}{\partial x}(x+\Delta x, y, t)$$
+                </div>
+                <p>
+                    Therefore, the upward vertical tension component on the right edge and the downward vertical tension component on the left edge (at $x$, with angle $\psi_L$) are:
+                </p>
+                <div class="eq-box">
+                    $$F_{R,z} = +T\,\Delta y\,\sin\psi_R \approx +T\,\Delta y\,\frac{\partial u}{\partial x}(x+\Delta x, y, t), \qquad F_{L,z} = -T\,\Delta y\,\sin\psi_L \approx -T\,\Delta y\,\frac{\partial u}{\partial x}(x, y, t)$$
+                </div>
+                <p>
+                    Add $F_{R,z}$ and $F_{L,z}$ to get the net vertical force from the left and right edges, factor out $T\,\Delta y$, and multiply and divide by $\Delta x$:
+                </p>
+                <div class="eq-box">
+                    $$F_{x,\text{net}} = F_{R,z} + F_{L,z} = T\,\Delta y\left[\frac{\partial u}{\partial x}(x+\Delta x, y, t) - \frac{\partial u}{\partial x}(x, y, t)\right] = T\,\Delta x\,\Delta y\,\frac{\frac{\partial u}{\partial x}(x+\Delta x, y, t) - \frac{\partial u}{\partial x}(x, y, t)}{\Delta x}$$
+                </div>
+                <p>
+                    Taking the limit $\Delta x \to 0$, the difference quotient becomes the second partial derivative $\dfrac{\partial^2 u}{\partial x^2}$:
+                </p>
+                <div class="eq-box">
+                    $$F_{x,\text{net}} = T\,\Delta x\,\Delta y\,\frac{\partial^2 u}{\partial x^2}$$
+                </div>
+                <p>
+                    Repeat the exact same steps on the top edge at $y + \Delta y$ and the bottom edge at $y$ (each of length $\Delta x$, with small angles $\phi_T$ and $\phi_B$ satisfying $\sin\phi \approx \tan\phi = \frac{\partial u}{\partial y}$):
+                </p>
+                <div class="eq-box">
+                    $$F_{T,z} \approx +T\,\Delta x\,\frac{\partial u}{\partial y}(x, y+\Delta y, t), \qquad F_{B,z} \approx -T\,\Delta x\,\frac{\partial u}{\partial y}(x, y, t)$$
+                    $$F_{y,\text{net}} = F_{T,z} + F_{B,z} = T\,\Delta x\,\Delta y\,\frac{\frac{\partial u}{\partial y}(x, y+\Delta y, t) - \frac{\partial u}{\partial y}(x, y, t)}{\Delta y} \xrightarrow{\Delta y \to 0} T\,\Delta x\,\Delta y\,\frac{\partial^2 u}{\partial y^2}$$
+                </div>
+                <p>
+                    Sum the two net forces to form $F_{\text{vertical}} = F_{x,\text{net}} + F_{y,\text{net}}$ and set it equal to $(\rho\,\Delta x\,\Delta y)\dfrac{\partial^2 u}{\partial t^2}$:
+                </p>
+                <div class="eq-box">
+                    $$(\rho\,\Delta x\,\Delta y)\frac{\partial^2 u}{\partial t^2} = T\,\Delta x\,\Delta y\,\frac{\partial^2 u}{\partial x^2} + T\,\Delta x\,\Delta y\,\frac{\partial^2 u}{\partial y^2} = T\,\Delta x\,\Delta y\left(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right)$$
+                </div>
+                <p>
+                    Divide both sides by $\rho\,\Delta x\,\Delta y$ so that $\Delta x\,\Delta y$ cancels on both sides, then define the wave speed $c = \sqrt{T/\rho}$ (so $c^2 = T/\rho$):
+                </p>
+                <div class="eq-box">
+                    $$\frac{\rho\,\Delta x\,\Delta y}{\rho\,\Delta x\,\Delta y}\frac{\partial^2 u}{\partial t^2} = \frac{T\,\Delta x\,\Delta y}{\rho\,\Delta x\,\Delta y}\left(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right) \implies \frac{\partial^2 u}{\partial t^2} = \frac{T}{\rho}\left(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right) = c^2\left(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right) = c^2 \nabla^2 u$$
                 </div>
 
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">0.5 — Net vertical force and the mean value theorem for integrals</h4>
-                <p>
-                    Add the four forces and combine the two integrals over the same interval:
-                </p>
-                <div class="eq-box">
-                    $$\frac{\partial r}{\partial x} = \cos\theta, \quad \frac{\partial r}{\partial y} = \sin\theta, \quad \frac{\partial \theta}{\partial x} = -\frac{\sin\theta}{r}, \quad \frac{\partial \theta}{\partial y} = \frac{\cos\theta}{r}\tag{15}$$
-                </div>
-                <p>
-                    <b>Mean value theorem for integrals:</b> if $g$ is continuous on $[a,b]$, there is a point $\xi\in[a,b]$ with $\int_a^b g(s)\,\mathrm{d}s = (b-a)\,g(\xi)$. Apply it to each integrand, which is continuous in $s$. This gives some $y_1\in[y,y+\Delta y]$ and some $x_1\in[x,x+\Delta x]$ such that
-                </p>
-                <div class="eq-box">
-                    $$\frac{\partial}{\partial x} = \cos\theta\frac{\partial}{\partial r} - \frac{\sin\theta}{r}\frac{\partial}{\partial \theta}, \quad \frac{\partial}{\partial y} = \sin\theta\frac{\partial}{\partial r} + \frac{\cos\theta}{r}\frac{\partial}{\partial \theta}\tag{16}$$
-                </div>
-                <p>
-                    Note that a single $y_1$ serves both $u_x$ terms, because the two integrands were combined into one before applying the theorem. The same is true of $x_1$.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">0.6 — Inertia of the patch and Newton's second law</h4>
-                <p>
-                    The mass of a surface element is $\mathrm{d}m = \rho\,\mathrm{d}A$ with $\mathrm{d}A = \sqrt{1+u_x^2+u_y^2}\,\mathrm{d}x\,\mathrm{d}y \approx \mathrm{d}x\,\mathrm{d}y$, so the patch has mass $\rho\,\Delta x\,\Delta y$. Newton's second law for the vertical motion reads $\iint \rho\,u_{tt}\,\mathrm{d}A = F_z$. By the mean value theorem for double integrals there is a point $(x_2,y_2)$ inside the patch with $\iint u_{tt}\,\mathrm{d}x\,\mathrm{d}y = \Delta x\,\Delta y\,u_{tt}(x_2,y_2,t)$. Equating inertia to the net tension force:
-                </p>
-                <div class="eq-box">
-                    $$\partial_r\!\left(-\frac{\sin\theta}{r}u_\theta\right) = \frac{\sin\theta}{r^2}u_\theta - \frac{\sin\theta}{r}u_{\theta r}, \quad \partial_\theta\!\left(-\frac{\sin\theta}{r}u_\theta\right) = -\frac{\cos\theta}{r}u_\theta - \frac{\sin\theta}{r}u_{\theta\theta}\tag{19}$$
-                </div>
                 <div class="step-graph-box mt-3 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-semibold text-slate-800">Patch Tension &amp; Vertical Force Balance</span>
-                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-indigo-600 inline-block"></span>Left / Right ($x$-edges)</span>
-                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span>Top / Bottom ($y$-edges)</span>
+                            <span class="font-semibold text-slate-800">Patch Tension &amp; Net Restoring Force</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-indigo-600 inline-block"></span>Membrane Patch</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span>Net Vertical Force</span>
                         </div>
                         <span id="g0-readout" class="font-mono text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200/80 font-semibold">Curvature 1.0 • T = 1.2</span>
                     </div>
@@ -684,364 +460,280 @@
                 </div>
             </div>
 
-            <!-- STEP 1 -->
+            <!-- Step 2 -->
             <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 1 — Continuum Limit &amp; Cartesian 2D Wave Equation</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">1.1 — Divide by the patch mass</h4>
-                <p>Divide the last equation of Step 0 by $\rho\,\Delta x\,\Delta y$:</p>
-                <div class="eq-box">
-                    $$u_{rr}:\ \cos^2\theta + \sin^2\theta = 1, \quad \frac{u_r}{r}:\ \sin^2\theta + \cos^2\theta = 1, \quad \frac{u_{r\theta}}{r}:\ -2\sin\theta\cos\theta + 2\sin\theta\cos\theta = 0\tag{25}$$
-                    $$\frac{u_\theta}{r^2}:\ 2\sin\theta\cos\theta - 2\sin\theta\cos\theta = 0, \quad \frac{u_{\theta\theta}}{r^2}:\ \sin^2\theta + \cos^2\theta = 1\tag{26}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">1.2 — Mean value theorem for derivatives</h4>
-                <p>
-                    Let $\varphi(\xi) = u_x(\xi, y_1, t)$. The mean value theorem gives a point $\bar x\in(x,x+\Delta x)$ with $\varphi(x+\Delta x) - \varphi(x) = \varphi'(\bar x)\,\Delta x$, that is
-                </p>
-                <div class="eq-box">
-                    $$\boxed{\mu = m^2, \quad \Theta_m(\theta) = A_m\cos(m\theta) + B_m\sin(m\theta), \quad m = 0, 1, 2, 3, \dots}\tag{39}$$
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 2</span>
+                    <h3 class="text-base font-bold text-slate-900">Polar Coordinates and First Partial Derivatives</h3>
                 </div>
                 <p>
-                    In the same way, with $\psi(\eta) = u_y(x_1,\eta,t)$ there is $\bar y\in(y,y+\Delta y)$ such that
+                    For a circular drumhead of radius $R$, the boundary is the circle $r = R$. Convert Cartesian coordinates $(x,y)$ to polar coordinates $(r,\theta)$:
                 </p>
                 <div class="eq-box">
-                    $$\frac{\mathrm{d}\Phi}{\mathrm{d}r} = \frac{\mathrm{d}y}{\mathrm{d}x}\frac{\mathrm{d}x}{\mathrm{d}r} = \lambda\,\frac{\mathrm{d}y}{\mathrm{d}x}, \quad \frac{\mathrm{d}^2\Phi}{\mathrm{d}r^2} = \frac{\mathrm{d}}{\mathrm{d}r}\left(\lambda\frac{\mathrm{d}y}{\mathrm{d}x}\right) = \lambda\cdot\lambda\frac{\mathrm{d}^2 y}{\mathrm{d}x^2} = \lambda^2\frac{\mathrm{d}^2 y}{\mathrm{d}x^2}\tag{41}$$
-                </div>
-                <p>Substituting both into 1.1, the factors $\Delta x$ and $\Delta y$ cancel:</p>
-                <div class="eq-box">
-                    $$r^2\Phi'' = \frac{x^2}{\lambda^2}\,\lambda^2y'' = x^2y'', \quad r\,\Phi' = \frac{x}{\lambda}\,\lambda\,y' = x\,y', \quad (\lambda^2r^2-m^2)\Phi = (x^2-m^2)\,y\tag{42a}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">1.3 — Let the patch shrink to a point</h4>
-                <p>
-                    As $\Delta x,\Delta y\to 0$, each of the points $x_1, x_2, \bar x$ is trapped in $[x, x+\Delta x]$, so it tends to $x$. Each of $y_1, y_2, \bar y$ is trapped in $[y,y+\Delta y]$, so it tends to $y$. Assuming $u$ has continuous second partial derivatives, every term converges to its value at $(x,y,t)$:
-                </p>
-                <div class="eq-box">
-                    $$\boxed{\frac{\partial^2 u}{\partial t^2} = c^2\left(\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}\right) = c^2 \nabla^2 u, \qquad c^2 \equiv \frac{T}{\rho}, \quad c = \sqrt{\frac{T}{\rho}}}\tag{12}$$
+                    $$x = r\cos\theta, \qquad y = r\sin\theta, \qquad r^2 = x^2 + y^2, \qquad \theta = \arctan\!\left(\frac{y}{x}\right)$$
                 </div>
                 <p>
-                    <b>Units check:</b> $T/\rho$ has units $\dfrac{\mathrm{N/m}}{\mathrm{kg/m^2}} = \dfrac{\mathrm{kg\,m/s^2}\cdot\mathrm{m}}{\mathrm{kg}} = \mathrm{m^2/s^2}$, so $c$ is a speed.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">1.4 — Cross-check: the same equation from Hamilton&#8217;s principle</h4>
-                <p>Stretching the membrane increases the area of the patch from $\mathrm{d}x\,\mathrm{d}y$ to $\sqrt{1+|\nabla u|^2}\,\mathrm{d}x\,\mathrm{d}y$. Tension is the energy per unit of extra area, so by the binomial series the potential energy density is $T\big(\sqrt{1+|\nabla u|^2}-1\big)\approx \tfrac12T|\nabla u|^2$; the kinetic energy density is $\tfrac12\rho\,u_t^2$. The action over $[t_0,t_1]$ is</p>
-                <div class="eq-box">
-                    $$S[u] = \int_{t_0}^{t_1}\!\!\iint_\Omega\Big(\tfrac12\rho\,u_t^2 - \tfrac12T|\nabla u|^2\Big)\mathrm{d}A\,\mathrm{d}t\tag{12a}$$
-                </div>
-                <p>Replace $u$ by $u+\varepsilon\eta$ with $\eta$ smooth and zero on the rim and at $t_0,t_1$, and differentiate at $\varepsilon=0$. Integrate $\rho u_t\eta_t$ by parts in $t$ and $T\nabla u\cdot\nabla\eta$ by the divergence theorem in space; every boundary term contains $\eta$ and vanishes:</p>
-                <div class="eq-box">
-                    $$\delta S = \int\!\!\iint\big(\rho\,u_t\eta_t - T\nabla u\cdot\nabla\eta\big)\mathrm{d}A\,\mathrm{d}t = \int\!\!\iint \eta\,\big(-\rho\,u_{tt} + T\nabla^2u\big)\mathrm{d}A\,\mathrm{d}t = 0\tag{12b}$$
-                </div>
-                <p>Since $\eta$ is arbitrary, the bracket vanishes pointwise (fundamental lemma of the calculus of variations): $\rho u_{tt} = T\nabla^2u$, which is (12). The force balance of Step 0 and the energy principle agree.</p>
-            </div>
-
-            <!-- STEP 2 -->
-            <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 2 — Polar Coordinate Relations &amp; First-Order Chain Rule</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">2.1 — Coordinates</h4>
-                <p>
-                    Use $x = r\cos\theta$, $y = r\sin\theta$, with $r = \sqrt{x^2+y^2} \gt 0$ and $\theta = \operatorname{atan2}(y,x)$. We write $u(r,\theta,t)$ for $u(r\cos\theta, r\sin\theta, t)$. The formulas below hold for $r\gt 0$; the centre $r=0$ is handled by the regularity condition in Step 8.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">2.2 — Derivatives of $r$</h4>
-                <p>
-                    Differentiate $r^2 = x^2 + y^2$ with respect to $x$ holding $y$ fixed: $2r\,r_x = 2x$, so $r_x = x/r = \cos\theta$. Differentiating with respect to $y$ holding $x$ fixed: $2r\,r_y = 2y$, so $r_y = y/r = \sin\theta$.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">2.3 — Derivatives of $\theta$</h4>
-                <p>
-                    Write $\theta = \arctan(y/x)$ and use $\dfrac{\mathrm{d}}{\mathrm{d}q}\arctan q = \dfrac{1}{1+q^2}$ with $q = y/x$:
+                    Differentiate $r^2 = x^2 + y^2$ implicitly with respect to $x$ (holding $y$ constant) and with respect to $y$ (holding $x$ constant), then divide by $2r$:
                 </p>
                 <div class="eq-box">
-                    $$\theta_x = \frac{1}{1+y^2/x^2}\cdot\left(-\frac{y}{x^2}\right) = \frac{x^2}{x^2+y^2}\cdot\left(-\frac{y}{x^2}\right) = -\frac{y}{r^2} = -\frac{\sin\theta}{r}\tag{13}$$
-                    $$\theta_y = \frac{1}{1+y^2/x^2}\cdot\frac{1}{x} = \frac{x^2}{x^2+y^2}\cdot\frac{1}{x} = \frac{x}{r^2} = \frac{\cos\theta}{r}\tag{14}$$
+                    $$\frac{\partial}{\partial x}(r^2) = \frac{\partial}{\partial x}(x^2) + \frac{\partial}{\partial x}(y^2) \implies 2r\frac{\partial r}{\partial x} = 2x + 0 \implies \frac{\partial r}{\partial x} = \frac{2x}{2r} = \frac{x}{r} = \frac{r\cos\theta}{r} = \cos\theta$$
+                    $$\frac{\partial}{\partial y}(r^2) = \frac{\partial}{\partial y}(x^2) + \frac{\partial}{\partial y}(y^2) \implies 2r\frac{\partial r}{\partial y} = 0 + 2y \implies \frac{\partial r}{\partial y} = \frac{2y}{2r} = \frac{y}{r} = \frac{r\sin\theta}{r} = \sin\theta$$
                 </div>
                 <p>
-                    For $x \lt 0$ we have $\theta = \arctan(y/x) + \pi$, which differs by a constant, so (13)&ndash;(14) are unchanged. On the axis $x = 0$ the quotient $y/x$ is undefined, so use $\theta = \tfrac{\pi}{2} - \arctan(x/y)$ for $y \gt 0$ (and $-\tfrac{\pi}{2} - \arctan(x/y)$ for $y \lt 0$): then $\theta_x = -\dfrac{1/y}{1+x^2/y^2} = -\dfrac{y}{x^2+y^2}$ and $\theta_y = \dfrac{x/y^2}{1+x^2/y^2} = \dfrac{x}{x^2+y^2}$, the same formulas. Hence (13)&ndash;(14) hold at every point except the origin. Collecting:
+                    Next, differentiate $\theta = \arctan(y/x)$ using $\dfrac{\mathrm{d}}{\mathrm{d}s}\arctan(s) = \dfrac{1}{1+s^2}$. First compute the inner derivatives $\dfrac{\partial}{\partial x}(y x^{-1}) = -y x^{-2} = -\dfrac{y}{x^2}$ and $\dfrac{\partial}{\partial y}(y x^{-1}) = \dfrac{1}{x}$, and rewrite the denominator $1 + \dfrac{y^2}{x^2} = \dfrac{x^2 + y^2}{x^2} = \dfrac{r^2}{x^2}$:
                 </p>
                 <div class="eq-box">
-                    $$\frac{\partial r}{\partial x} = \cos\theta, \qquad \frac{\partial r}{\partial y} = \sin\theta, \qquad \frac{\partial \theta}{\partial x} = -\frac{\sin\theta}{r}, \qquad \frac{\partial \theta}{\partial y} = \frac{\cos\theta}{r}\tag{15}$$
-                </div>
-
-                <!-- Figure 2: Polar Coordinates SVG -->
-                <figure class="fig">
-                    <svg viewBox="0 0 430 272" role="img" aria-label="Polar coordinates of a point P" xmlns="http://www.w3.org/2000/svg" style="font-family:Georgia,serif">
-                        <defs>
-                            <marker id="ah-polar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                                <path d="M0,0L10,5L0,10z" fill="#475569" />
-                            </marker>
-                            <marker id="ah-er" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                                <path d="M0,0L10,5L0,10z" fill="#059669" />
-                            </marker>
-                            <marker id="ah-et" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                                <path d="M0,0L10,5L0,10z" fill="#d97706" />
-                            </marker>
-                        </defs>
-                        <line x1="60" y1="248" x2="410" y2="248" stroke="#334155" stroke-width="1.2" />
-                        <line x1="60" y1="248" x2="60" y2="14" stroke="#334155" stroke-width="1.2" />
-                        <text x="412" y="262" font-size="14" font-style="italic" fill="#1e293b">x</text>
-                        <text x="46" y="16" font-size="14" font-style="italic" fill="#1e293b">y</text>
-
-                        <line x1="60" y1="248" x2="214.6" y2="137.6" stroke="#4f46e5" stroke-width="2.1" />
-                        <line x1="214.6" y1="137.6" x2="214.6" y2="248" stroke="#94a3b8" stroke-dasharray="4 3" />
-                        <line x1="214.6" y1="137.6" x2="60" y2="137.6" stroke="#94a3b8" stroke-dasharray="4 3" />
-
-                        <path d="M104,248 A44,44 0 0 0 95.8,222.4" fill="none" stroke="#e11d48" stroke-width="1.7" />
-
-                        <line x1="214.6" y1="137.6" x2="253.7" y2="109.7" stroke="#059669" stroke-width="1.6" marker-end="url(#ah-er)" />
-                        <line x1="214.6" y1="137.6" x2="186.7" y2="98.5" stroke="#d97706" stroke-width="1.6" marker-end="url(#ah-et)" />
-
-                        <circle cx="214.6" cy="137.6" r="4.2" fill="#4f46e5" />
-                        <text x="225" y="158" font-size="13" fill="#1e293b">
-                            <tspan font-style="italic">P</tspan>(<tspan font-style="italic">x</tspan>, <tspan font-style="italic">y</tspan>)
-                        </text>
-                        <text x="143" y="211" font-size="14" font-style="italic" fill="#4f46e5">r</text>
-                        <text x="110" y="238" font-size="14" fill="#e11d48">&#952;</text>
-                        <text x="137" y="265" font-size="12.5" text-anchor="middle" fill="#334155">
-                            <tspan font-style="italic">x</tspan> = <tspan font-style="italic">r</tspan> cos &#952;
-                        </text>
-                        <text x="68" y="131" font-size="12.5" fill="#334155">
-                            <tspan font-style="italic">y</tspan> = <tspan font-style="italic">r</tspan> sin &#952;
-                        </text>
-                        <text x="259" y="112" font-size="13.5" font-weight="600" fill="#047857">
-                            &#234;<tspan dy="3" font-size="9.5" font-style="italic">r</tspan>
-                        </text>
-                        <text x="166" y="95" font-size="13.5" font-weight="600" fill="#b45309">
-                            &#234;<tspan dy="3" font-size="9.5" font-style="italic">&#952;</tspan>
-                        </text>
-                    </svg>
-                    <figcaption>Polar coordinates of a point $P$. The unit vector $\hat{\mathbf{e}}_r = (\cos\theta, \sin\theta)$ points along increasing $r$; $\hat{\mathbf{e}}_\theta = (-\sin\theta, \cos\theta)$ points along increasing $\theta$. Both change direction with $\theta$, which is why the coefficients in (16) must be differentiated in Step 3.</figcaption>
-                </figure>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">2.4 — Chain rule</h4>
-                <p>
-                    Since $u$ depends on $x$ only through $r$ and $\theta$, the chain rule gives $u_x = u_r\,r_x + u_\theta\,\theta_x$ and $u_y = u_r\,r_y + u_\theta\,\theta_y$. Inserting 2.2 and 2.3, and noting that this holds for any function of $(r,\theta)$, we get operator identities:
-                </p>
-                <div class="eq-box">
-                    $$\frac{\partial}{\partial x} = \cos\theta\frac{\partial}{\partial r} - \frac{\sin\theta}{r}\frac{\partial}{\partial \theta}, \qquad \frac{\partial}{\partial y} = \sin\theta\frac{\partial}{\partial r} + \frac{\cos\theta}{r}\frac{\partial}{\partial \theta}\tag{16}$$
-                </div>
-                <p class="rounded-lg bg-emerald-50/80 border border-emerald-200/80 px-3 py-2 text-xs text-emerald-900">
-                    <b>Check:</b> apply the operators to $x = r\cos\theta$. Then $\partial_x x = \cos\theta\cdot\cos\theta - \dfrac{\sin\theta}{r}(-r\sin\theta) = \cos^2\theta + \sin^2\theta = 1$ and $\partial_y x = \sin\theta\cos\theta + \dfrac{\cos\theta}{r}(-r\sin\theta) = 0$, as they must.
-                </p>
-            </div>
-
-            <!-- STEP 3 -->
-            <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 3 — Second Derivatives &amp; Polar 2D Wave Equation</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">3.1 — Plan</h4>
-                <p>
-                    Write $D_x = \cos\theta\,\partial_r - \dfrac{\sin\theta}{r}\,\partial_\theta$ and $D_y = \sin\theta\,\partial_r + \dfrac{\cos\theta}{r}\,\partial_\theta$. Then $u_{xx} = D_x(D_x u)$ and $u_{yy} = D_y(D_y u)$. The coefficients of $D_x$, $D_y$ depend on $r$ and $\theta$, so they must be differentiated too. The needed derivatives of the coefficients are
-                </p>
-                <div class="eq-box">
-                    $$\begin{aligned}
-                        \partial_\theta\cos\theta &= -\sin\theta, & \partial_r\!\left(\frac{\sin\theta}{r}\right) &= -\frac{\sin\theta}{r^2}, & \partial_\theta\!\left(\frac{\sin\theta}{r}\right) &= \frac{\cos\theta}{r}, \\[4pt]
-                        \partial_\theta\sin\theta &= \cos\theta, & \partial_r\!\left(\frac{\cos\theta}{r}\right) &= -\frac{\cos\theta}{r^2}, & \partial_\theta\!\left(\frac{\cos\theta}{r}\right) &= -\frac{\sin\theta}{r}
-                    \end{aligned}\tag{17}$$
-                </div>
-                <p>We assume $u$ is $C^2$, so mixed partials commute: $u_{r\theta} = u_{\theta r}$.</p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">3.2 — $u_{xx}$, first piece: $D_x(\cos\theta\,u_r)$</h4>
-                <p>First, $\partial_r(\cos\theta\,u_r) = \cos\theta\,u_{rr}$ and $\partial_\theta(\cos\theta\,u_r) = -\sin\theta\,u_r + \cos\theta\,u_{r\theta}$. Then</p>
-                <div class="eq-box">
-                    $$D_x(\cos\theta\,u_r) = \cos\theta\cdot\cos\theta\,u_{rr} - \frac{\sin\theta}{r}\Big(-\sin\theta\,u_r + \cos\theta\,u_{r\theta}\Big) = \cos^2\theta\,u_{rr} + \frac{\sin^2\theta}{r}u_r - \frac{\sin\theta\cos\theta}{r}u_{r\theta}\tag{18}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">3.3 — $u_{xx}$, second piece: $D_x\!\left(-\dfrac{\sin\theta}{r}u_\theta\right)$</h4>
-                <p>By the product rule,</p>
-                <div class="eq-box">
-                    $$\partial_r\!\left(-\frac{\sin\theta}{r}u_\theta\right) = \frac{\sin\theta}{r^2}u_\theta - \frac{\sin\theta}{r}u_{\theta r}, \qquad \partial_\theta\!\left(-\frac{\sin\theta}{r}u_\theta\right) = -\frac{\cos\theta}{r}u_\theta - \frac{\sin\theta}{r}u_{\theta\theta}\tag{19}$$
-                </div>
-                <p>Therefore</p>
-                <div class="eq-box">
-                    $$\begin{aligned}
-                        D_x\!\left(-\frac{\sin\theta}{r}u_\theta\right) &= \cos\theta\left(\frac{\sin\theta}{r^2}u_\theta - \frac{\sin\theta}{r}u_{\theta r}\right) - \frac{\sin\theta}{r}\left(-\frac{\cos\theta}{r}u_\theta - \frac{\sin\theta}{r}u_{\theta\theta}\right) \\[3pt]
-                        &= \frac{\sin\theta\cos\theta}{r^2}u_\theta - \frac{\sin\theta\cos\theta}{r}u_{\theta r} + \frac{\sin\theta\cos\theta}{r^2}u_\theta + \frac{\sin^2\theta}{r^2}u_{\theta\theta} \\[3pt]
-                        &= \frac{2\sin\theta\cos\theta}{r^2}u_\theta - \frac{\sin\theta\cos\theta}{r}u_{r\theta} + \frac{\sin^2\theta}{r^2}u_{\theta\theta}
-                    \end{aligned}\tag{20}$$
+                    $$\frac{\partial \theta}{\partial x} = \frac{1}{1 + (y/x)^2}\cdot\frac{\partial}{\partial x}\!\left(\frac{y}{x}\right) = \frac{1}{\frac{r^2}{x^2}}\left(-\frac{y}{x^2}\right) = \frac{x^2}{r^2}\left(-\frac{y}{x^2}\right) = -\frac{y}{r^2} = -\frac{r\sin\theta}{r^2} = -\frac{\sin\theta}{r}$$
+                    $$\frac{\partial \theta}{\partial y} = \frac{1}{1 + (y/x)^2}\cdot\frac{\partial}{\partial y}\!\left(\frac{y}{x}\right) = \frac{1}{\frac{r^2}{x^2}}\left(\frac{1}{x}\right) = \frac{x^2}{r^2}\left(\frac{1}{x}\right) = \frac{x}{r^2} = \frac{r\cos\theta}{r^2} = \frac{\cos\theta}{r}$$
                 </div>
                 <p>
-                    The two equal terms $\dfrac{\sin\theta\cos\theta}{r^2}u_\theta$ come from $\partial_r(1/r)$ acting through $\cos\theta\,\partial_r$ and from $\partial_\theta\sin\theta$ acting through $-\dfrac{\sin\theta}{r}\partial_\theta$.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">3.4 — Add the pieces</h4>
-                <p>Adding 3.2 and 3.3 and collecting the $u_{r\theta}$ terms ($-1-1 = -2$ times $\frac{\sin\theta\cos\theta}{r}$):</p>
-                <div class="eq-box">
-                    $$\frac{\partial^2 u}{\partial x^2} = \cos^2\theta\frac{\partial^2 u}{\partial r^2} + \frac{\sin^2\theta}{r}\frac{\partial u}{\partial r} - \frac{2\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial \theta} + \frac{2\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} + \frac{\sin^2\theta}{r^2}\frac{\partial^2 u}{\partial \theta^2}\tag{21}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">3.5 — $u_{yy}$ in the same way</h4>
-                <p>
-                    For the first piece, $\partial_r(\sin\theta\,u_r) = \sin\theta\,u_{rr}$ and $\partial_\theta(\sin\theta\,u_r) = \cos\theta\,u_r + \sin\theta\,u_{r\theta}$, so
+                    Substitute these four partial derivatives directly into the multivariable chain rule $\dfrac{\partial u}{\partial x} = \dfrac{\partial u}{\partial r}\dfrac{\partial r}{\partial x} + \dfrac{\partial u}{\partial \theta}\dfrac{\partial \theta}{\partial x}$ and $\dfrac{\partial u}{\partial y} = \dfrac{\partial u}{\partial r}\dfrac{\partial r}{\partial y} + \dfrac{\partial u}{\partial \theta}\dfrac{\partial \theta}{\partial y}$:
                 </p>
                 <div class="eq-box">
-                    $$D_y(\sin\theta\,u_r) = \sin\theta\cdot\sin\theta\,u_{rr} + \frac{\cos\theta}{r}\Big(\cos\theta\,u_r + \sin\theta\,u_{r\theta}\Big) = \sin^2\theta\,u_{rr} + \frac{\cos^2\theta}{r}u_r + \frac{\sin\theta\cos\theta}{r}u_{r\theta}\tag{22}$$
-                </div>
-                <p>
-                    For the second piece, $\partial_r\!\left(\dfrac{\cos\theta}{r}u_\theta\right) = -\dfrac{\cos\theta}{r^2}u_\theta + \dfrac{\cos\theta}{r}u_{\theta r}$ and $\partial_\theta\!\left(\dfrac{\cos\theta}{r}u_\theta\right) = -\dfrac{\sin\theta}{r}u_\theta + \dfrac{\cos\theta}{r}u_{\theta\theta}$, so
-                </p>
-                <div class="eq-box">
-                    $$\begin{aligned}
-                        D_y\!\left(\frac{\cos\theta}{r}u_\theta\right) &= \sin\theta\left(-\frac{\cos\theta}{r^2}u_\theta + \frac{\cos\theta}{r}u_{\theta r}\right) + \frac{\cos\theta}{r}\left(-\frac{\sin\theta}{r}u_\theta + \frac{\cos\theta}{r}u_{\theta\theta}\right) \\[3pt]
-                        &= -\frac{2\sin\theta\cos\theta}{r^2}u_\theta + \frac{\sin\theta\cos\theta}{r}u_{r\theta} + \frac{\cos^2\theta}{r^2}u_{\theta\theta}
-                    \end{aligned}\tag{23}$$
-                </div>
-                <p>
-                    The $\dfrac{\cos^2\theta}{r^2}u_{\theta\theta}$ term is the product of the $\dfrac{\cos\theta}{r}$ in $D_y$ with the $\dfrac{\cos\theta}{r}$ inside $\dfrac{\cos\theta}{r}u_\theta$. Adding the two pieces:
-                </p>
-                <div class="eq-box">
-                    $$\frac{\partial^2 u}{\partial y^2} = \sin^2\theta\frac{\partial^2 u}{\partial r^2} + \frac{\cos^2\theta}{r}\frac{\partial u}{\partial r} + \frac{2\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial \theta} - \frac{2\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} + \frac{\cos^2\theta}{r^2}\frac{\partial^2 u}{\partial \theta^2}\tag{24}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">3.6 — Add $u_{xx}$ and $u_{yy}$ term by term</h4>
-                <div class="eq-box">
-                    $$u_{rr}:\ \cos^2\theta + \sin^2\theta = 1, \qquad \frac{u_r}{r}:\ \sin^2\theta + \cos^2\theta = 1, \qquad \frac{u_{r\theta}}{r}:\ -2\sin\theta\cos\theta + 2\sin\theta\cos\theta = 0\tag{25}$$
-                    $$\frac{u_\theta}{r^2}:\ 2\sin\theta\cos\theta - 2\sin\theta\cos\theta = 0, \qquad \frac{u_{\theta\theta}}{r^2}:\ \sin^2\theta + \cos^2\theta = 1\tag{26}$$
-                </div>
-                <p>
-                    Finally, by the product rule $\dfrac{1}{r}\dfrac{\partial}{\partial r}\!\left(r\dfrac{\partial u}{\partial r}\right) = \dfrac{1}{r}\left(u_r + r\,u_{rr}\right) = u_{rr} + \dfrac{1}{r}u_r$. Hence the Laplacian and the wave equation in polar form are:
-                </p>
-                <div class="eq-box">
-                    $$\nabla^2 u = \frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r} + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2} = \frac{1}{r}\frac{\partial}{\partial r}\!\left(r\frac{\partial u}{\partial r}\right) + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2}\tag{27}$$
-                    $$\boxed{\frac{\partial^2 u}{\partial t^2} = c^2\left(\frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r} + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2}\right)}\tag{28}$$
-                </div>
-                <p class="rounded-lg bg-emerald-50/80 border border-emerald-200/80 px-3 py-2 text-xs text-emerald-900">
-                    <b>Checks:</b> for $u = x^2+y^2 = r^2$ the Cartesian Laplacian is $2+2 = 4$, and the polar formula gives $2 + \frac{2r}{r} + 0 = 4$. For $u = x^2 - y^2 = r^2\cos 2\theta$ the Cartesian Laplacian is $2 - 2 = 0$, and the polar formula gives $2\cos2\theta + 2\cos 2\theta - 4\cos 2\theta = 0$.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">3.7 — Cross-check: the Laplacian as a divergence in polar coordinates</h4>
-                <p>Let $\hat{\mathbf e}_r = (\cos\theta,\sin\theta)$ and $\hat{\mathbf e}_\theta = (-\sin\theta,\cos\theta)$. Differentiating gives $\partial_\theta\hat{\mathbf e}_r = \hat{\mathbf e}_\theta$, $\partial_\theta\hat{\mathbf e}_\theta = -\hat{\mathbf e}_r$ and $\partial_r\hat{\mathbf e}_r = \partial_r\hat{\mathbf e}_\theta = 0$. Assembling (16) as a vector, $\nabla = \hat{\mathbf e}_r\partial_r + \tfrac1r\hat{\mathbf e}_\theta\partial_\theta$. For $\mathbf F = F_r\hat{\mathbf e}_r + F_\theta\hat{\mathbf e}_\theta$:</p>
-                <div class="eq-box">
-                    $$\nabla\cdot\mathbf F = \partial_rF_r + \frac1r\,\hat{\mathbf e}_\theta\cdot\big(F_{r,\theta}\hat{\mathbf e}_r + F_r\hat{\mathbf e}_\theta + F_{\theta,\theta}\hat{\mathbf e}_\theta - F_\theta\hat{\mathbf e}_r\big) = \frac1r\partial_r(rF_r) + \frac1r\partial_\theta F_\theta\tag{28a}$$
-                </div>
-                <p>Taking $\mathbf F = \nabla u$, i.e. $F_r = u_r$ and $F_\theta = u_\theta/r$, gives $\nabla^2u = \dfrac1r\partial_r(ru_r) + \dfrac1{r^2}u_{\theta\theta}$, identical to (27) but obtained without expanding any second derivatives. <b>Test:</b> $u = r^k\cos k\theta$ is harmonic, since $\tfrac1r(r\cdot kr^{k-1})' = k^2r^{k-2}$ cancels $-k^2r^{k-2}$.</p>
-            </div>
-
-            <!-- STEP 4 -->
-            <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 4 — First Separation of Variables: Time from Space</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">4.1 — Product ansatz</h4>
-                <p>
-                    Look for solutions of the form $u(r,\theta,t) = \Phi(r)\,\Theta(\theta)\,\Gamma(t)$ (general solutions are built later by superposition). Substituting into the polar wave equation:
-                </p>
-                <div class="eq-box">
-                    $$\Phi\,\Theta\,\Gamma'' = c^2\left[\Phi''\,\Theta\,\Gamma + \frac{1}{r}\Phi'\,\Theta\,\Gamma + \frac{1}{r^2}\Phi\,\Theta''\,\Gamma\right]\tag{29}$$
-                </div>
-                <p>Dividing by $c^2\,\Phi\,\Theta\,\Gamma$ (away from zeros of the factors):</p>
-                <div class="eq-box">
-                    $$\frac{\Gamma''(t)}{c^2\,\Gamma(t)} = \frac{\Phi''(r)}{\Phi(r)} + \frac{1}{r}\frac{\Phi'(r)}{\Phi(r)} + \frac{1}{r^2}\frac{\Theta''(\theta)}{\Theta(\theta)} = K\tag{30}$$
-                </div>
-                <p>
-                    The left side depends only on $t$ and the middle only on $(r,\theta)$. If we fix $(r,\theta)$ and vary $t$, the middle expression stays fixed, so the left side is constant in $t$. Hence both sides equal one constant $K$.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">4.2 — Why $K$ must be negative</h4>
-                <p>
-                    The spatial factor $v(r,\theta) = \Phi\,\Theta$ satisfies $\nabla^2 v = K\,v$ on the disk $\Omega$ and $v = 0$ on the rim. Multiply by $v$ and integrate over $\Omega$. The product rule gives $\nabla\cdot(v\nabla v) = \nabla v\cdot\nabla v + v\,\nabla\cdot\nabla v = |\nabla v|^2 + v\nabla^2 v$, and the divergence theorem (with $\hat{\mathbf n}$ the outward unit normal of the rim) applied to $v\nabla v$ gives
-                </p>
-                <div class="eq-box">
-                    $$K\iint_\Omega v^2\,\mathrm{d}A = \iint_\Omega v\,\nabla^2 v\,\mathrm{d}A = \oint_{\partial\Omega} v\,\nabla v\cdot\hat{\mathbf n}\,\mathrm{d}s - \iint_\Omega |\nabla v|^2\,\mathrm{d}A = -\iint_\Omega |\nabla v|^2\,\mathrm{d}A\tag{31}$$
-                    $$K = -\frac{\iint_\Omega |\nabla v|^2\,\mathrm{d}A}{\iint_\Omega v^2\,\mathrm{d}A}\tag{32}$$
-                </div>
-                <p>
-                    The boundary integral vanishes because $v = 0$ on the rim. So $K\le 0$. If $K = 0$ then $\nabla v \equiv 0$, so $v$ is constant, and the rim value forces $v\equiv 0$, which is the trivial solution. Hence $K\lt 0$, and we write $K = -\lambda^2$ with $\lambda \gt 0$.
-                </p>
-
-                <!-- Figure 3: Domain & Clamped Rim SVG -->
-                <figure class="fig">
-                    <svg viewBox="0 0 360 278" role="img" aria-label="Disk domain and clamped rim boundary" xmlns="http://www.w3.org/2000/svg" style="font-family:Georgia,serif">
-                        <defs>
-                            <marker id="ah-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                                <path d="M0,0L10,5L0,10z" fill="#e11d48" />
-                            </marker>
-                        </defs>
-                        <circle cx="180" cy="126" r="92" fill="#eef2ff" stroke="#312e81" stroke-width="2.5" />
-                        <text x="180" y="118" text-anchor="middle" font-size="14.5" font-weight="600" fill="#1e1b4b">&#937;</text>
-                        <text x="180" y="138" text-anchor="middle" font-size="12.5" fill="#1e293b">
-                            &#8711;<tspan dy="-4" font-size="9.5">2</tspan><tspan dy="4" font-style="italic">v</tspan><tspan> = </tspan><tspan font-style="italic">K v</tspan>
-                        </text>
-                        <text x="180" y="252" text-anchor="middle" font-size="12.5" fill="#334155">
-                            &#8706;&#937;:&#160;&#160;<tspan font-style="italic">v</tspan> = 0&#160;&#160;(clamped rim)
-                        </text>
-
-                        <line x1="260.7" y1="81.9" x2="295.8" y2="62.7" stroke="#e11d48" stroke-width="1.5" marker-end="url(#ah-normal)" />
-                        <text x="302" y="61" font-size="13.5" font-weight="600" font-style="italic" fill="#be123c">n&#770;</text>
-
-                        <line x1="106.3" y1="70.9" x2="74.3" y2="47.0" stroke="#e11d48" stroke-width="1.5" marker-end="url(#ah-normal)" />
-                        <text x="58" y="44" font-size="13.5" font-weight="600" font-style="italic" fill="#be123c">n&#770;</text>
-
-                        <line x1="143.1" y1="210.3" x2="127.1" y2="246.9" stroke="#e11d48" stroke-width="1.5" marker-end="url(#ah-normal)" />
-                        <text x="114" y="263" font-size="13.5" font-weight="600" font-style="italic" fill="#be123c">n&#770;</text>
-                    </svg>
-                    <figcaption>The domain $\Omega$ (the membrane at rest), its boundary $\partial\Omega$ and the outward unit normal $\hat{\mathbf{n}}$ used in the divergence theorem of 4.2. The boundary term in (31) vanishes because $v = 0$ on the whole rim.</figcaption>
-                </figure>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">4.3 — The time equation</h4>
-                <p>
-                    From $\Gamma''/(c^2\Gamma) = -\lambda^2$ we get a constant-coefficient ODE. Trying $\Gamma = \mathrm{e}^{st}$ gives the characteristic equation $s^2 + c^2\lambda^2 = 0$, so $s = \pm\mathrm{i}\,c\lambda$, and Euler's formula $\mathrm{e}^{\pm\mathrm{i}\phi} = \cos\phi \pm\mathrm{i}\sin\phi$ converts the complex exponentials into real sines and cosines:
-                </p>
-                <div class="eq-box">
-                    $$\Gamma''(t) + c^2\lambda^2\,\Gamma(t) = 0  \implies  \Gamma(t) = C\cos(c\lambda t) + D\sin(c\lambda t)\tag{33}$$
-                </div>
-                <p>
-                    The remaining equation, with the middle expression set equal to $-\lambda^2$, is the Helmholtz equation in polar form:
-                </p>
-                <div class="eq-box">
-                    $$\frac{\Phi''}{\Phi} + \frac{1}{r}\frac{\Phi'}{\Phi} + \frac{1}{r^2}\frac{\Theta''}{\Theta} = -\lambda^2\tag{34}$$
+                    $$\frac{\partial u}{\partial x} = \frac{\partial u}{\partial r}(\cos\theta) + \frac{\partial u}{\partial \theta}\left(-\frac{\sin\theta}{r}\right) = \cos\theta\frac{\partial u}{\partial r} - \frac{\sin\theta}{r}\frac{\partial u}{\partial \theta}$$
+                    $$\frac{\partial u}{\partial y} = \frac{\partial u}{\partial r}(\sin\theta) + \frac{\partial u}{\partial \theta}\left(\frac{\cos\theta}{r}\right) = \sin\theta\frac{\partial u}{\partial r} + \frac{\cos\theta}{r}\frac{\partial u}{\partial \theta}$$
                 </div>
             </div>
 
-            <!-- STEP 5 -->
+            <!-- Step 3 -->
             <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 5 — Second Separation of Variables: Radius from Angle &amp; Periodicity</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 3</span>
+                    <h3 class="text-base font-bold text-slate-900">Expand $\dfrac{\partial^2 u}{\partial x^2}$ Term by Term</h3>
+                </div>
+                <p>
+                    Write the differential operator from Step 2 as $\dfrac{\partial}{\partial x} = \cos\theta\dfrac{\partial}{\partial r} - \dfrac{\sin\theta}{r}\dfrac{\partial}{\partial \theta}$ and apply it to $\dfrac{\partial u}{\partial x} = \cos\theta\dfrac{\partial u}{\partial r} - \dfrac{\sin\theta}{r}\dfrac{\partial u}{\partial \theta}$:
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial^2 u}{\partial x^2} = \frac{\partial}{\partial x}\!\left(\frac{\partial u}{\partial x}\right) = \left(\cos\theta\frac{\partial}{\partial r} - \frac{\sin\theta}{r}\frac{\partial}{\partial \theta}\right)\!\left(\cos\theta\frac{\partial u}{\partial r} - \frac{\sin\theta}{r}\frac{\partial u}{\partial \theta}\right)$$
+                </div>
+                <p>
+                    Distribute the two operator pieces across the two terms inside the parentheses to get four derivatives:
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial^2 u}{\partial x^2} = \cos\theta\frac{\partial}{\partial r}\!\left(\cos\theta\frac{\partial u}{\partial r}\right) - \cos\theta\frac{\partial}{\partial r}\!\left(\frac{\sin\theta}{r}\frac{\partial u}{\partial \theta}\right) - \frac{\sin\theta}{r}\frac{\partial}{\partial \theta}\!\left(\cos\theta\frac{\partial u}{\partial r}\right) + \frac{\sin\theta}{r}\frac{\partial}{\partial \theta}\!\left(\frac{\sin\theta}{r}\frac{\partial u}{\partial \theta}\right)$$
+                </div>
+                <p>
+                    Apply the product rule to each of the four pieces, using $\dfrac{\partial}{\partial r}\!\left(\frac{1}{r}\right) = -\dfrac{1}{r^2}$, $\dfrac{\partial}{\partial \theta}(\cos\theta) = -\sin\theta$, and $\dfrac{\partial}{\partial \theta}(\sin\theta) = \cos\theta$:
+                </p>
+                <div class="eq-box">
+                    $$\cos\theta\frac{\partial}{\partial r}\!\left(\cos\theta\frac{\partial u}{\partial r}\right) = \cos\theta\left(\cos\theta\frac{\partial^2 u}{\partial r^2}\right) = \cos^2\theta\frac{\partial^2 u}{\partial r^2}$$
+                    $$-\cos\theta\frac{\partial}{\partial r}\!\left(\frac{\sin\theta}{r}\frac{\partial u}{\partial \theta}\right) = -\cos\theta\left[\sin\theta\left(-\frac{1}{r^2}\right)\frac{\partial u}{\partial \theta} + \frac{\sin\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta}\right] = +\frac{\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} - \frac{\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta}$$
+                    $$-\frac{\sin\theta}{r}\frac{\partial}{\partial \theta}\!\left(\cos\theta\frac{\partial u}{\partial r}\right) = -\frac{\sin\theta}{r}\left[(-\sin\theta)\frac{\partial u}{\partial r} + \cos\theta\frac{\partial^2 u}{\partial \theta\,\partial r}\right] = +\frac{\sin^2\theta}{r}\frac{\partial u}{\partial r} - \frac{\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial \theta\,\partial r}$$
+                    $$+\frac{\sin\theta}{r}\frac{\partial}{\partial \theta}\!\left(\frac{\sin\theta}{r}\frac{\partial u}{\partial \theta}\right) = \frac{\sin\theta}{r}\left[\frac{\cos\theta}{r}\frac{\partial u}{\partial \theta} + \frac{\sin\theta}{r}\frac{\partial^2 u}{\partial \theta^2}\right] = +\frac{\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} + \frac{\sin^2\theta}{r^2}\frac{\partial^2 u}{\partial \theta^2}$$
+                </div>
+                <p>
+                    By Clairaut&apos;s theorem for smooth functions, $\dfrac{\partial^2 u}{\partial \theta\,\partial r} = \dfrac{\partial^2 u}{\partial r\,\partial \theta}$. Combine the two identical mixed-derivative terms and the two identical $\dfrac{\partial u}{\partial \theta}$ terms:
+                </p>
+                <div class="eq-box">
+                    $$-\frac{\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta} - \frac{\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta} = -\frac{2\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta}$$
+                    $$+\frac{\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} + \frac{\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} = +\frac{2\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta}$$
+                    $$\frac{\partial^2 u}{\partial x^2} = \cos^2\theta\frac{\partial^2 u}{\partial r^2} - \frac{2\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta} + \frac{\sin^2\theta}{r^2}\frac{\partial^2 u}{\partial \theta^2} + \frac{\sin^2\theta}{r}\frac{\partial u}{\partial r} + \frac{2\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta}$$
+                </div>
+            </div>
 
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">5.1 — Separate $r$ from $\theta$</h4>
+            <!-- Step 4 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 4</span>
+                    <h3 class="text-base font-bold text-slate-900">Expand $\dfrac{\partial^2 u}{\partial y^2}$ and Sum to Form the Polar Wave Equation</h3>
+                </div>
                 <p>
-                    Multiply the Helmholtz equation by $r^2$ and move the angular term to the other side:
+                    Apply $\dfrac{\partial}{\partial y} = \sin\theta\dfrac{\partial}{\partial r} + \dfrac{\cos\theta}{r}\dfrac{\partial}{\partial \theta}$ to $\dfrac{\partial u}{\partial y} = \sin\theta\dfrac{\partial u}{\partial r} + \dfrac{\cos\theta}{r}\dfrac{\partial u}{\partial \theta}$ and distribute:
                 </p>
                 <div class="eq-box">
-                    $$r^2\frac{\Phi''(r)}{\Phi(r)} + r\frac{\Phi'(r)}{\Phi(r)} + \lambda^2 r^2 = -\frac{\Theta''(\theta)}{\Theta(\theta)} = \mu  \implies  \Theta''(\theta) + \mu\,\Theta(\theta) = 0\tag{35}$$
+                    $$\frac{\partial^2 u}{\partial y^2} = \sin\theta\frac{\partial}{\partial r}\!\left(\sin\theta\frac{\partial u}{\partial r}\right) + \sin\theta\frac{\partial}{\partial r}\!\left(\frac{\cos\theta}{r}\frac{\partial u}{\partial \theta}\right) + \frac{\cos\theta}{r}\frac{\partial}{\partial \theta}\!\left(\sin\theta\frac{\partial u}{\partial r}\right) + \frac{\cos\theta}{r}\frac{\partial}{\partial \theta}\!\left(\frac{\cos\theta}{r}\frac{\partial u}{\partial \theta}\right)$$
                 </div>
-                <p>The left side depends only on $r$ and the right only on $\theta$, so both equal a constant $\mu$ (same argument as in 4.1).</p>
+                <p>
+                    Expand each of the four pieces using the product rule:
+                </p>
+                <div class="eq-box">
+                    $$\sin\theta\frac{\partial}{\partial r}\!\left(\sin\theta\frac{\partial u}{\partial r}\right) = \sin\theta\left(\sin\theta\frac{\partial^2 u}{\partial r^2}\right) = \sin^2\theta\frac{\partial^2 u}{\partial r^2}$$
+                    $$+\sin\theta\frac{\partial}{\partial r}\!\left(\frac{\cos\theta}{r}\frac{\partial u}{\partial \theta}\right) = \sin\theta\left[\cos\theta\left(-\frac{1}{r^2}\right)\frac{\partial u}{\partial \theta} + \frac{\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta}\right] = -\frac{\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} + \frac{\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta}$$
+                    $$+\frac{\cos\theta}{r}\frac{\partial}{\partial \theta}\!\left(\sin\theta\frac{\partial u}{\partial r}\right) = \frac{\cos\theta}{r}\left[\cos\theta\frac{\partial u}{\partial r} + \sin\theta\frac{\partial^2 u}{\partial \theta\,\partial r}\right] = +\frac{\cos^2\theta}{r}\frac{\partial u}{\partial r} + \frac{\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta}$$
+                    $$+\frac{\cos\theta}{r}\frac{\partial}{\partial \theta}\!\left(\frac{\cos\theta}{r}\frac{\partial u}{\partial \theta}\right) = \frac{\cos\theta}{r}\left[\frac{-\sin\theta}{r}\frac{\partial u}{\partial \theta} + \frac{\cos\theta}{r}\frac{\partial^2 u}{\partial \theta^2}\right] = -\frac{\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta} + \frac{\cos^2\theta}{r^2}\frac{\partial^2 u}{\partial \theta^2}$$
+                </div>
+                <p>
+                    Combine like terms for $\dfrac{\partial^2 u}{\partial y^2}$:
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial^2 u}{\partial y^2} = \sin^2\theta\frac{\partial^2 u}{\partial r^2} + \frac{2\sin\theta\cos\theta}{r}\frac{\partial^2 u}{\partial r\,\partial\theta} + \frac{\cos^2\theta}{r^2}\frac{\partial^2 u}{\partial \theta^2} + \frac{\cos^2\theta}{r}\frac{\partial u}{\partial r} - \frac{2\sin\theta\cos\theta}{r^2}\frac{\partial u}{\partial \theta}$$
+                </div>
+                <p>
+                    Add $\dfrac{\partial^2 u}{\partial x^2}$ and $\dfrac{\partial^2 u}{\partial y^2}$ term by term, pairing matching partial derivatives:
+                </p>
+                <div class="eq-box">
+                    $$\begin{gathered}
+                        \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = (\cos^2\theta + \sin^2\theta)\frac{\partial^2 u}{\partial r^2} + \left(-\frac{2\sin\theta\cos\theta}{r} + \frac{2\sin\theta\cos\theta}{r}\right)\frac{\partial^2 u}{\partial r\,\partial\theta} \\[4pt]
+                        + (\sin^2\theta + \cos^2\theta)\frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2} + (\sin^2\theta + \cos^2\theta)\frac{1}{r}\frac{\partial u}{\partial r} + \left(\frac{2\sin\theta\cos\theta}{r^2} - \frac{2\sin\theta\cos\theta}{r^2}\right)\frac{\partial u}{\partial \theta}
+                    \end{gathered}$$
+                </div>
+                <p>
+                    The two opposite-sign pairs cancel to $0$, and each remaining bracket simplifies via $\cos^2\theta + \sin^2\theta = 1$:
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = (1)\frac{\partial^2 u}{\partial r^2} + 0 + (1)\frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2} + (1)\frac{1}{r}\frac{\partial u}{\partial r} + 0 = \frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r} + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2}$$
+                </div>
+                <p>
+                    Substitute this polar Laplacian into $\dfrac{\partial^2 u}{\partial t^2} = c^2\left(\dfrac{\partial^2 u}{\partial x^2} + \dfrac{\partial^2 u}{\partial y^2}\right)$:
+                </p>
+                <div class="eq-box">
+                    $$\frac{\partial^2 u}{\partial t^2} = c^2\left(\frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r} + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2}\right)$$
+                </div>
+            </div>
 
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">5.2 — Periodicity: the point $(r,\theta)$ is the point $(r,\theta+2\pi)$</h4>
-                <p>
-                    The displacement must have one value at each point of the membrane, so $\Theta(\theta + 2\pi) = \Theta(\theta)$ for all $\theta$. We test the three possible signs of $\mu$.
-                </p>
-                <p>
-                    <b>Case $\mu \lt 0$.</b> Put $\kappa = \sqrt{-\mu} \gt 0$, so $\Theta = a \mathrm{e}^{\kappa\theta} + b \mathrm{e}^{-\kappa\theta}$. Periodicity requires $a \mathrm{e}^{\kappa\theta}\big(\mathrm{e}^{2\pi\kappa} - 1\big) + b \mathrm{e}^{-\kappa\theta}\big(\mathrm{e}^{-2\pi\kappa} - 1\big) = 0$ for every $\theta$. Because $\mathrm{e}^{\kappa\theta}$ and $\mathrm{e}^{-\kappa\theta}$ are linearly independent, both coefficients must vanish. Since $\mathrm{e}^{\pm 2\pi\kappa} \neq 1$ for $\kappa\gt 0$, this forces $a = b = 0$. No non-trivial solution.
-                </p>
-                <p>
-                    <b>Case $\mu = 0$.</b> Then $\Theta = a + b\theta$ and $\Theta(\theta+2\pi) - \Theta(\theta) = 2\pi b = 0$, so $b = 0$ and $\Theta = a$ is constant. This is the case $m = 0$.
-                </p>
-                <p>
-                    <b>Case $\mu = \nu^2 \gt 0$</b> ($\nu\gt 0$). Then $\Theta = A\cos\nu\theta + B\sin\nu\theta$. Using the addition formulas for $\cos(\nu\theta + 2\pi\nu)$ and $\sin(\nu\theta + 2\pi\nu)$:
-                </p>
-                <div class="eq-box">
-                    $$\Theta(\theta+2\pi) - \Theta(\theta) = \Big[A(\cos 2\pi\nu - 1) + B\sin 2\pi\nu\Big]\cos\nu\theta + \Big[-A\sin 2\pi\nu + B(\cos 2\pi\nu - 1)\Big]\sin\nu\theta\tag{36}$$
+            <!-- Step 5 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 5</span>
+                    <h3 class="text-base font-bold text-slate-900">Separate Time from Space and Determine the Sign of the Separation Constant</h3>
                 </div>
                 <p>
-                    This vanishes for all $\theta$ only if both brackets vanish, because $\cos\nu\theta$ and $\sin\nu\theta$ are linearly independent. That is a homogeneous linear system for $(A,B)$:
+                    Seek a separable product solution:
                 </p>
                 <div class="eq-box">
-                    $$(\cos 2\pi\nu - 1)\,A + (\sin 2\pi\nu)\,B = 0, \qquad -(\sin 2\pi\nu)\,A + (\cos 2\pi\nu - 1)\,B = 0\tag{37}$$
-                    $$\det = (\cos 2\pi\nu - 1)^2 + \sin^2 2\pi\nu = 2 - 2\cos 2\pi\nu\tag{38}$$
+                    $$u(r,\theta,t) = R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}(t)$$
                 </div>
                 <p>
-                    A non-trivial $(A,B)$ exists only if the determinant is zero, i.e. $\cos 2\pi\nu = 1$, i.e. $\nu$ is an integer. For integer $\nu$ we have $\sin 2\pi\nu = 0$ and both equations hold for every $A,B$. Replacing $\nu$ by $-\nu$ only changes the sign of $B$, so we take $\nu = m \ge 1$.
+                    Compute each partial derivative by holding the other two factors constant:
                 </p>
                 <div class="eq-box">
-                    $$\boxed{\mu = m^2, \qquad \Theta_m(\theta) = A_m\cos(m\theta) + B_m\sin(m\theta), \qquad m = 0, 1, 2, 3, \dots}\tag{39}$$
+                    $$\frac{\partial^2 u}{\partial t^2} = R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}&apos;&apos;(t), \qquad \frac{\partial u}{\partial r} = R_{\text{rad}}&apos;(r)\,\Theta(\theta)\,T_{\text{time}}(t), \qquad \frac{\partial^2 u}{\partial r^2} = R_{\text{rad}}&apos;&apos;(r)\,\Theta(\theta)\,T_{\text{time}}(t), \qquad \frac{\partial^2 u}{\partial \theta^2} = R_{\text{rad}}(r)\,\Theta&apos;&apos;(\theta)\,T_{\text{time}}(t)$$
                 </div>
                 <p>
-                    For $m = 0$ the $\sin(0\cdot\theta)$ term is identically zero, so $\Theta_0$ is just the constant $A_0$. With $\mu = m^2$ the radial equation from 5.1 becomes
+                    Substitute these expressions into the polar wave equation:
                 </p>
                 <div class="eq-box">
-                    $$r^2\Phi''(r) + r\,\Phi'(r) + \left(\lambda^2 r^2 - m^2\right)\Phi(r) = 0\tag{40}$$
+                    $$R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}&apos;&apos;(t) = c^2\left[R_{\text{rad}}&apos;&apos;(r)\,\Theta(\theta)\,T_{\text{time}}(t) + \frac{1}{r}R_{\text{rad}}&apos;(r)\,\Theta(\theta)\,T_{\text{time}}(t) + \frac{1}{r^2}R_{\text{rad}}(r)\,\Theta&apos;&apos;(\theta)\,T_{\text{time}}(t)\right]$$
                 </div>
+                <p>
+                    Divide both sides by $c^2\,R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}(t)$ and cancel the identical factors in every numerator and denominator:
+                </p>
+                <div class="eq-box">
+                    $$\frac{R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}&apos;&apos;(t)}{c^2\,R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}(t)} = \frac{c^2\,R_{\text{rad}}&apos;&apos;(r)\,\Theta(\theta)\,T_{\text{time}}(t)}{c^2\,R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}(t)} + \frac{1}{r}\frac{c^2\,R_{\text{rad}}&apos;(r)\,\Theta(\theta)\,T_{\text{time}}(t)}{c^2\,R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}(t)} + \frac{1}{r^2}\frac{c^2\,R_{\text{rad}}(r)\,\Theta&apos;&apos;(\theta)\,T_{\text{time}}(t)}{c^2\,R_{\text{rad}}(r)\,\Theta(\theta)\,T_{\text{time}}(t)}$$
+                    $$\frac{T_{\text{time}}&apos;&apos;(t)}{c^2\,T_{\text{time}}(t)} = \frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + \frac{1}{r}\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + \frac{1}{r^2}\frac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)}$$
+                </div>
+                <p>
+                    The left side depends only on $t$, while the right side depends only on $(r,\theta)$. Since $t$ and $(r,\theta)$ can be varied independently, both sides must equal the same constant $K$. Check all three signs of $K$:
+                </p>
+                <div class="eq-box">
+                    $$\begin{gathered}
+                        \text{If } K = +\lambda^2 > 0:\quad T_{\text{time}}&apos;&apos; = +c^2\lambda^2 T_{\text{time}} \implies T_{\text{time}}(t) = c_1 e^{c\lambda t} + c_2 e^{-c\lambda t}\;\;(\text{unbounded growth, unphysical}) \\[4pt]
+                        \text{If } K = 0:\quad T_{\text{time}}&apos;&apos; = 0 \implies T_{\text{time}}(t) = c_1 t + c_2\;\;(\text{non-oscillating linear drift}) \\[4pt]
+                        \text{If } K = -\lambda^2 < 0\;(\lambda > 0):\quad T_{\text{time}}&apos;&apos; = -c^2\lambda^2 T_{\text{time}}\;\;(\text{bounded harmonic oscillation})
+                    \end{gathered}$$
+                </div>
+                <p>
+                    Therefore we set $K = -\lambda^2$ with $\lambda &gt; 0$, producing two separate equations:
+                </p>
+                <div class="eq-box">
+                    $$\frac{T_{\text{time}}&apos;&apos;(t)}{c^2\,T_{\text{time}}(t)} = -\lambda^2, \qquad \frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + \frac{1}{r}\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + \frac{1}{r^2}\frac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)} = -\lambda^2$$
+                </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 6</span>
+                    <h3 class="text-base font-bold text-slate-900">Solve the Time ODE Completely</h3>
+                </div>
+                <p>
+                    Multiply $\dfrac{T_{\text{time}}&apos;&apos;(t)}{c^2\,T_{\text{time}}(t)} = -\lambda^2$ by $c^2\,T_{\text{time}}(t)$, define $\omega = c\lambda$ (so $\omega^2 = c^2\lambda^2$), and add $\omega^2 T_{\text{time}}(t)$ to both sides:
+                </p>
+                <div class="eq-box">
+                    $$T_{\text{time}}&apos;&apos;(t) = -c^2\lambda^2\,T_{\text{time}}(t) = -\omega^2\,T_{\text{time}}(t) \implies T_{\text{time}}&apos;&apos;(t) + \omega^2\,T_{\text{time}}(t) = 0$$
+                </div>
+                <p>
+                    Test the exponential ansatz $T_{\text{time}}(t) = e^{st}$, whose second derivative is $T_{\text{time}}&apos;&apos;(t) = s^2 e^{st}$:
+                </p>
+                <div class="eq-box">
+                    $$s^2 e^{st} + \omega^2 e^{st} = 0 \implies e^{st}(s^2 + \omega^2) = 0 \implies s^2 = -\omega^2 \implies s = \pm i\omega$$
+                </div>
+                <p>
+                    Form the linear combination $T_{\text{time}}(t) = c_1 e^{i\omega t} + c_2 e^{-i\omega t}$ and expand using Euler&apos;s formula $e^{\pm i\omega t} = \cos(\omega t) \pm i\sin(\omega t)$:
+                </p>
+                <div class="eq-box">
+                    $$T_{\text{time}}(t) = c_1\big[\cos(\omega t) + i\sin(\omega t)\big] + c_2\big[\cos(\omega t) - i\sin(\omega t)\big] = (c_1 + c_2)\cos(\omega t) + i(c_1 - c_2)\sin(\omega t)$$
+                </div>
+                <p>
+                    Rename the real constants $a = c_1 + c_2$ and $b = i(c_1 - c_2)$:
+                </p>
+                <div class="eq-box">
+                    $$T_{\text{time}}(t) = a\cos(\omega t) + b\sin(\omega t), \qquad \omega = c\lambda$$
+                </div>
+            </div>
+
+            <!-- Step 7 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 7</span>
+                    <h3 class="text-base font-bold text-slate-900">Separate Radius from Angle</h3>
+                </div>
+                <p>
+                    Start with the spatial equation from Step 5:
+                </p>
+                <div class="eq-box">
+                    $$\frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + \frac{1}{r}\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + \frac{1}{r^2}\frac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)} = -\lambda^2$$
+                </div>
+                <p>
+                    Add $\lambda^2$ to both sides and subtract $\dfrac{1}{r^2}\dfrac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)}$ from both sides:
+                </p>
+                <div class="eq-box">
+                    $$\frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + \frac{1}{r}\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + \lambda^2 = -\frac{1}{r^2}\frac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)}$$
+                </div>
+                <p>
+                    Multiply every term on both sides by $r^2$ and simplify $r^2\cdot\dfrac{1}{r} = r$ and $r^2\cdot\dfrac{1}{r^2} = 1$:
+                </p>
+                <div class="eq-box">
+                    $$r^2\frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + \frac{r^2}{r}\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + r^2\lambda^2 = -\frac{r^2}{r^2}\frac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)}$$
+                    $$r^2\frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + r\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + \lambda^2 r^2 = -\frac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)}$$
+                </div>
+                <p>
+                    The left side depends only on $r$ and the right side depends only on $\theta$, so both sides must equal a constant $\mu$. If $\mu &lt; 0$ (say $\mu = -p^2$), then $\Theta&apos;&apos; - p^2\Theta = 0$ gives $\Theta(\theta) = c_1 e^{p\theta} + c_2 e^{-p\theta}$, which is strictly monotonic/non-periodic and cannot satisfy $\Theta(\theta + 2\pi) = \Theta(\theta)$ unless $\Theta \equiv 0$. Thus $\mu \ge 0$, so write $\mu = m^2$ with $m \ge 0$:
+                </p>
+                <div class="eq-box">
+                    $$r^2\frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + r\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + \lambda^2 r^2 = m^2, \qquad -\frac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)} = m^2$$
+                </div>
+            </div>
+
+            <!-- Step 8 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 8</span>
+                    <h3 class="text-base font-bold text-slate-900">Solve the Angular ODE and Prove $m$ Must Be an Integer</h3>
+                </div>
+                <p>
+                    Multiply $-\dfrac{\Theta&apos;&apos;(\theta)}{\Theta(\theta)} = m^2$ by $-\Theta(\theta)$ and add $m^2\Theta(\theta)$ to both sides:
+                </p>
+                <div class="eq-box">
+                    $$\Theta&apos;&apos;(\theta) = -m^2\Theta(\theta) \implies \Theta&apos;&apos;(\theta) + m^2\Theta(\theta) = 0$$
+                </div>
+                <p>
+                    <strong>Case $m = 0$:</strong> Integrating $\Theta&apos;&apos;(\theta) = 0$ twice gives $\Theta&apos;(\theta) = C_1$ and $\Theta(\theta) = C_1\theta + C_2$. Enforcing $2\pi$-periodicity $\Theta(\theta + 2\pi) = \Theta(\theta)$ yields:
+                </p>
+                <div class="eq-box">
+                    $$C_1(\theta + 2\pi) + C_2 = C_1\theta + C_2 \implies 2\pi C_1 = 0 \implies C_1 = 0 \implies \Theta(\theta) = C_2 = A_0$$
+                </div>
+                <p>
+                    <strong>Case $m &gt; 0$:</strong> Substituting $\Theta(\theta) = e^{s\theta}$ gives $s^2 + m^2 = 0 \implies s = \pm im$, and applying Euler&apos;s formula (exactly as in Step 6) gives:
+                </p>
+                <div class="eq-box">
+                    $$\Theta(\theta) = A_m\cos(m\theta) + B_m\sin(m\theta)$$
+                </div>
+                <p>
+                    Now enforce $\Theta(\theta + 2\pi) = \Theta(\theta)$ for all $\theta$. Expand $\cos(m\theta + 2\pi m)$ and $\sin(m\theta + 2\pi m)$ with the angle-addition identities:
+                </p>
+                <div class="eq-box">
+                    $$\cos(m\theta + 2\pi m) = \cos(m\theta)\cos(2\pi m) - \sin(m\theta)\sin(2\pi m)$$
+                    $$\sin(m\theta + 2\pi m) = \sin(m\theta)\cos(2\pi m) + \cos(m\theta)\sin(2\pi m)$$
+                </div>
+                <p>
+                    For $A_m\cos(m\theta + 2\pi m) + B_m\sin(m\theta + 2\pi m) = A_m\cos(m\theta) + B_m\sin(m\theta)$ to hold identically for all $\theta$ (with $A_m, B_m$ not both zero), we must have $\cos(2\pi m) = 1$ and $\sin(2\pi m) = 0$, which requires $2\pi m$ to be an integer multiple of $2\pi$:
+                </p>
+                <div class="eq-box">
+                    $$2\pi m = 2\pi k \implies m = k \in \{0, 1, 2, 3, \dots\}$$
+                </div>
+
                 <div class="step-graph-box mt-3 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div class="flex flex-wrap items-center gap-2">
@@ -1061,79 +753,180 @@
                 </div>
             </div>
 
-            <!-- STEP 8 -->
+            <!-- Step 9 -->
             <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 8 — Center Regularity &amp; Clamped Rim Eigenvalues</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">8.1 — Regularity at the centre</h4>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 9</span>
+                    <h3 class="text-base font-bold text-slate-900">Clear Denominators in the Radial Equation</h3>
+                </div>
                 <p>
-                    The displacement at the centre $r = 0$ of a real drum is finite. The term $J_m(\lambda r)$ is bounded there, while $Y_m(\lambda r)$ is unbounded (Step 7.5). A combination $E J_m + F Y_m$ with $F\neq0$ is therefore unbounded, so
+                    Start with the radial relation from Step 7:
                 </p>
                 <div class="eq-box">
-                    $$\lim_{r\to 0^+}\Phi(r)\ \text{finite}  \implies  F = 0, \qquad \Phi(r) = E\,J_m(\lambda r)\tag{56}$$
+                    $$r^2\frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + r\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + \lambda^2 r^2 = m^2$$
                 </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">8.2 — Clamped rim</h4>
                 <p>
-                    The rim is fixed: $u(R,\theta,t) = \Phi(R)\,\Theta(\theta)\,\Gamma(t) = 0$ for all $\theta$ and $t$. Since $\Theta$ and $\Gamma$ are not identically zero, $\Phi(R) = 0$, i.e. $E\,J_m(\lambda R) = 0$. With $E \neq 0$ (else $u\equiv 0$):
+                    Subtract $m^2$ from both sides:
                 </p>
                 <div class="eq-box">
-                    $$\boxed{J_m(\lambda R) = 0  \implies  \lambda_{mn}R = \alpha_{mn}, \qquad \lambda_{mn} = \frac{\alpha_{mn}}{R}, \qquad \omega_{mn} = c\,\lambda_{mn} = \frac{c\,\alpha_{mn}}{R}}\tag{57}$$
+                    $$r^2\frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)} + r\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)} + \lambda^2 r^2 - m^2 = 0$$
                 </div>
                 <p>
-                    Here $\alpha_{mn}$ is the $n$-th positive zero of $J_m$ (for large $x$, $J_m(x) \approx \sqrt{2/(\pi x)}\,\cos(x - m\pi/2 - \pi/4)$, a standard asymptotic result quoted here without proof, so $J_m$ has infinitely many positive zeros; only $\lambda\gt 0$ is needed). The time factor from 4.3 then has angular frequency $\omega_{mn} = c\lambda_{mn}$.
+                    Multiply every term by $R_{\text{rad}}(r)$ and cancel $R_{\text{rad}}(r)$ in the first two fractions:
                 </p>
+                <div class="eq-box">
+                    $$r^2\frac{R_{\text{rad}}&apos;&apos;(r)}{R_{\text{rad}}(r)}\cdot R_{\text{rad}}(r) + r\frac{R_{\text{rad}}&apos;(r)}{R_{\text{rad}}(r)}\cdot R_{\text{rad}}(r) + \left(\lambda^2 r^2 - m^2\right)R_{\text{rad}}(r) = 0$$
+                    $$r^2 R_{\text{rad}}&apos;&apos;(r) + r R_{\text{rad}}&apos;(r) + \left(\lambda^2 r^2 - m^2\right)R_{\text{rad}}(r) = 0$$
+                </div>
+            </div>
 
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">8.3 — Numerical check that $\alpha_{01} \approx 2.4048$ is a zero of $J_0$</h4>
-                <p>
-                    Evaluate the Frobenius series of 7.4 at $x = \alpha_{01} = 2.404826$. With $q = (x/2)^2 = 1.445796$, the terms of $J_0 = \sum_{j=0}^{\infty} (-1)^j q^j/(j!)^2$ are:
-                </p>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs font-mono border border-slate-200 rounded-lg overflow-hidden">
-                        <thead class="bg-slate-50 text-slate-700">
-                            <tr>
-                                <th class="px-3 py-1.5 text-left font-sans">$j$</th>
-                                <th class="px-3 py-1.5 text-right font-sans">Term</th>
-                                <th class="px-3 py-1.5 text-right font-sans">Partial sum</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            <tr><td class="px-3 py-1.5">0</td><td class="px-3 py-1.5 text-right">+1.000000</td><td class="px-3 py-1.5 text-right">1.000000</td></tr>
-                            <tr><td class="px-3 py-1.5">1</td><td class="px-3 py-1.5 text-right">&minus;1.445796</td><td class="px-3 py-1.5 text-right">&minus;0.445796</td></tr>
-                            <tr><td class="px-3 py-1.5">2</td><td class="px-3 py-1.5 text-right">+0.522582</td><td class="px-3 py-1.5 text-right">0.076785</td></tr>
-                            <tr><td class="px-3 py-1.5">3</td><td class="px-3 py-1.5 text-right">&minus;0.083950</td><td class="px-3 py-1.5 text-right">&minus;0.007164</td></tr>
-                            <tr><td class="px-3 py-1.5">4</td><td class="px-3 py-1.5 text-right">+0.007586</td><td class="px-3 py-1.5 text-right">0.000422</td></tr>
-                            <tr><td class="px-3 py-1.5">5</td><td class="px-3 py-1.5 text-right">&minus;0.000439</td><td class="px-3 py-1.5 text-right">&minus;0.000017</td></tr>
-                            <tr><td class="px-3 py-1.5">6</td><td class="px-3 py-1.5 text-right">+0.000018</td><td class="px-3 py-1.5 text-right">0.000001</td></tr>
-                        </tbody>
-                    </table>
+            <!-- Step 10 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 10</span>
+                    <h3 class="text-base font-bold text-slate-900">Change Variable to $x = \lambda r$ to Obtain Bessel&apos;s Equation</h3>
                 </div>
                 <p>
-                    The partial sums converge to $0$, confirming $J_0(2.4048)\approx 0$. The first zeros of $J_m$ and, in brackets, the frequency ratios $\omega_{mn}/\omega_{01} = \alpha_{mn}/\alpha_{01}$ are:
+                    Introduce the dimensionless radial variable $x = \lambda r$. Solving for $r$ gives $r = \dfrac{x}{\lambda}$, and differentiating $x = \lambda r$ gives $\dfrac{\mathrm{d}x}{\mathrm{d}r} = \lambda$. By the chain rule $\dfrac{\mathrm{d}}{\mathrm{d}r} = \dfrac{\mathrm{d}x}{\mathrm{d}r}\dfrac{\mathrm{d}}{\mathrm{d}x} = \lambda\dfrac{\mathrm{d}}{\mathrm{d}x}$:
                 </p>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs font-mono border border-slate-200 rounded-lg overflow-hidden">
-                        <thead class="bg-slate-50 text-slate-700">
-                            <tr>
-                                <th class="px-3 py-1.5 text-left font-sans">Order</th>
-                                <th class="px-3 py-1.5 text-right font-sans">$n = 1$</th>
-                                <th class="px-3 py-1.5 text-right font-sans">$n = 2$</th>
-                                <th class="px-3 py-1.5 text-right font-sans">$n = 3$</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            <tr><td class="px-3 py-1.5 font-sans">$m = 0$</td><td class="px-3 py-1.5 text-right">2.4048 (1.000)</td><td class="px-3 py-1.5 text-right">5.5201 (2.295)</td><td class="px-3 py-1.5 text-right">8.6537 (3.598)</td></tr>
-                            <tr><td class="px-3 py-1.5 font-sans">$m = 1$</td><td class="px-3 py-1.5 text-right">3.8317 (1.593)</td><td class="px-3 py-1.5 text-right">7.0156 (2.917)</td><td class="px-3 py-1.5 text-right">10.1735 (4.230)</td></tr>
-                            <tr><td class="px-3 py-1.5 font-sans">$m = 2$</td><td class="px-3 py-1.5 text-right">5.1356 (2.136)</td><td class="px-3 py-1.5 text-right">8.4172 (3.500)</td><td class="px-3 py-1.5 text-right">11.6198 (4.832)</td></tr>
-                            <tr><td class="px-3 py-1.5 font-sans">$m = 3$</td><td class="px-3 py-1.5 text-right">6.3802 (2.653)</td><td class="px-3 py-1.5 text-right">9.7610 (4.059)</td><td class="px-3 py-1.5 text-right">13.0152 (5.412)</td></tr>
-                        </tbody>
-                    </table>
+                <div class="eq-box">
+                    $$\frac{\mathrm{d}R_{\text{rad}}}{\mathrm{d}r} = \lambda\frac{\mathrm{d}R_{\text{rad}}}{\mathrm{d}x}, \qquad \frac{\mathrm{d}^2 R_{\text{rad}}}{\mathrm{d}r^2} = \frac{\mathrm{d}}{\mathrm{d}r}\!\left(\lambda\frac{\mathrm{d}R_{\text{rad}}}{\mathrm{d}x}\right) = \lambda\frac{\mathrm{d}x}{\mathrm{d}r}\frac{\mathrm{d}}{\mathrm{d}x}\!\left(\frac{\mathrm{d}R_{\text{rad}}}{\mathrm{d}x}\right) = \lambda^2\frac{\mathrm{d}^2 R_{\text{rad}}}{\mathrm{d}x^2}$$
                 </div>
-                <p>Because these ratios are not integers, a drum does not sound a harmonic series, unlike a string.</p>
+                <p>
+                    Substitute $r = \dfrac{x}{\lambda}$, $\lambda^2 r^2 = (\lambda r)^2 = x^2$, $\dfrac{\mathrm{d}R_{\text{rad}}}{\mathrm{d}r} = \lambda\dfrac{\mathrm{d}R_{\text{rad}}}{\mathrm{d}x}$, and $\dfrac{\mathrm{d}^2 R_{\text{rad}}}{\mathrm{d}r^2} = \lambda^2\dfrac{\mathrm{d}^2 R_{\text{rad}}}{\mathrm{d}x^2}$ into Step 9:
+                </p>
+                <div class="eq-box">
+                    $$\left(\frac{x}{\lambda}\right)^2\left(\lambda^2\frac{\mathrm{d}^2 R_{\text{rad}}}{\mathrm{d}x^2}\right) + \left(\frac{x}{\lambda}\right)\left(\lambda\frac{\mathrm{d}R_{\text{rad}}}{\mathrm{d}x}\right) + \left(x^2 - m^2\right)R_{\text{rad}}(x) = 0$$
+                </div>
+                <p>
+                    Simplify $\dfrac{x^2}{\lambda^2}\cdot\lambda^2 = x^2$ and $\dfrac{x}{\lambda}\cdot\lambda = x$ to arrive at Bessel&apos;s differential equation of order $m$:
+                </p>
+                <div class="eq-box">
+                    $$x^2\frac{\mathrm{d}^2 R_{\text{rad}}}{\mathrm{d}x^2} + x\frac{\mathrm{d}R_{\text{rad}}}{\mathrm{d}x} + \left(x^2 - m^2\right)R_{\text{rad}}(x) = 0$$
+                </div>
+            </div>
+
+            <!-- Step 11 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 11</span>
+                    <h3 class="text-base font-bold text-slate-900">Derive the Series Solution $J_m(x)$ via the Frobenius Method</h3>
+                </div>
+                <p>
+                    Because $x = 0$ is a regular singular point of Bessel&apos;s equation, look for a Frobenius power series solution with $a_0 \neq 0$ and differentiate it term by term:
+                </p>
+                <div class="eq-box">
+                    $$R_{\text{rad}}(x) = \sum_{k=0}^{\infty} a_k x^{k+s}, \qquad R_{\text{rad}}&apos;(x) = \sum_{k=0}^{\infty} (k+s)a_k x^{k+s-1}, \qquad R_{\text{rad}}&apos;&apos;(x) = \sum_{k=0}^{\infty} (k+s)(k+s-1)a_k x^{k+s-2}$$
+                </div>
+                <p>
+                    Multiply by $x^2$, $x$, and $(x^2 - m^2)$ and substitute all terms into $x^2 R_{\text{rad}}&apos;&apos; + x R_{\text{rad}}&apos; + (x^2 - m^2)R_{\text{rad}} = 0$:
+                </p>
+                <div class="eq-box">
+                    $$\sum_{k=0}^{\infty}(k+s)(k+s-1)a_k x^{k+s} + \sum_{k=0}^{\infty}(k+s)a_k x^{k+s} + \sum_{k=0}^{\infty} a_k x^{k+s+2} - \sum_{k=0}^{\infty} m^2 a_k x^{k+s} = 0$$
+                </div>
+                <p>
+                    Combine the three sums that share the same power $x^{k+s}$ and simplify the bracket $(k+s)(k+s-1) + (k+s) - m^2 = (k+s)^2 - (k+s) + (k+s) - m^2 = (k+s)^2 - m^2$:
+                </p>
+                <div class="eq-box">
+                    $$\sum_{k=0}^{\infty}\big[(k+s)^2 - m^2\big]a_k x^{k+s} + \sum_{k=0}^{\infty} a_k x^{k+s+2} = 0$$
+                </div>
+                <p>
+                    In the second sum, shift the index by replacing $k$ with $k - 2$ (so $k = 0 \to 2$ and $x^{k+s+2} \to x^{k+s}$), and peel off the $k = 0$ and $k = 1$ terms from the first sum:
+                </p>
+                <div class="eq-box">
+                    $$(s^2 - m^2)a_0 x^s + \big[(s+1)^2 - m^2\big]a_1 x^{s+1} + \sum_{k=2}^{\infty}\Big(\big[(k+s)^2 - m^2\big]a_k + a_{k-2}\Big)x^{k+s} = 0$$
+                </div>
+                <p>
+                    Set the coefficient of every power of $x$ equal to zero:
+                </p>
+                <div class="eq-box">
+                    $$\begin{gathered}
+                        k = 0:\quad (s^2 - m^2)a_0 = 0 \xrightarrow{a_0 \neq 0} s^2 = m^2 \implies s = +m \;\text{ or }\; s = -m \\[4pt]
+                        \text{Choose } s = +m:\quad k = 1:\quad \big[(m+1)^2 - m^2\big]a_1 = (2m + 1)a_1 = 0 \implies a_1 = 0 \\[4pt]
+                        k \ge 2:\quad \big[(k+m)^2 - m^2\big]a_k + a_{k-2} = 0 \implies (k^2 + 2km)a_k = -a_{k-2} \implies a_k = -\frac{a_{k-2}}{k(k + 2m)}
+                    \end{gathered}$$
+                </div>
+                <p>
+                    Since $a_1 = 0$, the recurrence forces every odd coefficient to vanish ($a_3 = a_5 = a_7 = \dots = 0$). For even indices $k = 2j$ ($j = 1, 2, 3, \dots$), substitute $k = 2j$ into the denominator $k(k+2m) = (2j)(2j + 2m) = 4\,j(m+j)$:
+                </p>
+                <div class="eq-box">
+                    $$a_{2j} = -\frac{a_{2j-2}}{2^2\,j(m+j)}$$
+                </div>
+                <p>
+                    Unroll this recurrence for $j = 1, 2, 3, \dots$:
+                </p>
+                <div class="eq-box">
+                    $$a_2 = -\frac{a_0}{2^2 \cdot 1\cdot(m+1)}, \qquad a_4 = -\frac{a_2}{2^2 \cdot 2\cdot(m+2)} = \frac{(-1)^2 a_0}{2^4\cdot 2!\,(m+1)(m+2)}, \qquad \dots, \qquad a_{2j} = \frac{(-1)^j a_0}{2^{2j}\,j!\,(m+1)(m+2)\cdots(m+j)}$$
+                </div>
+                <p>
+                    Choose the standard normalization $a_0 = \dfrac{1}{2^m\,m!}$. Because $m!\,(m+1)(m+2)\cdots(m+j) = (m+j)!$ and $2^m \cdot 2^{2j} = 2^{m+2j}$, we obtain the Bessel function of the first kind $J_m(x)$:
+                </p>
+                <div class="eq-box">
+                    $$a_{2j} = \frac{(-1)^j}{2^{m+2j}\,j!\,(m+j)!} \implies J_m(x) = \sum_{j=0}^{\infty}\frac{(-1)^j}{j!\,(m+j)!}\left(\frac{x}{2}\right)^{m+2j}$$
+                </div>
+                <p>
+                    Because the second-order ODE requires two linearly independent solutions and the indicial roots $s_1 = +m$ and $s_2 = -m$ differ by an integer ($2m$), the second linearly independent solution is the Bessel function of the second kind $Y_m(x)$ (which contains a $\ln x$ singularity, plus $x^{-m}$ terms for $m \ge 1$). Thus the general solution of Bessel&apos;s equation is:
+                </p>
+                <div class="eq-box">
+                    $$R_{\text{rad}}(x) = E\,J_m(x) + F\,Y_m(x)$$
+                </div>
+            </div>
+
+            <!-- Step 12 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 12</span>
+                    <h3 class="text-base font-bold text-slate-900">Apply Finiteness at the Center ($r = 0$)</h3>
+                </div>
+                <p>
+                    Substitute $x = \lambda r$ back into $R_{\text{rad}}(x) = E\,J_m(x) + F\,Y_m(x)$:
+                </p>
+                <div class="eq-box">
+                    $$R_{\text{rad}}(r) = E\,J_m(\lambda r) + F\,Y_m(\lambda r)$$
+                </div>
+                <p>
+                    Check the value of $J_m(0)$ directly from the power series in Step 11: for $m = 0$, the $j = 0$ term is $\dfrac{1}{0!\,0!}(0)^0 = 1$ and all $j \ge 1$ terms are $0$, so $J_0(0) = 1$; for $m \ge 1$, every term contains $(x/2)^{m+2j}$ with $m+2j \ge 1$, so $J_m(0) = 0$. In contrast, $Y_m(\lambda r) \to -\infty$ as $r \to 0^+$. Because the drumhead displacement must stay finite at the center $r = 0$, we must set $F = 0$:
+                </p>
+                <div class="eq-box">
+                    $$F = 0 \implies R_{\text{rad}}(r) = E\,J_m(\lambda r) + 0\cdot Y_m(\lambda r) = E\,J_m(\lambda r)$$
+                </div>
+            </div>
+
+            <!-- Step 13 -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 13</span>
+                    <h3 class="text-base font-bold text-slate-900">Apply the Clamped Rim Condition ($r = R$) and Solve for $\lambda_{mn}$ and $\omega_{mn}$</h3>
+                </div>
+                <p>
+                    Because the drumhead is clamped to a rigid circular rim at $r = R$, its displacement vanishes there for all $\theta$ and $t$:
+                </p>
+                <div class="eq-box">
+                    $$u(R,\theta,t) = R_{\text{rad}}(R)\,\Theta(\theta)\,T_{\text{time}}(t) = 0 \quad \forall\,\theta,t \implies R_{\text{rad}}(R) = 0$$
+                </div>
+                <p>
+                    Substitute $R_{\text{rad}}(r) = E\,J_m(\lambda r)$ evaluated at $r = R$:
+                </p>
+                <div class="eq-box">
+                    $$E\,J_m(\lambda R) = 0$$
+                </div>
+                <p>
+                    For a nontrivial vibration ($E \neq 0$), we divide by $E$ to get $J_m(\lambda R) = 0$. Let $\alpha_{mn}$ denote the $n$-th positive zero of $J_m(x)$ ($n = 1, 2, 3, \dots$):
+                </p>
+                <div class="eq-box">
+                    $$J_m(\lambda R) = 0 \implies \lambda R = \alpha_{mn} \implies \lambda_{mn} = \frac{\alpha_{mn}}{R}$$
+                </div>
+                <p>
+                    Substitute $\lambda_{mn} = \dfrac{\alpha_{mn}}{R}$ into $\omega = c\lambda$ from Step 6 to obtain the discrete natural angular frequencies:
+                </p>
+                <div class="eq-box">
+                    $$\omega_{mn} = c\lambda_{mn} = \frac{c\,\alpha_{mn}}{R}$$
+                </div>
+
                 <div class="step-graph-box mt-3 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-semibold text-slate-800">Clamped Rim Eigenvalue Roots $J_0(\lambda R) = 0$</span>
+                            <span class="font-semibold text-slate-800">Clamped Rim Condition $J_0(\lambda R) = 0$</span>
                             <span class="graph-pill"><span class="w-2 h-2 rounded-full bg-teal-600 inline-block"></span>Zeros $\alpha_{0n}$</span>
                         </div>
                         <span id="g5-readout" class="font-mono text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200/80 font-semibold">λR = 2.40 • J₀(λR) = 0.00</span>
@@ -1146,268 +939,39 @@
                         <input id="g5-lam" type="range" min="0.5" max="10.0" step="0.01" value="2.40" class="w-full accent-indigo-600 cursor-pointer" />
                     </div>
                 </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">8.4 — Nodal structure, degeneracy and the spectrum</h4>
-                <p><b>Nodal circles.</b> The mode $J_m(\lambda_{mn}r)$ vanishes where $\lambda_{mn}r = \alpha_{mk}$, i.e. at the radii $r_k = R\,\alpha_{mk}/\alpha_{mn}$ for $k = 1,\dots,n-1$ (the case $k=n$ is the rim). Hence mode $(m,n)$ has $n-1$ interior nodal circles. Examples: $(0,2)$ has one at $r = 0.4357\,R$; $(0,3)$ has two at $0.2779\,R$ and $0.6379\,R$; $(1,2)$ has one at $0.5462\,R$.</p>
-                <p><b>Nodal diameters.</b> $\cos m\theta = 0$ at $\theta = (2j+1)\pi/(2m)$, $j=0,\dots,2m-1$; opposite angles form one line through the centre, so there are $m$ nodal diameters.</p>
-                <p><b>Degeneracy.</b> For $m\ge1$ both $\cos m\theta$ and $\sin m\theta$ are admissible and share $\omega_{mn}$ (the pattern is merely rotated by $\pi/2m$), so these frequencies are doubly degenerate. The axisymmetric modes $m=0$ are non-degenerate. A small asymmetry in a real drum splits each pair slightly.</p>
-
-                <!-- Figure 4: Spectrum Comparison SVG -->
-                <figure class="fig">
-                    <svg viewBox="0 0 760 210" role="img" aria-label="Frequency ratios compared with harmonic series" xmlns="http://www.w3.org/2000/svg" style="font-family:Georgia,serif">
-                        <line x1="40" y1="130" x2="730" y2="130" stroke="#334155" stroke-width="1.2" />
-                        <line x1="40" y1="130" x2="40" y2="136" stroke="#334155" />
-                        <text x="40" y="150" text-anchor="middle" font-size="12" fill="#334155">0</text>
-                        <line x1="162" y1="130" x2="162" y2="136" stroke="#334155" />
-                        <text x="162" y="150" text-anchor="middle" font-size="12" fill="#334155">1</text>
-                        <line x1="284" y1="130" x2="284" y2="136" stroke="#334155" />
-                        <text x="284" y="150" text-anchor="middle" font-size="12" fill="#334155">2</text>
-                        <line x1="406" y1="130" x2="406" y2="136" stroke="#334155" />
-                        <text x="406" y="150" text-anchor="middle" font-size="12" fill="#334155">3</text>
-                        <line x1="528" y1="130" x2="528" y2="136" stroke="#334155" />
-                        <text x="528" y="150" text-anchor="middle" font-size="12" fill="#334155">4</text>
-                        <line x1="650" y1="130" x2="650" y2="136" stroke="#334155" />
-                        <text x="650" y="150" text-anchor="middle" font-size="12" fill="#334155">5</text>
-
-                        <line x1="162.0" y1="130" x2="162.0" y2="96" stroke="#4f46e5" stroke-width="2.4" />
-                        <text x="162.0" y="92" text-anchor="middle" font-size="11.5" fill="#4f46e5">01</text>
-                        <line x1="320.0" y1="130" x2="320.0" y2="96" stroke="#4f46e5" stroke-width="2.4" />
-                        <text x="320.0" y="92" text-anchor="middle" font-size="11.5" fill="#4f46e5">02</text>
-                        <line x1="479.0" y1="130" x2="479.0" y2="96" stroke="#4f46e5" stroke-width="2.4" />
-                        <text x="479.0" y="92" text-anchor="middle" font-size="11.5" fill="#4f46e5">03</text>
-
-                        <line x1="234.4" y1="130" x2="234.4" y2="74" stroke="#e11d48" stroke-width="2.4" />
-                        <text x="234.4" y="70" text-anchor="middle" font-size="11.5" fill="#e11d48">11</text>
-                        <line x1="395.9" y1="130" x2="395.9" y2="74" stroke="#e11d48" stroke-width="2.4" />
-                        <text x="395.9" y="70" text-anchor="middle" font-size="11.5" fill="#e11d48">12</text>
-                        <line x1="556.1" y1="130" x2="556.1" y2="74" stroke="#e11d48" stroke-width="2.4" />
-                        <text x="556.1" y="70" text-anchor="middle" font-size="11.5" fill="#e11d48">13</text>
-
-                        <line x1="300.5" y1="130" x2="300.5" y2="52" stroke="#059669" stroke-width="2.4" />
-                        <text x="300.5" y="48" text-anchor="middle" font-size="11.5" fill="#059669">21</text>
-                        <line x1="467.0" y1="130" x2="467.0" y2="52" stroke="#059669" stroke-width="2.4" />
-                        <text x="467.0" y="48" text-anchor="middle" font-size="11.5" fill="#059669">22</text>
-                        <line x1="629.5" y1="130" x2="629.5" y2="52" stroke="#059669" stroke-width="2.4" />
-                        <text x="629.5" y="48" text-anchor="middle" font-size="11.5" fill="#059669">23</text>
-
-                        <line x1="363.7" y1="130" x2="363.7" y2="30" stroke="#d97706" stroke-width="2.4" />
-                        <text x="363.7" y="26" text-anchor="middle" font-size="11.5" fill="#d97706">31</text>
-                        <line x1="535.2" y1="130" x2="535.2" y2="30" stroke="#d97706" stroke-width="2.4" />
-                        <text x="535.2" y="26" text-anchor="middle" font-size="11.5" fill="#d97706">32</text>
-                        <line x1="700.3" y1="130" x2="700.3" y2="30" stroke="#d97706" stroke-width="2.4" />
-                        <text x="700.3" y="26" text-anchor="middle" font-size="11.5" fill="#d97706">33</text>
-
-                        <line x1="162" y1="136" x2="162" y2="196" stroke="#78716c" stroke-width="2.4" stroke-dasharray="5 3" />
-                        <line x1="284" y1="136" x2="284" y2="196" stroke="#78716c" stroke-width="2.4" stroke-dasharray="5 3" />
-                        <line x1="406" y1="136" x2="406" y2="196" stroke="#78716c" stroke-width="2.4" stroke-dasharray="5 3" />
-                        <line x1="528" y1="136" x2="528" y2="196" stroke="#78716c" stroke-width="2.4" stroke-dasharray="5 3" />
-                        <line x1="650" y1="136" x2="650" y2="196" stroke="#78716c" stroke-width="2.4" stroke-dasharray="5 3" />
-
-                        <text x="44" y="190" font-size="12" fill="#57534e">string: harmonics</text>
-                        <text x="730" y="168" text-anchor="end" font-size="12.5" fill="#1e293b">
-                            &#969; / &#969;<tspan dy="3" font-size="9">01</tspan>
-                        </text>
-
-                        <rect x="44" y="30" width="12" height="12" rx="2" fill="#4f46e5" />
-                        <text x="60" y="41" font-size="12" fill="#334155"><tspan font-style="italic">m</tspan> = 0</text>
-                        <rect x="106" y="30" width="12" height="12" rx="2" fill="#e11d48" />
-                        <text x="122" y="41" font-size="12" fill="#334155"><tspan font-style="italic">m</tspan> = 1</text>
-                        <rect x="168" y="30" width="12" height="12" rx="2" fill="#059669" />
-                        <text x="184" y="41" font-size="12" fill="#334155"><tspan font-style="italic">m</tspan> = 2</text>
-                        <rect x="230" y="30" width="12" height="12" rx="2" fill="#d97706" />
-                        <text x="246" y="41" font-size="12" fill="#334155"><tspan font-style="italic">m</tspan> = 3</text>
-                        <text x="40" y="21" font-size="12" fill="#57534e">labels: <tspan font-style="italic">mn</tspan> (e.g. 21 = mode (2, 1))</text>
-                    </svg>
-                    <figcaption>Frequency ratios $\omega_{mn}/\omega_{01} = \alpha_{mn}/\alpha_{01}$ of the twelve lowest modes (solid) compared with the harmonic series of an ideal string (dashed). The drum spectrum is not evenly spaced, so it has no single pitch of the string kind.</figcaption>
-                </figure>
             </div>
 
-            <!-- STEP 9 -->
+            <!-- Step 14 -->
             <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 9 — Sturm–Liouville Form &amp; Radial Orthogonality</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">9.1 — Sturm–Liouville form</h4>
-                <p>
-                    Divide the radial ODE $r^2\Phi'' + r\Phi' + (\lambda^2 r^2 - m^2)\Phi = 0$ by $r$, and use $(r\Phi')' = r\Phi'' + \Phi'$:
-                </p>
-                <div class="eq-box">
-                    $$\frac{\mathrm{d}}{\mathrm{d}r}\!\left(r\frac{\mathrm{d}\Phi}{\mathrm{d}r}\right) - \frac{m^2}{r}\Phi + \lambda^2\,r\,\Phi = 0\tag{58}$$
-                </div>
-                <p>The weight function multiplying the eigenvalue $\lambda^2$ is $w(r) = r$.</p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">9.2 — Two eigenfunctions with the same $m$</h4>
-                <p>
-                    Let $\Phi_n(r) = J_m(\lambda_n r)$ and $\Phi_k(r) = J_m(\lambda_k r)$ with $\lambda_n = \alpha_{mn}/R$, $\lambda_k = \alpha_{mk}/R$. Multiply the equation for $\Phi_n$ by $\Phi_k$, the equation for $\Phi_k$ by $\Phi_n$, and subtract. The $m^2/r$ terms cancel:
-                </p>
-                <div class="eq-box">
-                    $$\Phi_k\,(r\Phi_n')' - \Phi_n\,(r\Phi_k')' + \left(\lambda_n^2 - \lambda_k^2\right) r\,\Phi_n\Phi_k = 0\tag{59}$$
-                </div>
-                <p>The first two terms are an exact derivative, as the product rule shows (the cross terms $\pm r\Phi_k'\Phi_n'$ cancel):</p>
-                <div class="eq-box">
-                    $$\frac{\mathrm{d}}{\mathrm{d}r}\Big[r\big(\Phi_k\Phi_n' - \Phi_n\Phi_k'\big)\Big] = \Phi_k\,(r\Phi_n')' - \Phi_n\,(r\Phi_k')'\tag{60}$$
-                </div>
-                <p>Integrating from $0$ to $R$:</p>
-                <div class="eq-box">
-                    $$\left(\lambda_n^2 - \lambda_k^2\right)\int_0^{R}\Phi_n(r)\,\Phi_k(r)\,r\,\mathrm{d}r = -\Big[r\big(\Phi_k\Phi_n' - \Phi_n\Phi_k'\big)\Big]_{0}^{R} = \Big[r\big(\Phi_n\Phi_k' - \Phi_k\Phi_n'\big)\Big]_{0}^{R} = 0\tag{61}$$
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 14</span>
+                    <h3 class="text-base font-bold text-slate-900">Assemble Mode $(m,n)$ and Superpose All Modes</h3>
                 </div>
                 <p>
-                    The bracket vanishes at both ends. At $r = R$ both functions are zero because $J_m(\alpha_{mn}) = J_m(\alpha_{mk}) = 0$. At $r = 0$ the factor $r$ is zero while $\Phi_n,\Phi_k,\Phi_n',\Phi_k'$ stay bounded (the series of $J_m$ is analytic). For $n\neq k$ the zeros differ, so $\lambda_n^2 - \lambda_k^2 \neq 0$, and therefore $\int_0^R \Phi_n\Phi_k\,r\,\mathrm{d}r = 0$.
-                </p>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">9.3 — Two identities for Bessel functions (from the series)</h4>
-                <p>
-                    <b>Lemma A:</b> $\dfrac{\mathrm{d}}{\mathrm{d}x}\big[x^{-m}J_m(x)\big] = -x^{-m}J_{m+1}(x)$. Differentiate the series term by term; the $j = 0$ term is constant, so
+                    Multiply the three solved factors $R_{\text{rad}}(r) = E\,J_m(\lambda_{mn} r)$, $\Theta(\theta) = \tilde{A}_m\cos(m\theta) + \tilde{B}_m\sin(m\theta)$, and $T_{\text{time}}(t) = a\cos(\omega_{mn}t) + b\sin(\omega_{mn}t)$:
                 </p>
                 <div class="eq-box">
-                    $$\frac{\mathrm{d}}{\mathrm{d}x}\sum_{j=0}^{\infty}\frac{(-1)^j x^{2j}}{2^{m+2j}\,j!\,(m+j)!} = \sum_{j=1}^{\infty}\frac{(-1)^j\,2j\,x^{2j-1}}{2^{m+2j}\,j!\,(m+j)!} = \sum_{j=1}^{\infty}\frac{(-1)^j\,x^{2j-1}}{2^{m+2j-1}\,(j-1)!\,(m+j)!}\tag{62}$$
-                </div>
-                <p>Now put $i = j - 1$:</p>
-                <div class="eq-box">
-                    $$= -\sum_{i=0}^{\infty}\frac{(-1)^i\,x^{2i+1}}{2^{m+2i+1}\,i!\,(m+1+i)!} = -x^{-m}\sum_{i=0}^{\infty}\frac{(-1)^i}{i!\,(m+1+i)!}\left(\frac{x}{2}\right)^{m+1+2i} = -x^{-m}J_{m+1}(x)\tag{63}$$
+                    $$u_{mn}(r,\theta,t) = E\,J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\Big[\tilde{A}_m\cos(m\theta) + \tilde{B}_m\sin(m\theta)\Big]\Big[a\cos(\omega_{mn}t) + b\sin(\omega_{mn}t)\Big]$$
                 </div>
                 <p>
-                    Expanding the left side with the product rule, $x^{-m}J_m' - m\,x^{-m-1}J_m = -x^{-m}J_{m+1}$, which gives
+                    If the drumhead is released from rest at $t = 0$, its initial velocity vanishes: $\dfrac{\partial u_{mn}}{\partial t}(r,\theta,0) = 0$. Differentiating $T_{\text{time}}(t)$ gives $T_{\text{time}}&apos;(0) = -a\omega_{mn}\sin(0) + b\omega_{mn}\cos(0) = b\omega_{mn} = 0 \implies b = 0$. Absorbing the constant product $E\cdot a$ into $A_{mn} = E a\tilde{A}_m$ and $B_{mn} = E a\tilde{B}_m$ yields:
                 </p>
                 <div class="eq-box">
-                    $$J_m'(x) = \frac{m}{x}J_m(x) - J_{m+1}(x)\tag{64}$$
+                    $$u_{mn}(r,\theta,t) = J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\Big[A_{mn}\cos(m\theta) + B_{mn}\sin(m\theta)\Big]\cos\!\left(\frac{c\,\alpha_{mn}}{R}t\right)$$
                 </div>
                 <p>
-                    <b>Lemma B</b> ($m\ge1$): $\dfrac{\mathrm{d}}{\mathrm{d}x}\big[x^{m}J_m(x)\big] = x^{m}J_{m-1}(x)$. Differentiate the series term by term, then cancel the factor $m+j$ using $(m+j)! = (m+j)\,(m+j-1)!$:
+                    Because the wave equation and the boundary condition $u(R,\theta,t) = 0$ are linear and homogeneous, any linear combination of modes is also a solution. Summing over all integers $m \ge 0$ and $n \ge 1$ gives the general standing-wave solution:
                 </p>
                 <div class="eq-box">
-                    $$\frac{\mathrm{d}}{\mathrm{d}x}\sum_{j=0}^{\infty}\frac{(-1)^j x^{2m+2j}}{2^{m+2j}\,j!\,(m+j)!} = \sum_{j=0}^{\infty}\frac{(-1)^j\,2(m+j)\,x^{2m+2j-1}}{2^{m+2j}\,j!\,(m+j)!} = x^{m}\sum_{j=0}^{\infty}\frac{(-1)^j}{j!\,(m-1+j)!}\left(\frac{x}{2}\right)^{m-1+2j} = x^m J_{m-1}(x)\tag{65}$$
+                    $$u(r,\theta,t) = \sum_{m=0}^{\infty}\sum_{n=1}^{\infty} J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\Big[A_{mn}\cos(m\theta) + B_{mn}\sin(m\theta)\Big]\cos\!\left(\frac{c\,\alpha_{mn}}{R}t\right)$$
                 </div>
 
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">9.4 — The norm $\int_0^R J_m^2\,r\,\mathrm{d}r$</h4>
-                <p>
-                    Let $\Phi(r) = J_m(\lambda r)$ with $\lambda = \alpha/R$ and $J_m(\alpha) = 0$. Multiply the Sturm–Liouville equation by $2r\Phi'$. Since $2r\Phi'\,(r\Phi')' = \dfrac{\mathrm{d}}{\mathrm{d}r}\big[(r\Phi')^2\big]$ and $2r\Phi'\left(\lambda^2 r - \dfrac{m^2}{r}\right)\Phi = (\lambda^2r^2 - m^2)\dfrac{\mathrm{d}}{\mathrm{d}r}\big(\Phi^2\big)$:
-                </p>
-                <div class="eq-box">
-                    $$\frac{\mathrm{d}}{\mathrm{d}r}\Big[(r\Phi')^2\Big] + \left(\lambda^2 r^2 - m^2\right)\frac{\mathrm{d}}{\mathrm{d}r}\big(\Phi^2\big) = 0\tag{66}$$
-                </div>
-                <p>Integrate over $[0,R]$ and integrate the second term by parts:</p>
-                <div class="eq-box">
-                    $$\Big[(r\Phi')^2\Big]_0^R + \Big[\left(\lambda^2 r^2 - m^2\right)\Phi^2\Big]_0^R - 2\lambda^2\int_0^R r\,\Phi^2\,\mathrm{d}r = 0\tag{67}$$
-                </div>
-                <p>
-                    At $r = R$: $\Phi(R) = 0$, so only $R^2\Phi'(R)^2$ survives. At $r = 0$: $(r\Phi')^2 = 0$, and $m^2\Phi(0)^2 = 0$ (for $m = 0$ because of the factor $m^2$, for $m\ge1$ because $J_m(0) = 0$). Hence $2\lambda^2\int_0^R r\Phi^2\,\mathrm{d}r = R^2\Phi'(R)^2$. Now $\Phi'(R) = \lambda J_m'(\lambda R) = \lambda J_m'(\alpha)$, and by Lemma A at a zero of $J_m$ we have $J_m'(\alpha) = \frac{m}{\alpha}J_m(\alpha) - J_{m+1}(\alpha) = -J_{m+1}(\alpha)$. So
-                </p>
-                <div class="eq-box">
-                    $$\boxed{\int_0^{R} J_m\!\left(\frac{\alpha_{mn}}{R}r\right) J_m\!\left(\frac{\alpha_{mk}}{R}r\right) r\,\mathrm{d}r = \frac{R^2}{2}\big[J_{m+1}(\alpha_{mn})\big]^2\,\delta_{nk}}\tag{68}$$
-                </div>
-                <p>
-                    where $\delta_{nk}$ is $1$ for $n = k$ (this section) and $0$ for $n\ne k$ (9.2).
-                </p>
-                <p class="rounded-lg bg-emerald-50/80 border border-emerald-200/80 px-3 py-2 text-xs text-emerald-900">
-                    <b>Numerical check</b> ($m = 0$, $R = 1$, $\alpha = \alpha_{02} = 5.5201$): $\int_0^1 J_0(\alpha r)^2\,r\,\mathrm{d}r = 0.057890$ and $\tfrac12 J_1(\alpha)^2 = \tfrac12(-0.340265)^2 = 0.057890$.
-                </p>
-            </div>
-
-            <!-- STEP 10 -->
-            <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 10 — Superposition &amp; Fourier–Bessel Coefficients</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">10.1 — Superposition</h4>
-                <p>
-                    The wave equation and the rim condition $u(R,\theta,t) = 0$ are both linear and homogeneous, so any sum of separated solutions also satisfies them. For each pair $(m,n)$ the product $J_m(\lambda_{mn}r)\,\big(a\cos m\theta + b\sin m\theta\big)\big(C\cos\omega_{mn}t + D\sin\omega_{mn}t\big)$ expands into four independent products. Their constants $aC, bC, aD, bD$ are renamed $A_{mn}, B_{mn}, C_{mn}, D_{mn}$. For $m = 0$ the $\sin m\theta$ factor is absent. Summing over all $m\ge0$ and $n\ge1$:
-                </p>
-                <div class="eq-box">
-                    $$\begin{aligned}
-                        u(r,\theta,t) &= \sum_{n=1}^{\infty} J_0\!\left(\frac{\alpha_{0n}}{R}r\right)\left[A_{0n}\cos\!\left(\frac{c\,\alpha_{0n}}{R}t\right) + C_{0n}\sin\!\left(\frac{c\,\alpha_{0n}}{R}t\right)\right] \\[4pt]
-                        &\quad + \sum_{m=1}^{\infty}\sum_{n=1}^{\infty} J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\Big[\big(A_{mn}\cos(m\theta)+B_{mn}\sin(m\theta)\big)\cos\!\left(\frac{c\,\alpha_{mn}}{R}t\right) \\
-                        &\qquad + \big(C_{mn}\cos(m\theta)+D_{mn}\sin(m\theta)\big)\sin\!\left(\frac{c\,\alpha_{mn}}{R}t\right)\Big]
-                    \end{aligned}\tag{69}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">10.2 — Initial conditions</h4>
-                <p>
-                    Let the initial shape be $u(r,\theta,0) = f(r,\theta)$ and the initial velocity $u_t(r,\theta,0) = g(r,\theta)$. Setting $t = 0$ kills the sine-in-time terms in $u$ and the cosine-in-time terms in $u_t$ (because $\tfrac{\mathrm{d}}{\mathrm{d}t}\sin\omega t = \omega\cos\omega t$ equals $\omega$ at $t=0$, while $\tfrac{\mathrm{d}}{\mathrm{d}t}\cos\omega t = -\omega\sin\omega t$ equals $0$ there):
-                </p>
-                <div class="eq-box">
-                    $$f(r,\theta) = \sum_{n=1}^{\infty} A_{0n}J_0(\lambda_{0n}r) + \sum_{m=1}^{\infty}\sum_{n=1}^{\infty} J_m(\lambda_{mn}r)\big[A_{mn}\cos m\theta + B_{mn}\sin m\theta\big]\tag{70}$$
-                    $$g(r,\theta) = \sum_{n=1}^{\infty} \omega_{0n}C_{0n}J_0(\lambda_{0n}r) + \sum_{m=1}^{\infty}\sum_{n=1}^{\infty} \omega_{mn}J_m(\lambda_{mn}r)\big[C_{mn}\cos m\theta + D_{mn}\sin m\theta\big]\tag{71}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">10.3 — Project onto the angular functions</h4>
-                <p>
-                    From the product-to-sum formulas $\cos m\theta\cos p\theta = \tfrac12[\cos(m-p)\theta + \cos(m+p)\theta]$, $\sin m\theta\sin p\theta = \tfrac12[\cos(m-p)\theta - \cos(m+p)\theta]$, $\sin m\theta\cos p\theta = \tfrac12[\sin(m+p)\theta + \sin(m-p)\theta]$ and $\int_0^{2\pi}\cos k\theta\,\mathrm{d}\theta = 2\pi\delta_{k0}$, $\int_0^{2\pi}\sin k\theta\,\mathrm{d}\theta = 0$ (integer $k$) we get, for $m,p\ge1$:
-                </p>
-                <div class="eq-box">
-                    $$\int_0^{2\pi}\cos m\theta\cos p\theta\,\mathrm{d}\theta = \pi\,\delta_{mp}, \quad \int_0^{2\pi}\sin m\theta\sin p\theta\,\mathrm{d}\theta = \pi\,\delta_{mp}, \quad \int_0^{2\pi}\sin m\theta\cos p\theta\,\mathrm{d}\theta = 0, \quad \int_0^{2\pi}\cos m\theta\,\mathrm{d}\theta = 0\tag{72}$$
-                </div>
-                <p>
-                    Multiply the expression for $f$ by $\cos p\theta$ (with $p\ge1$) and integrate over $\theta$. Only the $m = p$ cosine term survives. For $p = 0$ (multiply by $1$) only the $m = 0$ terms survive and give $2\pi$:
-                </p>
-                <div class="eq-box">
-                    $$\int_0^{2\pi}f\cos p\theta\,\mathrm{d}\theta = \pi\sum_{n=1}^{\infty} A_{pn}J_p(\lambda_{pn}r) \quad (p\ge1), \quad \int_0^{2\pi}f\,\mathrm{d}\theta = 2\pi\sum_{n=1}^{\infty} A_{0n}J_0(\lambda_{0n}r)\tag{73}$$
-                    $$\int_0^{2\pi}f\sin p\theta\,\mathrm{d}\theta = \pi\sum_{n=1}^{\infty} B_{pn}J_p(\lambda_{pn}r) \quad (p\ge1)\tag{74}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">10.4 — Project onto the radial functions</h4>
-                <p>
-                    Multiply by $J_p(\lambda_{pk}r)\,r$, integrate over $r\in[0,R]$ (term by term), and use Step 9: only $n = k$ survives, giving $\frac{R^2}{2}J_{p+1}(\alpha_{pk})^2$. For $p\ge1$:
-                </p>
-                <div class="eq-box">
-                    $$A_{0n} = \frac{2\pi}{\pi\,[J_1(\alpha_{0n})]^2}\int_0^1(1-r^2)\,J_0(\alpha_{0n}r)\,r\,\mathrm{d}r = \frac{2}{[J_1(\alpha_{0n})]^2}\,I_n, \quad I_n \equiv \int_0^1 (r - r^3)\,J_0(\alpha_{0n}r)\,\mathrm{d}r\tag{82}$$
-                </div>
-                <p>
-                    Solving for $A_{pk}$ (and the same for $B_{pk}$ with $\sin p\theta$), and for $p=0$ using $2\pi\cdot\frac{R^2}{2} = \pi R^2$:
-                </p>
-                <div class="eq-box">
-                    $$A_{0n} = \frac{1}{\pi R^2 [J_1(\alpha_{0n})]^2}\int_0^{R}\!\!\int_0^{2\pi} f(r,\theta)\,J_0\!\left(\frac{\alpha_{0n}}{R}r\right)r\,\mathrm{d}\theta\,\mathrm{d}r\tag{76}$$
-                    $$A_{mn} = \frac{2}{\pi R^2 [J_{m+1}(\alpha_{mn})]^2}\int_0^{R}\!\!\int_0^{2\pi} f(r,\theta)\,J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\cos(m\theta)\,r\,\mathrm{d}\theta\,\mathrm{d}r\tag{77}$$
-                    $$B_{mn} = \frac{2}{\pi R^2 [J_{m+1}(\alpha_{mn})]^2}\int_0^{R}\!\!\int_0^{2\pi} f(r,\theta)\,J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\sin(m\theta)\,r\,\mathrm{d}\theta\,\mathrm{d}r\tag{78}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">10.5 — Velocity coefficients</h4>
-                <p>
-                    The expansion of $g$ is the same as that of $f$ except that each coefficient is multiplied by $\omega_{mn} = c\,\alpha_{mn}/R$. So $C_{mn}$ and $D_{mn}$ equal the formulas above with $f\to g$ and an extra factor $1/\omega_{mn} = R/(c\,\alpha_{mn})$:
-                </p>
-                <div class="eq-box">
-                    $$C_{0n} = \frac{1}{\pi c R\,\alpha_{0n}[J_1(\alpha_{0n})]^2}\int_0^{R}\!\!\int_0^{2\pi} g\,J_0\!\left(\frac{\alpha_{0n}}{R}r\right)r\,\mathrm{d}\theta\,\mathrm{d}r\tag{79}$$
-                    $$C_{mn} = \frac{2}{\pi c R\,\alpha_{mn}[J_{m+1}(\alpha_{mn})]^2}\int_0^{R}\!\!\int_0^{2\pi} g\,J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\cos(m\theta)\,r\,\mathrm{d}\theta\,\mathrm{d}r\tag{80}$$
-                    $$D_{mn} = \frac{2}{\pi c R\,\alpha_{mn}[J_{m+1}(\alpha_{mn})]^2}\int_0^{R}\!\!\int_0^{2\pi} g\,J_m\!\left(\frac{\alpha_{mn}}{R}r\right)\sin(m\theta)\,r\,\mathrm{d}\theta\,\mathrm{d}r\tag{81}$$
-                </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">10.6 — Worked example: $f(r) = 1 - r^2$, $g = 0$, $R = 1$</h4>
-                <p>
-                    Since $f$ does not depend on $\theta$, $\int_0^{2\pi}\cos m\theta\,\mathrm{d}\theta = \int_0^{2\pi}\sin m\theta\,\mathrm{d}\theta = 0$ for $m\ge1$, so only $m = 0$ coefficients are non-zero, and $C_{0n} = 0$ because $g = 0$. With $J_0(\alpha_{0n}) = 0$:
-                </p>
-                <div class="eq-box">
-                    $$A_{0n} = \frac{2\pi}{\pi\,[J_1(\alpha_{0n})]^2}\int_0^1(1-r^2)\,J_0(\alpha_{0n}r)\,r\,\mathrm{d}r = \frac{2}{[J_1(\alpha_{0n})]^2}\,I_n, \qquad I_n \equiv \int_0^1 (r - r^3)\,J_0(\alpha_{0n}r)\,\mathrm{d}r\tag{82}$$
-                </div>
-                <p>
-                    Substitute $x = \alpha r$ (write $\alpha = \alpha_{0n}$). Lemma B with $m = 1$ says $(xJ_1)' = xJ_0$, so $\int_0^1 rJ_0(\alpha r)\,\mathrm{d}r = \dfrac{1}{\alpha^2}\Big[xJ_1(x)\Big]_0^{\alpha} = \dfrac{J_1(\alpha)}{\alpha}$. For the cubic term, integrate by parts with $x^3J_0 = x^2\,(xJ_1)'$ and use Lemma B with $m=2$, $(x^2J_2)' = x^2J_1$:
-                </p>
-                <div class="eq-box">
-                    $$\int_0^{\alpha}x^3J_0(x)\,\mathrm{d}x = \Big[x^2\cdot xJ_1(x)\Big]_0^{\alpha} - \int_0^{\alpha}2x\cdot xJ_1(x)\,\mathrm{d}x = \alpha^3J_1(\alpha) - 2\Big[x^2J_2(x)\Big]_0^{\alpha} = \alpha^3J_1(\alpha) - 2\alpha^2J_2(\alpha)\tag{83}$$
-                </div>
-                <p>
-                    To express $J_2$ through $J_1$: Lemma A with $m = 1$ gives $J_1' = J_1/x - J_2$, while Lemma B with $m = 1$ gives $J_1 + xJ_1' = xJ_0$, i.e. $J_1' = J_0 - J_1/x$. Equating, $J_2 = \dfrac{2}{x}J_1 - J_0$. At a zero of $J_0$ this is $J_2(\alpha) = 2J_1(\alpha)/\alpha$. Then
-                </p>
-                <div class="eq-box">
-                    $$\begin{gathered}
-                        \int_0^1 r^3J_0(\alpha r)\,\mathrm{d}r = \frac{1}{\alpha^4}\Big[\alpha^3J_1(\alpha) - 4\alpha J_1(\alpha)\Big] = \frac{J_1(\alpha)}{\alpha} - \frac{4J_1(\alpha)}{\alpha^3} \\[4pt]
-                        I_n = \frac{J_1(\alpha)}{\alpha} - \left(\frac{J_1(\alpha)}{\alpha} - \frac{4J_1(\alpha)}{\alpha^3}\right) = \frac{4J_1(\alpha)}{\alpha^3}
-                    \end{gathered}\tag{84}$$
-                    $$A_{0n} = \frac{2}{[J_1(\alpha_{0n})]^2}\cdot\frac{4J_1(\alpha_{0n})}{\alpha_{0n}^3} = \frac{8}{\alpha_{0n}^3\,J_1(\alpha_{0n})}\tag{85}$$
-                </div>
-                <p>
-                    Numerically, with $J_1(\alpha_{01}) = 0.5191$, $J_1(\alpha_{02}) = -0.3403$ and $J_1(\alpha_{03}) = 0.2715$:
-                </p>
-                <div class="eq-box">
-                    $$A_{01} = \frac{8}{(2.4048)^3(0.5191)} = 1.1080, \quad A_{02} = \frac{8}{(5.5201)^3(-0.3403)} = -0.1398, \quad A_{03} = \frac{8}{(8.6537)^3(0.2715)} = 0.0455\tag{86}$$
-                    $$u(0,0,0) \approx 1.1080 - 0.1398 + 0.0455 = 1.0137 \quad (\text{target } f(0) = 1)\tag{87}$$
-                </div>
-                <p>
-                    The plot below uses these coefficients: the one-, two- and three-mode partial sums at the centre are $1.1080$, $0.9682$ and $1.0137$, approaching $f(0)=1$, and every term is zero at the rim because $J_0(\alpha_{0n}) = 0$.
-                </p>
                 <div class="step-graph-box mt-3 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-semibold text-slate-800">Fourier–Bessel Reconstruction of $f(r) = 1 - r^2$</span>
-                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-slate-500 inline-block"></span>Target $f(r)$</span>
-                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-indigo-600 inline-block"></span>$N$-Mode Sum</span>
+                            <span class="font-semibold text-slate-800">Radial Profile Superposition on $[0, 1]$</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-slate-500 inline-block"></span>Parabolic Target $1 - r^2$</span>
+                            <span class="graph-pill"><span class="w-2.5 h-0.5 bg-indigo-600 inline-block"></span>$N$-Term Bessel Sum</span>
                         </div>
                         <span id="g6-readout" class="font-mono text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200/80 font-semibold">N = 3 Modes</span>
                     </div>
@@ -1415,92 +979,36 @@
                         <canvas id="graphStep6" class="w-full h-full block"></canvas>
                     </div>
                     <div class="flex items-center gap-3 text-xs">
-                        <label for="g6-modes" class="font-semibold text-slate-700 shrink-0">Modes $N$:</label>
+                        <label for="g6-modes" class="font-semibold text-slate-700 shrink-0">Terms $N$:</label>
                         <input id="g6-modes" type="range" min="1" max="3" step="1" value="3" class="w-full accent-indigo-600 cursor-pointer" />
                     </div>
                 </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">10.7 — What is assumed, and uniqueness</h4>
-                <p>
-                    Two facts used above are standard results quoted without proof: (i) the functions $J_m(\lambda_{mn}r)\cos m\theta$ and $J_m(\lambda_{mn}r)\sin m\theta$ form a complete orthogonal set in $L^2$ of the disk with weight $r$ (Sturm&ndash;Liouville theory), so every reasonable $f$ and $g$ can be expanded; (ii) term-by-term integration in 10.3&ndash;10.4 is legitimate for series converging in $L^2$ (or uniformly, for smooth $f$ with $f(R)=0$).
-                </p>
-                <p>
-                    <b>Uniqueness</b> is proved by an energy argument. For a solution with clamped rim let $E(t) = \tfrac12\iint_\Omega\big(\rho\,u_t^2 + T|\nabla u|^2\big)\mathrm{d}A$. Then
-                </p>
-                <div class="eq-box">
-                    $$\boxed{u_{01}(r,t) = J_0\!\left(\frac{\alpha_{01}}{R}r\right)\cos(\omega_{01}t), \quad \alpha_{01}\approx 2.4048, \quad \omega_{01} = \frac{c\,\alpha_{01}}{R}}\tag{88}$$
-                </div>
-                <p>
-                    The area integral vanishes by the wave equation (since $c^2 = T/\rho$) and the boundary integral vanishes because $u_t = 0$ on the clamped rim. If two solutions have the same $f$ and $g$, their difference has $E(0) = 0$, hence $E \equiv 0$, so $u_t \equiv 0$ and $\nabla u \equiv 0$; $u$ is then constant and equals its rim value $0$. The solution built from (69) is therefore the only one.
-                </p>
             </div>
 
-            <!-- STEP 11 -->
+            <!-- Step 15 -->
             <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 11 — Specialising to the Fundamental Mode $(0,1)$</h3>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">11.1 — Keep a single term</h4>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="step-badge">Step 15</span>
+                    <h3 class="text-base font-bold text-slate-900">Evaluate the Fundamental Mode $(0,1)$ Explicitly</h3>
+                </div>
                 <p>
-                    Choose initial data proportional to the first radial eigenfunction, $f = A\,J_0(\alpha_{01}r/R)$ and $g = 0$. By orthogonality (Step 9) every coefficient except $A_{01} = A$ is zero, so with $A = 1$:
+                    Set $m = 0$ and $n = 1$ in the mode formula from Step 14. First simplify the angular factor:
                 </p>
                 <div class="eq-box">
-                    $$c^2\nabla^2u_{01} = -c^2\lambda^2J_0(x)\cos\omega_{01}t = u_{tt}\ \checkmark, \quad u_{01}(R,t) = J_0(\alpha_{01})\cos\omega_{01}t = 0\ \checkmark\tag{89}$$
+                    $$A_{01}\cos(0\cdot\theta) + B_{01}\sin(0\cdot\theta) = A_{01}(1) + B_{01}(0) = A_{01}$$
                 </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">11.2 — Verify it solves the wave equation</h4>
                 <p>
-                    Let $\lambda = \alpha_{01}/R$ and $x = \lambda r$. Then $u_{tt} = -c^2\lambda^2J_0(x)\cos\omega_{01}t$. Since $u$ has no $\theta$-dependence, $\nabla^2u = \left(u_{rr} + \tfrac1r u_r\right) = \lambda^2\big[J_0''(x) + \tfrac1x J_0'(x)\big]\cos\omega_{01}t$. Bessel's equation with $m = 0$, divided by $x$, says $J_0'' + \tfrac1xJ_0' = -J_0$. Hence
+                    Write out the first few terms of $J_0(x)$ from Step 11 (with $m = 0$):
                 </p>
                 <div class="eq-box">
-                    $$\boxed{f_{01} = \frac{\omega_{01}}{2\pi} = \frac{\alpha_{01}}{2\pi}\frac{c}{R} \approx 0.3827\,\frac{c}{R} = \frac{0.3827}{R}\sqrt{\frac{T}{\rho}}, \quad \text{period} = \frac{2\pi R}{c\,\alpha_{01}}}\tag{90}$$
+                    $$J_0(x) = \sum_{j=0}^{\infty}\frac{(-1)^j}{(j!)^2}\left(\frac{x}{2}\right)^{2j} = 1 - \frac{x^2}{4} + \frac{x^4}{64} - \frac{x^6}{2304} + \cdots$$
                 </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">11.3 — What the mode looks like</h4>
                 <p>
-                    $J_0$ has no zero for $0 \le x \lt \alpha_{01}$ (its first zero is $\alpha_{01}$ by definition), so the mode has no nodal circle and no nodal diameter: the whole membrane moves up and down together, with the largest amplitude at the centre where $J_0(0) = 1$. The frequency and period are
+                    Its smallest positive root is $\alpha_{01} \approx 2.4048$ (where $J_0(2.4048) \approx 0$). Choosing unit amplitude $A_{01} = 1$ gives the radially symmetric fundamental mode with $0$ nodal diameters and $n - 1 = 0$ interior nodal circles (only the rim $r = R$ is fixed):
                 </p>
                 <div class="eq-box">
-                    $$\boxed{f_{01} = \frac{\omega_{01}}{2\pi} = \frac{\alpha_{01}}{2\pi}\frac{c}{R} \approx 0.3827\,\frac{c}{R} = \frac{0.3827}{R}\sqrt{\frac{T}{\rho}}, \qquad \text{period} = \frac{2\pi R}{c\,\alpha_{01}}}\tag{90}$$
+                    $$\lambda_{01} = \frac{\alpha_{01}}{R} \approx \frac{2.4048}{R}, \qquad \omega_{01} = \frac{c\,\alpha_{01}}{R} \approx \frac{2.4048\,c}{R}, \qquad u_{01}(r,t) = J_0\!\left(\frac{\alpha_{01}}{R}r\right)\cos(\omega_{01}t)$$
                 </div>
-
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">11.4 — Worked physical example</h4>
-                <p>Take $R = 0.25\ \mathrm{m}$ and $c = \sqrt{T/\rho} = 100\ \mathrm{m/s}$ (for example $\rho = 0.26\ \mathrm{kg/m^2}$ and $T = 2.6\times10^{3}\ \mathrm{N/m}$). Then $f_{mn} = \dfrac{\alpha_{mn}}{2\pi}\dfrac{c}{R}$ gives $f_{01} \approx 153.1\ \mathrm{Hz}$, $f_{11} \approx 243.9\ \mathrm{Hz}$ and $f_{21} \approx 326.9\ \mathrm{Hz}$. The model ignores damping, bending stiffness and air loading; the last in particular lowers the lowest frequencies of a real drum.</p>
-            </div>
-
-            <!-- STEP 12 -->
-            <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 class="text-base font-bold text-slate-900">Step 12 — Summary of Results and Assumptions</h3>
-                <div class="overflow-x-auto">
-                    <table class="booktabs">
-                        <thead>
-                            <tr>
-                                <th class="w-44">Result</th>
-                                <th>Formula</th>
-                                <th class="w-24 text-right">Eq.</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Wave equation</td><td>$u_{tt} = c^2\nabla^2 u,\quad c^2 = T/\rho$</td><td class="text-right font-mono text-xs">(12)</td></tr>
-                            <tr><td>Polar Laplacian</td><td>$\nabla^2 u = u_{rr} + \dfrac{1}{r}u_r + \dfrac{1}{r^2}u_{\theta\theta}$</td><td class="text-right font-mono text-xs">(27)</td></tr>
-                            <tr><td>Time factor</td><td>$\Gamma'' + c^2\lambda^2\Gamma = 0$</td><td class="text-right font-mono text-xs">(33)</td></tr>
-                            <tr><td>Angular factor</td><td>$\Theta_m(\theta) = A_m\cos(m\theta) + B_m\sin(m\theta),\quad m \in \mathbb{N}_0$</td><td class="text-right font-mono text-xs">(39)</td></tr>
-                            <tr><td>Radial equation</td><td>$x^2 y'' + x y' + (x^2 - m^2)y = 0,\quad x = \lambda r$</td><td class="text-right font-mono text-xs">(42)</td></tr>
-                            <tr><td>Regular solution</td><td>$J_m(x) = \displaystyle\sum_{j=0}^{\infty}\frac{(-1)^j}{j!\,(m+j)!}\left(\frac{x}{2}\right)^{m+2j}$</td><td class="text-right font-mono text-xs">(51)</td></tr>
-                            <tr><td>Eigenvalues</td><td>$\omega_{mn} = \dfrac{c\,\alpha_{mn}}{R},\quad J_m(\alpha_{mn}) = 0$</td><td class="text-right font-mono text-xs">(57)</td></tr>
-                            <tr><td>Orthogonality</td><td>$\displaystyle\int_0^R J_m\!\left(\frac{\alpha_{mn}}{R}r\right) J_m\!\left(\frac{\alpha_{mk}}{R}r\right) r\,\mathrm{d}r = \frac{R^2}{2}\big[J_{m+1}(\alpha_{mn})\big]^2\,\delta_{nk}$</td><td class="text-right font-mono text-xs">(68)</td></tr>
-                            <tr><td>General solution</td><td>Double series in $(m,n)$ with $A_{mn}, B_{mn}, C_{mn}, D_{mn}$ from initial data</td><td class="text-right font-mono text-xs">(69)&ndash;(81)</td></tr>
-                            <tr><td>Fundamental mode</td><td>$u_{01}(r,t) = J_0\!\left(\dfrac{\alpha_{01}}{R}r\right)\cos(\omega_{01}t)$</td><td class="text-right font-mono text-xs">(88)</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p><b>Assumptions.</b> Small slopes ($|\nabla u|\ll1$); uniform $\rho$ and $T$; purely transverse motion; no damping, stiffness, gravity or air loading; a rigidly clamped rim; and $u\in C^2$ with a finite centre value. Relaxing any of these changes the equation or the boundary condition, not the method.</p>
-                <h4 class="text-sm font-bold text-indigo-700 pt-1">Further reading</h4>
-                <ol class="list-decimal pl-5 space-y-1 refs">
-                    <li>G. N. Watson, <i>A Treatise on the Theory of Bessel Functions</i>, 2nd ed., Cambridge University Press, 1944.</li>
-                    <li>R. Courant and D. Hilbert, <i>Methods of Mathematical Physics</i>, Vol. I, Wiley, 1953.</li>
-                    <li>P. M. Morse and K. U. Ingard, <i>Theoretical Acoustics</i>, McGraw-Hill, 1968.</li>
-                    <li>M. Abramowitz and I. A. Stegun, <i>Handbook of Mathematical Functions</i>, Ch. 9, National Bureau of Standards, 1964.</li>
-                </ol>
             </div>
         </section>
 
@@ -1900,22 +1408,16 @@
             }
 
             function draw2D(canvas, cosWt) {
-                if (!canvas) return;
-                if (canvas.width === 0 || canvas.height === 0) ensureCanvasSize(canvas);
-                const ctx = canvas.getContext('2d');
+                const ctx = ensureCanvasSize(canvas);
                 if (!ctx) return;
-
-                if (!state.simPosBmp || !state.simNegBmp) {
-                    buildSimModeCache(window.innerWidth < 520);
-                }
-
+                const dpr = getDpr();
                 const w = canvas.width;
                 const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
                 const cx = w * 0.5;
                 const cy = h * 0.5;
                 const radius = Math.min(w, h) * 0.41;
-
-                ctx.clearRect(0, 0, w, h);
 
                 ctx.save();
                 ctx.beginPath();
@@ -1925,13 +1427,13 @@
                 ctx.fillStyle = '#f4f7fb';
                 ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-                const mag = Math.min(1, Math.abs(cosWt));
-                if (mag > 0.004) {
-                    ctx.globalAlpha = mag;
+                const bmp = cosWt >= 0 ? state.simPosBmp : state.simNegBmp;
+                if (bmp) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, Math.abs(cosWt) * Math.min(1.2, state.amp));
                     ctx.imageSmoothingEnabled = true;
-                    const bmp = cosWt >= 0 ? state.simPosBmp : state.simNegBmp;
                     ctx.drawImage(bmp, cx - radius, cy - radius, radius * 2, radius * 2);
-                    ctx.globalAlpha = 1;
+                    ctx.restore();
                 }
 
                 if (state.showNodal && state.simNodalBmp) {
@@ -1942,24 +1444,18 @@
                 ctx.beginPath();
                 ctx.arc(cx, cy, radius, 0, Math.PI * 2);
                 ctx.strokeStyle = '#0f172a';
-                ctx.lineWidth = Math.max(1.8, Math.min(w, h) * 0.011);
+                ctx.lineWidth = 2 * dpr;
                 ctx.stroke();
             }
 
             function draw3D(canvas, cosWt) {
-                if (!canvas) return;
-                if (canvas.width === 0 || canvas.height === 0) ensureCanvasSize(canvas);
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return;
-
+                const ctx = ensureCanvasSize(canvas);
+                if (!ctx || !state.simMesh) return;
+                const mesh = state.simMesh;
                 const w = canvas.width;
                 const h = canvas.height;
-                const compactMesh = w / getDpr() < 520;
-                if (!state.simMesh || state.simMesh.m !== state.m || state.simMesh.n !== state.n || state.simMesh.compactMesh !== compactMesh) {
-                    buildSimModeCache(compactMesh);
-                }
+                ctx.clearRect(0, 0, w, h);
 
-                const mesh = state.simMesh;
                 const {
                     rSegs,
                     tSegs,
@@ -1986,68 +1482,48 @@
                     quadOrder,
                 } = mesh;
 
-                ctx.clearRect(0, 0, w, h);
-
-                const cx = w * 0.5;
-                const cy = h * 0.54;
-                const baseR = Math.min(w, h) * 0.38;
-                const scale = baseR * state.zoom;
-                const zRatio = 0.34 * state.amp * cosWt;
-
                 const cosZ = Math.cos(state.rotZ);
                 const sinZ = Math.sin(state.rotZ);
                 const cosX = Math.cos(state.rotX);
                 const sinX = Math.sin(state.rotX);
 
+                const cx = w * 0.5;
+                const cy = h * 0.53;
+                const scale = Math.min(w, h) * 0.37 * state.zoom;
+                const zScale = 0.42 * state.amp * cosWt;
+
                 for (let i = 0; i < vertCount; i++) {
                     const x = baseX[i];
                     const y = baseY[i];
-                    const z = spatialDisp[i] * zRatio;
+                    const z = spatialDisp[i] * zScale;
+
                     const x1 = x * cosZ - y * sinZ;
                     const y1 = x * sinZ + y * cosZ;
-                    const y2 = y1 * cosX + z * sinX;
-                    const z2 = y1 * sinX - z * cosX;
+                    const y2 = y1 * cosX - z * sinX;
+                    const z2 = y1 * sinX + z * cosX;
+
                     vertX3[i] = x1;
                     vertY3[i] = y2;
                     vertZ3[i] = z2;
+                    vertDepth[i] = y1 * sinX + z * cosX;
                     projX[i] = cx + x1 * scale;
                     projY[i] = cy + y2 * scale;
-                    vertDepth[i] = z2;
                 }
-
-                ctx.save();
-                ctx.beginPath();
-                for (let ti = 0; ti <= tSegs; ti++) {
-                    const x = cosTheta[ti];
-                    const y = sinTheta[ti];
-                    const x1 = x * cosZ - y * sinZ;
-                    const y1 = x * sinZ + y * cosZ;
-                    const px = cx + x1 * scale;
-                    const py = cy + y1 * cosX * scale;
-                    if (ti === 0) ctx.moveTo(px, py);
-                    else ctx.lineTo(px, py);
-                }
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-                ctx.lineWidth = Math.max(1.2, w * 0.0022);
-                ctx.stroke();
-                ctx.restore();
 
                 for (let q = 0; q < quadCount; q++) {
-                    quadDepth[q] = (vertDepth[quadA[q]] + vertDepth[quadB[q]] + vertDepth[quadC[q]] + vertDepth[quadD[q]]) * 0.25;
-                }
-                for (let i = 1; i < quadCount; i++) {
-                    const keyIdx = quadOrder[i];
-                    const keyDepth = quadDepth[keyIdx];
-                    let j = i - 1;
-                    while (j >= 0 && quadDepth[quadOrder[j]] > keyDepth) {
-                        quadOrder[j + 1] = quadOrder[j];
-                        j--;
-                    }
-                    quadOrder[j + 1] = keyIdx;
+                    quadDepth[q] =
+                        (vertDepth[quadA[q]] +
+                            vertDepth[quadB[q]] +
+                            vertDepth[quadC[q]] +
+                            vertDepth[quadD[q]]) *
+                        0.25;
+                    quadOrder[q] = q;
                 }
 
-                for (let i = 0; i < quadCount; i++) {
-                    const q = quadOrder[i];
+                quadOrder.sort((a, b) => quadDepth[a] - quadDepth[b]);
+
+                for (let idx = 0; idx < quadCount; idx++) {
+                    const q = quadOrder[idx];
                     const i00 = quadA[q];
                     const i10 = quadB[q];
                     const i11 = quadC[q];
@@ -2282,33 +1758,147 @@
                     { left: '$', right: '$', display: false },
                     { left: '\\(', right: '\\)', display: false },
                 ],
+                ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'canvas'],
                 throwOnError: false,
                 strict: false,
                 trust: true,
             };
 
-            function renderInlineContainerMath(container) {
-                if (!container) return;
-                try {
-                    if (typeof window.renderMathInElement === 'function') {
-                        window.renderMathInElement(container, KATEX_OPTS);
-                        mathRendered = true;
+            function formatPlainMath(expr, isDisplay) {
+                const cleaned = expr
+                    .replace(/\\begin\{gathered\}|\\end\{gathered\}/g, '')
+                    .replace(/\\Big\[|\\Big\]|\\left|\\right/g, '')
+                    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
+                    .replace(/\\dfrac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
+                    .replace(/\\partial/g, '∂')
+                    .replace(/\\nabla/g, '∇')
+                    .replace(/\\theta/g, 'θ')
+                    .replace(/\\omega/g, 'ω')
+                    .replace(/\\lambda/g, 'λ')
+                    .replace(/\\alpha/g, 'α')
+                    .replace(/\\pi/g, 'π')
+                    .replace(/\\cos/g, 'cos')
+                    .replace(/\\sin/g, 'sin')
+                    .replace(/\\arctan/g, 'arctan')
+                    .replace(/\\sum/g, '∑')
+                    .replace(/\\infty/g, '∞')
+                    .replace(/\\times/g, '×')
+                    .replace(/\\cdot/g, '·')
+                    .replace(/\\approx/g, '≈')
+                    .replace(/\\implies/g, '⇒')
+                    .replace(/\\rightarrow|\\to/g, '→')
+                    .replace(/\\ge/g, '≥')
+                    .replace(/\\le/g, '≤')
+                    .replace(/\\in/g, '∈')
+                    .replace(/\\mathbb\{Z\}/g, 'ℤ')
+                    .replace(/\\mathrm\{d\}/g, 'd')
+                    .replace(/\\text\{([^{}]+)\}/g, '$1')
+                    .replace(/\\\\(\[[^\]]*\])?/g, '\n')
+                    .replace(/&/g, ' ')
+                    .replace(/[{}]/g, '')
+                    .replace(/[ \t]+/g, ' ')
+                    .trim();
+
+                const span = document.createElement(isDisplay ? 'div' : 'span');
+                span.className = isDisplay ? 'math-fallback-block' : 'math-fallback-inline';
+                span.textContent = cleaned;
+                return span;
+            }
+
+            function applyPlainMathFallback(root) {
+                const walker = document.createTreeWalker(
+                    root,
+                    NodeFilter.SHOW_TEXT,
+                    {
+                        acceptNode(node) {
+                            if (!node.nodeValue || (!node.nodeValue.includes('$') && !node.nodeValue.includes('\\(') && !node.nodeValue.includes('\\['))) {
+                                return NodeFilter.FILTER_REJECT;
+                            }
+                            const parent = node.parentElement;
+                            if (!parent) return NodeFilter.FILTER_REJECT;
+                            if (parent.closest('.katex, mjx-container, script, style, textarea, pre, code, canvas, .math-fallback-inline, .math-fallback-block')) {
+                                return NodeFilter.FILTER_REJECT;
+                            }
+                            return NodeFilter.FILTER_ACCEPT;
+                        },
                     }
-                } catch (_) {}
+                );
+
+                const textNodes = [];
+                while (walker.nextNode()) {
+                    textNodes.push(walker.currentNode);
+                }
+
+                const tokenRegex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\$[^$\n]+?\$|\\\([\s\S]+?\\\))/g;
+                for (let i = 0; i < textNodes.length; i++) {
+                    const node = textNodes[i];
+                    const text = node.nodeValue;
+                    tokenRegex.lastIndex = 0;
+                    if (!tokenRegex.test(text)) continue;
+
+                    tokenRegex.lastIndex = 0;
+                    const frag = document.createDocumentFragment();
+                    let lastIndex = 0;
+                    let match;
+                    while ((match = tokenRegex.exec(text)) !== null) {
+                        if (match.index > lastIndex) {
+                            frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+                        }
+                        const raw = match[0];
+                        const isDisplay = raw.startsWith('$$') || raw.startsWith('\\[');
+                        const inner = raw.startsWith('$$') || raw.startsWith('\\[')
+                            ? raw.slice(2, -2)
+                            : raw.startsWith('$')
+                                ? raw.slice(1, -1)
+                                : raw.slice(2, -2);
+                        frag.appendChild(formatPlainMath(inner, isDisplay));
+                        lastIndex = tokenRegex.lastIndex;
+                    }
+                    if (lastIndex < text.length) {
+                        frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+                    }
+                    node.parentNode.replaceChild(frag, node);
+                }
             }
 
             function renderMath() {
+                if (document.querySelector('.katex') || document.querySelector('mjx-container')) {
+                    mathRendered = true;
+                    return true;
+                }
+
                 try {
-                    if (typeof window.renderMathInElement === 'function') {
+                    if (typeof window.katex !== 'undefined' && typeof window.renderMathInElement === 'function') {
                         window.renderMathInElement(document.body, KATEX_OPTS);
-                        mathRendered = true;
+                        if (document.querySelector('.katex')) {
+                            mathRendered = true;
+                            return true;
+                        }
                     }
                 } catch (_) {}
+
+                try {
+                    if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                        window.MathJax.typesetPromise([document.body]).then(() => {
+                            if (document.querySelector('mjx-container')) {
+                                mathRendered = true;
+                            }
+                        }).catch(() => {});
+                        return true;
+                    }
+                } catch (_) {}
+
+                return false;
             }
 
             function renderFallbackMath() {
-                if (mathRendered || document.querySelector('.katex')) return;
-                renderMath();
+                if (mathRendered || document.querySelector('.katex') || document.querySelector('mjx-container')) {
+                    mathRendered = true;
+                    return;
+                }
+                if (!renderMath()) {
+                    applyPlainMathFallback(document.body);
+                }
             }
 
             function drawAxes(ctx, w, h, padL, padR, padT, padB, midY) {
@@ -2819,14 +2409,26 @@
                 resizeCanvases();
             });
 
+            window.addEventListener('orientationchange', () => {
+                setTimeout(() => {
+                    state.simDirty = true;
+                    resizeCanvases();
+                }, 150);
+            });
+
             window.addEventListener('load', () => {
                 renderMath();
                 setTimeout(() => {
                     renderMath();
-                    renderFallbackMath();
                     state.simDirty = true;
                     resizeCanvases();
-                }, 200);
+                }, 300);
+                setTimeout(() => {
+                    renderMath();
+                }, 1000);
+                setTimeout(() => {
+                    renderFallbackMath();
+                }, 2500);
             });
 
             if (document.readyState === 'loading') {
@@ -2837,4 +2439,4 @@
         })();
     </script>
 </body>
-</html
+</html>

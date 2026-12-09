@@ -1,0 +1,2031 @@
+html
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aayam Shrestha - Engineering Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- GSAP & KaTeX -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    <!-- Define profile image error fallback early before body <img> elements parse -->
+    <script>
+        const PROFILE_FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+                <defs>
+                    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#0284c7"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                </defs>
+                <rect width="200" height="200" fill="url(#bg)"/>
+                <circle cx="100" cy="76" r="34" fill="#e0f2fe" opacity="0.92"/>
+                <path d="M42 178c6-34 30-52 58-52s52 18 58 52" fill="#e0f2fe" opacity="0.92"/>
+                <text x="100" y="190" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#7dd3fc">AS • IOE</text>
+            </svg>`
+        );
+
+        window.handleProfileImgError = function(imgEl) {
+            if (!imgEl) return;
+            const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+            const fallbackSources = [
+                './profile.png',
+                './assets/profile.jpg',
+                'https://unavatar.io/linkedin/aayam-shrestha-824186448',
+                PROFILE_FALLBACK_SVG
+            ];
+            if (step < fallbackSources.length) {
+                imgEl.dataset.fallbackStep = String(step + 1);
+                imgEl.src = fallbackSources[step];
+            } else {
+                imgEl.onerror = null;
+            }
+        };
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        /* Clean Minimal Light Panels */
+        .card-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Interactive Interest Cards */
+        .interest-card {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .interest-card:hover {
+            transform: translateY(-2px);
+            border-color: #0284c7;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* NotebookLM Mind Map Canvas Styling */
+        .notebooklm-canvas-bg {
+            background-image: radial-gradient(circle, rgba(148, 163, 184, 0.3) 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-full flex flex-col justify-between p-3 sm:p-6 md:p-8 antialiased selection:bg-sky-500 selection:text-white overflow-x-hidden">
+
+    <!-- ================= MAIN LANDING VIEW ================= -->
+    <div id="main-landing" class="max-w-[1400px] mx-auto w-full my-auto transition-all duration-500">
+        <div id="main-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+            
+            <!-- LEFT PROFILE CARD -->
+            <div class="lg:col-span-4 flex flex-col">
+                <div class="card-panel rounded-3xl p-5 sm:p-8 flex-1 flex flex-col justify-between relative overflow-hidden bg-white border border-slate-200">
+
+                    <div class="space-y-5 sm:space-y-6 relative z-10">
+                        <!-- Profile Image & Header -->
+                        <div class="flex flex-col items-center text-center">
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-slate-100 border-2 border-sky-500/40 shadow-md mb-3 sm:mb-4 flex-shrink-0 relative">
+                                <img id="profile-img-preview" src="./profile.jpg" onerror="handleProfileImgError(this)" alt="Aayam Shrestha" class="w-full h-full object-cover object-center">
+                            </div>
+                            
+                            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Aayam Shrestha</h1>
+                            <p class="text-xs font-mono font-bold text-sky-600 mt-1">Mechanical Engineering Student</p>
+                            
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-mono border border-emerald-200 mt-2.5 shadow-xs">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Thapathali Campus, IOE
+                            </div>
+                        </div>
+
+                        <!-- Bio Statement -->
+                    <p class="text-xs font-sans text-slate-600 text-center leading-relaxed">
+                        Bridging physical principles and computational modeling to design intelligent mechanical systems.
+                    </p>
+                </div>
+
+                <!-- External Links -->
+                <div class="pt-4 sm:pt-5 border-t border-slate-200 flex items-center justify-between gap-3 mt-5 sm:mt-6">
+                    <a href="https://www.linkedin.com/in/aayam-shrestha-824186448" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-sky-600/20 cursor-pointer">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-1.3.7-1.78 1.4-1.78.85 0 1.35.6 1.35 1.78v4.93h2.79M6.46 10.9v8.37H9.25V10.9H6.46M7.86 6.7a1.63 1.63 0 1 0 0 3.26 1.63 1.63 0 0 0 0-3.26Z"/></svg>
+                        LinkedIn Network
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: HERO ACTION CARDS -->
+            <div class="lg:col-span-8 flex flex-col justify-center">
+                <div class="card-panel rounded-3xl p-5 sm:p-8 md:p-12 w-full h-full min-h-[380px] sm:min-h-[450px] flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 relative overflow-hidden bg-white border border-slate-200">
+                    
+                    <!-- 1. ABOUT ME BUTTON -->
+                    <button onclick="openAboutMeExperience()" class="group relative w-full sm:w-1/2 min-h-[220px] h-64 sm:h-80 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-sky-400 p-5 sm:p-8 flex flex-col justify-between items-start transition-all duration-300 shadow-xs hover:shadow-lg hover:shadow-sky-500/10 hover:-translate-y-1 text-left">
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner border border-sky-200">
+                            <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        </div>
+                        <div>
+                            <span class="text-[10px] sm:text-[11px] font-mono font-bold text-sky-600 uppercase tracking-widest block mb-1">PROFILE</span>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-sky-600 transition-colors">About Me</h2>
+                            <p class="text-xs text-slate-500 mt-1 font-sans">
+                                Thapathali Campus IOE studies & engineering interests.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-mono font-bold text-sky-600 group-hover:translate-x-1.5 transition-transform">
+                            <span>View Profile</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </div>
+                    </button>
+
+                    <!-- 2. PROJECTS BUTTON -->
+                    <button onclick="openProjectsMindMap()" class="group relative w-full sm:w-1/2 min-h-[220px] h-64 sm:h-80 rounded-2xl sm:rounded-3xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-amber-400 p-5 sm:p-8 flex flex-col justify-between items-start transition-all duration-300 shadow-xs hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 text-left">
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner border border-amber-200">
+                            <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                        </div>
+                        <div>
+                            <span class="text-[10px] sm:text-[11px] font-mono font-bold text-amber-600 uppercase tracking-widest block mb-1">SHOWCASE MIND MAP</span>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-amber-600 transition-colors">Projects</h2>
+                            <p class="text-xs text-slate-500 mt-1 font-sans">
+                                Interactive CAD, Mathematics &amp; Physics Visualizers.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-mono font-bold text-amber-600 group-hover:translate-x-1.5 transition-transform">
+                            <span>Explore Projects Mind Map 📐 →</span>
+                        </div>
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= FULL-PAGE ABOUT ME VIEW OVERLAY ================= -->
+    <div id="about-me-overlay" class="fixed inset-0 z-50 bg-slate-50 text-slate-900 hidden opacity-0 transition-opacity duration-500 overflow-y-auto p-4 sm:p-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-100 via-slate-50 to-white">
+        <div class="max-w-[1300px] mx-auto min-h-screen flex flex-col justify-between space-y-6 sm:space-y-8 pb-8">
+            
+            <!-- Top Header & Profile Status Bar -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 flex-wrap gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="relative w-12 h-12 rounded-2xl overflow-hidden bg-slate-100 border-2 border-sky-500/50 shadow-md flex-shrink-0">
+                        <img src="./profile.jpg" onerror="handleProfileImgError(this)" alt="Aayam Shrestha" class="w-full h-full object-cover object-center">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">Aayam Shrestha</h2>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold border border-emerald-300 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Active IOE Student
+                            </span>
+                        </div>
+                        <p class="text-xs font-mono text-slate-500 mt-0.5">Explore academics, knowledge graphs, campus history &amp; socials</p>
+                    </div>
+                </div>
+
+                <button onclick="closeAboutMeExperience()" class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-xs font-bold transition-all border border-slate-300 shadow-xs flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    <span>Back to Home</span>
+                </button>
+            </div>
+
+            <!-- MODERN ADVANCED BENTO GRID -->
+            <div class="flex-1 flex flex-col justify-center my-auto py-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8 max-w-[1200px] mx-auto w-full">
+
+                    <!-- CARD 1: THAPATHALI CAMPUS TIMELINE -->
+                    <button onclick="openThapathaliTimeline()" class="group relative text-left overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/90 hover:from-slate-950 hover:via-emerald-950 hover:to-slate-900 border border-emerald-300/80 hover:border-emerald-500 p-6 sm:p-8 shadow-xl hover:shadow-2xl hover:shadow-emerald-500/20 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1.5 flex flex-col justify-between min-h-[260px] sm:min-h-[290px] cursor-pointer">
+                        <div class="space-y-4 relative z-10">
+                            <div class="flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 group-hover:bg-emerald-950/90 text-emerald-800 group-hover:text-emerald-300 text-[11px] font-mono font-bold uppercase tracking-wider border border-emerald-300 border-emerald-700 transition-colors duration-300">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    Institution • Est. 1966 AD
+                                </span>
+                                <span class="w-10 h-10 rounded-2xl bg-emerald-100 group-hover:bg-emerald-500 text-emerald-700 group-hover:text-slate-950 flex items-center justify-center font-mono text-base border border-emerald-200 group-hover:border-emerald-400 group-hover:scale-110 transition-all duration-300 shadow-xs">
+                                    🏛️
+                                </span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-white tracking-tight transition-colors duration-300">
+                                    Thapathali Campus timeline
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-600 group-hover:text-slate-300 font-sans mt-2 leading-relaxed transition-colors duration-300">
+                                    Constituent campus of IOE Tribhuvan University. Explore historical milestones from 1966 AD foundation to modern postgraduate engineering labs.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 border-t border-emerald-200 group-hover:border-emerald-800/80 flex items-center justify-between text-xs font-mono text-emerald-700 group-hover:text-emerald-400 font-bold relative z-10 transition-colors duration-300">
+                            <span class="text-slate-500 group-hover:text-slate-400 font-normal">Kathmandu, Nepal</span>
+                            <span class="flex items-center gap-1 group-hover:translate-x-1.5 transition-transform duration-300">
+                                Interactive Map Timeline →
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- CARD 2: B.E. MECHANICAL ENGINEERING -->
+                    <button onclick="openMechSyllabusOverlay()" class="group relative text-left overflow-hidden rounded-3xl bg-gradient-to-br from-sky-50/90 via-white to-blue-50/90 hover:from-slate-950 hover:via-sky-950 hover:to-slate-900 border border-sky-300/80 hover:border-sky-500 p-6 sm:p-8 shadow-xl hover:shadow-2xl hover:shadow-sky-500/20 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1.5 flex flex-col justify-between min-h-[260px] sm:min-h-[290px] cursor-pointer">
+                        <div class="space-y-4 relative z-10">
+                            <div class="flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 group-hover:bg-sky-950/90 text-sky-800 group-hover:text-sky-300 text-[11px] font-mono font-bold uppercase tracking-wider border border-sky-300 group-hover:border-sky-700 transition-colors duration-300">
+                                    <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                                    IOE Degree Program
+                                </span>
+                                <span class="w-10 h-10 rounded-2xl bg-sky-100 group-hover:bg-sky-500 text-sky-700 group-hover:text-slate-950 flex items-center justify-center font-mono text-base border border-sky-200 group-hover:border-sky-400 group-hover:scale-110 transition-all duration-300 shadow-xs">
+                                    ⚙️
+                                </span>
+                            </div>
+
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-white tracking-tight transition-colors duration-300">
+                                    B.E. Mechanical Engineering
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-600 group-hover:text-slate-300 font-sans mt-2 leading-relaxed transition-colors duration-300">
+                                    Comprehensive semester-by-semester curriculum mind map (Year I to IV) linked directly to official Tribhuvan University syllabus PDF documents.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 border-t border-sky-200 group-hover:border-sky-800/80 flex items-center justify-between text-xs font-mono text-sky-700 group-hover:text-sky-400 font-bold relative z-10 transition-colors duration-300">
+                            <span class="text-slate-500 group-hover:text-slate-400 font-normal">Years I - IV • IOE TU</span>
+                            <span class="flex items-center gap-1 group-hover:translate-x-1.5 transition-transform duration-300">
+                                Open Syllabus Mind Map →
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- CARD 3: THINGS I AM INTERESTED IN -->
+                    <button onclick="openMindMapOverlay()" class="group relative text-left overflow-hidden rounded-3xl bg-gradient-to-br from-violet-50/90 via-white to-purple-50/90 hover:from-slate-950 hover:via-violet-950 hover:to-slate-900 border border-violet-300/80 hover:border-violet-500 p-6 sm:p-8 shadow-xl hover:shadow-2xl hover:shadow-violet-500/20 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1.5 flex flex-col justify-between min-h-[260px] sm:min-h-[290px] cursor-pointer">
+                        <div class="space-y-4 relative z-10">
+                            <div class="flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-100 group-hover:bg-violet-950/90 text-violet-800 group-hover:text-violet-300 text-[11px] font-mono font-bold uppercase tracking-wider border border-violet-300 group-hover:border-violet-700 transition-colors duration-300">
+                                    <span class="w-2 h-2 rounded-full bg-violet-500 animate-pulse"></span>
+                                    Interactive Knowledge Graph
+                                </span>
+                                <span class="w-10 h-10 rounded-2xl bg-violet-100 group-hover:bg-violet-500 text-violet-700 group-hover:text-slate-950 flex items-center justify-center font-mono text-base border border-violet-200 group-hover:border-violet-400 group-hover:scale-110 transition-all duration-300 shadow-xs">
+                                    🧠
+                                </span>
+                            </div>
+
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-white tracking-tight transition-colors duration-300">
+                                    Things I Am Interested In
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-600 group-hover:text-slate-300 font-sans mt-2 leading-relaxed transition-colors duration-300">
+                                    Interactive mind map canvas spanning Physics (Electrodynamics, Quantum), Mathematics (Calculus, Linear Algebra), and Engineering Mechanics.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 border-t border-violet-200 group-hover:border-violet-800/80 flex items-center justify-between text-xs font-mono text-violet-700 group-hover:text-violet-400 font-bold relative z-10 transition-colors duration-300">
+                            <span class="text-slate-500 group-hover:text-slate-400 font-normal">Physics • Math • Eng</span>
+                            <span class="flex items-center gap-1 group-hover:translate-x-1.5 transition-transform duration-300">
+                                Explore Knowledge Tree →
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- CARD 4: INSTAGRAM PROFILE -->
+                    <a href="https://www.instagram.com/aayamfrommathscal" target="_blank" rel="noopener noreferrer" class="group relative text-left overflow-hidden rounded-3xl bg-gradient-to-br from-pink-50/90 via-white to-rose-50/90 hover:from-slate-950 hover:via-pink-950 hover:to-slate-900 border border-pink-300/80 hover:border-pink-500 p-6 sm:p-8 shadow-xl hover:shadow-2xl hover:shadow-pink-500/20 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1.5 flex flex-col justify-between min-h-[260px] sm:min-h-[290px] cursor-pointer">
+                        <div class="space-y-4 relative z-10">
+                            <div class="flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 group-hover:bg-pink-950/90 text-pink-800 group-hover:text-pink-300 text-[11px] font-mono font-bold uppercase tracking-wider border border-pink-300 group-hover:border-pink-700 transition-colors duration-300">
+                                    <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
+                                    Maths &amp; Physics Content
+                                </span>
+                                <span class="w-10 h-10 rounded-2xl bg-pink-100 group-hover:bg-pink-500 text-pink-700 group-hover:text-slate-950 flex items-center justify-center font-mono text-base border border-pink-200 group-hover:border-pink-400 group-hover:scale-110 transition-all duration-300 shadow-xs">
+                                    📸
+                                </span>
+                            </div>
+
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-white tracking-tight transition-colors duration-300">
+                                    Instagram Profile
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-600 group-hover:text-slate-300 font-sans mt-2 leading-relaxed transition-colors duration-300">
+                                    Follow <span class="font-bold text-pink-700 group-hover:text-pink-400">@aayamfrommathscal</span> for math calculus visualizer reels, engineering mechanics breakdowns, and science insights.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 border-t border-pink-200 group-hover:border-pink-800/80 flex items-center justify-between text-xs font-mono text-pink-700 group-hover:text-pink-400 font-bold relative z-10 transition-colors duration-300">
+                            <span class="text-slate-500 group-hover:text-slate-400 font-normal">@aayamfrommathscal</span>
+                            <span class="flex items-center gap-1 group-hover:translate-x-1.5 transition-transform duration-300">
+                                Open Instagram ↗
+                            </span>
+                        </div>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Sleek Light Footer Note -->
+            <div class="text-center pt-2 text-slate-500 font-mono text-xs border-t border-slate-200">
+                Aayam Shrestha Portfolio • Click any module above to open interactive canvas overlays
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= FULLPAGE B.E. MECHANICAL ENGINEERING SYLLABUS MIND MAP OVERLAY ================= -->
+    <div id="mech-syllabus-overlay" class="fixed inset-0 z-[100] w-full h-full h-dvh bg-slate-950 text-slate-100 hidden opacity-0 transition-all duration-500 overflow-hidden p-3 sm:p-5 flex flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-950 via-slate-950 to-blue-950">
+        
+        <div class="absolute top-3 right-3 sm:top-5 sm:right-5 z-50">
+            <button onclick="closeMechSyllabusOverlay()" class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-400 font-mono text-xs font-bold transition-all border border-sky-500/30 shadow-lg flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>Back</span>
+            </button>
+        </div>
+
+        <div id="mech-mindmap-container" class="relative w-full h-full flex-1 rounded-2xl border border-sky-500/30 p-3 sm:p-6 md:p-8 overflow-hidden flex items-center justify-center bg-[radial-gradient(circle,rgba(14,165,233,0.15)_1px,transparent_1px)] bg-[size:16px_16px] sm:bg-[size:24px_24px] bg-slate-900/80 backdrop-blur-md shadow-2xl">
+            <svg id="mech-svg-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+            
+            <div id="mech-zoom-wrapper" class="w-full h-full max-w-6xl relative z-20 flex items-center justify-center transition-all duration-500 ease-out">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-6 w-full h-full items-center my-auto">
+                    <div id="mech-l1-nodes-col" class="md:col-span-3 space-y-2.5 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500">
+                    </div>
+                    <div id="mech-l2-nodes-col" class="md:col-span-3 space-y-2.5 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-0 scale-95 pointer-events-none">
+                    </div>
+                    <div id="mech-l3-nodes-col" class="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-2 my-auto transition-all duration-500 opacity-0 scale-95 pointer-events-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= FULLPAGE DARK VIOLET MIND MAP OVERLAY ================= -->
+    <div id="mindmap-overlay" class="fixed inset-0 z-[100] w-full h-full h-dvh bg-slate-950 text-slate-100 hidden opacity-0 transition-all duration-500 overflow-hidden p-3 sm:p-5 flex flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-950 via-slate-950 to-purple-950">
+        
+        <div class="absolute top-3 right-3 sm:top-5 sm:right-5 z-50">
+            <button onclick="closeMindMapOverlay()" class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-violet-400 font-mono text-xs font-bold transition-all border border-violet-500/30 shadow-lg flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>Back</span>
+            </button>
+        </div>
+
+        <div id="notebooklm-mindmap-container" class="relative w-full h-full flex-1 rounded-2xl border border-violet-500/30 p-3 sm:p-6 md:p-8 overflow-hidden flex items-center justify-center bg-[radial-gradient(circle,rgba(139,92,246,0.15)_1px,transparent_1px)] bg-[size:16px_16px] sm:bg-[size:24px_24px] bg-slate-900/80 backdrop-blur-md shadow-2xl">
+            <svg id="mm-svg-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+            
+            <div id="mm-zoom-wrapper" class="w-full h-full max-w-6xl relative z-20 flex items-center justify-center transition-all duration-500 ease-out">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6 md:gap-8 w-full h-full items-center my-auto">
+                    <div id="nb-l1-nodes-col" class="space-y-3 sm:space-y-4 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500">
+                    </div>
+                    <div id="nb-l2-nodes-col" class="space-y-2 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-0 scale-95 pointer-events-none">
+                    </div>
+                    <div id="nb-l3-nodes-col" class="space-y-2 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-0 scale-95 pointer-events-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= THAPATHALI CAMPUS HISTORICAL TIMELINE OVERLAY ================= -->
+    <div id="thapathali-timeline-overlay" class="fixed inset-0 z-[100] bg-slate-950 text-slate-100 hidden opacity-0 transition-all duration-500 overflow-y-auto p-3 sm:p-6 md:p-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950 via-slate-950 to-teal-950">
+        <div class="max-w-[1250px] mx-auto space-y-6 sm:space-y-8 pb-12">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-emerald-500/20 flex-wrap gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-emerald-400 animate-ping flex-shrink-0"></span>
+                    <div>
+                        <h1 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            Thapathali Campus timeline
+                        </h1>
+                    </div>
+                </div>
+
+                <button onclick="closeThapathaliTimeline()" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 font-mono text-xs font-bold transition-all border border-emerald-500/30 shadow-lg flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    <span>Return to Profile</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 shadow-md text-center">
+                    <span class="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider block">Established</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-white">1966 AD</span>
+                    <span class="text-[10px] font-mono text-slate-400 block">2023 B.S.</span>
+                </div>
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 shadow-md text-center">
+                    <span class="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider block">Parent Body</span>
+                    <span class="text-base sm:text-lg font-extrabold text-white">IOE, TU</span>
+                    <span class="text-[10px] font-mono text-slate-400 block">Constituent Campus</span>
+                </div>
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 shadow-md text-center">
+                    <span class="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider block">Undergrad Programs</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-emerald-400">6 B.E.</span>
+                    <span class="text-[10px] font-mono text-slate-400 block">Degree Courses</span>
+                </div>
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 shadow-md text-center">
+                    <span class="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider block">Location</span>
+                    <span class="text-base sm:text-lg font-extrabold text-white">Kathmandu</span>
+                    <span class="text-[10px] font-mono text-slate-400 block">Thapathali, Nepal</span>
+                </div>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-500/30 bg-slate-900/90 shadow-lg space-y-2 p-3">
+                <div class="flex items-center justify-between px-2 pt-1 flex-wrap gap-1">
+                    <span class="text-[10px] font-mono font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Thapathali Campus Map & Satellite View
+                    </span>
+                    <div class="flex items-center gap-1">
+                        <button onclick="switchCampusMapMode('map')" id="campus-map-btn-map" class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-emerald-500 text-slate-950 transition-all shadow-xs">
+                            🗺️ Location
+                        </button>
+                        <button onclick="switchCampusMapMode('street')" id="campus-map-btn-street" class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-700 transition-all">
+                            📷 Satellite / Map
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="relative w-full h-48 sm:h-56 rounded-xl overflow-hidden border border-emerald-500/20 bg-slate-950">
+                    <iframe id="thapathali-map-iframe" 
+                            class="w-full h-full border-0 rounded-xl"
+                            src="https://maps.google.com/maps?q=IOE+Thapathali+Campus,+Kathmandu,+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+                <div class="flex items-center justify-between px-2 pb-1 text-[10px] font-mono text-slate-400">
+                    <span>Thapathali, Kathmandu, Nepal</span>
+                    <a href="https://maps.google.com/?q=IOE+Thapathali+Campus,+Kathmandu,+Nepal" target="_blank" class="text-emerald-400 hover:underline flex items-center gap-1 font-bold">
+                        Open in Google Maps ↗
+                    </a>
+                </div>
+            </div>
+
+            <div id="timeline-hover-inspector" class="p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 transition-all duration-300">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-950 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-mono text-lg font-bold flex-shrink-0">
+                        🔍
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-widest block">Interactive Explorer</span>
+                        <h4 id="inspector-title" class="text-xs sm:text-sm font-bold text-white">Hover over any milestone along the path below</h4>
+                    </div>
+                </div>
+                <p id="inspector-subtitle" class="text-xs font-mono text-slate-400 max-w-md">
+                    Hover over a milestone node to unlock detailed historical records, founding figures, and academic evolution.
+                </p>
+            </div>
+
+            <div id="snake-timeline-container" class="relative p-4 sm:p-8 md:p-12 rounded-3xl bg-slate-900/80 border border-emerald-500/30 overflow-hidden space-y-12 backdrop-blur-md shadow-2xl">
+                
+                <svg id="snake-path-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0" style="overflow: visible;">
+                    <defs>
+                        <linearGradient id="emerald-snake-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#10b981" />
+                            <stop offset="50%" stop-color="#34d399" />
+                            <stop offset="100%" stop-color="#059669" />
+                        </linearGradient>
+                        <filter id="emerald-glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="3" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+                    <path id="snake-animated-path" d="" fill="none" stroke="url(#emerald-snake-grad)" stroke-width="4" filter="url(#emerald-glow)" stroke-linecap="round" />
+                </svg>
+
+                <div class="relative z-10 space-y-12 sm:space-y-16">
+                    
+                    <div class="timeline-snake-node grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-center group" onmouseenter="hoverSnakeNode(0)" onmouseleave="resetSnakeNode()">
+                        <div class="md:col-span-6 space-y-2">
+                            <div class="p-4 sm:p-6 rounded-2xl bg-slate-950/90 border-2 border-slate-800 group-hover:border-emerald-500 group-hover:bg-slate-900 transition-all duration-300 shadow-md group-hover:-translate-y-1 overflow-hidden">
+                                <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
+                                    <span class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-emerald-800">
+                                        1966 AD (2023 B.S.)
+                                    </span>
+                                    <span class="text-[10px] font-mono text-emerald-400 uppercase tracking-widest font-bold">FOUNDATION ERA</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">Technical Training Institute (TTI)</h3>
+                                <p class="text-xs text-slate-400 group-hover:text-slate-300 mt-2 leading-relaxed">
+                                    Inaugurated on 29th Falgun 2023 B.S. in the presence of Late King Mahendra Bir Bikram Shah Dev & Dr. Heinrich Lübke (President of West Germany).
+                                </p>
+                            </div>
+                        </div>
+                        <div class="md:col-span-6 flex justify-center items-center">
+                            <div id="snake-dot-0" class="w-10 h-10 rounded-full bg-slate-950 border-4 border-emerald-500 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shadow-md group-hover:scale-125 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all">
+                                01
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-snake-node grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-center group" onmouseenter="hoverSnakeNode(1)" onmouseleave="resetSnakeNode()">
+                        <div class="md:col-span-6 flex justify-center items-center order-2 md:order-1">
+                            <div id="snake-dot-1" class="w-10 h-10 rounded-full bg-slate-950 border-4 border-emerald-500 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shadow-md group-hover:scale-125 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all">
+                                02
+                            </div>
+                        </div>
+                        <div class="md:col-span-6 space-y-2 order-1 md:order-2">
+                            <div class="p-4 sm:p-6 rounded-2xl bg-slate-950/90 border-2 border-slate-800 group-hover:border-emerald-500 group-hover:bg-slate-900 transition-all duration-300 shadow-md group-hover:-translate-y-1 overflow-hidden">
+                                <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
+                                    <span class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-emerald-800">
+                                        1972 AD (2029 B.S.)
+                                    </span>
+                                    <span class="text-[10px] font-mono text-emerald-400 uppercase tracking-widest font-bold">TU INTEGRATION</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">Integration into IOE Tribhuvan University</h3>
+                                <p class="text-xs text-slate-400 group-hover:text-slate-300 mt-2 leading-relaxed">
+                                    Renamed to **Thapathali Campus** and integrated as a constituent campus under the newly established Institute of Engineering (IOE).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-snake-node grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-center group" onmouseenter="hoverSnakeNode(2)" onmouseleave="resetSnakeNode()">
+                        <div class="md:col-span-6 space-y-2">
+                            <div class="p-4 sm:p-6 rounded-2xl bg-slate-950/90 border-2 border-slate-800 group-hover:border-emerald-500 group-hover:bg-slate-900 transition-all duration-300 shadow-md group-hover:-translate-y-1 overflow-hidden">
+                                <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
+                                    <span class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-emerald-800">
+                                        1987 AD (2044 B.S.)
+                                    </span>
+                                    <span class="text-[10px] font-mono text-emerald-400 uppercase tracking-widest font-bold">DIPLOMA ERA</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">3-Year Mechanical & Automobile Diplomas</h3>
+                                <p class="text-xs text-slate-400 group-hover:text-slate-300 mt-2 leading-relaxed">
+                                    Introduced 3-Year Diploma in Mechanical Engineering and Automobile Engineering to power Nepal's transportation and manufacturing infrastructure.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="md:col-span-6 flex justify-center items-center">
+                            <div id="snake-dot-2" class="w-10 h-10 rounded-full bg-slate-950 border-4 border-emerald-500 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shadow-md group-hover:scale-125 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all">
+                                03
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-snake-node grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-center group" onmouseenter="hoverSnakeNode(3)" onmouseleave="resetSnakeNode()">
+                        <div class="md:col-span-6 flex justify-center items-center order-2 md:order-1">
+                            <div id="snake-dot-3" class="w-10 h-10 rounded-full bg-slate-950 border-4 border-emerald-500 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shadow-md group-hover:scale-125 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all">
+                                04
+                            </div>
+                        </div>
+                        <div class="md:col-span-6 space-y-2 order-1 md:order-2">
+                            <div class="p-4 sm:p-6 rounded-2xl bg-slate-950/90 border-2 border-slate-800 group-hover:border-emerald-500 group-hover:bg-slate-900 transition-all duration-300 shadow-md group-hover:-translate-y-1 overflow-hidden">
+                                <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
+                                    <span class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-emerald-800">
+                                        2011 – 2015 AD
+                                    </span>
+                                    <span class="text-[10px] font-mono text-emerald-400 uppercase tracking-widest font-bold">DEGREE TRANSITION</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">Transition to Full Bachelor (B.E.) Degrees</h3>
+                                <p class="text-xs text-slate-400 group-hover:text-slate-300 mt-2 leading-relaxed">
+                                    Phased out diploma programs to launch 4-year B.E. degrees in Mechanical, Civil, Electronics, Computer, Automobile, and B.Arch.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-snake-node grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-center group" onmouseenter="hoverSnakeNode(4)" onmouseleave="resetSnakeNode()">
+                        <div class="md:col-span-6 space-y-2">
+                            <div class="p-4 sm:p-6 rounded-2xl bg-slate-950/90 border-2 border-slate-800 group-hover:border-emerald-500 group-hover:bg-slate-900 transition-all duration-300 shadow-md group-hover:-translate-y-1 overflow-hidden">
+                                
+                                <div class="w-full h-44 sm:h-56 rounded-xl overflow-hidden mb-4 border-2 border-emerald-500/30 bg-slate-950 relative group-hover:shadow-lg transition-all">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Thapathali_Campus.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" 
+                                         onerror="this.src='https://placehold.co/800x450/047857/e0f2fe?text=IOE+Thapathali+Campus+Present+Day'" 
+                                         alt="Thapathali Campus Current Photo" 
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
+                                    
+                                    <div class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-slate-950/90 backdrop-blur-md border border-emerald-500/30 flex items-center gap-2 shadow-md">
+                                        <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full overflow-hidden border border-emerald-400 bg-white flex-shrink-0">
+                                            <img src="https://scontent.fktm1-1.fna.fbcdn.net/v/t39.30808-6/333152921_2431443020336588_2047922386020842394_n.jpg?stp=dst-jpg_tt6&cstp=mx2000x2000&ctp=s2000x2000&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=fc-uhUxAPVIQ7kNvwEqHVja&_nc_oc=AdrZjN_ISTeDLxbnee98ooQRTCyDYjpffAbTFIAYjr77USqJMFEYDPZmo7l58Q4BX17Kivncz_h4oNhrdQo8Avk1&_nc_zt=23&_nc_ht=scontent.fktm1-1.fna&_nc_gid=Kchm2zuu5EXXR2NEUPLoag&_nc_ss=7b2a8&oh=00_AQSDaggP61zZgRSh_6E1b8Iu2L_Yxhz_OS8rlqU3NPDK0Q&oe=6AF0E6F2"
+                                                 onerror="this.src='https://placehold.co/100x100/047857/e0f2fe?text=IOE'"
+                                                 alt="Thapathali Campus Logo"
+                                                 class="w-full h-full object-cover">
+                                        </div>
+                                        <div class="text-left">
+                                            <span class="text-[8px] sm:text-[9px] font-mono font-bold text-emerald-300 block leading-tight">THAPATHALI CAMPUS</span>
+                                            <span class="text-[7px] sm:text-[8px] font-mono text-slate-400 block leading-tight">Tribhuvan University</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600 text-slate-950 font-mono text-[9px] sm:text-[10px] font-bold shadow-md">
+                                        📍 Present Day Campus Building
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
+                                    <span class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-emerald-800">
+                                        2016 AD – Present (Current)
+                                    </span>
+                                    <span class="text-[10px] font-mono text-emerald-400 uppercase tracking-widest font-bold">RESEARCH & MASTERS HUB</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">Postgraduate M.Sc. & Modern Innovation</h3>
+                                <p class="text-xs text-slate-400 group-hover:text-slate-300 mt-2 leading-relaxed">
+                                    Launched M.Sc. in Mechanical System Design & Manufacturing, Earthquake Engineering, and Informatics, hosting active robotics teams and research projects.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="md:col-span-6 flex justify-center items-center">
+                            <div id="snake-dot-4" class="w-10 h-10 rounded-full bg-slate-950 border-4 border-emerald-500 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shadow-md group-hover:scale-125 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all">
+                                05
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="text-center pt-4">
+                <button onclick="closeThapathaliTimeline()" class="px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-emerald-400 font-mono text-xs font-bold transition-all border border-emerald-500/30 shadow-xl cursor-pointer">
+                    ← Return to Profile
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= FULLPAGE PROJECTS SHOWCASE MIND MAP OVERLAY ================= -->
+    <div id="projects-mindmap-overlay" class="fixed inset-0 z-[100] w-full h-full h-dvh bg-slate-950 text-slate-100 hidden opacity-0 transition-all duration-500 overflow-hidden p-3 sm:p-5 flex flex-col gap-3 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950 via-slate-950 to-yellow-950">
+        
+        <!-- Top Responsive Header: Search Filter Bar & Back Button -->
+        <div class="relative z-50 w-full max-w-6xl mx-auto flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 shrink-0">
+            <span id="proj-search-status" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30 text-amber-400 font-mono text-[11px] font-bold flex-shrink-0">
+            </span>
+
+            <!-- Live Search Input + Search Button -->
+            <div class="relative flex items-center flex-1 sm:max-w-sm md:max-w-md min-w-0">
+                <input id="proj-search-input"
+                       type="text"
+                       oninput="handleProjSearch(this.value)"
+                       onkeydown="if(event.key==='Escape'){clearProjSearch();}"
+                       placeholder="Filter CAD, Math, Physics, Programming..."
+                       aria-label="Filter projects mind map"
+                       class="w-full pl-3.5 pr-24 py-2 rounded-xl bg-slate-900/95 text-slate-100 placeholder-slate-400 font-mono text-xs border border-amber-500/30 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 shadow-lg transition-all" />
+                <button id="proj-search-clear"
+                        type="button"
+                        onclick="clearProjSearch()"
+                        title="Clear search"
+                        class="hidden absolute right-[4.35rem] px-1.5 py-0.5 rounded text-slate-400 hover:text-white font-mono text-xs cursor-pointer">
+                    ✕
+                </button>
+                <button id="proj-search-btn"
+                        type="button"
+                        onclick="triggerProjSearch()"
+                        class="absolute right-1 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-mono text-[11px] font-bold flex items-center gap-1 transition-colors shadow-xs cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <span>Search</span>
+                </button>
+            </div>
+
+            <button onclick="closeProjectsMindMap()" class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-mono text-xs font-bold transition-all border border-amber-500/30 shadow-lg flex items-center gap-1.5 flex-shrink-0 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>Back</span>
+            </button>
+        </div>
+
+        <div id="proj-mindmap-container" onscroll="drawProjSVGConnections()" class="relative w-full flex-1 min-h-0 rounded-2xl border border-amber-500/30 p-3 sm:p-5 md:p-7 overflow-y-auto md:overflow-hidden flex flex-col md:flex-row items-stretch md:items-center justify-start md:justify-center bg-[radial-gradient(circle,rgba(245,158,11,0.15)_1px,transparent_1px)] bg-[size:16px_16px] sm:bg-[size:24px_24px] bg-slate-900/80 backdrop-blur-md shadow-2xl">
+            <svg id="proj-svg-canvas" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+            
+            <div id="proj-zoom-wrapper" class="w-full md:h-full max-w-6xl mx-auto relative z-20 flex flex-col md:flex-row items-stretch md:items-center justify-start md:justify-center transition-all duration-500 ease-out">
+                <div id="proj-mindmap-grid" class="flex flex-col md:grid md:grid-cols-12 gap-3 sm:gap-5 md:gap-8 w-full md:h-full items-stretch md:items-center">
+                    <div id="proj-l1-nodes-col" class="flex flex-wrap items-center justify-center md:flex-col md:items-stretch gap-2 sm:gap-3 md:col-span-4 lg:col-span-3 md:justify-center md:h-full transition-all duration-500 shrink-0">
+                    </div>
+                    <div id="proj-l2-nodes-col" onscroll="drawProjSVGConnections()" class="md:col-span-8 lg:col-span-9 flex flex-col w-full md:h-full md:max-h-full md:overflow-y-auto md:pr-1.5 transition-all duration-500 opacity-0 scale-95 pointer-events-none">
+                    </div>
+                    <div id="proj-l3-nodes-col" class="hidden space-y-2 sm:space-y-3 flex-col justify-center md:h-full md:max-h-full md:overflow-y-auto transition-all duration-500 opacity-0 scale-95 pointer-events-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ================= ABOUT ME & OVERLAY CONTROLS =================
+        function openAboutMeExperience() {
+            const overlay = document.getElementById('about-me-overlay');
+            if (!overlay) return;
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => overlay.classList.remove('opacity-0'));
+        }
+
+        function closeAboutMeExperience() {
+            const overlay = document.getElementById('about-me-overlay');
+            if (!overlay) return;
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        // ================= THAPATHALI CAMPUS TIMELINE =================
+        function openThapathaliTimeline() {
+            const overlay = document.getElementById('thapathali-timeline-overlay');
+            if (!overlay) return;
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => overlay.classList.remove('opacity-0'));
+            setTimeout(drawSnakePath, 100);
+        }
+
+        function closeThapathaliTimeline() {
+            const overlay = document.getElementById('thapathali-timeline-overlay');
+            if (!overlay) return;
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        function switchCampusMapMode(mode) {
+            const iframe = document.getElementById('thapathali-map-iframe');
+            const btnMap = document.getElementById('campus-map-btn-map');
+            const btnStreet = document.getElementById('campus-map-btn-street');
+            if (!iframe) return;
+
+            if (mode === 'street') {
+                iframe.src = "https://maps.google.com/maps?q=IOE+Thapathali+Campus,+Kathmandu,+Nepal&t=k&z=17&ie=UTF8&iwloc=&output=embed";
+                if (btnMap && btnStreet) {
+                    btnStreet.className = "px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-emerald-500 text-slate-950 transition-all shadow-xs";
+                    btnMap.className = "px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-emerald-950/80 text-emerald-200 hover:text-emerald-400 border border-emerald-800 transition-all";
+                }
+            } else {
+                iframe.src = "https://maps.google.com/maps?q=IOE+Thapathali+Campus,+Kathmandu,+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed";
+                if (btnMap && btnStreet) {
+                    btnMap.className = "px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-emerald-500 text-slate-950 transition-all shadow-xs";
+                    btnStreet.className = "px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-emerald-950/80 text-emerald-200 hover:text-emerald-400 border border-emerald-800 transition-all";
+                }
+            }
+        }
+
+        const SNAKE_INSPECTOR_DATA = [
+            { title: "Technical Training Institute (TTI) — Est. 1966 AD", text: "Founded on 29th Falgun 2023 B.S. with support from West Germany to train technicians." },
+            { title: "IOE Tribhuvan University Integration — 1972 AD", text: "Renamed to Thapathali Campus and integrated into the Institute of Engineering." },
+            { title: "3-Year Mechanical & Auto Diplomas — 1987 AD", text: "Expanded technical training into diploma-level engineering disciplines." },
+            { title: "Transition to B.E. Bachelor Degrees — 2011 AD", text: "Introduced 4-year undergraduate B.E. Mechanical Engineering & allied programs." },
+            { title: "M.Sc. Postgraduate & Research Hub — Present Day", text: "Offering M.Sc. degrees and active engineering design labs." }
+        ];
+
+        function hoverSnakeNode(idx) {
+            const titleEl = document.getElementById('inspector-title');
+            const subEl = document.getElementById('inspector-subtitle');
+            if (titleEl && subEl && SNAKE_INSPECTOR_DATA[idx]) {
+                titleEl.textContent = SNAKE_INSPECTOR_DATA[idx].title;
+                subEl.textContent = SNAKE_INSPECTOR_DATA[idx].text;
+            }
+        }
+
+        function resetSnakeNode() {
+            const titleEl = document.getElementById('inspector-title');
+            const subEl = document.getElementById('inspector-subtitle');
+            if (titleEl && subEl) {
+                titleEl.textContent = "Hover over any milestone along the path below";
+                subEl.textContent = "Hover over a milestone node to unlock detailed historical records, founding figures, and academic evolution.";
+            }
+        }
+
+        function drawSnakePath() {
+            const svgPath = document.getElementById('snake-animated-path');
+            const container = document.getElementById('snake-timeline-container');
+            if (!svgPath || !container) return;
+
+            const dots = [];
+            for (let i = 0; i < 5; i++) {
+                const dot = document.getElementById(`snake-dot-${i}`);
+                if (dot) dots.push(dot);
+            }
+            if (dots.length < 2) return;
+
+            const cRect = container.getBoundingClientRect();
+            let d = "";
+
+            dots.forEach((dot, idx) => {
+                const r = dot.getBoundingClientRect();
+                const x = r.left + r.width / 2 - cRect.left;
+                const y = r.top + r.height / 2 - cRect.top;
+
+                if (idx === 0) {
+                    d += `M ${x} ${y}`;
+                } else {
+                    const prevDot = dots[idx - 1].getBoundingClientRect();
+                    const prevX = prevDot.left + prevDot.width / 2 - cRect.left;
+                    const prevY = prevDot.top + prevDot.height / 2 - cRect.top;
+                    const midY = (prevY + y) / 2;
+                    d += ` C ${prevX} ${midY}, ${x} ${midY}, ${x} ${y}`;
+                }
+            });
+
+            svgPath.setAttribute('d', d);
+        }
+
+        // ================= THINGS I AM INTERESTED IN MIND MAP DATA =================
+        const NOTEBOOKLM_MINDMAP_DATA = {
+            physics: {
+                name: "Physics ⚛️",
+                nodes: [
+                    { name: "Classical Mechanics", subnodes: ["Newtonian Dynamics", "Lagrangian Formalism", "Hamiltonian Mechanics"] },
+                    { name: "Electrodynamics", subnodes: ["Maxwell Equations", "Electromagnetic Waves", "Vector Potentials"] },
+                    { name: "Quantum Physics", subnodes: ["Wave-Particle Duality", "Schrödinger Equation", "Quantum States"] }
+                ]
+            },
+            mathematics: {
+                name: "Mathematics 📐",
+                nodes: [
+                    { name: "Calculus & Analysis", subnodes: ["Multivariable Calculus", "Differential Equations", "Vector Analysis"] },
+                    { name: "Linear Algebra", subnodes: ["Matrix Transformations", "Eigenvalues & Vectors", "Vector Spaces"] },
+                    { name: "Numerical Methods", subnodes: ["Root Finding Algorithms", "Numerical Integration", "Finite Difference"] }
+                ]
+            },
+            engineering: {
+                name: "Engineering ⚙️",
+                nodes: [
+                    { name: "Torsion of a Cylindrical Rod 🔩", keywords: "torsion cylindrical rod shear stress angle of twist polar moment of inertia torque mechanics of materials shaft", url: "./projects/Engineering/torsion_of_a_cylindrical_rod.html", subnodes: [] },
+                    { name: "Rubber Band Stress–Strain Analysis 🎗️", keywords: "rubber band stress strain analysis elastomer hyperelastic hysteresis young's modulus elasticity polymer", url: "./projects/Engineering/rubber_band_stress_strain_analysis.html", subnodes: [] },
+                    { name: "Hand-Sewing Needle Manufacturing 🪡", keywords: "hand sewing needle manufacturing wire drawing stamping eye punching heat treatment tempering nickel plating polishing", url: "./projects/Engineering/hand_sewing_needle_manufacturing.html", subnodes: [] }
+                ]
+            }
+        };
+
+        let expandedPillarKey = null;
+        let expandedL2Index = null;
+
+        function openMindMapOverlay() {
+            const overlay = document.getElementById('mindmap-overlay');
+            if (!overlay) return;
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => overlay.classList.remove('opacity-0'));
+            if (!expandedPillarKey) {
+                togglePillar('physics');
+            } else {
+                setTimeout(drawSVGConnections, 100);
+            }
+        }
+
+        function closeMindMapOverlay() {
+            const overlay = document.getElementById('mindmap-overlay');
+            if (!overlay) return;
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        function togglePillar(key) {
+            if (expandedPillarKey === key) {
+                expandedPillarKey = null;
+                expandedL2Index = null;
+            } else {
+                expandedPillarKey = key;
+                expandedL2Index = null;
+            }
+            renderL1Nodes();
+            renderL2Nodes();
+            renderL3Nodes();
+            setTimeout(drawSVGConnections, 50);
+        }
+
+        function toggleL2Node(idx) {
+            if (expandedL2Index === idx) {
+                expandedL2Index = null;
+            } else {
+                expandedL2Index = idx;
+            }
+            renderL2Nodes();
+            renderL3Nodes();
+            setTimeout(drawSVGConnections, 50);
+        }
+
+        function renderL1Nodes() {
+            const container = document.getElementById('nb-l1-nodes-col');
+            if (!container) return;
+
+            const pillars = [
+                { key: 'physics', ...NOTEBOOKLM_MINDMAP_DATA.physics },
+                { key: 'mathematics', ...NOTEBOOKLM_MINDMAP_DATA.mathematics },
+                { key: 'engineering', ...NOTEBOOKLM_MINDMAP_DATA.engineering }
+            ];
+
+            container.innerHTML = pillars.map(p => {
+                const isExpanded = expandedPillarKey === p.key;
+                const borderStyle = isExpanded 
+                    ? 'border-violet-500 bg-violet-600 text-white shadow-lg shadow-violet-500/30 scale-105 z-20' 
+                    : 'border-violet-500/30 bg-slate-900 text-slate-100 hover:border-violet-400 hover:scale-102 shadow-sm';
+
+                return `
+                    <button onclick="togglePillar('${p.key}')" id="nb-pillar-${p.key}" class="group px-4 sm:px-6 py-3.5 sm:py-5 rounded-xl sm:rounded-2xl border-2 ${borderStyle} text-xs sm:text-sm font-mono font-extrabold transition-all duration-300 flex items-center justify-between gap-2 shadow-md cursor-pointer">
+                        <span class="truncate tracking-wide">${p.name}</span>
+                        <span class="text-xs font-mono font-bold ${isExpanded ? 'rotate-90 text-white' : 'text-violet-400 group-hover:translate-x-1'} transition-transform duration-300 flex-shrink-0">
+                            ${isExpanded ? '▼' : '→'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderL2Nodes() {
+            const container = document.getElementById('nb-l2-nodes-col');
+            if (!container) return;
+
+            if (!expandedPillarKey) {
+                container.className = 'space-y-2 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-0 scale-95 pointer-events-none translate-x-[-10px]';
+                container.innerHTML = '';
+                return;
+            }
+
+            const pillar = NOTEBOOKLM_MINDMAP_DATA[expandedPillarKey];
+            container.className = 'space-y-2 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-100 scale-100 pointer-events-auto translate-x-0';
+
+            container.innerHTML = pillar.nodes.map((node, idx) => {
+                const isExpanded = idx === expandedL2Index;
+                const activeStyle = isExpanded 
+                    ? 'bg-violet-600 text-white border-violet-500 font-bold shadow-md shadow-violet-600/30 scale-105 z-20' 
+                    : 'bg-slate-900 text-slate-200 border-violet-500/30 hover:border-violet-400 hover:text-violet-300 shadow-sm z-10';
+                
+                return `
+                    <button onclick="toggleL2Node(${idx})" id="nb-l2-node-${idx}" class="px-3 sm:px-4 py-2.5 sm:py-3.5 rounded-xl border text-xs font-mono font-semibold transition-all duration-300 text-left truncate flex items-center justify-between gap-2 shadow-sm cursor-pointer ${activeStyle}">
+                        <span class="truncate">${node.name}</span>
+                        <span class="text-[10px] font-mono flex-shrink-0 ${isExpanded ? 'rotate-90 text-white font-extrabold' : 'opacity-70'} transition-transform duration-300">
+                            ${isExpanded ? '▼' : '→'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderL3Nodes() {
+            const container = document.getElementById('nb-l3-nodes-col');
+            if (!container) return;
+
+            if (expandedPillarKey === null || expandedL2Index === null) {
+                container.className = 'space-y-2 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-0 scale-95 pointer-events-none translate-x-[-10px]';
+                container.innerHTML = '';
+                return;
+            }
+
+            const pillar = NOTEBOOKLM_MINDMAP_DATA[expandedPillarKey];
+            const activeNode = pillar.nodes[expandedL2Index];
+
+            if (!activeNode) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.className = 'space-y-2 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-100 scale-100 pointer-events-auto translate-x-0';
+
+            container.innerHTML = activeNode.subnodes.map((sub, idx) => `
+                <div id="nb-l3-node-${idx}" class="px-3 sm:px-4 py-2 sm:py-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-xs font-mono shadow-sm truncate hover:border-violet-400 hover:text-violet-300 transition-all duration-300 hover:scale-102">
+                    💡 ${sub}
+                </div>
+            `).join('');
+        }
+
+        function drawSVGConnections() {
+            const svg = document.getElementById('mm-svg-canvas');
+            const container = document.getElementById('notebooklm-mindmap-container');
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            svg.setAttribute('width', cRect.width);
+            svg.setAttribute('height', cRect.height);
+
+            if (!expandedPillarKey) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const activePillarBtn = document.getElementById(`nb-pillar-${expandedPillarKey}`);
+            if (!activePillarBtn) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const strokeColor = 'rgba(139, 92, 246, 0.8)';
+            let pathsHTML = '';
+
+            const pRect = activePillarBtn.getBoundingClientRect();
+            const pX = pRect.right - cRect.left;
+            const pY = pRect.top + pRect.height / 2 - cRect.top;
+
+            if (expandedL2Index !== null) {
+                const activeL2Btn = document.getElementById(`nb-l2-node-${expandedL2Index}`);
+                if (activeL2Btn) {
+                    const l2Rect = activeL2Btn.getBoundingClientRect();
+                    const l2LeftX = l2Rect.left - cRect.left;
+                    const l2LeftY = l2Rect.top + l2Rect.height / 2 - cRect.top;
+
+                    const cX1 = pX + (l2LeftX - pX) * 0.5;
+                    pathsHTML += `<path d="M ${pX} ${pY} C ${cX1} ${pY}, ${cX1} ${l2LeftY}, ${l2LeftX} ${l2LeftY}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-dasharray="4 4" />`;
+                    pathsHTML += `<circle cx="${pX}" cy="${pY}" r="4" fill="#a78bfa" />`;
+                    pathsHTML += `<circle cx="${l2LeftX}" cy="${l2LeftY}" r="4" fill="#a78bfa" />`;
+
+                    const l2RightX = l2Rect.right - cRect.left;
+                    const l2RightY = l2Rect.top + l2Rect.height / 2 - cRect.top;
+
+                    const pillarData = NOTEBOOKLM_MINDMAP_DATA[expandedPillarKey];
+                    const activeNode = pillarData ? pillarData.nodes[expandedL2Index] : null;
+                    if (activeNode && activeNode.subnodes) {
+                        activeNode.subnodes.forEach((_, subIdx) => {
+                            const l3Node = document.getElementById(`nb-l3-node-${subIdx}`);
+                            if (l3Node) {
+                                const l3Rect = l3Node.getBoundingClientRect();
+                                const l3X = l3Rect.left - cRect.left;
+                                const l3Y = l3Rect.top + l3Rect.height / 2 - cRect.top;
+
+                                const cX2 = l2RightX + (l3X - l2RightX) * 0.5;
+                                pathsHTML += `<path d="M ${l2RightX} ${l2RightY} C ${cX2} ${l2RightY}, ${cX2} ${l3Y}, ${l3X} ${l3Y}" fill="none" stroke="${strokeColor}" stroke-width="2" />`;
+                                pathsHTML += `<circle cx="${l3X}" cy="${l3Y}" r="3.5" fill="#c084fc" />`;
+                            }
+                        });
+                    }
+                }
+            } else {
+                const pillarData = NOTEBOOKLM_MINDMAP_DATA[expandedPillarKey];
+                if (pillarData && pillarData.nodes) {
+                    pillarData.nodes.forEach((_, idx) => {
+                        const l2Btn = document.getElementById(`nb-l2-node-${idx}`);
+                        if (l2Btn) {
+                            const l2Rect = l2Btn.getBoundingClientRect();
+                            const l2LeftX = l2Rect.left - cRect.left;
+                            const l2LeftY = l2Rect.top + l2Rect.height / 2 - cRect.top;
+
+                            const cX1 = pX + (l2LeftX - pX) * 0.5;
+                            pathsHTML += `<path d="M ${pX} ${pY} C ${cX1} ${pY}, ${cX1} ${l2LeftY}, ${l2LeftX} ${l2LeftY}" fill="none" stroke="${strokeColor}" stroke-width="1.8" />`;
+                            pathsHTML += `<circle cx="${l2LeftX}" cy="${l2LeftY}" r="3" fill="#a78bfa" />`;
+                        }
+                    });
+                }
+            }
+
+            svg.innerHTML = pathsHTML;
+        }
+
+        // ================= MECHANICAL ENGINEERING SYLLABUS DATA =================
+        const RAW_SYLLABUS_DATA = [
+            { "year": "I", "part": "I", "subject_code": "ENSH 101", "subject_name": "Engineering Mathematics I", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_06_14_20_14.pdf" },
+            { "year": "I", "part": "I", "subject_code": "ENSH 103", "subject_name": "Engineering Chemistry", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_06_14_20_43.pdf" },
+            { "year": "I", "part": "I", "subject_code": "ENCT 101", "subject_name": "Computer Programming", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_06_14_17_14.pdf" },
+            { "year": "I", "part": "I", "subject_code": "ENEX 101", "subject_name": "Fundamental of Electrical and Electronics Engineering", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_06_14_18_38.pdf" },
+            { "year": "I", "part": "I", "subject_code": "ENME 101", "subject_name": "Engineering Drawing", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_06_14_19_09.pdf" },
+            { "year": "I", "part": "I", "subject_code": "ENME 103", "subject_name": "Engineering Mechanics I", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_06_14_19_25.pdf" },
+            { "year": "I", "part": "II", "subject_code": "ENSH 151", "subject_name": "Engineering Mathematics II", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_09_09_01_04.pdf" },
+            { "year": "I", "part": "II", "subject_code": "ENSH 152", "subject_name": "Engineering Physics", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_09_09_01_18.pdf" },
+            { "year": "I", "part": "II", "subject_code": "ENME 151", "subject_name": "Engineering Thermodynamics I", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_09_08_59_18.pdf" },
+            { "year": "I", "part": "II", "subject_code": "ENME 152", "subject_name": "Machine Drawing", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_09_08_59_36.pdf" },
+            { "year": "I", "part": "II", "subject_code": "ENME 153", "subject_name": "Engineering Mechanics II", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_09_08_59_51.pdf" },
+            { "year": "I", "part": "II", "subject_code": "ENME 155", "subject_name": "Workshop Technology", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_09_09_00_10.pdf" },
+            { "year": "II", "part": "I", "subject_code": "ENSH 201", "subject_name": "Engineering Mathematics III", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_09_19_08_56.pdf" },
+            { "year": "II", "part": "I", "subject_code": "ENME 201", "subject_name": "Material Science", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_36_08.pdf" },
+            { "year": "II", "part": "I", "subject_code": "ENME 202", "subject_name": "Manufacturing and Production Processes", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_36_31.pdf" },
+            { "year": "II", "part": "I", "subject_code": "ENME 203", "subject_name": "Engineering Thermodynamics II", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_36_51.pdf" },
+            { "year": "II", "part": "I", "subject_code": "ENME 204", "subject_name": "Metrology", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_37_11.pdf" },
+            { "year": "II", "part": "I", "subject_code": "ENME 205", "subject_name": "Strength of Materials", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_37_27.pdf" },
+            { "year": "II", "part": "II", "subject_code": "ENSH 253", "subject_name": "Probability and Statistics", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_09_19_10_39.pdf" },
+            { "year": "II", "part": "II", "subject_code": "ENEE 254", "subject_name": "Electrical Machines", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_34_12.pdf" },
+            { "year": "II", "part": "II", "subject_code": "ENME 251", "subject_name": "Mechanics of Solids", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_38_03.pdf" },
+            { "year": "II", "part": "II", "subject_code": "ENME 252", "subject_name": "Instrumentation and Sensors", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_38_21.pdf" },
+            { "year": "II", "part": "II", "subject_code": "ENME 253", "subject_name": "Computer Aided Design", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_38_38.pdf" },
+            { "year": "II", "part": "II", "subject_code": "ENME 254", "subject_name": "Fluid Mechanics with Engineering Applications", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_10_13_15_38_55.pdf" },
+            { "year": "III", "part": "I", "subject_code": "ENEE 307", "subject_name": "Control System and Automation", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_11_12_12_57_03.pdf" },
+            { "year": "III", "part": "I", "subject_code": "ENSH 301", "subject_name": "Numerical Methods", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_11_10_10_46_39.pdf" },
+            { "year": "III", "part": "I", "subject_code": "ENME 301", "subject_name": "Automotive Technology", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_11_12_12_57_24.pdf" },
+            { "year": "III", "part": "I", "subject_code": "ENME 302", "subject_name": "Fluid Machines", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_11_12_12_57_45.pdf" },
+            { "year": "III", "part": "I", "subject_code": "ENME 303", "subject_name": "Theory of Machines and Mechanism", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_11_12_12_58_03.pdf" },
+            { "year": "III", "part": "I", "subject_code": "ENME 304", "subject_name": "Organization and Management", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_11_12_12_58_45.pdf" },
+            { "year": "III", "part": "I", "subject_code": "ENSH 303", "subject_name": "Technical English", "syllabus_link": "https://portal.tu.edu.np/downloads/2025_11_12_15_33_23.pdf" },
+            { "year": "III", "part": "II", "subject_code": "ENME 356", "subject_name": "Professional Engineering Economics", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME356PROFESSIONALENGINEER_2026_04_21_12_05_22.pdf" },
+            { "year": "III", "part": "II", "subject_code": "ENME 351", "subject_name": "Industrial Engineering and Management", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME351INDUSTRIALENGINEERIN_2026_04_21_12_06_56.pdf" },
+            { "year": "III", "part": "II", "subject_code": "ENME 352", "subject_name": "Heat and Mass Transfer", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME352HEATANDMASSTRANSFE_2026_04_21_12_05_34.pdf" },
+            { "year": "III", "part": "II", "subject_code": "ENME 353", "subject_name": "Machine Design I", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME353MACHINEDESIGNI_2026_04_21_12_05_47.pdf" },
+            { "year": "III", "part": "II", "subject_code": "ENME 354", "subject_name": "Machine Dynamics", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME354MACHINEDYNAMICS_2026_04_21_12_04_04.pdf" },
+            { "year": "III", "part": "II", "subject_code": "ENME 355", "subject_name": "Minor Project", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME355MINORPROJECT_2026_04_21_12_06_00.pdf" },
+            { "year": "III", "part": "II", "subject_code": "ENME 365-384", "subject_name": "Elective I", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME365-384ElectiveI_2026_09_15_13_06_45.pdf" },
+            { "year": "IV", "part": "I", "subject_code": "ENME 411", "subject_name": "Entrepreneurship Development", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME411ENTREPRENEURSHIPDEVE_2026_06_30_10_37_45.pdf" },
+            { "year": "IV", "part": "I", "subject_code": "ENME 412", "subject_name": "Finite Element Method", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME412FINITEELEMENTMETHOD_2026_06_30_10_37_58.pdf" },
+            { "year": "IV", "part": "I", "subject_code": "ENME 413", "subject_name": "Applied Computational Fluid Dynamics", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME413APPLIEDCOMPUTATIONAL_2026_06_30_10_38_11.pdf" },
+            { "year": "IV", "part": "I", "subject_code": "ENME 414", "subject_name": "Energy Resources and Technology", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME414ENERGYRESOURCESAND_2026_06_30_10_38_25.pdf" },
+            { "year": "IV", "part": "I", "subject_code": "ENME 415", "subject_name": "Machine Design II", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME415MACHINEDESIGNII_2026_06_30_10_38_38.pdf" },
+            { "year": "IV", "part": "I", "subject_code": "ENME 425-444", "subject_name": "Elective II", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME425-444ElectiveII_2026_09_15_13_05_44.pdf" },
+            { "year": "IV", "part": "I", "subject_code": "ENME 416", "subject_name": "Project I", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME416PROJECTI_2026_06_30_10_38_51.pdf" },
+            { "year": "IV", "part": "II", "subject_code": "ENME 463", "subject_name": "Project Management and Professional Practice", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME463PROJECTMANAGEMENTAN_2026_06_30_10_40_56.pdf" },
+            { "year": "IV", "part": "II", "subject_code": "ENME 465-474", "subject_name": "Elective III", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME465-474ElectiveIII_2026_06_30_10_41_45.pdf" },
+            { "year": "IV", "part": "II", "subject_code": "ENME 461", "subject_name": "Project II", "syllabus_link": "https://portal.tu.edu.np/downloads/ENME461PROJECTII_2026_06_30_10_40_37.pdf" },
+            { "year": "IV", "part": "II", "subject_code": "ENME 462", "subject_name": "Industrial Attachment*", "syllabus_link": null }
+        ];
+
+        let MECH_SYLLABUS_DATA = {
+            year1: {
+                name: "Year I (Sem 1 & 2) 🔹",
+                parts: [
+                    { title: "Part I", subtitle: "First Semester (Odd)", name: "Part I (Semester 1)", courses: [] },
+                    { title: "Part II", subtitle: "Second Semester (Even)", name: "Part II (Semester 2)", courses: [] }
+                ]
+            },
+            year2: {
+                name: "Year II (Sem 3 & 4) ⚙️",
+                parts: [
+                    { title: "Part I", subtitle: "Third Semester (Odd)", name: "Part I (Semester 3)", courses: [] },
+                    { title: "Part II", subtitle: "Fourth Semester (Even)", name: "Part II (Semester 4)", courses: [] }
+                ]
+            },
+            year3: {
+                name: "Year III (Sem 5 & 6) 🚀",
+                parts: [
+                    { title: "Part I", subtitle: "Fifth Semester (Odd)", name: "Part I (Semester 5)", courses: [] },
+                    { title: "Part II", subtitle: "Sixth Semester (Even)", name: "Part II (Semester 6)", courses: [] }
+                ]
+            },
+            year4: {
+                name: "Year IV (Sem 7 & 8) 🎓",
+                parts: [
+                    { title: "Part I", subtitle: "Seventh Semester (Odd)", name: "Part I (Semester 7)", courses: [] },
+                    { title: "Part II", subtitle: "Eighth Semester (Even)", name: "Part II (Semester 8)", courses: [] }
+                ]
+            }
+        };
+
+        function getYearKeyAndName(yearVal) {
+            if (!yearVal) return { key: 'year1', name: 'Year I (Sem 1 & 2) 🔹' };
+            const str = String(yearVal).trim().toUpperCase();
+            let num = 1;
+            
+            if (str.includes('4') || str.includes('IV') || str.includes('FOUR')) num = 4;
+            else if (str.includes('3') || str.includes('III') || str.includes('THREE')) num = 3;
+            else if (str.includes('2') || str.includes('II') || str.includes('TWO')) num = 2;
+            else num = 1;
+
+            const roman = ['I', 'II', 'III', 'IV'][num - 1];
+            const icons = ['🔹', '⚙️', '🚀', '🎓'];
+            const semRanges = ['Sem 1 & 2', 'Sem 3 & 4', 'Sem 5 & 6', 'Sem 7 & 8'];
+            
+            return {
+                key: `year${num}`,
+                name: `Year ${roman} (${semRanges[num - 1]}) ${icons[num - 1]}`
+            };
+        }
+
+        function getPartIndexAndName(partVal) {
+            if (!partVal) return { idx: 0, name: "Part I (First Semester)" };
+            const str = String(partVal).trim().toUpperCase();
+            const isPart2 = (str.includes('2') || str.includes('II') || str.includes('SECOND') || str.includes('EVEN') || str === 'B');
+            return {
+                idx: isPart2 ? 1 : 0,
+                name: isPart2 ? "Part II (Second Semester)" : "Part I (First Semester)"
+            };
+        }
+
+        function populateMechSyllabusData(dataArray) {
+            if (!Array.isArray(dataArray) || dataArray.length === 0) return;
+
+            MECH_SYLLABUS_DATA = {
+                year1: { name: "Year I (Sem 1 & 2) 🔹", parts: [{ title: "Part I", subtitle: "First Semester (Odd)", name: "Part I (Semester 1)", courses: [] }, { title: "Part II", subtitle: "Second Semester (Even)", name: "Part II (Semester 2)", courses: [] }] },
+                year2: { name: "Year II (Sem 3 & 4) ⚙️", parts: [{ title: "Part I", subtitle: "Third Semester (Odd)", name: "Part I (Semester 3)", courses: [] }, { title: "Part II", subtitle: "Fourth Semester (Even)", name: "Part II (Semester 4)", courses: [] }] },
+                year3: { name: "Year III (Sem 5 & 6) 🚀", parts: [{ title: "Part I", subtitle: "Fifth Semester (Odd)", name: "Part I (Semester 5)", courses: [] }, { title: "Part II", subtitle: "Sixth Semester (Even)", name: "Part II (Semester 6)", courses: [] }] },
+                year4: { name: "Year IV (Sem 7 & 8) 🎓", parts: [{ title: "Part I", subtitle: "Seventh Semester (Odd)", name: "Part I (Semester 7)", courses: [] }, { title: "Part II", subtitle: "Eighth Semester (Even)", name: "Part II (Semester 8)", courses: [] }] }
+            };
+
+            const getVal = (obj, possibleKeys) => {
+                const keys = Object.keys(obj);
+                for (let k of possibleKeys) {
+                    const match = keys.find(key => key.toLowerCase() === k.toLowerCase());
+                    if (match) return obj[match];
+                }
+                return '';
+            };
+
+            dataArray.forEach(item => {
+                if (!item || typeof item !== 'object') return;
+                
+                const yearRaw = getVal(item, ['year', 'y', 'level']);
+                const partRaw = getVal(item, ['part', 'p', 'semester', 'sem']);
+                const codeRaw = getVal(item, ['subject_code', 'code', 'course_code', 'subjectCode']);
+                const titleRaw = getVal(item, ['subject_name', 'name', 'title', 'course_name', 'subjectName']);
+                const linkRaw = getVal(item, ['syllabus_link', 'link', 'pdf', 'url', 'syllabusLink']);
+
+                if (!codeRaw || codeRaw.length < 2 || !isNaN(codeRaw)) return;
+
+                const yearInfo = getYearKeyAndName(yearRaw);
+                const partInfo = getPartIndexAndName(partRaw);
+
+                const targetYear = MECH_SYLLABUS_DATA[yearInfo.key];
+                if (targetYear && targetYear.parts && targetYear.parts[partInfo.idx]) {
+                    targetYear.parts[partInfo.idx].courses.push({
+                        code: codeRaw || 'COURSE',
+                        title: titleRaw || 'Unknown Subject Module',
+                        pdf: linkRaw || '#'
+                    });
+                }
+            });
+        }
+
+        async function loadMechSyllabusData() {
+            populateMechSyllabusData(RAW_SYLLABUS_DATA);
+
+            try {
+                const response = await fetch('./mechanical_engineering_syllabus.json', { cache: 'no-store' });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        populateMechSyllabusData(data);
+                    }
+                }
+            } catch (error) {
+            }
+
+            renderMechL1Nodes();
+            renderMechL2Nodes();
+            renderMechL3Nodes();
+            drawMechSVGConnections();
+        }
+
+        let expandedMechYearKey = null;
+        let expandedMechPartIndex = null;
+
+        async function openMechSyllabusOverlay() {
+            const overlay = document.getElementById('mech-syllabus-overlay');
+            if (!overlay) return;
+            await loadMechSyllabusData();
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => overlay.classList.remove('opacity-0'));
+            if (!expandedMechYearKey) {
+                toggleMechYear('year1');
+            } else {
+                renderMechL1Nodes();
+                renderMechL2Nodes();
+                renderMechL3Nodes();
+                setTimeout(drawMechSVGConnections, 100);
+            }
+        }
+
+        function closeMechSyllabusOverlay() {
+            const overlay = document.getElementById('mech-syllabus-overlay');
+            if (!overlay) return;
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        function toggleMechYear(key) {
+            if (expandedMechYearKey === key) {
+                expandedMechYearKey = null;
+                expandedMechPartIndex = null;
+            } else {
+                expandedMechYearKey = key;
+                expandedMechPartIndex = null;
+            }
+            renderMechL1Nodes();
+            renderMechL2Nodes();
+            renderMechL3Nodes();
+            setTimeout(drawMechSVGConnections, 50);
+        }
+
+        function toggleMechPart(idx) {
+            if (expandedMechPartIndex === idx) {
+                expandedMechPartIndex = null;
+            } else {
+                expandedMechPartIndex = idx;
+            }
+            renderMechL2Nodes();
+            renderMechL3Nodes();
+            setTimeout(drawMechSVGConnections, 50);
+        }
+
+        function renderMechL1Nodes() {
+            const container = document.getElementById('mech-l1-nodes-col');
+            if (!container) return;
+
+            const years = [
+                { key: 'year1', ...(MECH_SYLLABUS_DATA.year1 || { name: 'Year I' }) },
+                { key: 'year2', ...(MECH_SYLLABUS_DATA.year2 || { name: 'Year II' }) },
+                { key: 'year3', ...(MECH_SYLLABUS_DATA.year3 || { name: 'Year III' }) },
+                { key: 'year4', ...(MECH_SYLLABUS_DATA.year4 || { name: 'Year IV' }) }
+            ];
+
+            container.innerHTML = years.map(y => {
+                const isExpanded = expandedMechYearKey === y.key;
+                const borderStyle = isExpanded 
+                    ? 'border-sky-500 bg-sky-600 text-white shadow-lg shadow-sky-500/30 scale-105 z-20' 
+                    : 'border-sky-500/30 bg-slate-900 text-slate-100 hover:border-sky-400 hover:scale-102 shadow-sm';
+
+                return `
+                    <button onclick="toggleMechYear('${y.key}')" id="mech-year-${y.key}" class="group px-4 sm:px-6 py-3.5 sm:py-5 rounded-xl sm:rounded-2xl border-2 ${borderStyle} text-xs sm:text-sm font-mono font-extrabold transition-all duration-300 flex items-center justify-between gap-2 shadow-md cursor-pointer">
+                        <span class="truncate tracking-wide">${y.name || ''}</span>
+                        <span class="text-xs font-mono font-bold ${isExpanded ? 'rotate-90 text-white' : 'text-sky-400 group-hover:translate-x-1'} transition-transform duration-300 flex-shrink-0">
+                            ${isExpanded ? '▼' : '→'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderMechL2Nodes() {
+            const container = document.getElementById('mech-l2-nodes-col');
+            if (!container) return;
+
+            if (!expandedMechYearKey || !MECH_SYLLABUS_DATA[expandedMechYearKey]) {
+                container.className = 'md:col-span-3 space-y-2.5 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-0 scale-95 pointer-events-none translate-x-[-10px]';
+                container.innerHTML = '';
+                return;
+            }
+
+            const yearData = MECH_SYLLABUS_DATA[expandedMechYearKey];
+            if (!yearData || !Array.isArray(yearData.parts)) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.className = 'md:col-span-3 space-y-2.5 sm:space-y-3 flex flex-col justify-center h-full max-h-[85vh] transition-all duration-500 opacity-100 scale-100 pointer-events-auto translate-x-0';
+
+            container.innerHTML = yearData.parts.map((part, idx) => {
+                const isExpanded = idx === expandedMechPartIndex;
+                const activeStyle = isExpanded 
+                    ? 'bg-sky-600 text-white border-sky-500 font-bold shadow-md shadow-sky-600/30 scale-105 z-20' 
+                    : 'bg-slate-900 text-slate-200 border-sky-500/30 hover:border-sky-400 hover:text-sky-300 shadow-sm z-10';
+                
+                const displayTitle = part.title || (idx === 0 ? 'Part I' : 'Part II');
+                const displaySubtitle = part.subtitle || part.name || (idx === 0 ? 'Odd Semester' : 'Even Semester');
+
+                return `
+                    <button onclick="toggleMechPart(${idx})" id="mech-l2-node-${idx}" class="w-full px-3.5 sm:px-5 py-3 sm:py-4 rounded-xl border text-xs font-mono font-semibold transition-all duration-300 text-left flex items-center justify-between gap-3 shadow-sm cursor-pointer ${activeStyle}">
+                        <div class="flex flex-col min-w-0 leading-tight">
+                            <span class="font-extrabold text-sm sm:text-base tracking-wide ${isExpanded ? 'text-white' : 'text-sky-400'}">${displayTitle}</span>
+                            <span class="text-[10px] sm:text-[11px] font-sans ${isExpanded ? 'text-sky-100' : 'text-slate-400'} mt-0.5 truncate">${displaySubtitle}</span>
+                        </div>
+                        <span class="text-xs font-mono flex-shrink-0 ${isExpanded ? 'rotate-90 text-white font-extrabold' : 'opacity-70'} transition-transform duration-300">
+                            ${isExpanded ? '▼' : '→'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderMechL3Nodes() {
+            const container = document.getElementById('mech-l3-nodes-col');
+            if (!container) return;
+
+            if (expandedMechYearKey === null || expandedMechPartIndex === null || !MECH_SYLLABUS_DATA[expandedMechYearKey]) {
+                container.className = 'md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-2 my-auto transition-all duration-500 opacity-0 scale-95 pointer-events-none translate-x-[-10px]';
+                container.innerHTML = '';
+                return;
+            }
+
+            const yearData = MECH_SYLLABUS_DATA[expandedMechYearKey];
+            const activePart = yearData && Array.isArray(yearData.parts) ? yearData.parts[expandedMechPartIndex] : null;
+
+            if (!activePart || !Array.isArray(activePart.courses) || activePart.courses.length === 0) {
+                container.className = 'md:col-span-6 flex flex-col justify-center items-center my-auto transition-all duration-500 opacity-100 scale-100 pointer-events-auto translate-x-0';
+                container.innerHTML = '<div class="text-xs text-slate-400 font-mono text-center my-auto">No subjects available</div>';
+                return;
+            }
+
+            container.className = 'md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-2 my-auto transition-all duration-500 opacity-100 scale-100 pointer-events-auto translate-x-0';
+
+            container.innerHTML = activePart.courses.map((c, idx) => `
+                <div id="mech-l3-node-${idx}" class="p-2 sm:p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-xs font-mono shadow-sm flex flex-col justify-between gap-1 hover:border-sky-500 transition-all duration-300 hover:scale-102">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="font-extrabold text-sky-400 text-[11px] truncate">${c.code || 'COURSE'}</span>
+                        ${c.pdf && c.pdf !== '#' ? `
+                            <a href="${c.pdf}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-sky-950 hover:bg-sky-600 hover:text-white text-sky-300 text-[9px] font-bold border border-sky-500/40 transition-colors flex items-center gap-1 flex-shrink-0">
+                                📄 PDF
+                            </a>
+                        ` : ''}
+                    </div>
+                    <span class="text-[10px] sm:text-[11px] font-sans font-medium leading-tight text-slate-300 line-clamp-2">${c.title || 'Course Module'}</span>
+                </div>
+            `).join('');
+
+            requestAnimationFrame(drawMechSVGConnections);
+        }
+
+        function drawMechSVGConnections() {
+            const svg = document.getElementById('mech-svg-canvas');
+            const container = document.getElementById('mech-mindmap-container');
+            if (!svg || !container) return;
+
+            const cRect = container.getBoundingClientRect();
+            svg.setAttribute('width', cRect.width);
+            svg.setAttribute('height', cRect.height);
+
+            if (!expandedMechYearKey) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const activeYearBtn = document.getElementById(`mech-year-${expandedMechYearKey}`);
+            if (!activeYearBtn) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const strokeColor = 'rgba(14, 165, 233, 0.8)';
+            let pathsHTML = '';
+
+            const pRect = activeYearBtn.getBoundingClientRect();
+            const pX = pRect.right - cRect.left;
+            const pY = pRect.top + pRect.height / 2 - cRect.top;
+
+            if (expandedMechPartIndex !== null) {
+                const activeL2Btn = document.getElementById(`mech-l2-node-${expandedMechPartIndex}`);
+                if (activeL2Btn) {
+                    const l2Rect = activeL2Btn.getBoundingClientRect();
+                    const l2LeftX = l2Rect.left - cRect.left;
+                    const l2LeftY = l2Rect.top + l2Rect.height / 2 - cRect.top;
+
+                    const cX1 = pX + (l2LeftX - pX) * 0.5;
+                    pathsHTML += `<path d="M ${pX} ${pY} C ${cX1} ${pY}, ${cX1} ${l2LeftY}, ${l2LeftX} ${l2LeftY}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-dasharray="4 4" />`;
+                    pathsHTML += `<circle cx="${pX}" cy="${pY}" r="4" fill="#38bdf8" />`;
+                    pathsHTML += `<circle cx="${l2LeftX}" cy="${l2LeftY}" r="4" fill="#38bdf8" />`;
+
+                    const l2RightX = l2Rect.right - cRect.left;
+                    const l2RightY = l2Rect.top + l2Rect.height / 2 - cRect.top;
+
+                    const yearData = MECH_SYLLABUS_DATA[expandedMechYearKey];
+                    const activePart = yearData && Array.isArray(yearData.parts) ? yearData.parts[expandedMechPartIndex] : null;
+                    if (activePart && Array.isArray(activePart.courses)) {
+                        activePart.courses.forEach((_, courseIdx) => {
+                            const l3Node = document.getElementById(`mech-l3-node-${courseIdx}`);
+                            if (l3Node) {
+                                const l3Rect = l3Node.getBoundingClientRect();
+                                const l3X = l3Rect.left - cRect.left;
+                                const l3Y = l3Rect.top + l3Rect.height / 2 - cRect.top;
+
+                                const cX2 = l2RightX + (l3X - l2RightX) * 0.4;
+                                pathsHTML += `<path d="M ${l2RightX} ${l2RightY} C ${cX2} ${l2RightY}, ${cX2} ${l3Y}, ${l3X} ${l3Y}" fill="none" stroke="${strokeColor}" stroke-width="2" />`;
+                                pathsHTML += `<circle cx="${l3X}" cy="${l3Y}" r="3.5" fill="#0284c7" />`;
+                            }
+                        });
+                    }
+                }
+            } else {
+                const yearData = MECH_SYLLABUS_DATA[expandedMechYearKey];
+                if (yearData && Array.isArray(yearData.parts)) {
+                    yearData.parts.forEach((_, idx) => {
+                        const l2Btn = document.getElementById(`mech-l2-node-${idx}`);
+                        if (l2Btn) {
+                            const l2Rect = l2Btn.getBoundingClientRect();
+                            const l2LeftX = l2Rect.left - cRect.left;
+                            const l2LeftY = l2Rect.top + l2Rect.height / 2 - cRect.top;
+
+                            const cX1 = pX + (l2LeftX - pX) * 0.5;
+                            pathsHTML += `<path d="M ${pX} ${pY} C ${cX1} ${pY}, ${cX1} ${l2LeftY}, ${l2LeftX} ${l2LeftY}" fill="none" stroke="${strokeColor}" stroke-width="1.8" />`;
+                            pathsHTML += `<circle cx="${l2LeftX}" cy="${l2LeftY}" r="3" fill="#38bdf8" />`;
+                        }
+                    });
+                }
+            }
+
+            svg.innerHTML = pathsHTML;
+        }
+
+        // ================= PROJECTS SHOWCASE MIND MAP DATA & CONTROLS =================
+        const PROJECTS_MINDMAP_DATA = {
+            cad: {
+                name: "CAD 📐",
+                nodes: [
+                    { name: "Boxer Engine 🏎️", keywords: "boxer engine flat piston mechanical cad", url: "./projects/CAD/boxer_engine_cad.html", subnodes: [] },
+                    { name: "Stirling Engine ♨️", keywords: "stirling heat thermal cycle engine cad", url: "./projects/CAD/stirling_engine_cad.html", subnodes: [] }
+                ]
+            },
+            math: {
+                name: "Math 🧮",
+                nodes: [
+                    { name: "Direction Field Visualizer 📈", keywords: "differential equations slope field ode", url: "./projects/Math/direction_field_visualizer.html", subnodes: [] },
+                    { name: "Platonic Solids 🧊", keywords: "tetrahedron cube octahedron dodecahedron icosahedron 3d polyhedra", url: "./projects/Math/platonic_solids.html", subnodes: [] },
+                    { name: "Conic Sections ⭕", keywords: "circle ellipse parabola hyperbola cone", url: "./projects/Math/conic_sections.html", subnodes: [] },
+                    { name: "Catenary Curve ⛓️", keywords: "hyperbolic cosine cosh hanging chain", url: "./projects/Math/catenary_curve.html", subnodes: [] },
+                    { name: "Quadratic Equation 🧮", keywords: "roots discriminant parabola polynomial", url: "./projects/Math/quadratic_equation.html", subnodes: [] },
+                    { name: "Gaussian Integral 🔔", keywords: "normal distribution bell curve e^-x^2 euler poisson", url: "./projects/Math/gaussian_integral.html", subnodes: [] },
+                    { name: "Div, Grad, Curl and Laplacian ∇", keywords: "divergence gradient curl laplacian nabla del vector calculus", url: "./projects/Math/div_grad_curl_laplacian.html", subnodes: [] },
+                    {
+                        name: "Geometry of ∫√tan(x) dx",
+                        prefix: "Geometry of ",
+                        latex: "\\int \\sqrt{\\tan(x)}\\,dx",
+                        keywords: "geometry of integral of sqrt of tan(x) dx square root tangent calculus",
+                        url: "./projects/Math/geometry_of_integral_sqrt_tanx.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "Sum of Cubes",
+                        prefix: "",
+                        latex: "\\sum_{k=1}^{n} k^3 = \\left(\\sum_{k=1}^{n} k\\right)^2",
+                        keywords: "sum of k^3 = (sum of k)^2 from k=1 to k=n cubes series nicomachus",
+                        url: "./projects/Math/sum_of_cubes.html",
+                        subnodes: []
+                    },
+                    { name: "Monge's Theorem 📐", keywords: "three circles external tangents collinear geometry", url: "./projects/Math/monges_theorem.html", subnodes: [] },
+                    { name: "Dirichlet Integral in 3 variables ∭", keywords: "triple integral multivariable gamma simplex", url: "./projects/Math/dirichlet_integral_in_3_variables.html", subnodes: [] },
+                    { name: "n-ball (volume and surface area) 🌐", keywords: "hypersphere n-sphere volume surface area gamma dimension", url: "./projects/Math/n_ball_volume_and_surface_area.html", subnodes: [] },
+                    { name: "Bessel Function 〰️", keywords: "cylindrical harmonics differential equation drum membrane waves", url: "./projects/Math/bessel_function.html", subnodes: [] },
+                    { name: "Beta and Gamma Functions Γ", keywords: "beta gamma functions euler integral factorial analytic continuation special functions", url: "./projects/Math/beta_and_gamma_functions.html", subnodes: [] },
+                    { name: "Faulhaber's Formula ∑", keywords: "faulhaber's formula sum of powers bernoulli numbers polynomial series k^p", url: "./projects/Math/faulhabers_formula.html", subnodes: [] },
+                    { name: "Sinusoid 🌊", keywords: "sinusoid sine cosine wave amplitude frequency phase period harmonic trigonometry", url: "./projects/Math/sinusoid.html", subnodes: [] },
+                    { name: "Vieta's Pi formula π", keywords: "vieta's pi formula infinite product nested radicals square roots circle polygon approximation trigonometry", url: "./projects/Math/vietas_pi_formula.html", subnodes: [] },
+                    {
+                        name: "e^{xi} = cos(x) + i sin(x)",
+                        prefix: "",
+                        latex: "e^{xi} = \\cos(x) + i\\sin(x)",
+                        keywords: "e^xi = cos(x) + isin(x) euler's formula complex exponential unit circle trigonometry identity",
+                        url: "./projects/Math/eulers_formula.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "∇ × (∇ × v) = ∇(∇ · v) - ∇²v",
+                        prefix: "",
+                        latex: "\\nabla \\times (\\nabla \\times \\mathbf{v}) = \\nabla(\\nabla \\cdot \\mathbf{v}) - \\nabla^2 \\mathbf{v}",
+                        keywords: "curl of curl identity velocity vector field nabla divergence gradient vector laplacian fluid mechanics",
+                        url: "./projects/Math/curl_of_curl_identity.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "∫_{-∞}^{∞} cos(x)/(1 + x²) dx",
+                        prefix: "",
+                        latex: "\\int_{-\\infty}^{\\infty} \\frac{\\cos(x)}{1 + x^2}\\,dx",
+                        keywords: "integral from -infinity to infinity of cos(x)/(1+x^2) improper integral residue theorem complex analysis contour integration fourier transform",
+                        url: "./projects/Math/improper_integral_cosx_over_1_plus_x2.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "Stirling's Formula (n! ≈ √(2πn)(n/e)^n)",
+                        prefix: "Stirling's Formula ",
+                        latex: "n! \\sim \\sqrt{2\\pi n}\\left(\\frac{n}{e}\\right)^n",
+                        keywords: "stirling's formula stirling approximation factorial asymptotic n! sqrt(2 pi n) (n/e)^n gamma function combinatorics",
+                        url: "./projects/Math/stirlings_formula.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "Sophomore's Dream (∫_0^1 x^{-x} dx = ∑_{n=1}^∞ n^{-n})",
+                        prefix: "Sophomore's Dream ",
+                        latex: "\\int_0^1 x^{-x}\\,dx = \\sum_{n=1}^{\\infty} n^{-n}",
+                        keywords: "sophomore's dream integral from 0 to 1 of x^-x dx sum of n^-n bernoulli series gamma function",
+                        url: "./projects/Math/sophomores_dream.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "Fourier Coefficients 〰️",
+                        keywords: "fourier coefficients fourier series harmonic analysis orthogonal functions trigonometric expansion a_n b_n c_n",
+                        url: "./projects/Math/fourier_coefficients.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "Generalized Basel Problem (ζ(2k) = ∑_{n=1}^∞ 1/n^{2k})",
+                        prefix: "Generalized Basel Problem ",
+                        latex: "\\zeta(2k) = \\sum_{n=1}^{\\infty} \\frac{1}{n^{2k}}",
+                        keywords: "generalized basel problem riemann zeta function infinite series even integers euler",
+                        url: "./projects/Math/generalized_basel_problem.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "Spherical Laplacian 🌐",
+                        keywords: "spherical laplacian spherical coordinates r theta phi del squared laplace operator partial differential equations",
+                        url: "./projects/Math/spherical_laplacian.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "Legendre Polynomial and Rodrigues' formula 📜",
+                        keywords: "legendre polynomial rodrigues formula orthogonal polynomials differential equation spherical harmonics P_n(x)",
+                        url: "./projects/Math/legendre_polynomial_and_rodrigues_formula.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "Leibniz Rule for differentiation ∂",
+                        keywords: "leibniz rule differentiation under integral sign general product rule nth derivative calculus",
+                        url: "./projects/Math/leibniz_rule_for_differentiation.html",
+                        subnodes: []
+                    },
+                    {
+                        name: "lim_{n → ∞} n / ⁿ√(n!)",
+                        prefix: "",
+                        latex: "\\lim_{n \\to \\infty} \\frac{n}{\\sqrt[n]{n!}}",
+                        keywords: "limit as n goes to infinity n over nth root of n factorial euler number e stirling sequence convergence",
+                        url: "./projects/Math/limit_n_over_nth_root_n_factorial.html",
+                        subnodes: []
+                    }
+                ]
+            },
+            physics: {
+                name: "Physics ⚛️",
+                nodes: [
+                    { name: "Quantum Orbitals 🌌", keywords: "hydrogen atom wavefunction spherical harmonics schrodinger", url: "./projects/Physics/quantum_orbitals.html", subnodes: [] },
+                    { name: "Peacock Feather (Interference) 🦚", keywords: "thin film optical interference structural color wavelength", url: "./projects/Physics/peacock_feather_interference.html", subnodes: [] },
+                    { name: "Car Suspension (Oscillator) 🚗", keywords: "car suspension damped harmonic oscillator spring damper resonance vibration mechanics", url: "./projects/Physics/car_suspension_oscillator.html", subnodes: [] },
+                    { name: "Electromagnetism ⚡", keywords: "electromagnetism maxwell equations electric magnetic fields gauss faraday ampere lorentz force", url: "./projects/Physics/electromagnetism.html", subnodes: [] },
+                    { name: "Maxwell's Equations 🧲", keywords: "maxwell's equations gauss law faraday ampere-maxwell divergence curl electrodynamics electromagnetic waves", url: "./projects/Physics/maxwells_equations.html", subnodes: [] },
+                    { name: "Electric Potential 🔋", keywords: "electric potential voltage equipotential surfaces electrostatics coulomb gradient field", url: "./projects/Physics/electric_potential.html", subnodes: [] },
+                    { name: "1D Heat Equation (Fourier Series) 🔥", keywords: "1d heat equation fourier series thermal diffusion partial differential equation pde boundary conditions", url: "./projects/Physics/1d_heat_equation_fourier_series.html", subnodes: [] },
+                    { name: "Elliptical Orbit of Earth 🌍", keywords: "elliptical orbit of earth kepler laws planetary motion eccentricity perihelion aphelion gravity", url: "./projects/Physics/elliptical_orbit_of_earth.html", subnodes: [] },
+                    { name: "Hydrogen Atom Schrödinger Equation ⚛️", keywords: "hydrogen atom schrodinger equation wave function spherical harmonics laguerre polynomials quantum mechanics pde", url: "./projects/Physics/hydrogen_atom_schrodinger_equation.html", subnodes: [] },
+                    { name: "Laws of Reflection and Refraction from Maxwell's Equations 🔦", keywords: "laws of reflection refraction snell's law maxwell's equations boundary conditions fresnel electromagnetic waves optics", url: "./projects/Physics/laws_of_reflection_and_refraction_from_maxwells_equations.html", subnodes: [] },
+                    { name: "Calculus of Variation 🛤️", keywords: "calculus of variation euler lagrange equation functional stationary action brachistochrone geodesic lagrangian mechanics", url: "./projects/Physics/calculus_of_variation.html", subnodes: [] },
+                    { name: "Lagrange Points 🛰️", keywords: "lagrange points l1 l2 l3 l4 l5 three body problem orbital mechanics celestial gravity equilibrium trojan", url: "./projects/Physics/lagrange_points.html", subnodes: [] },
+                    { name: "2D-Wave Equation on Drum 🥁", keywords: "2d wave equation on drum circular membrane bessel functions nodal lines modes of vibration pde acoustics", url: "./projects/Physics/2d_wave_equation_on_drum.html", subnodes: [] }
+                ]
+            },
+            programming: {
+                name: "Programming 💻",
+                nodes: [
+                    { name: "PeerDirect 📞", keywords: "peerdirect peer to peer p2p chat video audio call webrtc socket networking messaging", url: "./projects/Programming/peer_to_peer_chat_and_call.html", subnodes: [] },
+                    { name: "Tictactoe ❌⭕", keywords: "tictactoe tic tac toe game minimax ai x o board strategy programming", url: "./projects/Programming/tictactoe.html", subnodes: [] },
+                    { name: "Share Files 📤", keywords: "share files file sharing transfer p2p upload download drop peer programming", url: "./projects/Programming/share_files.html", subnodes: [] },
+                    { name: "Study 📚", keywords: "study learning notes planner productivity tools tracker programming", url: "./projects/Programming/study.html", subnodes: [] }
+                ]
+            },
+            engineering: {
+                name: "Engineering ⚙️",
+                nodes: [
+                    { name: "Torsion of a Cylindrical Rod 🔩", keywords: "torsion cylindrical rod shear stress angle of twist polar moment of inertia torque mechanics of materials shaft", url: "./projects/Engineering/torsion_of_a_cylindrical_rod.html", subnodes: [] },
+                    { name: "Rubber Band Stress–Strain Analysis 🎗️", keywords: "rubber band stress strain analysis elastomer hyperelastic hysteresis young's modulus elasticity polymer", url: "./projects/Engineering/rubber_band_stress_strain_analysis.html", subnodes: [] },
+                    { name: "Hand-Sewing Needle Manufacturing 🪡", keywords: "hand sewing needle manufacturing wire drawing stamping eye punching heat treatment tempering nickel plating polishing", url: "./projects/Engineering/hand_sewing_needle_manufacturing.html", subnodes: [] },
+                    { name: "Tensile Strength 🏗️", keywords: "tensile strength ultimate tensile strength yield stress elongation necking fracture stress strain curve universal testing machine utm", url: "./projects/Engineering/tensile_strength.html", subnodes: [] },
+                    { name: "Sheet Metal Dust-pan 🛠️", keywords: "sheet metal dust-pan dustpan fabrication bending shearing folding stamping forming manufacturing", url: "./projects/Engineering/sheet_metal_dust_pan.html", subnodes: [] },
+                    { name: "Otto Cycle 🔥", keywords: "otto cycle thermodynamics internal combustion spark ignition pv diagram ts diagram compression ratio thermal efficiency isentropic isochoric", url: "./projects/Engineering/otto_cycle.html", subnodes: [] },
+                    { name: "7 Crystal Lattices 💎", keywords: "7 crystal lattices crystal systems bravais lattice cubic tetragonal orthorhombic hexagonal rhombohedral trigonal monoclinic triclinic crystallography material science", url: "./projects/Engineering/7_crystal_lattices.html", subnodes: [] },
+                    { name: "Car Engine 🚗", keywords: "car engine internal combustion piston crankshaft camshaft valves four stroke thermodynamics automotive mechanics", url: "./projects/Engineering/car_engine.html", subnodes: [] }
+                ]
+            }
+        };
+
+        let expandedProjCategoryKey = null;
+        let expandedProjL2Index = null;
+        let projSearchQuery = '';
+
+        // Return filtered project entries with their original indices preserved
+        function getFilteredProjNodes(categoryKey) {
+            const category = PROJECTS_MINDMAP_DATA[categoryKey];
+            if (!category || !Array.isArray(category.nodes)) return [];
+
+            const q = projSearchQuery.trim().toLowerCase();
+            return category.nodes
+                .map((node, originalIdx) => ({ node, originalIdx }))
+                .filter(({ node }) => {
+                    if (!q) return true;
+                    const haystack = [
+                        category.name,
+                        node.name,
+                        node.prefix,
+                        node.latex,
+                        node.keywords
+                    ].filter(Boolean).join(' ').toLowerCase();
+                    return haystack.includes(q);
+                });
+        }
+
+        // Live filter handler for the Projects mind map search bar
+        function handleProjSearch(rawValue) {
+            projSearchQuery = (rawValue || '').trim();
+            const clearBtn = document.getElementById('proj-search-clear');
+            const statusBadge = document.getElementById('proj-search-status');
+
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', projSearchQuery.length === 0);
+            }
+
+            const categoryKeys = Object.keys(PROJECTS_MINDMAP_DATA);
+            const totalMatches = categoryKeys.reduce(
+                (sum, key) => sum + getFilteredProjNodes(key).length,
+                0
+            );
+
+            if (projSearchQuery.length > 0) {
+                if (statusBadge) {
+                    statusBadge.textContent = `${totalMatches} ${totalMatches === 1 ? 'match' : 'matches'}`;
+                    statusBadge.classList.remove('hidden');
+                }
+                const currentMatches = expandedProjCategoryKey
+                    ? getFilteredProjNodes(expandedProjCategoryKey).length
+                    : 0;
+                if (currentMatches === 0) {
+                    const firstMatchingKey = categoryKeys.find(
+                        key => getFilteredProjNodes(key).length > 0
+                    );
+                    if (firstMatchingKey) {
+                        expandedProjCategoryKey = firstMatchingKey;
+                        expandedProjL2Index = null;
+                    }
+                }
+            } else {
+                if (statusBadge) {
+                    statusBadge.classList.add('hidden');
+                }
+                if (!expandedProjCategoryKey) {
+                    expandedProjCategoryKey = 'cad';
+                }
+            }
+
+            renderProjL1Nodes();
+            renderProjL2Nodes();
+            renderProjL3Nodes();
+            requestAnimationFrame(drawProjSVGConnections);
+        }
+
+        function triggerProjSearch() {
+            const input = document.getElementById('proj-search-input');
+            if (!input) return;
+            input.focus();
+            handleProjSearch(input.value);
+        }
+
+        function clearProjSearch() {
+            const input = document.getElementById('proj-search-input');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            handleProjSearch('');
+        }
+
+        function openProjectsMindMap() {
+            const overlay = document.getElementById('projects-mindmap-overlay');
+            if (!overlay) return;
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => overlay.classList.remove('opacity-0'));
+            if (!expandedProjCategoryKey) {
+                toggleProjCategory('cad');
+            } else {
+                renderProjL1Nodes();
+                renderProjL2Nodes();
+                renderProjL3Nodes();
+                setTimeout(drawProjSVGConnections, 100);
+            }
+        }
+
+        function closeProjectsMindMap() {
+            const overlay = document.getElementById('projects-mindmap-overlay');
+            if (!overlay) return;
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        function toggleProjCategory(key) {
+            if (expandedProjCategoryKey === key && !projSearchQuery) {
+                expandedProjCategoryKey = null;
+                expandedProjL2Index = null;
+            } else {
+                expandedProjCategoryKey = key;
+                expandedProjL2Index = null;
+            }
+            renderProjL1Nodes();
+            renderProjL2Nodes();
+            renderProjL3Nodes();
+            setTimeout(drawProjSVGConnections, 50);
+        }
+
+        function toggleProjL2Node(idx) {
+            if (expandedProjCategoryKey && PROJECTS_MINDMAP_DATA[expandedProjCategoryKey]) {
+                const node = PROJECTS_MINDMAP_DATA[expandedProjCategoryKey].nodes[idx];
+                if (node && node.url) {
+                    window.location.href = node.url;
+                    return;
+                }
+            }
+            if (expandedProjL2Index === idx) {
+                expandedProjL2Index = null;
+            } else {
+                expandedProjL2Index = idx;
+            }
+            renderProjL2Nodes();
+            renderProjL3Nodes();
+            setTimeout(drawProjSVGConnections, 50);
+        }
+
+        // Render Level 1 category buttons (CAD, Math, Physics, Programming, Engineering)
+        function renderProjL1Nodes() {
+            const container = document.getElementById('proj-l1-nodes-col');
+            if (!container) return;
+
+            const categories = Object.keys(PROJECTS_MINDMAP_DATA).map(key => ({
+                key: key,
+                ...PROJECTS_MINDMAP_DATA[key]
+            }));
+
+            container.innerHTML = categories.map(c => {
+                const isExpanded = expandedProjCategoryKey === c.key;
+                const filteredCount = getFilteredProjNodes(c.key).length;
+                const isDimmed = projSearchQuery.length > 0 && filteredCount === 0;
+
+                const borderStyle = isExpanded 
+                    ? 'border-amber-500 bg-amber-600 text-white shadow-lg shadow-amber-500/30 md:scale-105 z-20' 
+                    : isDimmed
+                        ? 'border-slate-800 bg-slate-900/50 text-slate-500 opacity-60 hover:opacity-90'
+                        : 'border-amber-500/30 bg-slate-900 text-slate-100 hover:border-amber-400 md:hover:scale-102 shadow-sm';
+                const badgeStyle = isExpanded
+                    ? 'bg-amber-700/80 text-amber-100 border-amber-300/40'
+                    : isDimmed
+                        ? 'bg-slate-800 text-slate-500 border-slate-700'
+                        : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+                return `
+                    <button onclick="toggleProjCategory('${c.key}')" id="proj-category-${c.key}" class="group flex-1 md:flex-initial min-w-fit px-3 sm:px-4 md:px-5 py-2.5 sm:py-3.5 md:py-4 rounded-xl sm:rounded-2xl border-2 ${borderStyle} text-xs sm:text-sm font-mono font-extrabold transition-all duration-300 flex items-center justify-center md:justify-between gap-2 shadow-md cursor-pointer">
+                        <div class="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                            <span class="tracking-wide">${c.name}</span>
+                            <span class="px-1.5 py-0.5 rounded-full border text-[10px] leading-none font-mono font-bold flex-shrink-0 ${badgeStyle}">${filteredCount}</span>
+                        </div>
+                        <span class="hidden md:inline-block text-xs font-mono font-bold ${isExpanded ? 'rotate-90 text-white' : 'text-amber-400 group-hover:translate-x-1'} transition-transform duration-300 flex-shrink-0">
+                            ${isExpanded ? '▼' : '→'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderProjL2Nodes() {
+            const container = document.getElementById('proj-l2-nodes-col');
+            const l3Container = document.getElementById('proj-l3-nodes-col');
+            if (!container) return;
+
+            if (!expandedProjCategoryKey) {
+                container.className = 'md:col-span-8 lg:col-span-9 flex flex-col w-full md:h-full md:max-h-full md:overflow-y-auto transition-all duration-500 opacity-0 scale-95 pointer-events-none';
+                container.innerHTML = '';
+                return;
+            }
+
+            const filteredItems = getFilteredProjNodes(expandedProjCategoryKey);
+            const activeEntry = filteredItems.find(item => item.originalIdx === expandedProjL2Index);
+            const hasL3 = Boolean(activeEntry && activeEntry.node.subnodes && activeEntry.node.subnodes.length > 0);
+
+            container.className = `${hasL3 ? 'md:col-span-5' : 'md:col-span-8 lg:col-span-9'} flex flex-col w-full md:h-full md:max-h-full md:overflow-y-auto md:pr-1.5 transition-all duration-500 opacity-100 scale-100 pointer-events-auto`;
+            if (l3Container) {
+                l3Container.classList.toggle('hidden', !hasL3);
+                if (hasL3) {
+                    l3Container.classList.add('md:col-span-4', 'flex');
+                }
+            }
+
+            if (filteredItems.length === 0) {
+                container.innerHTML = `
+                    <div class="my-auto p-6 rounded-2xl bg-slate-900/90 border border-amber-500/20 text-center space-y-3">
+                        <p class="text-xs sm:text-sm font-mono text-slate-300">No projects matched "<span class="text-amber-400 font-bold">${projSearchQuery.replace(/</g, '&lt;')}</span>".</p>
+                        <button type="button" onclick="clearProjSearch()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-mono text-xs font-bold transition-colors cursor-pointer">
+                            Reset Search
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const cardsHTML = filteredItems.map(({ node, originalIdx }, renderIdx) => {
+                const isExpanded = originalIdx === expandedProjL2Index;
+                const activeStyle = isExpanded 
+                    ? 'bg-amber-600 text-white border-amber-500 font-bold shadow-md shadow-amber-600/30 z-20' 
+                    : 'bg-slate-900/95 text-slate-200 border-amber-500/30 hover:border-amber-400 hover:text-amber-300 shadow-sm z-10';
+                
+                const labelHTML = (node.latex && window.katex)
+                    ? `${node.prefix || ''}<span class="inline-block align-middle max-w-full overflow-x-auto no-scrollbar">${katex.renderToString(node.latex, { throwOnError: false })}</span>`
+                    : node.name;
+
+                return `
+                    <button onclick="toggleProjL2Node(${originalIdx})" id="proj-l2-node-${renderIdx}" class="group w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border text-xs sm:text-[13px] font-mono font-semibold transition-all duration-200 text-left flex items-center justify-between gap-2.5 shadow-sm cursor-pointer flex-shrink-0 ${activeStyle}">
+                        <span class="leading-snug break-words min-w-0">${labelHTML}</span>
+                        <span class="text-[11px] font-mono text-amber-400/80 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-transform flex-shrink-0">↗</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = `<div class="my-auto flex flex-col gap-2 w-full py-1">${cardsHTML}</div>`;
+        }
+
+        function renderProjL3Nodes() {
+            const container = document.getElementById('proj-l3-nodes-col');
+            if (!container) return;
+
+            if (expandedProjCategoryKey === null || expandedProjL2Index === null) {
+                container.className = 'hidden space-y-2 sm:space-y-3 flex-col justify-center md:h-full md:max-h-full md:overflow-y-auto transition-all duration-500 opacity-0 scale-95 pointer-events-none';
+                container.innerHTML = '';
+                return;
+            }
+
+            const category = PROJECTS_MINDMAP_DATA[expandedProjCategoryKey];
+            const activeNode = category.nodes[expandedProjL2Index];
+
+            if (!activeNode || !activeNode.subnodes || activeNode.subnodes.length === 0) {
+                container.className = 'hidden space-y-2 sm:space-y-3 flex-col justify-center md:h-full md:max-h-full md:overflow-y-auto transition-all duration-500 opacity-0 scale-95 pointer-events-none';
+                container.innerHTML = '';
+                return;
+            }
+
+            container.className = 'md:col-span-4 space-y-2 sm:space-y-3 flex flex-col justify-center md:h-full md:max-h-full md:overflow-y-auto transition-all duration-500 opacity-100 scale-100 pointer-events-auto';
+
+            container.innerHTML = activeNode.subnodes.map((sub, idx) => `
+                <div id="proj-l3-node-${idx}" class="px-3 sm:px-4 py-2 sm:py-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-xs font-mono shadow-sm leading-snug break-words hover:border-amber-400 hover:text-amber-300 transition-all duration-300">
+                    🛠️ ${sub}
+                </div>
+            `).join('');
+        }
+
+        function drawProjSVGConnections() {
+            const svg = document.getElementById('proj-svg-canvas');
+            const container = document.getElementById('proj-mindmap-container');
+            const l2Container = document.getElementById('proj-l2-nodes-col');
+            if (!svg || !container) return;
+
+            if (window.innerWidth < 768) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const cRect = container.getBoundingClientRect();
+            svg.setAttribute('width', cRect.width);
+            svg.setAttribute('height', cRect.height);
+
+            if (!expandedProjCategoryKey) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const activeCategoryBtn = document.getElementById(`proj-category-${expandedProjCategoryKey}`);
+            if (!activeCategoryBtn) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const strokeColor = 'rgba(245, 158, 11, 0.75)';
+            let pathsHTML = '';
+
+            if (l2Container) {
+                const l2Box = l2Container.getBoundingClientRect();
+                const clipY = Math.max(0, l2Box.top - cRect.top - 4);
+                const clipH = Math.max(0, l2Box.height + 8);
+                pathsHTML += `
+                    <defs>
+                        <clipPath id="proj-l2-viewport-clip">
+                            <rect x="0" y="${clipY}" width="${cRect.width}" height="${clipH}" />
+                        </clipPath>
+                    </defs>
+                `;
+            }
+
+            const pRect = activeCategoryBtn.getBoundingClientRect();
+            const pX = pRect.right - cRect.left;
+            const pY = pRect.top + pRect.height / 2 - cRect.top;
+
+            const filteredItems = getFilteredProjNodes(expandedProjCategoryKey);
+            if (filteredItems.length > 0) {
+                pathsHTML += `<circle cx="${pX}" cy="${pY}" r="4" fill="#fbbf24" />`;
+                pathsHTML += `<g clip-path="url(#proj-l2-viewport-clip)">`;
+
+                filteredItems.forEach((_, idx) => {
+                    const l2Btn = document.getElementById(`proj-l2-node-${idx}`);
+                    if (l2Btn) {
+                        const l2Rect = l2Btn.getBoundingClientRect();
+                        const l2LeftX = l2Rect.left - cRect.left;
+                        const l2LeftY = l2Rect.top + l2Rect.height / 2 - cRect.top;
+
+                        const cX1 = pX + (l2LeftX - pX) * 0.5;
+                        pathsHTML += `<path d="M ${pX} ${pY} C ${cX1} ${pY}, ${cX1} ${l2LeftY}, ${l2LeftX} ${l2LeftY}" fill="none" stroke="${strokeColor}" stroke-width="1.8" />`;
+                        pathsHTML += `<circle cx="${l2LeftX}" cy="${l2LeftY}" r="3" fill="#fbbf24" />`;
+                    }
+                });
+
+                pathsHTML += `</g>`;
+            }
+
+            svg.innerHTML = pathsHTML;
+        }
+
+        window.addEventListener('load', () => {
+            loadMechSyllabusData();
+            renderL1Nodes();
+            renderMechL1Nodes();
+            renderProjL1Nodes();
+        });
+
+        window.addEventListener('resize', () => {
+            drawSVGConnections();
+            drawMechSVGConnections();
+            drawProjSVGConnections();
+            drawSnakePath();
+        });
+
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                drawSVGConnections();
+                drawMechSVGConnections();
+                drawProjSVGConnections();
+                drawSnakePath();
+            }, 200);
+        });
+    </script>
+</body>
+</html>

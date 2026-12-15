@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thermal Expansion — Atomic Forces Visualizer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- MathJax 3 Configuration & SVG Renderer for Crisp Theoretical LaTeX -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+      },
+      svg: {
+        fontCache: 'global',
+        scale: 1.05,
+      },
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Minimal custom styling for crisp range slider & canvas touch handling */
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none; /* Enables smooth touch dragging on the atom canvas */
+    }
+
+    /* Clean modern slider styling */
+    input[type="range"].heat-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #e2e8f0 0%, #fde68a 45%, #f59e0b 75%, #ef4444 100%);
+      outline: none;
+    }
+
+    input[type="range"].heat-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].heat-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].heat-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+    }
+
+    /* Elegant MathJax display container scrolling on narrow mobile screens */
+    .math-block {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Keep inline MathJax SVG formulas inside text flow (overrides Tailwind Preflight's `svg { display: block }`) */
+    mjx-container[jax="SVG"] {
+      display: inline !important;
+    }
+
+    mjx-container[jax="SVG"] svg {
+      display: inline !important;
+    }
+
+    /* Keep display equations centered on their own block */
+    mjx-container[jax="SVG"][display="true"] {
+      display: block !important;
+      text-align: center;
+      margin: 0.25rem 0 !important;
+    }
+
+    mjx-container[jax="SVG"][display="true"] svg {
+      display: inline-block !important;
+    }
+
+    /* Smooth modal fade & elevation */
+    #derivationModal {
+      transition: opacity 0.2s ease;
+    }
+
+    #derivationPanel {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 font-sans min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full border-b border-slate-200 bg-white/95 sticky top-0 z-20 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Brand Title -->
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-900 inline-block"></span>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+          Thermal Expansion
+        </h1>
+        <span class="hidden md:inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+          Atomic Forces
+        </span>
+      </div>
+
+      <!-- Right: Theoretical LaTeX Derivation & Back Redirect Buttons -->
+      <div class="flex items-center gap-2">
+        <button
+          id="derivationBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-sm"
+        >
+          <span class="font-mono text-sm leading-none text-amber-300">∑</span>
+          <span>Derivation</span>
+        </button>
+
+        <a
+          href="/"
+          id="backBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 active:scale-95 transition shadow-sm"
+          title="Return to Home"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-5">
+
+    <!-- Primary Grid: Left = Synchronized Atom & Potential Graph, Right = Controls & Mini Visuals -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column (8 cols on lg): Synchronized Visual Stage -->
+      <section class="lg:col-span-8 flex flex-col gap-3">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <!-- Stage Header Bar -->
+          <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+            <div class="flex items-center gap-2">
+              <span id="stepBadge" class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-xs font-mono font-semibold">
+                1/5
+              </span>
+              <h2 id="stepTitle" class="text-sm font-semibold text-slate-900">
+                Equilibrium Balance
+              </h2>
+            </div>
+            <!-- Live Compact Readouts -->
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="text-slate-500">r = <strong id="readoutR" class="text-slate-900">1.00</strong> r₀</span>
+              <span class="text-emerald-700">⟨r⟩ = <strong id="readoutAvg">1.00</strong> r₀</span>
+              <span id="readoutForceWrap" class="text-slate-600">F = <strong id="readoutF">0.0</strong></span>
+            </div>
+          </div>
+
+          <!-- Unified Synchronized Canvas (Top: Atoms, Bottom: U(r) Graph aligned on r-axis) -->
+          <div id="mainCanvasWrap" class="relative w-full h-[460px] sm:h-[520px] bg-white select-none">
+            <canvas id="mainCanvas" class="w-full h-full"></canvas>
+            <!-- Subtle Drag Hint -->
+            <div
+              id="dragHint"
+              class="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 border border-slate-200 text-[11px] font-medium text-slate-500 shadow-sm transition-opacity duration-500"
+            >
+              Drag Atom 2 ↔
+            </div>
+          </div>
+
+          <!-- Concise 1-line Step Explanation Bar -->
+          <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
+            <p id="stepCaption" class="text-xs sm:text-sm text-slate-700 font-medium">
+              At r₀, repulsive and attractive forces cancel out (F = 0).
+            </p>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="prevStepBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition"
+              >
+                ← Prev
+              </button>
+              <button
+                id="nextStepBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Separate Live Force Graphs: Repulsive, Attractive, and Net Sum -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- 1. Repulsive Force Graph -->
+          <div id="repForceCard" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col gap-1.5 transition">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                <span class="text-xs font-semibold text-slate-900">Repulsive F_rep(r)</span>
+              </div>
+              <span id="readoutFRep" class="font-mono text-[11px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-200/70">
+                +12.0
+              </span>
+            </div>
+            <div class="w-full h-[142px] bg-slate-50/40 rounded-xl border border-slate-100 overflow-hidden">
+              <canvas id="repForceCanvas" class="w-full h-full"></canvas>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500">
+              <span>Steep push (+1/r¹³)</span>
+              <span class="font-mono text-red-500 font-medium">Push →</span>
+            </div>
+          </div>
+
+          <!-- 2. Attractive Force Graph -->
+          <div id="attForceCard" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col gap-1.5 transition">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                <span class="text-xs font-semibold text-slate-900">Attractive F_att(r)</span>
+              </div>
+              <span id="readoutFAtt" class="font-mono text-[11px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/70">
+                -12.0
+              </span>
+            </div>
+            <div class="w-full h-[142px] bg-slate-50/40 rounded-xl border border-slate-100 overflow-hidden">
+              <canvas id="attForceCanvas" class="w-full h-full"></canvas>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500">
+              <span>Gentle pull (-1/r⁷)</span>
+              <span class="font-mono text-blue-600 font-medium">← Pull</span>
+            </div>
+          </div>
+
+          <!-- 3. Net Force Graph (Sum of Both) -->
+          <div id="netForceCard" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col gap-1.5 transition">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
+                <span class="text-xs font-semibold text-slate-900">Net Force F_net</span>
+              </div>
+              <span id="readoutFNet" class="font-mono text-[11px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                0.0
+              </span>
+            </div>
+            <div class="w-full h-[142px] bg-slate-50/40 rounded-xl border border-slate-100 overflow-hidden">
+              <canvas id="netForceCanvas" class="w-full h-full"></canvas>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500">
+              <span>F_rep + F_att</span>
+              <span class="font-mono text-slate-600 font-medium">0 at r₀</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Visual Term Glossary (Hover or Tap to Highlight on Graph) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Tap or Hover Any Term to Spotlight
+            </span>
+            <span id="termDefBox" class="text-xs font-medium text-slate-700 min-h-[18px]">
+              Select a symbol below to highlight it live on the graph.
+            </span>
+          </div>
+          <div id="termChips" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column (4 cols on lg): Controls, Live r(t) Wave & Macroscopic Bar -->
+      <aside class="lg:col-span-4 flex flex-col gap-4">
+
+        <!-- Interactive Controls Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-4">
+          <!-- Temperature Control -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="tempSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Temperature (Heat)
+              </label>
+              <span id="tempReadout" class="font-mono text-sm font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70">
+                0 K
+              </span>
+            </div>
+            <input
+              id="tempSlider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              class="w-full heat-slider"
+            />
+            <div class="flex justify-between text-[10px] font-medium text-slate-400 mt-1">
+              <span>Cold (0 K)</span>
+              <span>Warm</span>
+              <span>Hot (1000 K)</span>
+            </div>
+          </div>
+
+          <!-- Toggle Buttons Row -->
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              id="playPauseBtn"
+              type="button"
+              class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 active:scale-95 transition flex items-center justify-center gap-1"
+            >
+              <span id="playPauseIcon">⏸</span>
+              <span id="playPauseText">Pause</span>
+            </button>
+
+            <button
+              id="slowMoBtn"
+              type="button"
+              class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 active:scale-95 transition"
+            >
+              Slow-Mo
+            </button>
+
+            <button
+              id="symBtn"
+              type="button"
+              class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 active:scale-95 transition"
+            >
+              Symmetric
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Separation Wave r(t) Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">Live Distance Wave r(t)</span>
+            <div class="flex items-center gap-2 text-[10px] font-mono">
+              <span class="flex items-center gap-1 text-slate-500">
+                <span class="w-2.5 h-0.5 bg-slate-400 inline-block"></span>r₀
+              </span>
+              <span class="flex items-center gap-1 text-emerald-700 font-semibold">
+                <span class="w-2.5 h-0.5 bg-emerald-600 inline-block"></span>⟨r⟩
+              </span>
+            </div>
+          </div>
+          <div class="w-full h-[135px] bg-slate-50/50 rounded-xl border border-slate-100 overflow-hidden">
+            <canvas id="waveCanvas" class="w-full h-full"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            Atom lingers longer above r₀ (gentle slope) than below r₀ (steep wall).
+          </p>
+        </div>
+
+        <!-- Macroscopic Solid Expansion Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">Result: Solid Bar Expands</span>
+            <span id="expansionPct" class="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
+              +0.0%
+            </span>
+          </div>
+          <div class="w-full h-[84px] bg-slate-50/50 rounded-xl border border-slate-100 overflow-hidden">
+            <canvas id="solidCanvas" class="w-full h-full"></canvas>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>Every bond shifts to ⟨r⟩</span>
+            <span class="font-mono text-[10px] text-slate-400">Exaggerated scale</span>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Theoretical Derivation Modal (Rendered with MathJax 3 LaTeX) -->
+  <div
+    id="derivationModal"
+    class="fixed inset-0 z-50 hidden opacity-0 items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="derivationModalTitle"
+  >
+    <!-- Soft Translucent Backdrop -->
+    <div id="derivationBackdrop" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs"></div>
+
+    <!-- Modal Surface -->
+    <div
+      id="derivationPanel"
+      class="relative z-10 w-full max-w-4xl max-h-[90vh] bg-white rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden scale-95 opacity-0"
+    >
+      <!-- Sticky Modal Header -->
+      <div class="px-5 sm:px-7 py-4 border-b border-slate-200 bg-white flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-slate-900 text-amber-300 font-mono text-lg font-bold flex items-center justify-center shadow-sm">
+            ∑
+          </span>
+          <div>
+            <h2 id="derivationModalTitle" class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+              Complete Theoretical Derivation of Thermal Expansion
+            </h2>
+            <p class="text-xs text-slate-500">
+              First-Principles Step-by-Step Proof: From Atomic Forces to $\alpha_L$ (No Skipped Steps)
+            </p>
+          </div>
+        </div>
+        <button
+          id="closeDerivationBtn"
+          type="button"
+          class="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-50 active:scale-95 transition flex items-center justify-center text-lg font-semibold"
+          aria-label="Close derivation"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Scrollable Mathematical Derivation Body -->
+      <div class="px-5 sm:px-7 py-6 overflow-y-auto flex-1 space-y-8 text-sm text-slate-700 leading-relaxed">
+
+        <!-- Section 01: Physical Roots — Work, Conservative Forces & General Potential -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-xs font-semibold">01</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              Physical Roots: Work, Potential Energy &amp; Two Competing Forces
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Start from the definition of mechanical work $dW$ done by a one-dimensional conservative interatomic force $F(r)$ when atomic separation increases by an infinitesimal amount $dr$. By conservation of energy, work done by the internal force equals the negative change in potential energy $dU$:
+          </p>
+          <div class="math-block">
+            $$dW = F(r)\,dr = -dU(r) \quad \Longrightarrow \quad F(r) = -\frac{dU(r)}{dr}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Two neutral atoms separated by center-to-center distance $r$ experience two opposing quantum-electrostatic interactions modeled by the general Mie power-law potential:
+          </p>
+          <div class="math-block">
+            $$U(r) = \underbrace{+\frac{A}{r^m}}_{\text{Repulsion}} \;\underbrace{-\frac{B}{r^n}}_{\text{Attraction}}, \qquad A &gt; 0,\;\; B &gt; 0,\;\; m &gt; n &gt; 0$$
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-red-50/60 border border-red-200/70 text-red-900">
+              <strong class="font-semibold">Short-Range Repulsion ($+A/r^m$):</strong> As electron clouds overlap ($r$ small), the Pauli exclusion principle forces electrons into higher energy states and nuclei repel electrostatically. Because $m$ is large ($m = 12$ in Lennard-Jones), this term spikes steeply.
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200/70 text-blue-900">
+              <strong class="font-semibold">Long-Range Attraction ($-B/r^n$):</strong> Induced-dipole (van der Waals / London dispersion) or bonding electrostatic attraction pulls atoms together. Because $n &lt; m$ ($n = 6$), attraction dominates at larger distances and decays gently.
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 1a — Find the equilibrium separation $r_0$:</strong> Equilibrium occurs where the net force vanishes, i.e., $F(r_0) = 0 \iff \left.\frac{dU}{dr}\right|_{r_0} = 0$. Differentiating $U(r) = A r^{-m} - B r^{-n}$ using the power rule $\frac{d}{dr}(r^k) = k r^{k-1}$:
+          </p>
+          <div class="math-block">
+            $$\frac{dU}{dr} = -m A r^{-m-1} - (-n) B r^{-n-1} = -\frac{mA}{r^{m+1}} + \frac{nB}{r^{n+1}}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Setting $\left.\frac{dU}{dr}\right|_{r_0} = 0$ and solving step by step for $r_0$:
+          </p>
+          <div class="math-block">
+            $$-\frac{mA}{r_0^{m+1}} + \frac{nB}{r_0^{n+1}} = 0 \;\Longrightarrow\; \frac{mA}{r_0^{m+1}} = \frac{nB}{r_0^{n+1}} \;\Longrightarrow\; \frac{r_0^{m+1}}{r_0^{n+1}} = \frac{mA}{nB} \;\Longrightarrow\; r_0^{m-n} = \frac{mA}{nB}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 1b — Express $A$ and $B$ in terms of $r_0$ and bond energy $\varepsilon$:</strong> Specializing to the Lennard-Jones $(12\text{-}6)$ potential ($m = 12,\; n = 6$):
+          </p>
+          <div class="math-block">
+            $$r_0^{12 - 6} = \frac{12A}{6B} \;\Longrightarrow\; r_0^6 = \frac{2A}{B} \;\Longrightarrow\; B = \frac{2A}{r_0^6}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Let the potential well depth (bond dissociation energy) be $\varepsilon &gt; 0$, defined so that $U(r_0) = -\varepsilon$. Substituting $B = 2A/r_0^6$ into $U(r_0)$:
+          </p>
+          <div class="math-block">
+            $$-\varepsilon = U(r_0) = \frac{A}{r_0^{12}} - \frac{B}{r_0^6} = \frac{A}{r_0^{12}} - \frac{2A/r_0^6}{r_0^6} = \frac{A}{r_0^{12}} - \frac{2A}{r_0^{12}} = -\frac{A}{r_0^{12}}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Therefore $A = \varepsilon r_0^{12}$ and $B = 2A/r_0^6 = 2\varepsilon r_0^6$. Substituting both constants back into $U(r) = A/r^{12} - B/r^6$ yields the exact Lennard-Jones potential plotted in this visualizer:
+          </p>
+          <div class="math-block">
+            $$U(r) = \frac{\varepsilon r_0^{12}}{r^{12}} - \frac{2\varepsilon r_0^6}{r^6} = \varepsilon \left[ \left(\frac{r_0}{r}\right)^{12} - 2\left(\frac{r_0}{r}\right)^6 \right]$$
+          </div>
+        </section>
+
+        <!-- Section 02: Exact Repulsive, Attractive & Net Forces -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-xs font-semibold">02</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              Exact Repulsive, Attractive &amp; Net Force Laws $F(r)$
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Compute $F_{\text{net}}(r) = -\frac{dU}{dr}$ term by term directly from $U(r) = \varepsilon r_0^{12} r^{-12} - 2\varepsilon r_0^6 r^{-6}$:
+          </p>
+          <div class="math-block">
+            $$\frac{dU}{dr} = \varepsilon r_0^{12}\left(-12 r^{-13}\right) - 2\varepsilon r_0^6\left(-6 r^{-7}\right) = -\frac{12\varepsilon r_0^{12}}{r^{13}} + \frac{12\varepsilon r_0^6}{r^7}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Multiplying by $-1$ gives the net interatomic force, decomposed cleanly into separate repulsive (positive, pushing outward) and attractive (negative, pulling inward) curves:
+          </p>
+          <div class="math-block">
+            $$F_{\text{net}}(r) = -\frac{dU}{dr} = \underbrace{+\frac{12\varepsilon r_0^{12}}{r^{13}}}_{F_{\text{rep}}(r)\; &gt;\; 0} \;\underbrace{-\frac{12\varepsilon r_0^6}{r^7}}_{F_{\text{att}}(r)\; &lt;\; 0} = \frac{12\varepsilon}{r}\left[\left(\frac{r_0}{r}\right)^{12} - \left(\frac{r_0}{r}\right)^6\right]$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Evaluating all three force regimes shows the origin of the asymmetry directly:
+          </p>
+          <div class="math-block">
+            $$\begin{aligned}
+            r = r_0:\quad &amp; F_{\text{rep}}(r_0) = +\frac{12\varepsilon}{r_0}, \quad F_{\text{att}}(r_0) = -\frac{12\varepsilon}{r_0} \;\Longrightarrow\; F_{\text{net}}(r_0) = 0 \\[4pt]
+            r &lt; r_0:\quad &amp; \frac{r_0}{r} &gt; 1 \;\Longrightarrow\; \left(\frac{r_0}{r}\right)^{12} \gg \left(\frac{r_0}{r}\right)^6 \;\Longrightarrow\; F_{\text{net}}(r) \gg 0 \;\;(\text{steep push}) \\[4pt]
+            r &gt; r_0:\quad &amp; \frac{r_0}{r} &lt; 1 \;\Longrightarrow\; \left(\frac{r_0}{r}\right)^{12} \ll \left(\frac{r_0}{r}\right)^6 \;\Longrightarrow\; F_{\text{net}}(r) &lt; 0 \;\;(\text{gentle pull})
+            \end{aligned}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Even the maximum restoring pull occurs very close to $r_0$, at the inflection point where $\frac{dF_{\text{net}}}{dr} = -\frac{d^2U}{dr^2} = 0$:
+          </p>
+          <div class="math-block">
+            $$\frac{d^2U}{dr^2} = \frac{156\varepsilon r_0^{12}}{r^{14}} - \frac{84\varepsilon r_0^6}{r^8} = 0 \;\Longrightarrow\; \left(\frac{r_0}{r}\right)^6 = \frac{84}{156} = \frac{7}{13} \;\Longrightarrow\; r_{\text{infl}} = \left(\frac{13}{7}\right)^{1/6} r_0 \approx 1.109\,r_0$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Beyond $r_{\text{infl}} \approx 1.109\,r_0$, the inward attractive restoring force actually <em>weakens</em> as the bond stretches—making outward excursions dramatically easier than inward compressions.
+          </p>
+        </section>
+
+        <!-- Section 03: Complete Taylor Series Expansion Around r0 -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-xs font-semibold">03</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              Taylor Expansion Around $r_0$: Computing Every Derivative Explicitly
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Define the small displacement from equilibrium as $x \equiv r - r_0$, so $r = r_0 + x$. Expanding $U(r_0 + x)$ in a Taylor series about $x = 0$:
+          </p>
+          <div class="math-block">
+            $$U(r_0 + x) = U(r_0) + U'(r_0)\,x + \frac{1}{2!}U''(r_0)\,x^2 + \frac{1}{3!}U'''(r_0)\,x^3 + \mathcal{O}(x^4)$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Now compute every single derivative of $U(r) = \varepsilon r_0^{12} r^{-12} - 2\varepsilon r_0^6 r^{-6}$ and evaluate it at $r = r_0$:
+          </p>
+          <div class="math-block">
+            $$\begin{aligned}
+            \textbf{0th:}\quad &amp; U(r_0) = \varepsilon(1 - 2) = -\varepsilon \\[6pt]
+            \textbf{1st:}\quad &amp; U'(r) = -12\varepsilon r_0^{12} r^{-13} + 12\varepsilon r_0^6 r^{-7} \\
+            &amp; U'(r_0) = (-12 + 12)\frac{\varepsilon}{r_0} = 0 \\[6pt]
+            \textbf{2nd:}\quad &amp; U''(r) = (-12)(-13)\varepsilon r_0^{12} r^{-14} + (12)(-7)\varepsilon r_0^6 r^{-8} = \frac{156\varepsilon r_0^{12}}{r^{14}} - \frac{84\varepsilon r_0^6}{r^8} \\
+            &amp; U''(r_0) = (156 - 84)\frac{\varepsilon}{r_0^2} = +\frac{72\varepsilon}{r_0^2} &gt; 0 \quad (\text{confirms stable minimum}) \\[6pt]
+            \textbf{3rd:}\quad &amp; U'''(r) = (156)(-14)\varepsilon r_0^{12} r^{-15} - (84)(-8)\varepsilon r_0^6 r^{-9} = -\frac{2184\varepsilon r_0^{12}}{r^{15}} + \frac{672\varepsilon r_0^6}{r^9} \\
+            &amp; U'''(r_0) = (-2184 + 672)\frac{\varepsilon}{r_0^3} = -\frac{1512\varepsilon}{r_0^3} &lt; 0
+            \end{aligned}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Substitute these four values into the Taylor series (using $2! = 2$ and $3! = 6$):
+          </p>
+          <div class="math-block">
+            $$U(x) \approx -\varepsilon + 0\cdot x + \frac{1}{2}\left(\frac{72\varepsilon}{r_0^2}\right)x^2 + \frac{1}{6}\left(-\frac{1512\varepsilon}{r_0^3}\right)x^3 = -\varepsilon + \frac{1}{2} c\,x^2 - \frac{1}{3} g\,x^3$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Matching coefficients defines the harmonic spring constant $c$ and the positive cubic anharmonicity constant $g$:
+          </p>
+          <div class="math-block">
+            $$c \equiv U''(r_0) = \frac{72\varepsilon}{r_0^2} &gt; 0, \qquad g \equiv -\frac{1}{2}U'''(r_0) = -\frac{1}{2}\left(-\frac{1512\varepsilon}{r_0^3}\right) = \frac{756\varepsilon}{r_0^3} &gt; 0$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Check the resulting expanded force $F(x) = -\frac{dU}{dx}$:
+          </p>
+          <div class="math-block">
+            $$F(x) = -\frac{d}{dx}\left(-\varepsilon + \frac{1}{2}cx^2 - \frac{1}{3}gx^3\right) = -c\,x + g\,x^2$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Notice the physical sign of the anharmonic term $+g x^2$: because $x^2 \ge 0$ and $g &gt; 0$, the extra force $+g x^2$ <strong>always points outward ($+x$)</strong> whether the bond is compressed ($x &lt; 0$) or stretched ($x &gt; 0$).
+          </p>
+        </section>
+
+        <!-- Section 04: Statistical Mechanics Roots — Boltzmann Distribution -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-xs font-semibold">04</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              Statistical Mechanics Roots: Boltzmann Probability &amp; $\langle x \rangle(T)$
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            In thermal equilibrium with a heat bath at absolute temperature $T$, let $\beta \equiv \frac{1}{k_B T}$ where $k_B$ is Boltzmann's constant. For a classical 1D oscillator with Hamiltonian $H(x, p) = \frac{p^2}{2m} + U(x)$, the Boltzmann probability density of finding displacement $x$ and momentum $p$ is:
+          </p>
+          <div class="math-block">
+            $$P(x, p) = \frac{e^{-\beta H(x, p)}}{\displaystyle\int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} e^{-\beta H(x, p)}\,dx\,dp} = \frac{e^{-\beta p^2/(2m)}\,e^{-\beta U(x)}}{\left(\displaystyle\int_{-\infty}^{\infty} e^{-\beta p^2/(2m)}\,dp\right)\left(\displaystyle\int_{-\infty}^{\infty} e^{-\beta U(x)}\,dx\right)}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Integrating over all momenta $p \in (-\infty, \infty)$ cancels the kinetic factor identically, leaving the marginal spatial probability density $P(x)$:
+          </p>
+          <div class="math-block">
+            $$P(x) = \int_{-\infty}^{\infty} P(x, p)\,dp = \frac{e^{-\beta U(x)}}{\displaystyle\int_{-\infty}^{\infty} e^{-\beta U(x)}\,dx}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            By definition of expectation value, the average displacement $\langle x \rangle$ at temperature $T$ is $\int_{-\infty}^{\infty} x\,P(x)\,dx$. Substituting $U(x) = -\varepsilon + \frac{1}{2}cx^2 - \frac{1}{3}gx^3$ and factoring out the constant $e^{+\beta\varepsilon}$ (which cancels between top and bottom):
+          </p>
+          <div class="math-block">
+            $$\langle x \rangle = \frac{e^{\beta\varepsilon}\displaystyle\int_{-\infty}^{\infty} x\,e^{-\frac{1}{2}\beta c x^2}\,e^{+\frac{1}{3}\beta g x^3}\,dx}{e^{\beta\varepsilon}\displaystyle\int_{-\infty}^{\infty} e^{-\frac{1}{2}\beta c x^2}\,e^{+\frac{1}{3}\beta g x^3}\,dx} = \frac{\displaystyle\int_{-\infty}^{\infty} x\,e^{-\frac{1}{2}\beta c x^2}\,e^{+\frac{1}{3}\beta g x^3}\,dx}{\displaystyle\int_{-\infty}^{\infty} e^{-\frac{1}{2}\beta c x^2}\,e^{+\frac{1}{3}\beta g x^3}\,dx}$$
+          </div>
+        </section>
+
+        <!-- Section 05: Perturbative Expansion & Full Evaluation of Every Gaussian Integral -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-xs font-semibold">05</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              Evaluating Every Integral Step by Step (No Skipped Calculus)
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 5a — Perturbative expansion of the cubic factor:</strong> For thermal energies well below melting ($k_B T \ll \varepsilon$), displacements stay small enough that $\left|\frac{1}{3}\beta g x^3\right| \ll 1$ everywhere the Gaussian $e^{-\frac{1}{2}\beta c x^2}$ is appreciable. Apply the Maclaurin series $e^u = 1 + u + \frac{u^2}{2!} + \cdots \approx 1 + u$:
+          </p>
+          <div class="math-block">
+            $$e^{+\frac{1}{3}\beta g x^3} \approx 1 + \frac{1}{3}\beta g x^3$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Let $\alpha \equiv \frac{1}{2}\beta c &gt; 0$ to keep the algebra transparent. Substitute $1 + \frac{1}{3}\beta g x^3$ into the numerator $N$ and denominator $D$:
+          </p>
+          <div class="math-block">
+            $$\begin{aligned}
+            N &amp;= \int_{-\infty}^{\infty} x\left(1 + \frac{1}{3}\beta g x^3\right)e^{-\alpha x^2}\,dx = \underbrace{\int_{-\infty}^{\infty} x\,e^{-\alpha x^2}\,dx}_{=\;0\;\text{(odd function)}} + \frac{\beta g}{3}\int_{-\infty}^{\infty} x^4\,e^{-\alpha x^2}\,dx \\[6pt]
+            D &amp;= \int_{-\infty}^{\infty} \left(1 + \frac{1}{3}\beta g x^3\right)e^{-\alpha x^2}\,dx = \int_{-\infty}^{\infty} e^{-\alpha x^2}\,dx + \underbrace{\frac{\beta g}{3}\int_{-\infty}^{\infty} x^3\,e^{-\alpha x^2}\,dx}_{=\;0\;\text{(odd function)}}
+            \end{aligned}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <em>Why the odd terms vanish identically:</em> Because $e^{-\alpha(-x)^2} = e^{-\alpha x^2}$ is even, both $f_1(x) = x e^{-\alpha x^2}$ and $f_3(x) = x^3 e^{-\alpha x^2}$ satisfy $f(-x) = -f(x)$. Every positive area on $(0, +\infty)$ is canceled exactly by its negative mirror image on $(-\infty, 0)$.
+          </p>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 5b — Evaluate the base Gaussian integral $I_0(\alpha) = \int_{-\infty}^{\infty} e^{-\alpha x^2}\,dx$ from scratch:</strong> Square $I_0$ using a dummy variable $y$, then transform to polar coordinates ($x = \rho\cos\theta$, $y = \rho\sin\theta$, $x^2 + y^2 = \rho^2$, $dx\,dy = \rho\,d\rho\,d\theta$):
+          </p>
+          <div class="math-block">
+            $$I_0^2 = \left(\int_{-\infty}^{\infty} e^{-\alpha x^2}\,dx\right)\left(\int_{-\infty}^{\infty} e^{-\alpha y^2}\,dy\right) = \int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} e^{-\alpha(x^2 + y^2)}\,dx\,dy = \int_0^{2\pi} d\theta \int_0^{\infty} \rho\,e^{-\alpha \rho^2}\,d\rho$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Substitute $w = \alpha\rho^2 \implies dw = 2\alpha\rho\,d\rho \implies \rho\,d\rho = \frac{dw}{2\alpha}$:
+          </p>
+          <div class="math-block">
+            $$I_0^2 = 2\pi \int_0^{\infty} e^{-w}\,\frac{dw}{2\alpha} = \frac{\pi}{\alpha}\Big[-e^{-w}\Big]_0^{\infty} = \frac{\pi}{\alpha}\bigl(0 - (-1)\bigr) = \frac{\pi}{\alpha} \quad \Longrightarrow \quad I_0(\alpha) = \sqrt{\frac{\pi}{\alpha}} = \pi^{1/2}\alpha^{-1/2}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 5c — Evaluate $I_4(\alpha) = \int_{-\infty}^{\infty} x^4 e^{-\alpha x^2}\,dx$ by differentiating $I_0(\alpha)$ twice with respect to $\alpha$:</strong>
+          </p>
+          <div class="math-block">
+            $$\begin{aligned}
+            \frac{dI_0}{d\alpha} &amp;= \int_{-\infty}^{\infty} \frac{\partial}{\partial \alpha}\left(e^{-\alpha x^2}\right)dx = -\int_{-\infty}^{\infty} x^2 e^{-\alpha x^2}\,dx = \pi^{1/2}\left(-\frac{1}{2}\right)\alpha^{-3/2} \\[6pt]
+            \frac{d^2 I_0}{d\alpha^2} &amp;= \int_{-\infty}^{\infty} \frac{\partial}{\partial \alpha}\left(-x^2 e^{-\alpha x^2}\right)dx = +\int_{-\infty}^{\infty} x^4 e^{-\alpha x^2}\,dx = \pi^{1/2}\left(-\frac{1}{2}\right)\left(-\frac{3}{2}\right)\alpha^{-5/2}
+            \end{aligned}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Factor out $I_0(\alpha) = \pi^{1/2}\alpha^{-1/2}$ from $I_4(\alpha)$:
+          </p>
+          <div class="math-block">
+            $$I_4(\alpha) = \frac{3}{4}\pi^{1/2}\alpha^{-5/2} = \frac{3}{4\alpha^2}\left(\pi^{1/2}\alpha^{-1/2}\right) = \frac{3}{4\alpha^2}\,I_0(\alpha)$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 5d — Divide $N$ by $D$ and substitute back $\alpha = \frac{1}{2}\beta c$ and $\beta = \frac{1}{k_B T}$:</strong>
+          </p>
+          <div class="math-block bg-emerald-50/60 border-emerald-200">
+            $$\langle x \rangle = \frac{N}{D} = \frac{\dfrac{\beta g}{3}\,I_4(\alpha)}{I_0(\alpha)} = \frac{\beta g}{3}\cdot\frac{3}{4\alpha^2} = \frac{\beta g}{4\left(\frac{1}{2}\beta c\right)^2} = \frac{\beta g}{\beta^2 c^2} = \frac{g}{\beta c^2} = \frac{g}{c^2}\,k_B T$$
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+            <div class="font-semibold text-slate-900">Independent Cross-Check via Force Balance &amp; Equipartition:</div>
+            <p class="text-slate-600">
+              In steady thermal vibration, the time-averaged net force must be zero: $\langle F(x) \rangle = \langle -cx + gx^2 \rangle = 0 \implies \langle x \rangle = \frac{g}{c}\langle x^2 \rangle$. By the classical Equipartition Theorem, the mean harmonic potential energy is $\frac{1}{2}c\langle x^2 \rangle = \frac{1}{2}k_B T \implies \langle x^2 \rangle = \frac{k_B T}{c}$. Substituting gives the identical formula $\langle x \rangle = \frac{g}{c}\left(\frac{k_B T}{c}\right) = \frac{g}{c^2}k_B T$.
+            </p>
+          </div>
+        </section>
+
+        <!-- Section 06: Macroscopic Solid Bar & Exact Lennard-Jones Alpha_L -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-xs font-semibold">06</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              From One Bond to a Macroscopic Solid: Linear Expansion $\alpha_L$
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Consider a crystalline rod containing $N$ identical atomic bonds in series along its length. At $T = 0\text{ K}$ (classically), every bond has length $r_0$, giving cold length $L_0 = N r_0$. At temperature $T$, every bond stretches on average to $\langle r \rangle(T) = r_0 + \langle x \rangle(T)$:
+          </p>
+          <div class="math-block">
+            $$L(T) = N\langle r \rangle(T) = N\bigl(r_0 + \langle x \rangle(T)\bigr) = L_0 + N\langle x \rangle(T) \quad \Longrightarrow \quad \Delta L = L(T) - L_0 = N\langle x \rangle(T)$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Dividing $\Delta L$ by $L_0 = N r_0$ cancels the number of atoms $N$—proving fractional expansion is an intensive material property equal to single-bond strain:
+          </p>
+          <div class="math-block">
+            $$\frac{\Delta L}{L_0} = \frac{N\langle x \rangle(T)}{N r_0} = \frac{\langle x \rangle(T)}{r_0} = \left(\frac{g\,k_B}{r_0\,c^2}\right) T$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            By definition, the linear thermal expansion coefficient is $\alpha_L \equiv \frac{1}{L_0}\frac{dL}{dT}$:
+          </p>
+          <div class="math-block bg-emerald-50/60 border-emerald-200">
+            $$\alpha_L = \frac{1}{r_0}\frac{d\langle x \rangle}{dT} = \frac{g\,k_B}{r_0\,c^2}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Now substitute our exact Lennard-Jones constants $c = \frac{72\varepsilon}{r_0^2}$ and $g = \frac{756\varepsilon}{r_0^3}$ from Section 03 and simplify every factor explicitly ($72^2 = 5184$, and $\gcd(756, 5184) = 108$):
+          </p>
+          <div class="math-block">
+            $$\alpha_L^{\text{LJ}} = \frac{\left(\dfrac{756\varepsilon}{r_0^3}\right)k_B}{r_0\left(\dfrac{72\varepsilon}{r_0^2}\right)^2} = \frac{756\,\varepsilon\,k_B}{r_0^4} \cdot \frac{r_0^4}{5184\,\varepsilon^2} = \frac{756 \div 108}{5184 \div 108}\,\frac{k_B}{\varepsilon} = \frac{7}{48}\,\frac{k_B}{\varepsilon}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Notice that $r_0^4$ cancels completely: $\alpha_L^{\text{LJ}}$ depends purely inversely on the bond energy $\varepsilon$. Strong covalent/ceramic bonds (large $\varepsilon$) expand very little, while weak van der Waals solids (small $\varepsilon$) expand strongly.
+          </p>
+        </section>
+
+        <!-- Section 07: Proof of the Symmetric Harmonic Limit -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-violet-600 text-white font-mono text-xs font-semibold">07</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              Proof That a Symmetric Well Gives Zero Expansion ($g = 0$)
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Replace the real asymmetric well with an ideal harmonic spring $U_{\text{harm}}(x) = -\varepsilon + \frac{1}{2}c\,x^2$ (the purple dashed parabola in the visualizer). Differentiating three times gives $U'''_{\text{harm}}(x) = 0 \implies g = 0$, and the Boltzmann average becomes:
+          </p>
+          <div class="math-block bg-violet-50/50 border-violet-200">
+            $$\langle x \rangle_{\text{harm}} = \frac{\displaystyle\int_{-\infty}^{\infty} \underbrace{x\,e^{-\frac{1}{2}\beta c x^2}}_{\text{strictly odd}}\,dx}{\displaystyle\int_{-\infty}^{\infty} e^{-\frac{1}{2}\beta c x^2}\,dx} = \frac{0}{\sqrt{2\pi / (\beta c)}} = 0 \;\Longrightarrow\; \langle r \rangle = r_0,\;\; \alpha_L = 0 \;\;\forall\, T$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Heating still increases vibration amplitude ($\sqrt{\langle x^2 \rangle} = \sqrt{k_B T / c}$), but inward and outward swings stay mirror-symmetric around $r_0$—proving mathematically that <strong>anharmonicity ($g &gt; 0$) is strictly necessary for thermal expansion</strong>.
+          </p>
+        </section>
+
+        <!-- Section 08: Exact Non-Perturbative Equations Running Live in This App -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-600 text-white font-mono text-xs font-semibold">08</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">
+              Exact Dynamics, Turning Points &amp; Integrals Running Live Here
+            </h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Unlike the small-$x$ approximation above, this interactive visualizer solves the <strong>exact</strong> nonlinear Lennard-Jones motion for any bound total energy $E \in [-\varepsilon, 0)$:
+          </p>
+          <div class="math-block">
+            $$E = \frac{1}{2}m\left(\frac{dr}{dt}\right)^2 + U(r) = \frac{1}{2}m\left(\frac{dr}{dt}\right)^2 + \varepsilon\left[\left(\frac{r_0}{r}\right)^{12} - 2\left(\frac{r_0}{r}\right)^6\right]$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 8a — Derive exact classical turning points $r_{\min}$ and $r_{\max}$:</strong> At a turning point, velocity stops ($dr/dt = 0$), so $U(r) = E$. Let $u \equiv \left(\frac{r_0}{r}\right)^6 &gt; 0$, turning the equation into a pure quadratic in $u$:
+          </p>
+          <div class="math-block">
+            $$\varepsilon(u^2 - 2u) = E \;\Longrightarrow\; u^2 - 2u - \frac{E}{\varepsilon} = 0 \;\Longrightarrow\; u = \frac{2 \pm \sqrt{4 + 4E/\varepsilon}}{2} = 1 \pm \sqrt{1 + \frac{E}{\varepsilon}}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Inverting $u = (r_0/r)^6 \iff r = r_0\,u^{-1/6}$ yields both turning points exactly:
+          </p>
+          <div class="math-block">
+            $$r_{\min} = r_0\left(1 + \sqrt{1 + \frac{E}{\varepsilon}}\right)^{-1/6}, \qquad r_{\max} = r_0\left(1 - \sqrt{1 + \frac{E}{\varepsilon}}\right)^{-1/6}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Notice that as $E \to 0^-$, $r_{\min} \to 2^{-1/6}r_0 \approx 0.891\,r_0$ (the steep repulsive wall stops compression), while $r_{\max} \to \infty$ (the bond stretches without bound and breaks).
+          </p>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 8b — Exact time-averaged separation $\langle r \rangle$ over one oscillation cycle:</strong> Rearranging energy conservation for speed $|dr/dt| = \sqrt{\frac{2}{m}\bigl(E - U(r)\bigr)}$ gives the time spent in each interval $dr$:
+          </p>
+          <div class="math-block">
+            $$dt = \frac{dr}{\sqrt{\frac{2}{m}\bigl(E - U(r)\bigr)}} \;\Longrightarrow\; \langle r \rangle = \frac{\displaystyle\int_0^{\tau/2} r(t)\,dt}{\displaystyle\int_0^{\tau/2} dt} = \frac{\displaystyle\int_{r_{\min}}^{r_{\max}} \frac{r}{\sqrt{E - U(r)}}\,dr}{\displaystyle\int_{r_{\min}}^{r_{\max}} \frac{1}{\sqrt{E - U(r)}}\,dr}$$
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            To evaluate this integral numerically without dividing by zero at the turning points (where $E - U(r) = 0$), the app substitutes $r(\theta) = \bar{r} + \Delta\sin\theta$ with $\bar{r} = \frac{r_{\min}+r_{\max}}{2}$, $\Delta = \frac{r_{\max}-r_{\min}}{2}$, and $dr = \Delta\cos\theta\,d\theta$ for $\theta \in (-\frac{\pi}{2}, \frac{\pi}{2})$, which smoothly cancels the endpoint square-root singularities.
+          </p>
+          <p class="text-xs sm:text-sm text-slate-600">
+            <strong>Step 8c — Real-time motion via Velocity Verlet integration:</strong> Every animation frame advances Atom 2 in 24 sub-steps of size $h$ using Newton's second law $a(r) = F_{\text{net}}(r)/m$:
+          </p>
+          <div class="math-block">
+            $$r_{k+1} = r_k + v_k h + \frac{1}{2}a(r_k)h^2, \qquad v_{k+1} = v_k + \frac{1}{2}\bigl(a(r_k) + a(r_{k+1})\bigr)h$$
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 sm:px-7 py-3.5 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 shrink-0">
+        <span class="text-xs text-slate-500">
+          Press <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono text-[10px] text-slate-700">Esc</kbd> to return to simulation
+        </span>
+        <button
+          id="closeDerivationFooterBtn"
+          type="button"
+          class="px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition"
+        >
+          Back to Visualizer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Thermal Expansion Interactive Visualizer
+     * ------------------------------------------------------------
+     * Simulates two atoms interacting via a dimensionless Lennard-Jones
+     * potential U(r) = (r0/r)^12 - 2*(r0/r)^6 (minimum U = -1 at r0 = 1),
+     * contrasted against a symmetric harmonic potential U_h(r) = -1 + 36*(r - 1)^2.
+     */
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. PHYSICS MODEL (Dimensionless: epsilon = 1, r0 = 1, m = 1)
+      // ============================================================
+      const EPS = 1.0;
+      const R0 = 1.0;
+      const K_HARM = 72.0; // Second derivative U''(r0) = 72 * EPS / R0^2
+
+      /** Lennard-Jones Potential Energy U(r) */
+      function potentialLJ(r) {
+        const inv = R0 / Math.max(r, 0.55);
+        const inv6 = Math.pow(inv, 6);
+        return EPS * (inv6 * inv6 - 2 * inv6);
+      }
+
+      /** Separate Repulsive Force Component: F_rep(r) = +(12*eps/r)*(r0/r)^12 */
+      function forceRepulsiveLJ(r) {
+        const safeR = Math.max(r, 0.55);
+        const inv = R0 / safeR;
+        const inv6 = Math.pow(inv, 6);
+        return (12 * EPS / safeR) * (inv6 * inv6);
+      }
+
+      /** Separate Attractive Force Component: F_att(r) = -(12*eps/r)*(r0/r)^6 */
+      function forceAttractiveLJ(r) {
+        const safeR = Math.max(r, 0.55);
+        const inv = R0 / safeR;
+        const inv6 = Math.pow(inv, 6);
+        return -(12 * EPS / safeR) * inv6;
+      }
+
+      /** Net Lennard-Jones Force F(r) = F_rep(r) + F_att(r) */
+      function forceLJ(r) {
+        return forceRepulsiveLJ(r) + forceAttractiveLJ(r);
+      }
+
+      /** Matching Symmetric Harmonic Potential at r0 */
+      function potentialHarmonic(r) {
+        const dr = r - R0;
+        return -EPS + 0.5 * K_HARM * dr * dr;
+      }
+
+      /** Exact turning points [rMin, rMax] for Lennard-Jones at total energy E in [-1, -0.05] */
+      function getTurningPointsLJ(E) {
+        if (E <= -EPS + 1e-5) {
+          return { rMin: R0, rMax: R0 };
+        }
+        const clampedE = Math.min(E, -0.05);
+        const disc = Math.sqrt(Math.max(0, 1 + clampedE / EPS));
+        const uPlus = 1 + disc;
+        const uMinus = Math.max(1e-4, 1 - disc);
+        return {
+          rMin: R0 * Math.pow(uPlus, -1 / 6),
+          rMax: R0 * Math.pow(uMinus, -1 / 6),
+        };
+      }
+
+      /**
+       * Exact time-averaged separation <r> over one oscillation cycle:
+       *   <r> = integral( r / sqrt(E - U(r)) dr ) / integral( 1 / sqrt(E - U(r)) dr )
+       * Uses trigonometric substitution r = mid + half * sin(theta) to cancel endpoint singularities.
+       */
+      function computeExactAverageR(E) {
+        if (E <= -EPS + 1e-4) return R0;
+        const { rMin, rMax } = getTurningPointsLJ(E);
+        const mid = 0.5 * (rMin + rMax);
+        const half = 0.5 * (rMax - rMin);
+        if (half < 1e-6) return R0;
+
+        const N = 72;
+        const maxTheta = Math.PI * 0.498;
+        const dTheta = (2 * maxTheta) / N;
+        let num = 0;
+        let den = 0;
+
+        for (let i = 0; i <= N; i++) {
+          const theta = -maxTheta + i * dTheta;
+          const r = mid + half * Math.sin(theta);
+          const diff = Math.max(1e-8, E - potentialLJ(r));
+          const weight = (i === 0 || i === N ? 0.5 : 1.0) * (Math.cos(theta) / Math.sqrt(diff));
+          num += r * weight;
+          den += weight;
+        }
+        return den > 0 ? num / den : mid;
+      }
+
+      /** Maps temperature slider [0..100] -> Total Energy E in [-1.0 .. -0.14] */
+      function tempToEnergy(tempPct) {
+        const t = Math.max(0, Math.min(100, tempPct)) / 100;
+        return -EPS + t * 0.86;
+      }
+
+      /** Inverse mapping: Energy E -> slider value [0..100] */
+      function energyToTemp(E) {
+        const t = (E + EPS) / 0.86;
+        return Math.max(0, Math.min(100, Math.round(t * 100)));
+      }
+
+      // ============================================================
+      // 2. GUIDED STEPS & INTERACTIVE GLOSSARY DATA
+      // ============================================================
+      const STEPS = [
+        {
+          id: 1,
+          shortLabel: '1. Balance',
+          title: 'Equilibrium Balance (r₀)',
+          caption: 'At equilibrium r₀, repulsive and attractive forces cancel out (F = 0) at the lowest energy.',
+          mode: 'equilibrium',
+          targetTemp: 0,
+          showSymmetric: false,
+          spotlight: 'r0',
+          durationMs: 5500,
+        },
+        {
+          id: 2,
+          shortLabel: '2. Repulsion',
+          title: 'Steep Repulsive Wall (r < r₀)',
+          caption: 'Squeezing closer climbs a steep energy wall — strong repulsion (F_rep) pushes atoms apart.',
+          mode: 'repulsion_demo',
+          targetTemp: 0,
+          showSymmetric: false,
+          spotlight: 'frep',
+          durationMs: 6500,
+        },
+        {
+          id: 3,
+          shortLabel: '3. Attraction',
+          title: 'Gentle Attractive Slope (r > r₀)',
+          caption: 'Pulling farther climbs a gentle slope — weaker attraction (F_att) lets atoms stretch easily.',
+          mode: 'attraction_demo',
+          targetTemp: 0,
+          showSymmetric: false,
+          spotlight: 'fatt',
+          durationMs: 6500,
+        },
+        {
+          id: 4,
+          shortLabel: '4. Expansion',
+          title: 'Heat Shifts Average Spacing ⟨r⟩',
+          caption: 'Heating raises energy E. Asymmetric vibration shifts average spacing ⟨r⟩ right — causing expansion.',
+          mode: 'free',
+          targetTemp: 76,
+          showSymmetric: false,
+          spotlight: 'avg',
+          durationMs: 8500,
+        },
+        {
+          id: 5,
+          shortLabel: '5. Symmetric?',
+          title: 'Why Asymmetry Is Required',
+          caption: 'A symmetric well (purple) keeps ⟨r⟩ locked at r₀ with zero expansion. Asymmetry drives expansion.',
+          mode: 'free',
+          targetTemp: 76,
+          showSymmetric: true,
+          spotlight: 'sym',
+          durationMs: 8500,
+        },
+      ];
+
+      const TERMS = [
+        { key: 'r0',   symbol: 'r₀',    label: 'Equilibrium',   color: 'slate',   def: 'r₀ — Resting distance where attraction and repulsion balance (F = 0).' },
+        { key: 'r',    symbol: 'r',     label: 'Distance',      color: 'slate',   def: 'r — Instantaneous center-to-center distance between the two atoms.' },
+        { key: 'u',    symbol: 'U(r)',  label: 'Energy Curve',  color: 'slate',   def: 'U(r) — Asymmetric potential energy well formed by atomic forces.' },
+        { key: 'frep', symbol: 'F_rep', label: 'Repulsion',     color: 'red',     def: 'F_rep — Steep outward push when electron clouds overlap (r < r₀).' },
+        { key: 'fatt', symbol: 'F_att', label: 'Attraction',    color: 'blue',    def: 'F_att — Gentle inward pull holding bonded atoms together (r > r₀).' },
+        { key: 'e',    symbol: 'E',     label: 'Thermal Energy',color: 'amber',   def: 'E — Total vibrational energy level; rises when temperature increases.' },
+        { key: 'avg',  symbol: '⟨r⟩',   label: 'Average Bond',  color: 'emerald', def: '⟨r⟩ — Time-averaged spacing; shifts right of r₀ as solids heat up.' },
+        { key: 'sym',  symbol: 'Harm.', label: 'Symmetric Ref', color: 'violet',  def: 'Symmetric parabola — Ideal spring model where ⟨r⟩ stays fixed at r₀.' },
+      ];
+
+      // ============================================================
+      // 3. APPLICATION STATE
+      // ============================================================
+      const state = {
+        stepIndex: 0,
+        mode: 'equilibrium', // 'equilibrium' | 'repulsion_demo' | 'attraction_demo' | 'free'
+        demoClock: 0,
+        tempPct: 0,
+        targetTempPct: 0,
+        energy: -EPS,
+        rMin: R0,
+        rMax: R0,
+        avgR: R0,
+
+        // Live Atom 2 physics
+        r: R0,
+        v: 0,
+        simTime: 0,
+
+        // Harmonic Ghost Atom physics
+        rHarm: R0,
+
+        // Playback & Toggles
+        isPaused: false,
+        isSlowMo: false,
+        showSymmetric: false,
+
+        // Derivation Modal State
+        derivationOpen: false,
+        wasPausedBeforeModal: false,
+
+        // Highlight / Spotlight
+        hoverTerm: null,
+        pinnedTerm: null,
+
+        // Dragging interaction
+        isDragging: false,
+        hasDraggedOnce: false,
+
+        // Live Wave History Buffers
+        waveHistory: [],
+        waveHarmHistory: [],
+        waveMaxPoints: 180,
+        waveSampleAccum: 0,
+      };
+
+      // ============================================================
+      // 4. DOM REFERENCES
+      // ============================================================
+      const dom = {
+        stepBadge: document.getElementById('stepBadge'),
+        stepTitle: document.getElementById('stepTitle'),
+        stepCaption: document.getElementById('stepCaption'),
+        prevStepBtn: document.getElementById('prevStepBtn'),
+        nextStepBtn: document.getElementById('nextStepBtn'),
+        derivationBtn: document.getElementById('derivationBtn'),
+        derivationModal: document.getElementById('derivationModal'),
+        derivationPanel: document.getElementById('derivationPanel'),
+        derivationBackdrop: document.getElementById('derivationBackdrop'),
+        closeDerivationBtn: document.getElementById('closeDerivationBtn'),
+        closeDerivationFooterBtn: document.getElementById('closeDerivationFooterBtn'),
+
+        tempSlider: document.getElementById('tempSlider'),
+        tempReadout: document.getElementById('tempReadout'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        playPauseIcon: document.getElementById('playPauseIcon'),
+        playPauseText: document.getElementById('playPauseText'),
+        slowMoBtn: document.getElementById('slowMoBtn'),
+        symBtn: document.getElementById('symBtn'),
+
+        readoutR: document.getElementById('readoutR'),
+        readoutAvg: document.getElementById('readoutAvg'),
+        readoutF: document.getElementById('readoutF'),
+        readoutForceWrap: document.getElementById('readoutForceWrap'),
+        expansionPct: document.getElementById('expansionPct'),
+        dragHint: document.getElementById('dragHint'),
+
+        termChips: document.getElementById('termChips'),
+        termDefBox: document.getElementById('termDefBox'),
+
+        mainCanvas: document.getElementById('mainCanvas'),
+        waveCanvas: document.getElementById('waveCanvas'),
+        solidCanvas: document.getElementById('solidCanvas'),
+
+        repForceCanvas: document.getElementById('repForceCanvas'),
+        attForceCanvas: document.getElementById('attForceCanvas'),
+        netForceCanvas: document.getElementById('netForceCanvas'),
+        repForceCard: document.getElementById('repForceCard'),
+        attForceCard: document.getElementById('attForceCard'),
+        netForceCard: document.getElementById('netForceCard'),
+        readoutFRep: document.getElementById('readoutFRep'),
+        readoutFAtt: document.getElementById('readoutFAtt'),
+        readoutFNet: document.getElementById('readoutFNet'),
+      };
+
+      const ctxMain = dom.mainCanvas.getContext('2d');
+      const ctxWave = dom.waveCanvas.getContext('2d');
+      const ctxSolid = dom.solidCanvas.getContext('2d');
+      const ctxRepForce = dom.repForceCanvas.getContext('2d');
+      const ctxAttForce = dom.attForceCanvas.getContext('2d');
+      const ctxNetForce = dom.netForceCanvas.getContext('2d');
+
+      // Shared r-domain for the three separate force canvases
+      const forcePlotDomain = { rMin: 0.72, rMax: 1.62, padL: 30, padR: 12, padT: 14, padB: 22 };
+
+      // Shared canvas layout geometry for hit-testing & aligned drawing
+      const layout = {
+        w: 600,
+        h: 500,
+        padLeft: 56,
+        padRight: 28,
+        rDomainMin: 0.56,
+        rDomainMax: 1.92,
+        atomCenterY: 78,
+        dividerY: 162,
+        graphTop: 184,
+        graphBottom: 458,
+        uMin: -1.16,
+        uMax: 0.42,
+      };
+
+      // ============================================================
+      // 5. COORDINATE CONVERSIONS
+      // ============================================================
+      function rToX(r) {
+        const plotW = layout.w - layout.padLeft - layout.padRight;
+        return layout.padLeft + ((r - layout.rDomainMin) / (layout.rDomainMax - layout.rDomainMin)) * plotW;
+      }
+
+      function xToR(x) {
+        const plotW = layout.w - layout.padLeft - layout.padRight;
+        return layout.rDomainMin + ((x - layout.padLeft) / plotW) * (layout.rDomainMax - layout.rDomainMin);
+      }
+
+      function uToY(u) {
+        const plotH = layout.graphBottom - layout.graphTop;
+        const frac = (layout.uMax - u) / (layout.uMax - layout.uMin);
+        return layout.graphTop + frac * plotH;
+      }
+
+      // ============================================================
+      // 6. UI BUILDERS & STATE UPDATERS
+      // ============================================================
+      function updateDerivedEnergy(tempPct, reseedVelocity = false) {
+        state.tempPct = tempPct;
+        state.energy = tempToEnergy(tempPct);
+        const tp = getTurningPointsLJ(state.energy);
+        state.rMin = tp.rMin;
+        state.rMax = tp.rMax;
+        state.avgR = computeExactAverageR(state.energy);
+
+        dom.tempSlider.value = Math.round(tempPct);
+        dom.tempReadout.textContent = `${Math.round(tempPct * 10)} K`;
+
+        if (state.mode === 'free' && !state.isDragging) {
+          if (tempPct <= 0.5) {
+            state.r = R0;
+            state.v = 0;
+          } else {
+            // Keep r inside new turning points & preserve valid kinetic energy
+            state.r = Math.max(state.rMin + 1e-4, Math.min(state.rMax - 1e-4, state.r));
+            const ke = Math.max(0, state.energy - potentialLJ(state.r));
+            const speed = Math.sqrt(2 * ke);
+            if (reseedVelocity || Math.abs(state.v) < 1e-4) {
+              state.v = speed || 0.1;
+            } else {
+              state.v = Math.sign(state.v) * speed;
+            }
+          }
+        }
+      }
+
+      function applyStep(index) {
+        const safeIdx = ((index % STEPS.length) + STEPS.length) % STEPS.length;
+        state.stepIndex = safeIdx;
+        const step = STEPS[safeIdx];
+
+        state.mode = step.mode;
+        state.demoClock = 0;
+        state.showSymmetric = step.showSymmetric;
+        state.pinnedTerm = null;
+
+        // Smoothly ramp temperature when entering heat steps
+        state.targetTempPct = step.targetTemp;
+        if (step.mode !== 'free') {
+          updateDerivedEnergy(0);
+          state.r = R0;
+          state.v = 0;
+        } else if (state.tempPct < 20) {
+          // Start ramp from gentle warmth so user sees expansion grow live
+          updateDerivedEnergy(12, true);
+        }
+
+        // Update UI text & badges
+        dom.stepBadge.textContent = `${step.id}/${STEPS.length}`;
+        dom.stepTitle.textContent = step.title;
+        dom.stepCaption.textContent = step.caption;
+
+        syncToggleButtons();
+        updateTermChipsUI();
+      }
+
+      function syncToggleButtons() {
+        dom.playPauseIcon.textContent = state.isPaused ? '▶' : '⏸';
+        dom.playPauseText.textContent = state.isPaused ? 'Play' : 'Pause';
+
+        dom.slowMoBtn.className = state.isSlowMo
+          ? 'px-2.5 py-2 rounded-xl border border-slate-900 bg-slate-900 text-xs font-semibold text-white transition'
+          : 'px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 transition';
+
+        dom.symBtn.className = state.showSymmetric
+          ? 'px-2.5 py-2 rounded-xl border border-violet-600 bg-violet-50 text-xs font-semibold text-violet-700 transition'
+          : 'px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 transition';
+      }
+
+      /** Opens the Theoretical Derivation Modal and triggers MathJax typesetting */
+      function openDerivationModal() {
+        if (state.derivationOpen) return;
+        state.derivationOpen = true;
+        state.wasPausedBeforeModal = state.isPaused;
+        state.isPaused = true;
+        syncToggleButtons();
+
+        dom.derivationModal.classList.remove('hidden');
+        dom.derivationModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        // Trigger smooth fade & scale-in animation
+        requestAnimationFrame(() => {
+          dom.derivationModal.classList.remove('opacity-0');
+          dom.derivationPanel.classList.remove('scale-95', 'opacity-0');
+          dom.derivationPanel.classList.add('scale-100', 'opacity-100');
+        });
+
+        // Ensure MathJax typesets all LaTeX formulas cleanly once visible
+        try {
+          if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+            window.MathJax.typesetPromise([dom.derivationModal]).catch((err) => {
+              console.warn('MathJax typeset warning:', err);
+            });
+          }
+        } catch (err) {
+          console.warn('MathJax unavailable:', err);
+        }
+      }
+
+      /** Closes the Theoretical Derivation Modal and restores simulation playback */
+      function closeDerivationModal() {
+        if (!state.derivationOpen) return;
+        state.derivationOpen = false;
+
+        dom.derivationModal.classList.add('opacity-0');
+        dom.derivationPanel.classList.remove('scale-100', 'opacity-100');
+        dom.derivationPanel.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+          if (!state.derivationOpen) {
+            dom.derivationModal.classList.add('hidden');
+            dom.derivationModal.classList.remove('flex');
+            document.body.style.overflow = '';
+          }
+        }, 200);
+
+        state.isPaused = state.wasPausedBeforeModal;
+        syncToggleButtons();
+      }
+
+      function buildTermChips() {
+        const colorStyles = {
+          slate:   'border-slate-200 text-slate-700 bg-slate-50 hover:border-slate-400',
+          red:     'border-red-200 text-red-700 bg-red-50/70 hover:border-red-400',
+          blue:    'border-blue-200 text-blue-700 bg-blue-50/70 hover:border-blue-400',
+          amber:   'border-amber-200 text-amber-800 bg-amber-50/80 hover:border-amber-400',
+          emerald: 'border-emerald-200 text-emerald-800 bg-emerald-50/80 hover:border-emerald-400',
+          violet:  'border-violet-200 text-violet-800 bg-violet-50/80 hover:border-violet-400',
+        };
+
+        dom.termChips.innerHTML = '';
+        TERMS.forEach((term) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.term = term.key;
+          btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition active:scale-95 ${colorStyles[term.color]}`;
+          btn.innerHTML = `<span class="font-mono font-bold">${term.symbol}</span><span class="opacity-80">${term.label}</span>`;
+
+          btn.addEventListener('mouseenter', () => {
+            state.hoverTerm = term.key;
+            updateTermChipsUI();
+          });
+          btn.addEventListener('mouseleave', () => {
+            state.hoverTerm = null;
+            updateTermChipsUI();
+          });
+          btn.addEventListener('click', () => {
+            state.pinnedTerm = state.pinnedTerm === term.key ? null : term.key;
+            if (term.key === 'sym' && state.pinnedTerm === 'sym') {
+              state.showSymmetric = true;
+              syncToggleButtons();
+            }
+            updateTermChipsUI();
+          });
+          dom.termChips.appendChild(btn);
+        });
+      }
+
+      function getActiveSpotlight() {
+        if (state.hoverTerm) return state.hoverTerm;
+        if (state.pinnedTerm) return state.pinnedTerm;
+        return STEPS[state.stepIndex]?.spotlight || null;
+      }
+
+      function updateTermChipsUI() {
+        const activeKey = state.hoverTerm || state.pinnedTerm;
+        const found = TERMS.find((t) => t.key === activeKey);
+        if (found) {
+          dom.termDefBox.textContent = found.def;
+          dom.termDefBox.className = 'text-xs font-semibold text-slate-900 min-h-[18px]';
+        } else {
+          const stepSpot = TERMS.find((t) => t.key === STEPS[state.stepIndex]?.spotlight);
+          dom.termDefBox.textContent = stepSpot
+            ? stepSpot.def
+            : 'Select a symbol below to highlight it live on the graph.';
+          dom.termDefBox.className = 'text-xs font-medium text-slate-600 min-h-[18px]';
+        }
+
+        // Visual ring on pinned chip
+        Array.from(dom.termChips.children).forEach((el) => {
+          const isMatch = el.dataset.term === activeKey;
+          el.classList.toggle('ring-2', isMatch);
+          el.classList.toggle('ring-slate-900', isMatch);
+          el.classList.toggle('ring-offset-1', isMatch);
+        });
+      }
+
+      // ============================================================
+      // 7. PHYSICS STEP & DEMO ANIMATIONS
+      // ============================================================
+      function stepSimulation(dt) {
+        if (state.isPaused) return;
+
+        const speedScale = state.isSlowMo ? 0.14 : 0.36;
+
+        // Handle user dragging Atom 2 directly
+        if (state.isDragging) {
+          state.v = 0;
+          const dragU = potentialLJ(state.r);
+          // Preview energy level corresponding to drag position
+          const previewE = Math.min(-0.08, Math.max(-EPS, dragU));
+          state.energy = previewE;
+          const tp = getTurningPointsLJ(previewE);
+          state.rMin = tp.rMin;
+          state.rMax = tp.rMax;
+          state.avgR = computeExactAverageR(previewE);
+          state.tempPct = energyToTemp(previewE);
+          dom.tempSlider.value = state.tempPct;
+          dom.tempReadout.textContent = `${Math.round(state.tempPct * 10)} K`;
+          return;
+        }
+
+        // Smoothly ramp temperature toward target in free mode
+        if (state.mode === 'free' && Math.abs(state.tempPct - state.targetTempPct) > 0.2) {
+          const delta = (state.targetTempPct - state.tempPct) * Math.min(1, dt * 3.2);
+          updateDerivedEnergy(state.tempPct + delta);
+        }
+
+        if (state.mode === 'equilibrium') {
+          // Subtle breathing pulse around r0 so scene feels alive
+          state.demoClock += dt;
+          state.r = R0 + Math.sin(state.demoClock * 2.2) * 0.004;
+          state.v = 0;
+          state.rHarm = R0;
+          state.avgR = R0;
+        } else if (state.mode === 'repulsion_demo') {
+          // Guided visual cycle: squeeze atom left into steep wall, pause briefly, spring back
+          state.demoClock += dt * (state.isSlowMo ? 0.45 : 0.9);
+          const cycle = (state.demoClock % 3.2) / 3.2; // 0..1
+          let targetR = R0;
+          if (cycle < 0.38) {
+            // Squeeze inward smoothly
+            const p = Math.sin((cycle / 0.38) * Math.PI * 0.5);
+            targetR = R0 - 0.115 * p;
+          } else if (cycle < 0.58) {
+            // Hold briefly at peak compression so repulsive arrow is unmistakable
+            targetR = R0 - 0.115;
+          } else {
+            // Spring rapidly back to r0
+            const p = (cycle - 0.58) / 0.42;
+            const bounce = Math.exp(-4.5 * p) * Math.cos(p * Math.PI * 2.5);
+            targetR = R0 - 0.115 * bounce;
+          }
+          state.r = targetR;
+          state.v = 0;
+          state.rHarm = R0;
+          state.avgR = R0;
+        } else if (state.mode === 'attraction_demo') {
+          // Guided visual cycle: stretch atom right along gentle slope, pause briefly, glide back
+          state.demoClock += dt * (state.isSlowMo ? 0.45 : 0.85);
+          const cycle = (state.demoClock % 3.6) / 3.6;
+          let targetR = R0;
+          if (cycle < 0.42) {
+            const p = Math.sin((cycle / 0.42) * Math.PI * 0.5);
+            targetR = R0 + 0.44 * p;
+          } else if (cycle < 0.62) {
+            targetR = R0 + 0.44;
+          } else {
+            const p = (cycle - 0.62) / 0.38;
+            const ease = 1 - Math.sin(p * Math.PI * 0.5);
+            targetR = R0 + 0.44 * ease;
+          }
+          state.r = targetR;
+          state.v = 0;
+          state.rHarm = R0;
+          state.avgR = R0;
+        } else {
+          // True Velocity Verlet Integration in Lennard-Jones Potential
+          if (state.tempPct <= 0.5) {
+            state.r = R0;
+            state.v = 0;
+            state.rHarm = R0;
+          } else {
+            const substeps = 24;
+            const h = (dt * speedScale) / substeps;
+            let r = state.r;
+            let v = state.v;
+            let a = forceLJ(r);
+
+            for (let i = 0; i < substeps; i++) {
+              r += v * h + 0.5 * a * h * h;
+              // Soft boundary guard at exact turning points
+              if (r < state.rMin) {
+                r = state.rMin;
+                v = Math.abs(v);
+              } else if (r > state.rMax) {
+                r = state.rMax;
+                v = -Math.abs(v);
+              }
+              const aNext = forceLJ(r);
+              v += 0.5 * (a + aNext) * h;
+              a = aNext;
+            }
+
+            // Enforce exact energy conservation (prevents long-term numerical drift)
+            const ke = state.energy - potentialLJ(r);
+            if (ke > 1e-5) {
+              const exactSpeed = Math.sqrt(2 * ke);
+              v = (v >= 0 ? 1 : -1) * exactSpeed;
+            }
+
+            state.r = r;
+            state.v = v;
+            state.simTime += dt * speedScale;
+
+            // Matching Harmonic Oscillator at identical total energy E
+            const ampHarm = Math.sqrt(Math.max(0, (2 * (state.energy + EPS)) / K_HARM));
+            const omegaHarm = Math.sqrt(K_HARM);
+            state.rHarm = R0 + ampHarm * Math.cos(omegaHarm * state.simTime);
+          }
+        }
+
+        // Record scrolling wave samples at ~45 Hz
+        state.waveSampleAccum += dt;
+        if (state.waveSampleAccum >= 0.022) {
+          state.waveSampleAccum = 0;
+          state.waveHistory.push(state.r);
+          state.waveHarmHistory.push(state.rHarm);
+          if (state.waveHistory.length > state.waveMaxPoints) {
+            state.waveHistory.shift();
+            state.waveHarmHistory.shift();
+          }
+        }
+      }
+
+      // ============================================================
+      // 8. CANVAS RENDERING HELPERS
+      // ============================================================
+      function drawPillLabel(ctx, text, x, y, options = {}) {
+        const {
+          bg = '#ffffff',
+          border = '#cbd5e1',
+          color = '#0f172a',
+          font = '600 11px Inter, sans-serif',
+          align = 'center',
+          padX = 8,
+          padY = 4,
+          highlight = false,
+        } = options;
+
+        ctx.save();
+        ctx.font = font;
+        const textW = ctx.measureText(text).width;
+        const boxW = textW + padX * 2;
+        const boxH = 18 + padY;
+
+        let bx = x - boxW / 2;
+        if (align === 'left') bx = x;
+        if (align === 'right') bx = x - boxW;
+        const by = y - boxH / 2;
+
+        // Clamp within canvas horizontally
+        bx = Math.max(8, Math.min(layout.w - boxW - 8, bx));
+
+        if (highlight) {
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 2;
+        }
+
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, 7);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = highlight ? 1.8 : 1;
+        ctx.strokeStyle = border;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + boxW / 2, by + boxH / 2 + 0.5);
+        ctx.restore();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.6, headSize = 8) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(angle) * (headSize * 0.6), y2 - Math.sin(angle) * (headSize * 0.6));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headSize * Math.cos(angle - Math.PI / 6), y2 - headSize * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headSize * Math.cos(angle + Math.PI / 6), y2 - headSize * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawAtomSphere(ctx, x, y, coreRadius, cloudRadius, accentHex, alpha = 1.0, label = '') {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Soft translucent electron cloud halo
+        const cloudGrad = ctx.createRadialGradient(x, y, coreRadius * 0.4, x, y, cloudRadius);
+        cloudGrad.addColorStop(0, accentHex.replace('1)', '0.22)'));
+        cloudGrad.addColorStop(0.68, accentHex.replace('1)', '0.09)'));
+        cloudGrad.addColorStop(1, accentHex.replace('1)', '0.0)'));
+        ctx.beginPath();
+        ctx.arc(x, y, cloudRadius, 0, Math.PI * 2);
+        ctx.fillStyle = cloudGrad;
+        ctx.fill();
+
+        // Crisp subtle cloud rim
+        ctx.beginPath();
+        ctx.arc(x, y, cloudRadius * 0.88, 0, Math.PI * 2);
+        ctx.strokeStyle = accentHex.replace('1)', '0.20)');
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Solid 3D-shaded nucleus/atom sphere
+        const grad = ctx.createRadialGradient(
+          x - coreRadius * 0.32,
+          y - coreRadius * 0.32,
+          coreRadius * 0.1,
+          x,
+          y,
+          coreRadius
+        );
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.32, accentHex.replace('1)', '0.85)'));
+        grad.addColorStop(1, '#0f172a');
+
+        ctx.beginPath();
+        ctx.arc(x, y, coreRadius, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        if (label) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, x, y + 0.5);
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 9. MAIN SYNCHRONIZED CANVAS RENDERER
+      // ============================================================
+      function drawMainCanvas() {
+        const ctx = ctxMain;
+        const W = layout.w;
+        const H = layout.h;
+        const spot = getActiveSpotlight();
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        const xR0 = rToX(R0);
+        const xR = rToX(state.r);
+        const xAvg = rToX(state.avgR);
+        const xAtom1 = rToX(0.62); // Anchored Atom 1 position
+        const yAtom = layout.atomCenterY;
+        const plotW = W - layout.padLeft - layout.padRight;
+        const coreRad = Math.max(13, Math.min(20, plotW * 0.036));
+        const cloudRad = Math.max(28, (xR0 - xAtom1) * 0.52);
+
+        const currentF = forceLJ(state.r);
+        const isRepulsive = state.r < R0 - 0.008;
+        const isAttractive = state.r > R0 + 0.008;
+
+        // ----------------------------------------------------------
+        // A. TOP STAGE: TWO ATOMS + FORCE ARROWS + DISTANCE BRACKET
+        // ----------------------------------------------------------
+        ctx.save();
+        // Faint horizontal bond track
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(xAtom1, yAtom);
+        ctx.lineTo(W - layout.padRight, yAtom);
+        ctx.stroke();
+
+        // Elastic attraction bond bridge when r > r0
+        if (isAttractive) {
+          const stretchStrength = Math.min(1, (state.r - R0) / 0.45);
+          ctx.strokeStyle = `rgba(37, 99, 235, ${0.18 + 0.35 * stretchStrength})`;
+          ctx.lineWidth = Math.max(2, 6 - 3 * stretchStrength);
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(xAtom1 + coreRad, yAtom);
+          ctx.lineTo(xR - coreRad, yAtom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Overlap glow burst when r < r0 (Repulsion!)
+        if (isRepulsive) {
+          const overlapX = 0.5 * (xAtom1 + xR);
+          const intensity = Math.min(1, (R0 - state.r) / 0.11);
+          const burst = ctx.createRadialGradient(overlapX, yAtom, 2, overlapX, yAtom, cloudRad * 0.7);
+          burst.addColorStop(0, `rgba(239, 68, 68, ${0.42 * intensity})`);
+          burst.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.beginPath();
+          ctx.arc(overlapX, yAtom, cloudRad * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = burst;
+          ctx.fill();
+        }
+
+        // Reference r0 marker on atomic track
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(xR0, yAtom - 34);
+        ctx.lineTo(xR0, layout.dividerY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Symmetric Ghost Atom (when Symmetric comparison is enabled)
+        if (state.showSymmetric) {
+          const xHarm = rToX(state.rHarm);
+          drawAtomSphere(ctx, xHarm, yAtom - 24, coreRad * 0.72, cloudRad * 0.55, 'rgba(124, 58, 237, 1)', 0.52, 'S');
+        }
+
+        // Draw Atom 1 (Fixed) & Atom 2 (Oscillating)
+        const atom2Color = isRepulsive
+          ? 'rgba(239, 68, 68, 1)'
+          : isAttractive
+          ? 'rgba(37, 99, 235, 1)'
+          : 'rgba(15, 23, 42, 1)';
+
+        drawAtomSphere(ctx, xAtom1, yAtom, coreRad, cloudRad, 'rgba(71, 85, 105, 1)', 1.0, '1');
+        drawAtomSphere(ctx, xR, yAtom, coreRad, cloudRad, atom2Color, 1.0, '2');
+
+        // Subtle labels beneath Atom 1
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Fixed', xAtom1, yAtom + coreRad + 15);
+
+        // Live Force Vector Arrow on Atom 2
+        if (Math.abs(currentF) > 0.35) {
+          const logMag = Math.log1p(Math.abs(currentF) * 0.85);
+          const arrowLen = Math.min(82, Math.max(18, logMag * 25));
+          const dir = currentF > 0 ? 1 : -1;
+          const startX = xR + dir * (coreRad + 4);
+          const endX = startX + dir * arrowLen;
+          const arrowColor = dir > 0 ? '#ef4444' : '#2563eb';
+          const isForceSpot = (dir > 0 && spot === 'frep') || (dir < 0 && spot === 'fatt');
+
+          drawArrow(ctx, startX, yAtom, endX, yAtom, arrowColor, isForceSpot ? 4 : 3, isForceSpot ? 10 : 8);
+
+          drawPillLabel(
+            ctx,
+            dir > 0 ? 'F_rep (Push)' : 'F_att (Pull)',
+            startX + dir * (arrowLen * 0.55),
+            yAtom + coreRad + 22,
+            {
+              bg: dir > 0 ? '#fef2f2' : '#eff6ff',
+              border: dir > 0 ? '#fca5a5' : '#93c5fd',
+              color: dir > 0 ? '#b91c1c' : '#1d4ed8',
+              highlight: isForceSpot,
+            }
+          );
+        } else if (state.mode === 'equilibrium') {
+          drawPillLabel(ctx, 'F = 0 (Balanced)', xR, yAtom + coreRad + 22, {
+            bg: '#f8fafc',
+            border: '#cbd5e1',
+            color: '#334155',
+            highlight: spot === 'r0',
+          });
+        }
+
+        // Live Distance Bracket above Atoms showing r
+        const bracketY = yAtom - coreRad - 22;
+        ctx.strokeStyle = spot === 'r' ? '#0f172a' : '#94a3b8';
+        ctx.lineWidth = spot === 'r' ? 2 : 1.25;
+        ctx.beginPath();
+        ctx.moveTo(xAtom1, bracketY + 5);
+        ctx.lineTo(xAtom1, bracketY);
+        ctx.lineTo(xR, bracketY);
+        ctx.lineTo(xR, bracketY + 5);
+        ctx.stroke();
+
+        drawPillLabel(ctx, `r = ${state.r.toFixed(2)} r₀`, 0.5 * (xAtom1 + xR), bracketY - 12, {
+          bg: '#ffffff',
+          border: spot === 'r' ? '#0f172a' : '#e2e8f0',
+          color: '#0f172a',
+          font: '600 10.5px JetBrains Mono, monospace',
+          highlight: spot === 'r',
+        });
+
+        ctx.restore();
+
+        // Divider line between Atomic Stage and Potential Graph
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, layout.dividerY);
+        ctx.lineTo(W, layout.dividerY);
+        ctx.stroke();
+
+        // ----------------------------------------------------------
+        // B. BOTTOM STAGE: LIVE POTENTIAL ENERGY GRAPH U(r) vs r
+        // ----------------------------------------------------------
+        const yZero = uToY(0);
+        const yMinU = uToY(-EPS);
+
+        // Subtle shaded force zones (Left of r0 = Repulsive, Right of r0 = Attractive)
+        const repAlpha = spot === 'frep' ? 0.13 : 0.045;
+        const attAlpha = spot === 'fatt' ? 0.12 : 0.035;
+
+        const repGrad = ctx.createLinearGradient(layout.padLeft, 0, xR0, 0);
+        repGrad.addColorStop(0, `rgba(239, 68, 68, ${repAlpha * 1.4})`);
+        repGrad.addColorStop(1, `rgba(239, 68, 68, ${repAlpha * 0.25})`);
+        ctx.fillStyle = repGrad;
+        ctx.fillRect(layout.padLeft, layout.graphTop, xR0 - layout.padLeft, layout.graphBottom - layout.graphTop);
+
+        const attGrad = ctx.createLinearGradient(xR0, 0, W - layout.padRight, 0);
+        attGrad.addColorStop(0, `rgba(37, 99, 235, ${attAlpha * 0.25})`);
+        attGrad.addColorStop(1, `rgba(37, 99, 235, ${attAlpha * 1.3})`);
+        ctx.fillStyle = attGrad;
+        ctx.fillRect(xR0, layout.graphTop, W - layout.padRight - xR0, layout.graphBottom - layout.graphTop);
+
+        // Subtle zone corner tags
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillStyle = spot === 'frep' ? '#dc2626' : '#f87171';
+        ctx.textAlign = 'left';
+        ctx.fillText('STEEP WALL (REPULSION)', layout.padLeft + 8, layout.graphTop + 14);
+
+        ctx.fillStyle = spot === 'fatt' ? '#1d4ed8' : '#60a5fa';
+        ctx.textAlign = 'right';
+        ctx.fillText('GENTLE SLOPE (ATTRACTION)', W - layout.padRight - 8, layout.graphTop + 14);
+
+        // Axes & Zero-Energy Reference Line
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(layout.padLeft, yZero);
+        ctx.lineTo(W - layout.padRight, yZero);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Y-axis & X-axis lines
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(layout.padLeft, layout.graphTop);
+        ctx.lineTo(layout.padLeft, layout.graphBottom);
+        ctx.lineTo(W - layout.padRight, layout.graphBottom);
+        ctx.stroke();
+
+        // Axis Titles & Ticks
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('0', layout.padLeft - 8, yZero);
+        ctx.fillText('-ε', layout.padLeft - 8, yMinU);
+
+        ctx.save();
+        ctx.translate(16, 0.5 * (layout.graphTop + layout.graphBottom));
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = spot === 'u' ? '#0f172a' : '#64748b';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('Potential Energy U(r)', 0, 0);
+        ctx.restore();
+
+        // Bottom r-axis ticks
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = '500 10.5px JetBrains Mono, monospace';
+        [0.8, 1.0, 1.2, 1.4, 1.6, 1.8].forEach((val) => {
+          const tx = rToX(val);
+          ctx.strokeStyle = val === 1.0 ? '#475569' : '#cbd5e1';
+          ctx.lineWidth = val === 1.0 ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(tx, layout.graphBottom);
+          ctx.lineTo(tx, layout.graphBottom + 5);
+          ctx.stroke();
+
+          ctx.fillStyle = val === 1.0 ? '#0f172a' : '#94a3b8';
+          ctx.fillText(val === 1.0 ? 'r₀' : val.toFixed(1), tx, layout.graphBottom + 8);
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Atomic Separation r →', W - layout.padRight, layout.graphBottom + 23);
+
+        // Vertical r0 equilibrium guide line
+        ctx.strokeStyle = spot === 'r0' ? '#0f172a' : '#cbd5e1';
+        ctx.lineWidth = spot === 'r0' ? 2 : 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xR0, layout.graphTop);
+        ctx.lineTo(xR0, layout.graphBottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // ----------------------------------------------------------
+        // C. PLOT POTENTIAL CURVES (Harmonic Overlay + Asymmetric LJ)
+        // ----------------------------------------------------------
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(layout.padLeft, layout.graphTop, plotW, layout.graphBottom - layout.graphTop);
+        ctx.clip();
+
+        // 1. Symmetric Harmonic Parabola (optional comparison)
+        if (state.showSymmetric) {
+          ctx.beginPath();
+          let started = false;
+          for (let px = 0; px <= plotW; px += 2) {
+            const rv = xToR(layout.padLeft + px);
+            const uh = potentialHarmonic(rv);
+            if (uh > layout.uMax + 0.15) continue;
+            const py = uToY(uh);
+            if (!started) {
+              ctx.moveTo(layout.padLeft + px, py);
+              started = true;
+            } else {
+              ctx.lineTo(layout.padLeft + px, py);
+            }
+          }
+          ctx.strokeStyle = spot === 'sym' ? '#6d28d9' : '#8b5cf6';
+          ctx.lineWidth = spot === 'sym' ? 3 : 2;
+          ctx.setLineDash([6, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 2. Real Asymmetric Lennard-Jones Potential Curve U(r)
+        ctx.beginPath();
+        let startedLJ = false;
+        for (let px = 0; px <= plotW; px += 2) {
+          const rv = xToR(layout.padLeft + px);
+          const u = potentialLJ(rv);
+          if (u > layout.uMax + 0.25) continue;
+          const py = uToY(u);
+          if (!startedLJ) {
+            ctx.moveTo(layout.padLeft + px, py);
+            startedLJ = true;
+          } else {
+            ctx.lineTo(layout.padLeft + px, py);
+          }
+        }
+        ctx.strokeStyle = spot === 'u' ? '#020617' : '#0f172a';
+        ctx.lineWidth = spot === 'u' ? 3.5 : 2.6;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        ctx.restore(); // End clip
+
+        // Equilibrium dot at (r0, -eps)
+        ctx.beginPath();
+        ctx.arc(xR0, yMinU, spot === 'r0' ? 6 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+
+        // ----------------------------------------------------------
+        // D. THERMAL ENERGY LEVEL E(T), TURNING POINTS & AVERAGE <r>
+        // ----------------------------------------------------------
+        const hasHeat = (state.mode === 'free' || state.isDragging) && state.energy > -EPS + 0.015;
+        if (hasHeat) {
+          const yE = uToY(state.energy);
+          const xMin = rToX(state.rMin);
+          const xMax = rToX(state.rMax);
+
+          // Symmetric energy line & midpoint (when comparing)
+          if (state.showSymmetric) {
+            const ampH = Math.sqrt(Math.max(0, (2 * (state.energy + EPS)) / K_HARM));
+            const xHMin = rToX(R0 - ampH);
+            const xHMax = rToX(R0 + ampH);
+            ctx.strokeStyle = 'rgba(124, 58, 237, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(xHMin, yE);
+            ctx.lineTo(xHMax, yE);
+            ctx.stroke();
+
+            // Symmetric dot moving along harmonic curve
+            const xHarmNow = rToX(state.rHarm);
+            const yHarmU = uToY(potentialHarmonic(state.rHarm));
+            ctx.beginPath();
+            ctx.arc(xHarmNow, yHarmU, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#7c3aed';
+            ctx.fill();
+          }
+
+          // Vertical shaded expansion band between r0 and <r>
+          if (xAvg > xR0 + 2) {
+            ctx.fillStyle = spot === 'avg' ? 'rgba(5, 150, 105, 0.16)' : 'rgba(5, 150, 105, 0.08)';
+            ctx.fillRect(xR0, yE, xAvg - xR0, layout.graphBottom - yE);
+          }
+
+          // Vertical Average Spacing <r> line (Emerald Green)
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = spot === 'avg' ? 2.6 : 1.8;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xAvg, layout.graphTop + 20);
+          ctx.lineTo(xAvg, layout.graphBottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Horizontal Thermal Energy E line spanning r_min to r_max
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = spot === 'e' ? 3.5 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(xMin, yE);
+          ctx.lineTo(xMax, yE);
+          ctx.stroke();
+
+          // Turning point dots (r_min & r_max)
+          [xMin, xMax].forEach((tx) => {
+            ctx.beginPath();
+            ctx.arc(tx, yE, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#d97706';
+            ctx.stroke();
+          });
+
+          // Average <r> dot right on energy line
+          ctx.beginPath();
+          ctx.arc(xAvg, yE, spot === 'avg' ? 6.5 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#059669';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Crisp Expansion Shift Arrow from r0 -> <r>
+          if (xAvg - xR0 > 12) {
+            const arrowY = Math.min(layout.graphBottom - 26, yMinU + 16);
+            drawArrow(ctx, xR0 + 2, arrowY, xAvg - 2, arrowY, '#059669', 2.4, 7);
+            drawPillLabel(ctx, `⟨r⟩ (+${((state.avgR - R0) * 100).toFixed(0)}%)`, xAvg, layout.graphTop + 34, {
+              bg: '#ecfdf5',
+              border: '#6ee7b7',
+              color: '#047857',
+              font: '700 10.5px JetBrains Mono, monospace',
+              highlight: spot === 'avg',
+            });
+          }
+
+          // Energy E label
+          drawPillLabel(ctx, 'Energy E', xMax + 8, yE, {
+            align: 'left',
+            bg: '#fffbeb',
+            border: '#fcd34d',
+            color: '#b45309',
+            highlight: spot === 'e',
+          });
+
+          // Turning point micro-labels
+          ctx.font = '600 9.5px JetBrains Mono, monospace';
+          ctx.fillStyle = '#b45309';
+          ctx.textAlign = 'right';
+          ctx.fillText('r_min', xMin - 7, yE - 4);
+          ctx.textAlign = 'left';
+          ctx.fillText('r_max', xMax + 7, yE + 15);
+        }
+
+        // ----------------------------------------------------------
+        // E. LIVE SYNCHRONIZED VERTICAL DROP-LINE & MOVING GRAPH DOT
+        // ----------------------------------------------------------
+        const curU = potentialLJ(state.r);
+        const yCurU = Math.max(layout.graphTop, Math.min(layout.graphBottom, uToY(curU)));
+
+        // Vertical drop line tying Atom 2 directly to its exact point on U(r)
+        ctx.strokeStyle = isRepulsive
+          ? 'rgba(239, 68, 68, 0.45)'
+          : isAttractive
+          ? 'rgba(37, 99, 235, 0.45)'
+          : 'rgba(15, 23, 42, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xR, yAtom + coreRad);
+        ctx.lineTo(xR, yCurU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Kinetic Energy vertical segment (between U(r) and E)
+        if (hasHeat) {
+          const yE = uToY(state.energy);
+          if (yCurU > yE + 2) {
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(xR, yCurU);
+            ctx.lineTo(xR, yE);
+            ctx.stroke();
+          }
+
+          // Moving dot on horizontal Energy E line
+          ctx.beginPath();
+          ctx.arc(xR, yE, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+
+        // Main live glowing dot riding along the U(r) curve
+        ctx.beginPath();
+        ctx.arc(xR, yCurU, 10, 0, Math.PI * 2);
+        ctx.fillStyle = isRepulsive
+          ? 'rgba(239, 68, 68, 0.20)'
+          : isAttractive
+          ? 'rgba(37, 99, 235, 0.20)'
+          : 'rgba(15, 23, 42, 0.14)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(xR, yCurU, 6, 0, Math.PI * 2);
+        ctx.fillStyle = isRepulsive ? '#ef4444' : isAttractive ? '#2563eb' : '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Contextual curve label U(r)
+        if (spot === 'u') {
+          const lx = rToX(1.52);
+          const ly = uToY(potentialLJ(1.52));
+          drawPillLabel(ctx, 'U(r) Asymmetric Well', lx, ly - 18, {
+            bg: '#0f172a',
+            border: '#0f172a',
+            color: '#ffffff',
+            highlight: true,
+          });
+        }
+
+        // Symmetric comparison label
+        if (state.showSymmetric) {
+          const sx = rToX(1.22);
+          const sy = Math.max(layout.graphTop + 26, uToY(potentialHarmonic(1.16)));
+          drawPillLabel(ctx, 'Symmetric: ⟨r⟩ = r₀', sx, sy, {
+            bg: '#f5f3ff',
+            border: '#c4b5fd',
+            color: '#6d28d9',
+            highlight: spot === 'sym',
+          });
+        }
+      }
+
+      // ============================================================
+      // 10. MINI WAVE CANVAS RENDERER (Live r(t) Oscilloscope)
+      // ============================================================
+      function drawWaveCanvas() {
+        const ctx = ctxWave;
+        const rect = dom.waveCanvas.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        if (W <= 0 || H <= 0) return;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const padY = 16;
+        const rLow = 0.80;
+        const rHigh = 1.62;
+        const mapY = (rv) => H - padY - ((rv - rLow) / (rHigh - rLow)) * (H - padY * 2);
+
+        const yR0 = mapY(R0);
+        const yAvg = mapY(state.avgR);
+
+        // Shaded expansion band between r0 and <r>
+        if (state.avgR > R0 + 0.005) {
+          ctx.fillStyle = 'rgba(5, 150, 105, 0.10)';
+          ctx.fillRect(0, yAvg, W, yR0 - yAvg);
+        }
+
+        // Baseline r0 (dashed slate)
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, yR0);
+        ctx.lineTo(W, yR0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Average <r> line (emerald)
+        if (state.avgR > R0 + 0.003) {
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, yAvg);
+          ctx.lineTo(W, yAvg);
+          ctx.stroke();
+        }
+
+        const n = state.waveHistory.length;
+        if (n < 2) return;
+        const stepX = W / (state.waveMaxPoints - 1);
+        const startX = W - (n - 1) * stepX;
+
+        // Symmetric Ghost Wave (if toggled)
+        if (state.showSymmetric) {
+          ctx.beginPath();
+          for (let i = 0; i < n; i++) {
+            const x = startX + i * stepX;
+            const y = mapY(state.waveHarmHistory[i]);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(124, 58, 237, 0.45)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Real Asymmetric Wave r(t)
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = startX + i * stepX;
+          const y = mapY(state.waveHistory[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Live head dot
+        const lastY = mapY(state.waveHistory[n - 1]);
+        ctx.beginPath();
+        ctx.arc(W - 3, lastY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = state.r < R0 - 0.008 ? '#ef4444' : state.r > R0 + 0.008 ? '#2563eb' : '#0f172a';
+        ctx.fill();
+      }
+
+      // ============================================================
+      // 11. MACROSCOPIC SOLID CHAIN CANVAS RENDERER
+      // ============================================================
+      function drawSolidCanvas() {
+        const ctx = ctxSolid;
+        const rect = dom.solidCanvas.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        if (W <= 0 || H <= 0) return;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const count = 6;
+        const padX = 22;
+        const baseSpan = (W - padX * 2) * 0.72; // Original L0 length at T = 0
+        const scaleFactor = state.avgR / R0;
+        const curSpan = Math.min(W - padX * 1.4, baseSpan * scaleFactor);
+        const yMid = H * 0.45;
+        const rad = Math.min(11, W * 0.036);
+
+        // Original Length L0 reference bracket at bottom
+        const yRule = H - 14;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padX, yRule - 4);
+        ctx.lineTo(padX, yRule);
+        ctx.lineTo(padX + baseSpan, yRule);
+        ctx.lineTo(padX + baseSpan, yRule - 4);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9.5px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('L₀', padX + baseSpan / 2, yRule - 4);
+
+        // Highlighted expansion delta bar
+        if (curSpan > baseSpan + 2) {
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(padX + baseSpan, yRule);
+          ctx.lineTo(padX + curSpan, yRule);
+          ctx.stroke();
+
+          ctx.fillStyle = '#059669';
+          ctx.fillText('+ΔL', padX + baseSpan + (curSpan - baseSpan) / 2, yRule - 5);
+        }
+
+        // Draw vibrating chain of 6 atoms linked by bonds
+        const spacing = curSpan / (count - 1);
+        const vibAmp = state.mode === 'free' ? (state.tempPct / 100) * 3.5 : 0;
+        const positions = [];
+
+        for (let i = 0; i < count; i++) {
+          const phase = state.simTime * 11 + i * 1.3;
+          const jitter = i === 0 ? 0 : Math.sin(phase) * vibAmp;
+          positions.push(padX + i * spacing + jitter);
+        }
+
+        // Bonds
+        ctx.strokeStyle = state.avgR > R0 + 0.01 ? '#10b981' : '#94a3b8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(positions[0], yMid);
+        ctx.lineTo(positions[count - 1], yMid);
+        ctx.stroke();
+
+        // Atom spheres
+        for (let i = 0; i < count; i++) {
+          const ax = positions[i];
+          const g = ctx.createRadialGradient(ax - 3, yMid - 3, 1, ax, yMid, rad);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.4, state.tempPct > 35 ? '#f59e0b' : '#475569');
+          g.addColorStop(1, '#0f172a');
+          ctx.beginPath();
+          ctx.arc(ax, yMid, rad, 0, Math.PI * 2);
+          ctx.fillStyle = g;
+          ctx.fill();
+        }
+      }
+
+      // ============================================================
+      // 11B. SEPARATE FORCE GRAPHS RENDERER (F_rep, F_att, F_net)
+      // ============================================================
+      function drawSingleForcePlot(ctx, canvasEl, config) {
+        const rect = canvasEl.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        if (W <= 0 || H <= 0) return;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const { rMin, rMax, padL, padR, padT, padB } = forcePlotDomain;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const mapX = (rv) => padL + ((rv - rMin) / (rMax - rMin)) * plotW;
+        const mapY = (fv) => padT + ((config.fMax - fv) / (config.fMax - config.fMin)) * plotH;
+
+        const yZero = mapY(0);
+        const xR0 = mapX(R0);
+        const xCur = Math.max(padL, Math.min(W - padR, mapX(state.r)));
+
+        // Axes & Zero Force Line
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, H - padB);
+        ctx.lineTo(W - padR, H - padB);
+        ctx.stroke();
+
+        // F = 0 horizontal reference line
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, yZero);
+        ctx.lineTo(W - padR, yZero);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Vertical r0 dashed reference line
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(xR0, padT);
+        ctx.lineTo(xR0, H - padB);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Y-axis micro labels (0 and equilibrium magnitude +/-12)
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 9px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('0', padL - 5, yZero);
+        if (config.refTick !== null) {
+          const yRef = mapY(config.refTick);
+          ctx.fillText(config.refTick > 0 ? `+${config.refTick}` : `${config.refTick}`, padL - 5, yRef);
+        }
+
+        // X-axis ticks (r0 and 1.4)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        [1.0, 1.4].forEach((rv) => {
+          const tx = mapX(rv);
+          ctx.fillStyle = rv === 1.0 ? '#0f172a' : '#94a3b8';
+          ctx.fillText(rv === 1.0 ? 'r₀' : rv.toFixed(1), tx, H - padB + 5);
+        });
+
+        // Clipped plot area for curves & fills
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Optional background component curves (used on Net Force graph)
+        if (config.ghostCurves) {
+          config.ghostCurves.forEach((ghost) => {
+            ctx.beginPath();
+            for (let px = 0; px <= plotW; px += 2) {
+              const rv = rMin + (px / plotW) * (rMax - rMin);
+              const py = mapY(ghost.fn(rv));
+              if (px === 0) ctx.moveTo(padL + px, py);
+              else ctx.lineTo(padL + px, py);
+            }
+            ctx.strokeStyle = ghost.color;
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          });
+        }
+
+        // Subtle shaded area between curve and F = 0
+        if (config.fillColor) {
+          ctx.beginPath();
+          ctx.moveTo(padL, yZero);
+          for (let px = 0; px <= plotW; px += 2) {
+            const rv = rMin + (px / plotW) * (rMax - rMin);
+            const fv = Math.max(config.fMin - 4, Math.min(config.fMax + 4, config.fn(rv)));
+            ctx.lineTo(padL + px, mapY(fv));
+          }
+          ctx.lineTo(padL + plotW, yZero);
+          ctx.closePath();
+          ctx.fillStyle = config.fillColor;
+          ctx.fill();
+        }
+
+        // Main Force Curve
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const rv = rMin + (px / plotW) * (rMax - rMin);
+          const fv = Math.max(config.fMin - 6, Math.min(config.fMax + 6, config.fn(rv)));
+          const py = mapY(fv);
+          if (px === 0) ctx.moveTo(padL + px, py);
+          else ctx.lineTo(padL + px, py);
+        }
+        ctx.strokeStyle = config.strokeColor;
+        ctx.lineWidth = config.highlighted ? 2.8 : 2.1;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Equilibrium dot at r0
+        const eqVal = config.fn(R0);
+        const yEq = mapY(eqVal);
+        ctx.beginPath();
+        ctx.arc(xR0, yEq, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = config.strokeColor;
+        ctx.stroke();
+
+        // Live vertical cursor bar at current Atom 2 separation r
+        const curVal = config.fn(state.r);
+        const clampedVal = Math.max(config.fMin, Math.min(config.fMax, curVal));
+        const yCur = mapY(clampedVal);
+
+        // Subtle full-height tracking guide
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(xCur, padT);
+        ctx.lineTo(xCur, H - padB);
+        ctx.stroke();
+
+        // Thick force magnitude bar from F = 0 to F(r)
+        const liveDotColor =
+          config.dynamicDotColor
+            ? curVal > 0.25
+              ? '#ef4444'
+              : curVal < -0.25
+              ? '#2563eb'
+              : '#0f172a'
+            : config.strokeColor;
+
+        ctx.strokeStyle = liveDotColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(xCur, yZero);
+        ctx.lineTo(xCur, yCur);
+        ctx.stroke();
+
+        ctx.restore(); // End clip
+
+        // Glowing live dot riding along the force curve
+        ctx.beginPath();
+        ctx.arc(xCur, yCur, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = liveDotColor === '#ef4444'
+          ? 'rgba(239, 68, 68, 0.20)'
+          : liveDotColor === '#2563eb'
+          ? 'rgba(37, 99, 235, 0.20)'
+          : 'rgba(15, 23, 42, 0.15)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(xCur, yCur, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = liveDotColor;
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+
+      function drawForceGraphs() {
+        const spot = getActiveSpotlight();
+
+        // Spotlight border emphasis on matching force card
+        dom.repForceCard.classList.toggle('ring-2', spot === 'frep');
+        dom.repForceCard.classList.toggle('ring-red-400', spot === 'frep');
+        dom.attForceCard.classList.toggle('ring-2', spot === 'fatt');
+        dom.attForceCard.classList.toggle('ring-blue-400', spot === 'fatt');
+        dom.netForceCard.classList.toggle('ring-2', spot === 'r0');
+        dom.netForceCard.classList.toggle('ring-slate-900', spot === 'r0');
+
+        // 1. Repulsive Force Graph F_rep(r) (Positive Push, 0 to +32 scale)
+        drawSingleForcePlot(ctxRepForce, dom.repForceCanvas, {
+          fn: forceRepulsiveLJ,
+          fMin: -2,
+          fMax: 32,
+          refTick: 12,
+          strokeColor: '#ef4444',
+          fillColor: 'rgba(239, 68, 68, 0.10)',
+          highlighted: spot === 'frep',
+        });
+
+        // 2. Attractive Force Graph F_att(r) (Negative Pull, -32 to 0 exact mirror scale)
+        drawSingleForcePlot(ctxAttForce, dom.attForceCanvas, {
+          fn: forceAttractiveLJ,
+          fMin: -32,
+          fMax: 2,
+          refTick: -12,
+          strokeColor: '#2563eb',
+          fillColor: 'rgba(37, 99, 235, 0.10)',
+          highlighted: spot === 'fatt',
+        });
+
+        // 3. Net Force Graph F_net(r) = F_rep + F_att (with faint dashed component curves)
+        drawSingleForcePlot(ctxNetForce, dom.netForceCanvas, {
+          fn: forceLJ,
+          fMin: -14,
+          fMax: 18,
+          refTick: null,
+          strokeColor: '#0f172a',
+          fillColor: null,
+          dynamicDotColor: true,
+          highlighted: spot === 'r0',
+          ghostCurves: [
+            { fn: forceRepulsiveLJ, color: 'rgba(239, 68, 68, 0.35)' },
+            { fn: forceAttractiveLJ, color: 'rgba(37, 99, 235, 0.35)' },
+          ],
+        });
+      }
+
+      // ============================================================
+      // 12. LIVE NUMERICAL READOUTS
+      // ============================================================
+      function updateReadouts() {
+        dom.readoutR.textContent = state.r.toFixed(2);
+        dom.readoutAvg.textContent = state.avgR.toFixed(2);
+
+        const fRep = forceRepulsiveLJ(state.r);
+        const fAtt = forceAttractiveLJ(state.r);
+        const f = fRep + fAtt;
+
+        dom.readoutFRep.textContent = `+${Math.min(99, fRep).toFixed(1)}`;
+        dom.readoutFAtt.textContent = `${Math.max(-99, fAtt).toFixed(1)}`;
+
+        if (Math.abs(f) < 0.2) {
+          dom.readoutF.textContent = '0.0';
+          dom.readoutForceWrap.className = 'text-slate-600';
+          dom.readoutFNet.textContent = '0.0';
+          dom.readoutFNet.className = 'font-mono text-[11px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200';
+        } else if (f > 0) {
+          dom.readoutF.textContent = `+${Math.min(99, f).toFixed(1)} (Rep)`;
+          dom.readoutForceWrap.className = 'text-red-600 font-semibold';
+          dom.readoutFNet.textContent = `+${Math.min(99, f).toFixed(1)}`;
+          dom.readoutFNet.className = 'font-mono text-[11px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-200/70';
+        } else {
+          dom.readoutF.textContent = `${f.toFixed(1)} (Att)`;
+          dom.readoutForceWrap.className = 'text-blue-600 font-semibold';
+          dom.readoutFNet.textContent = `${f.toFixed(1)}`;
+          dom.readoutFNet.className = 'font-mono text-[11px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/70';
+        }
+
+        const pct = Math.max(0, (state.avgR - R0) * 100);
+        dom.expansionPct.textContent = `+${pct.toFixed(1)}%`;
+      }
+
+      // ============================================================
+      // 13. RESPONSIVE CANVAS SIZING
+      // ============================================================
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Main Synchronized Canvas (Atom Stage + U(r) Graph)
+        const mRect = dom.mainCanvas.parentElement.getBoundingClientRect();
+        layout.w = mRect.width;
+        layout.h = mRect.height;
+        layout.padLeft = layout.w < 460 ? 44 : 56;
+        layout.padRight = layout.w < 460 ? 18 : 28;
+        layout.dividerY = Math.round(layout.h * 0.32);
+        layout.atomCenterY = Math.round(layout.dividerY * 0.5);
+        layout.graphTop = layout.dividerY + 20;
+        layout.graphBottom = layout.h - 44;
+
+        dom.mainCanvas.width = Math.round(mRect.width * dpr);
+        dom.mainCanvas.height = Math.round(mRect.height * dpr);
+        ctxMain.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Mini Wave Canvas
+        const wRect = dom.waveCanvas.parentElement.getBoundingClientRect();
+        dom.waveCanvas.width = Math.round(wRect.width * dpr);
+        dom.waveCanvas.height = Math.round(wRect.height * dpr);
+        ctxWave.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Mini Solid Canvas
+        const sRect = dom.solidCanvas.parentElement.getBoundingClientRect();
+        dom.solidCanvas.width = Math.round(sRect.width * dpr);
+        dom.solidCanvas.height = Math.round(sRect.height * dpr);
+        ctxSolid.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Separate Force Canvases
+        [
+          [dom.repForceCanvas, ctxRepForce],
+          [dom.attForceCanvas, ctxAttForce],
+          [dom.netForceCanvas, ctxNetForce],
+        ].forEach(([canvasEl, ctx]) => {
+          const r = canvasEl.parentElement.getBoundingClientRect();
+          canvasEl.width = Math.round(r.width * dpr);
+          canvasEl.height = Math.round(r.height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      }
+
+      // ============================================================
+      // 14. EVENT LISTENERS (Controls + Pointer Drag on Atom 2)
+      // ============================================================
+      function bindEvents() {
+        window.addEventListener('resize', resizeCanvases);
+
+        dom.prevStepBtn.addEventListener('click', () => {
+          applyStep(state.stepIndex - 1);
+        });
+
+        dom.nextStepBtn.addEventListener('click', () => {
+          applyStep(state.stepIndex + 1);
+        });
+
+        dom.derivationBtn.addEventListener('click', openDerivationModal);
+        dom.closeDerivationBtn.addEventListener('click', closeDerivationModal);
+        dom.closeDerivationFooterBtn.addEventListener('click', closeDerivationModal);
+        dom.derivationBackdrop.addEventListener('click', closeDerivationModal);
+
+        window.addEventListener('keydown', (evt) => {
+          if (evt.key === 'Escape' && state.derivationOpen) {
+            closeDerivationModal();
+          }
+        });
+
+        dom.tempSlider.addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          state.mode = 'free';
+          state.targetTempPct = val;
+          updateDerivedEnergy(val, true);
+          syncToggleButtons();
+        });
+
+        dom.playPauseBtn.addEventListener('click', () => {
+          state.isPaused = !state.isPaused;
+          syncToggleButtons();
+        });
+
+        dom.slowMoBtn.addEventListener('click', () => {
+          state.isSlowMo = !state.isSlowMo;
+          syncToggleButtons();
+        });
+
+        dom.symBtn.addEventListener('click', () => {
+          state.showSymmetric = !state.showSymmetric;
+          syncToggleButtons();
+        });
+
+        // Interactive Pointer Dragging for Atom 2 (works for both mouse & touch)
+        function getCanvasPoint(evt) {
+          const rect = dom.mainCanvas.getBoundingClientRect();
+          return {
+            x: evt.clientX - rect.left,
+            y: evt.clientY - rect.top,
+          };
+        }
+
+        dom.mainCanvas.addEventListener('pointerdown', (evt) => {
+          const pt = getCanvasPoint(evt);
+          const xR = rToX(state.r);
+          const nearAtom = Math.hypot(pt.x - xR, pt.y - layout.atomCenterY) < 46;
+          const nearCurveDot = Math.hypot(pt.x - xR, pt.y - uToY(potentialLJ(state.r))) < 34;
+
+          if (nearAtom || nearCurveDot || pt.y < layout.dividerY) {
+            state.isDragging = true;
+            state.mode = 'free';
+            if (!state.hasDraggedOnce) {
+              state.hasDraggedOnce = true;
+              dom.dragHint.style.opacity = '0';
+            }
+            dom.mainCanvas.setPointerCapture(evt.pointerId);
+            state.r = Math.max(0.88, Math.min(1.62, xToR(pt.x)));
+            syncToggleButtons();
+          }
+        });
+
+        dom.mainCanvas.addEventListener('pointermove', (evt) => {
+          const pt = getCanvasPoint(evt);
+          if (state.isDragging) {
+            state.r = Math.max(0.88, Math.min(1.62, xToR(pt.x)));
+            dom.mainCanvas.style.cursor = 'grabbing';
+          } else {
+            const xR = rToX(state.r);
+            const hoverAtom = Math.hypot(pt.x - xR, pt.y - layout.atomCenterY) < 42;
+            dom.mainCanvas.style.cursor = hoverAtom ? 'grab' : 'default';
+          }
+        });
+
+        function endDrag(evt) {
+          if (!state.isDragging) return;
+          state.isDragging = false;
+          dom.mainCanvas.style.cursor = 'default';
+          try {
+            dom.mainCanvas.releasePointerCapture(evt.pointerId);
+          } catch (_) {
+            // Safe ignore if pointer already released
+          }
+          // Release atom smoothly from dragged position
+          state.targetTempPct = state.tempPct;
+          updateDerivedEnergy(state.tempPct, true);
+          state.v = 0; // Starts cleanly from turning point at zero velocity
+        }
+
+        dom.mainCanvas.addEventListener('pointerup', endDrag);
+        dom.mainCanvas.addEventListener('pointercancel', endDrag);
+
+        // Allow scrubbing atomic distance r directly on any of the three force canvases
+        [dom.repForceCanvas, dom.attForceCanvas, dom.netForceCanvas].forEach((canvasEl) => {
+          function scrubForceCanvas(evt) {
+            const rect = canvasEl.getBoundingClientRect();
+            const px = evt.clientX - rect.left;
+            const { rMin, rMax, padL, padR } = forcePlotDomain;
+            const frac = (px - padL) / Math.max(1, rect.width - padL - padR);
+            const mappedR = rMin + frac * (rMax - rMin);
+            state.r = Math.max(0.88, Math.min(1.62, mappedR));
+          }
+
+          canvasEl.style.cursor = 'ew-resize';
+          canvasEl.addEventListener('pointerdown', (evt) => {
+            state.isDragging = true;
+            state.mode = 'free';
+            if (!state.hasDraggedOnce) {
+              state.hasDraggedOnce = true;
+              dom.dragHint.style.opacity = '0';
+            }
+            canvasEl.setPointerCapture(evt.pointerId);
+            scrubForceCanvas(evt);
+            syncToggleButtons();
+          });
+
+          canvasEl.addEventListener('pointermove', (evt) => {
+            if (!state.isDragging) return;
+            scrubForceCanvas(evt);
+          });
+
+          function releaseForceCanvas(evt) {
+            if (!state.isDragging) return;
+            state.isDragging = false;
+            try {
+              canvasEl.releasePointerCapture(evt.pointerId);
+            } catch (_) {
+              // Safe ignore if pointer already released
+            }
+            state.targetTempPct = state.tempPct;
+            updateDerivedEnergy(state.tempPct, true);
+            state.v = 0;
+          }
+
+          canvasEl.addEventListener('pointerup', releaseForceCanvas);
+          canvasEl.addEventListener('pointercancel', releaseForceCanvas);
+        });
+      }
+
+      // ============================================================
+      // 15. MAIN ANIMATION LOOP
+      // ============================================================
+      let lastTs = 0;
+
+      function animate(ts) {
+        try {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+          lastTs = ts;
+
+          stepSimulation(dt);
+          drawMainCanvas();
+          drawForceGraphs();
+          drawWaveCanvas();
+          drawSolidCanvas();
+          updateReadouts();
+        } catch (err) {
+          console.error('Animation loop error:', err);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      // ============================================================
+      // 16. INITIALIZATION ON WINDOW LOAD
+      // ============================================================
+      window.onload = function () {
+        buildTermChips();
+        bindEvents();
+        resizeCanvases();
+        // Start directly in Step 4 (Heat & Expansion) so live oscillation is active immediately
+        applyStep(3);
+        syncToggleButtons();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

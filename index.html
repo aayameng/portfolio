@@ -1663,7 +1663,9 @@
                     { name: "Otto Cycle 🔥", keywords: "otto cycle thermodynamics internal combustion spark ignition pv diagram ts diagram compression ratio thermal efficiency isentropic isochoric", url: "./projects/Engineering/otto_cycle.html", subnodes: [] },
                     { name: "7 Crystal Lattices 💎", keywords: "7 crystal lattices crystal systems bravais lattice cubic tetragonal orthorhombic hexagonal rhombohedral trigonal monoclinic triclinic crystallography material science", url: "./projects/Engineering/7_crystal_lattices.html", subnodes: [] },
                     { name: "Car Engine 🚗", keywords: "car engine internal combustion piston crankshaft camshaft valves four stroke thermodynamics automotive mechanics", url: "./projects/Engineering/car_engine.html", subnodes: [] },
-                    { name: "Lighter spark radio waves 📡", keywords: "lighter spark radio waves piezoelectric spark gap electromagnetic radiation hertzian dipole rf interference oscillator", url: "./projects/Engineering/lighter_spark_radio_waves.html", subnodes: [] }
+                    { name: "Lighter spark radio waves 📡", keywords: "lighter spark radio waves piezoelectric spark gap electromagnetic radiation hertzian dipole rf interference oscillator", url: "./projects/Engineering/lighter_spark_radio_waves.html", subnodes: [] },
+                    { name: "Stress Tensor 🧊", keywords: "stress tensor cauchy stress normal shear principal stresses mohr circle von mises invariants continuum mechanics solid mechanics", url: "./projects/Engineering/stress_tensor.html", subnodes: [] },
+                    { name: "Petrol Engine ⛽", keywords: "petrol engine gasoline spark ignition four stroke otto cycle carburetor fuel injection piston crankshaft automotive", url: "./projects/Engineering/petrol_engine.html", subnodes: [] }
                 ]
             }
         };
@@ -1714,6 +1716,7 @@
                     statusBadge.textContent = `${totalMatches} ${totalMatches === 1 ? 'match' : 'matches'}`;
                     statusBadge.classList.remove('hidden');
                 }
+                // Automatically switch to the first category containing matches if current has none
                 const currentMatches = expandedProjCategoryKey
                     ? getFilteredProjNodes(expandedProjCategoryKey).length
                     : 0;
@@ -1797,6 +1800,7 @@
             if (expandedProjCategoryKey && PROJECTS_MINDMAP_DATA[expandedProjCategoryKey]) {
                 const node = PROJECTS_MINDMAP_DATA[expandedProjCategoryKey].nodes[idx];
                 if (node && node.url) {
+                    console.log("Target Project File:", node.url);
                     window.location.href = node.url;
                     return;
                 }
@@ -1811,7 +1815,7 @@
             setTimeout(drawProjSVGConnections, 50);
         }
 
-        // Render Level 1 category buttons (CAD, Math, Physics, Programming, Engineering)
+        // Render Level 1 category buttons (CAD, Math, Physics, Programming, Engineering) with dynamic option counts
         function renderProjL1Nodes() {
             const container = document.getElementById('proj-l1-nodes-col');
             if (!container) return;
@@ -1886,6 +1890,7 @@
                 return;
             }
 
+            // Inner my-auto wrapper safely centers short lists vertically while preventing top-clipping overflow on long lists
             const cardsHTML = filteredItems.map(({ node, originalIdx }, renderIdx) => {
                 const isExpanded = originalIdx === expandedProjL2Index;
                 const activeStyle = isExpanded 
@@ -1941,6 +1946,7 @@
             const l2Container = document.getElementById('proj-l2-nodes-col');
             if (!svg || !container) return;
 
+            // Skip horizontal bezier connectors on stacked mobile layout
             if (window.innerWidth < 768) {
                 svg.innerHTML = '';
                 return;
@@ -1964,6 +1970,7 @@
             const strokeColor = 'rgba(245, 158, 11, 0.75)';
             let pathsHTML = '';
 
+            // Clip curves cleanly to the vertical viewport of the scrollable L2 column
             if (l2Container) {
                 const l2Box = l2Container.getBoundingClientRect();
                 const clipY = Math.max(0, l2Box.top - cRect.top - 4);
@@ -2005,12 +2012,18 @@
             svg.innerHTML = pathsHTML;
         }
 
-        window.addEventListener('load', () => {
+        function initPortfolioMindMaps() {
             loadMechSyllabusData();
             renderL1Nodes();
             renderMechL1Nodes();
             renderProjL1Nodes();
-        });
+        }
+
+        if (document.readyState === 'complete') {
+            initPortfolioMindMaps();
+        } else {
+            window.addEventListener('load', initPortfolioMindMaps);
+        }
 
         window.addEventListener('resize', () => {
             drawSVGConnections();

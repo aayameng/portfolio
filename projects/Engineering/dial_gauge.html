@@ -1,0 +1,3109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Precision Dial Gauge — Interactive Technical Model</title>
+    <!-- Tailwind CSS for clean, responsive UI overlays -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #0f172a;
+            user-select: none;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #ffffff;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        #canvas-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* SVG overlay for crisp leader lines */
+        #leader-svg {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 10;
+        }
+        /* Container for interactive HTML callout labels */
+        #labels-layer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 15;
+        }
+        .callout-label {
+            position: absolute;
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #cbd5e1;
+            border-radius: 9999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #1e293b;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(6px);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+            transform: translateY(-50%);
+        }
+        .callout-label:hover, .callout-label.active {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+            z-index: 25;
+        }
+        .callout-index {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            color: #334155;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 600;
+            flex-shrink: 0;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+        .callout-label:hover .callout-index,
+        .callout-label.active .callout-index {
+            background: #38bdf8;
+            color: #0f172a;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #0f172a;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            .callout-label {
+                font-size: 10px;
+                padding: 3px 7px;
+                gap: 4px;
+            }
+            .callout-index {
+                width: 14px;
+                height: 14px;
+                font-size: 8.5px;
+            }
+        }
+
+        /* ---- Demo mode: full-screen, labels only ---- */
+        .demo-only { display: none; }
+        body.demo-mode .demo-only { display: block; }
+        body.demo-mode .hud-el { display: none !important; }
+        body.demo-mode #labels-layer, body.demo-mode #leader-svg { display: none !important; }
+        .demo-icon {
+            width: 36px; height: 36px; border-radius: 12px;
+            background: #f1f5f9; color: #0f172a; font-size: 15px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background-color 0.15s ease;
+        }
+        .demo-icon:hover { background: #e2e8f0; }
+        .demo-step-dot {
+            width: 26px; height: 26px; border-radius: 9999px;
+            background: #e2e8f0; color: #334155;
+            font: 700 11px 'JetBrains Mono', monospace;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .demo-step-dot.done { background: #bae6fd; color: #0c4a6e; }
+        .demo-step-dot.active { background: #0f172a; color: #ffffff; }
+        #demo-leaders { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }
+        #demo-labels { position: fixed; inset: 0; pointer-events: none; z-index: 31; }
+        .demo-pill {
+            position: absolute; display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 14px 6px 10px;
+            background: rgba(255, 255, 255, 0.96); border: 1px solid #cbd5e1;
+            border-radius: 9999px; color: #0f172a;
+            font: 600 13px/1 Inter, sans-serif;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+            white-space: nowrap; transform: translateY(-50%);
+            transition: opacity 0.2s ease;
+        }
+        .demo-pill-dot { width: 8px; height: 8px; border-radius: 9999px; background: #0284c7; flex-shrink: 0; }
+        .demo-leader { fill: none; stroke: #0284c7; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+        .demo-anchor { fill: #0f172a; stroke: #ffffff; stroke-width: 1.5; }
+        #surface-overlay { position: fixed; inset: 0; }
+        #surface-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        #surface-close { position: absolute; top: 16px; right: 16px; }
+
+        /* Part inspector sits in the control bar, not over the 3D view */
+        #part-info-card.info-card { position: relative; max-width: 560px; width: 100%; margin: 0 auto 8px; }
+        #part-info-card.info-card.opacity-0 { display: none; }
+
+        /* ---- Cinematic film mode ---- */
+        #cine-bars, #cine-vignette, #cine-fade { position: fixed; inset: 0; pointer-events: none; display: none; }
+        body.cine-mode #cine-bars, body.cine-mode #cine-vignette, body.cine-mode #cine-fade { display: block; }
+        #cine-bars { z-index: 67; }
+        .cine-bar { position: absolute; left: 0; right: 0; height: 0; background: #0b1120; transition: height 1.1s cubic-bezier(0.22, 0.61, 0.36, 1); }
+        #cine-bar-top { top: 0; }
+        #cine-bar-bottom { bottom: 0; }
+        #cine-vignette { z-index: 66; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(15,23,42,0.12) 100%), linear-gradient(to top, rgba(255,255,255,0.92), rgba(255,255,255,0) 16%); }
+        #cine-fade { z-index: 68; background: #ffffff; opacity: 0; transition: opacity 0.7s ease; }
+        #cine-title { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; z-index: 70; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; display: none; }
+        body.cine-mode #cine-title { display: block; }
+        #cine-title-h { margin: 0; font: 700 clamp(22px, 4.4vw, 60px)/1.05 Inter, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: #0f172a; text-shadow: 0 0 22px #ffffff, 0 0 8px #ffffff; }
+        #cine-title-p { margin: 14px 0 0; font: 500 clamp(11px, 1.3vw, 16px)/1.4 'JetBrains Mono', monospace; letter-spacing: 0.06em; color: #334155; text-shadow: 0 0 14px #ffffff; }
+        #cine-caption { position: fixed; left: 50%; bottom: 3.8vh; transform: translateX(-50%); width: min(92vw, 880px); text-align: center; z-index: 70; font: 500 clamp(12px, 1.4vw, 17px)/1.4 Inter, sans-serif; letter-spacing: 0.02em; color: #0f172a; opacity: 0; transition: opacity 1s ease; pointer-events: none; display: none; }
+        body.cine-mode #cine-caption { display: block; }
+        #cine-progress { position: fixed; left: 0; bottom: 0; height: 2px; width: 0; background: #38bdf8; z-index: 69; pointer-events: none; display: none; }
+        body.cine-mode #cine-progress { display: block; }
+        #cine-exit { position: fixed; top: 16px; right: 16px; z-index: 71; display: none; }
+        body.cine-mode #cine-exit { display: inline-flex; }
+        body.cine-mode .hud-el,
+        body.cine-mode #demo-bar, body.cine-mode #demo-labels, body.cine-mode #demo-leaders { display: none !important; }
+
+        .hidden { display: none !important; }
+
+        /* ---- Measurement guide (animated 2D overlay) ---- */
+        #measure-svg { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 44; display: none; }
+        #guide-tags { position: fixed; inset: 0; pointer-events: none; z-index: 45; display: none; }
+        #guide-pill { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 9999px; background: #0f172a; color: #ffffff; font: 700 12px 'JetBrains Mono', monospace; letter-spacing: 0.1em; z-index: 46; display: none; pointer-events: none; }
+        .gtag { position: absolute; transform: translate(-50%, -50%) scale(0.6); opacity: 0; transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3); padding: 4px 9px; border-radius: 9999px; background: #0284c7; color: #ffffff; font: 700 12px 'JetBrains Mono', monospace; white-space: nowrap; }
+        .gtag.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        #gtag-counter { background: #0f172a; }
+        #gtag-main { background: #16a34a; }
+        body.measure-on #measure-svg, body.measure-on #guide-tags, body.measure-on #guide-pill { display: block; }
+
+        /* ---- Back button (top right) ---- */
+        #back-btn { position: fixed; top: 14px; right: 14px; z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 12px; background: #0f172a; color: #ffffff; font: 600 12px Inter, sans-serif; text-decoration: none; box-shadow: 0 4px 12px rgba(15,23,42,0.18); transition: background-color 0.15s ease; }
+        #back-btn:hover { background: #1e293b; }
+        body.cine-mode #back-btn { display: none; }
+
+        /* ---- Responsive ---- */
+        html, body { -webkit-text-size-adjust: 100%; }
+        #canvas-container canvas { touch-action: none; }
+        .demo-pill { font-size: clamp(11px, 1.2vw, 13px); padding: 5px 11px 5px 8px; }
+        #demo-bar, #demo-bar > div { max-width: 96vw; }
+        #demo-bar > div { flex-wrap: wrap; justify-content: center; }
+        #demo-bar .demo-icon, #demo-steps { flex-shrink: 0; }
+        @media (max-width: 640px) {
+            .demo-icon { width: 32px; height: 32px; border-radius: 10px; font-size: 14px; }
+            .demo-step-dot { width: 22px; height: 22px; font-size: 10px; }
+            #demo-bar > div { gap: 6px; padding: 6px 8px; }
+            #demo-steps { gap: 4px; }
+            #part-info-card.info-card { font-size: 12px; }
+            #part-info-card.info-card h2 { font-size: 13px; }
+            input[type="range"] { width: 90px; }
+            .demo-pill { font-size: 11px; }
+        }
+        @media (max-width: 380px) {
+            .demo-step-dot { width: 20px; height: 20px; font-size: 9px; }
+        }
+
+        /* Reading stays on one line */
+        #reading-row, #reading-row * { white-space: nowrap; }
+        #reading-row { flex-direction: row; }
+    </style>
+</head>
+<body>
+    <!-- Full-page 3D WebGL Canvas Container -->
+    <div id="canvas-container" aria-label="Interactive 3D Dial Gauge"></div>
+
+    <!-- SVG Overlay for Leader Lines & 3D Anchor Dots -->
+    <svg id="leader-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <!-- HTML Callout Labels Overlay -->
+    <div id="labels-layer"></div>
+
+    <!-- Bottom Center Floating Control Bar -->
+    <div class="hud-el fixed bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[96vw]">
+                <!-- Selected part inspector row (shown only when a part is selected) -->
+        <div id="part-info-card" class="info-card bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-3.5 shadow-lg transition-all duration-200 opacity-0 pointer-events-none translate-y-2">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span id="info-badge" class="mono text-[10px] font-semibold uppercase tracking-wider text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full">Part #01</span>
+                    <h2 id="info-title" class="text-sm font-bold text-slate-900 mt-1">Component Name</h2>
+                </div>
+                <button id="close-info-btn" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg transition-colors" aria-label="Close details">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p id="info-desc" class="text-xs text-slate-600 leading-relaxed mt-1.5"></p>
+            <div id="info-spec" class="mt-2 pt-2 border-t border-slate-100 mono text-[10.5px] text-slate-500"></div>
+        </div>
+
+        <div class="bg-white/92 backdrop-blur-md border border-slate-200/90 rounded-2xl px-3 py-2 shadow-lg flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            <!-- Live reading (moved here from the floating header card) -->
+            <div id="reading-row" class="flex flex-nowrap items-center gap-2 px-2 shrink-0 whitespace-nowrap" title="Drag: rotate · Right/Shift-drag: pan · Scroll: zoom">
+                <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">Reading</span>
+                <span id="live-reading" class="mono text-sm font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-lg whitespace-nowrap">0.00 mm</span>
+            </div>
+
+            <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+            <!-- Plunger Displacement Slider -->
+            <div class="flex items-center gap-2 px-1">
+                <label for="plunger-slider" class="text-[11px] font-semibold text-slate-700 whitespace-nowrap">Plunger</label>
+                <input id="plunger-slider" type="range" min="0" max="10" step="0.01" value="0" class="w-24 sm:w-32">
+            </div>
+
+            <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+            <!-- Action Buttons -->
+            <button id="btn-animate" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition-all flex items-center gap-1.5">
+                <span id="animate-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="animate-text">Auto Measure</span>
+            </button>
+
+            <button id="btn-xray" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition-all">
+                X-Ray Gears
+            </button>
+
+            <button id="btn-labels" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 active:scale-95 transition-all">
+                Labels: ON
+            </button>
+
+            <button id="btn-reset" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition-all">
+                Reset View
+            </button>
+
+            <button id="btn-cine" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95 transition-all">
+                ▶ Animate
+            </button>
+
+            <button id="btn-measure" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 active:scale-95 transition-all">
+                Measure Guide
+            </button>
+        </div>
+    </div>
+
+    <!-- Demo step bar: icon-only controls + numbered step dots -->
+    <div id="demo-bar" class="demo-only fixed bottom-5 left-1/2 -translate-x-1/2 z-50">
+        <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl px-2.5 py-2 shadow-lg flex items-center gap-2">
+            <button id="demo-prev" class="demo-icon" aria-label="Previous step">&#8249;</button>
+            <div id="demo-steps" class="flex items-center gap-1.5"></div>
+            <button id="demo-next" class="demo-icon" aria-label="Next step">&#8250;</button>
+            <button id="demo-pause" class="demo-icon" aria-label="Pause">&#10074;&#10074;</button>
+            <button id="demo-stop" class="demo-icon" aria-label="Stop">&#10005;</button>
+        </div>
+    </div>
+
+    <!-- Demo labels (positioned by script) -->
+    <svg id="demo-leaders" class="demo-only" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="demo-labels" class="demo-only"></div>
+
+    <!-- Full-screen surface deflection view (labels only) -->
+    <div id="surface-overlay" class="hidden fixed inset-0 z-[60] bg-white">
+        <canvas id="surface-canvas"></canvas>
+        <button id="surface-close" class="demo-icon" aria-label="Close">&#10005;</button>
+    </div>
+
+    <!-- Back to the home page -->
+    <a id="back-btn" href="/" aria-label="Back to home">&#8592; Back</a>
+
+    <!-- Measurement guide: dimension line overlay and the three steps with a live reading -->
+    <svg id="measure-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="guide-pill"></div>
+    <div id="guide-tags"><div class="gtag" id="gtag-total"></div><div class="gtag" id="gtag-counter"></div><div class="gtag" id="gtag-main"></div></div>
+
+    <!-- Cinematic film layers: letterbox, vignette, cut fade, title card, caption, progress -->
+    <div id="cine-bars"><div id="cine-bar-top" class="cine-bar"></div><div id="cine-bar-bottom" class="cine-bar"></div></div>
+    <div id="cine-vignette"></div>
+    <div id="cine-fade"></div>
+    <div id="cine-title"><h1 id="cine-title-h"></h1><p id="cine-title-p"></p></div>
+    <div id="cine-caption"></div>
+    <div id="cine-progress"></div>
+    <button id="cine-exit" class="demo-icon" aria-label="Exit cinematic film">&#10005;</button>
+
+    <!-- Error Message Box (Non-blocking fallback instead of alert) -->
+    <div id="error-box" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white border border-red-200 rounded-2xl p-5 shadow-xl max-w-sm text-center">
+        <h3 class="text-sm font-bold text-red-600">WebGL Rendering Error</h3>
+        <p id="error-text" class="text-xs text-slate-600 mt-1.5"></p>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * 3D PRECISION DIAL GAUGE (DIAL INDICATOR) — THREE.JS IMPLEMENTATION
+         * =========================================================================
+         * Scale Convention: 1 Three.js unit = 1 millimeter (mm)
+         * Reference Dimensions (Mitutoyo 2046S Series):
+         *  - Bezel Outer Diameter: 57.0 mm (R = 28.5)
+         *  - Main Case Diameter:   54.0 mm (R = 27.0)
+         *  - Dial Face Diameter:   50.0 mm (R = 25.0)
+         *  - Mounting Stem:        Ø 8.0 mm × 18.0 mm
+         *  - Sliding Spindle:      Ø 4.8 mm, 10.0 mm measuring stroke
+         *  - Contact Point:        Ø 3.2 mm tungsten carbide ball tip
+         */
+
+        // Global Scene & Mechanical References
+        let scene, camera, renderer;
+        let gaugeRoot;
+        let spindleAssembly;      // Moves vertically along Y during measurement
+        let mainPointerGroup;     // Rotates -360° per 1.00 mm (clockwise)
+        let subPointerGroup;      // Rotates -360° per 10.00 mm (clockwise)
+        let internalGears = [];   // Meshing internal gears animated in X-Ray mode
+        let bezelGroup;           // Outer rotatable bezel + crystal + limit hands
+        let workpieceGroup;       // Sliding precision machined object being measured
+
+        // Materials & objects toggled in X-Ray mode for crystal-clear internal visibility
+        let xrayTargets = [];
+        let xrayHideObjects = [];     // Cluttered exterior meshes hidden during X-Ray
+        let xrayOutlineObjects = [];  // Clean CAD edge outlines shown only during X-Ray
+        let xrayHighlightMats = [];   // Internal mechanism materials boosted in X-Ray
+        let isXray = false;
+        let showLabels = true;
+        let autoMeasure = true;
+        let displacementMM = 0;   // Current plunger displacement (0.00 to 10.00 mm)
+        let animClock = 0;
+        let springRings = [];      // coil turns of the anti-shock spring (re-spaced with travel)
+        const measure = { on: false, shotStep: null, shotU: 0 };
+        const GUIDE_LEN = [4, 5, 5];   // seconds: zero, place, read
+        const guide = { t0: 0 };
+
+        // Interactive Orbit / Pan / Zoom Camera State (Spherical coordinates + 3D target)
+        const defaultCam = {
+            theta: 0.34,          // Horizontal azimuth angle
+            phi: 1.46,            // Polar angle from +Y
+            radius: 205,          // Distance from target (fills whole page)
+            targetX: 0,           // Horizontal pan target
+            targetY: -15,         // Vertical center of the gauge + measured workpiece
+            targetZ: -3.5         // Depth pan target
+        };
+        let camState = { ...defaultCam };
+        let targetCamState = { ...defaultCam };
+
+        // Pointer / Touch Dragging & Panning State
+        let isDragging = false;
+        let dragMode = 'orbit';       // 'orbit' or 'pan'
+        let dragMoved = false;
+        let prevPointer = { x: 0, y: 0 };
+        let prevTouchMid = { x: 0, y: 0 };
+        let pinchStartDist = 0;
+        let pinchStartRadius = 205;
+
+        // Part Definitions & Highlighting State
+        let partDefinitions = [];
+        let selectedPartId = null;
+        let hoveredPartId = null;
+        const originalEmissives = new Map();
+        const tempVec = new THREE.Vector3();
+
+        /**
+         * Creates a procedural studio reflection environment using PMREMGenerator
+         * so metallic surfaces (chrome, steel, brass) have realistic studio highlights
+         * without requiring any external HDRI URLs.
+         */
+        function createStudioEnvironment(webglRenderer) {
+            const pmrem = new THREE.PMREMGenerator(webglRenderer);
+            pmrem.compileEquirectangularShader();
+
+            const envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0xf8fafc);
+
+            // Overhead softbox panel
+            const topLightPanel = new THREE.Mesh(
+                new THREE.PlaneGeometry(180, 180),
+                new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+            );
+            topLightPanel.position.set(0, 90, 0);
+            topLightPanel.rotation.x = Math.PI / 2;
+            envScene.add(topLightPanel);
+
+            // Left warm studio strip
+            const leftStrip = new THREE.Mesh(
+                new THREE.PlaneGeometry(90, 140),
+                new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
+            );
+            leftStrip.position.set(-100, 10, 40);
+            leftStrip.rotation.y = Math.PI / 2.4;
+            envScene.add(leftStrip);
+
+            // Right crisp studio strip
+            const rightStrip = new THREE.Mesh(
+                new THREE.PlaneGeometry(90, 140),
+                new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+            );
+            rightStrip.position.set(100, 20, 50);
+            rightStrip.rotation.y = -Math.PI / 2.4;
+            envScene.add(rightStrip);
+
+            // Subtle dark studio contrast cards for realistic metallic reflections
+            const darkCard = new THREE.Mesh(
+                new THREE.PlaneGeometry(80, 120),
+                new THREE.MeshBasicMaterial({ color: 0x334155, side: THREE.DoubleSide })
+            );
+            darkCard.position.set(-70, -10, -80);
+            darkCard.rotation.y = Math.PI / 4;
+            envScene.add(darkCard);
+
+            const darkCard2 = new THREE.Mesh(
+                new THREE.PlaneGeometry(60, 100),
+                new THREE.MeshBasicMaterial({ color: 0x475569, side: THREE.DoubleSide })
+            );
+            darkCard2.position.set(85, -20, -60);
+            darkCard2.rotation.y = -Math.PI / 3;
+            envScene.add(darkCard2);
+
+            const envRT = pmrem.fromScene(envScene, 0.04);
+            pmrem.dispose();
+            return envRT.texture;
+        }
+
+        /**
+         * Generates a procedural brushed metal bump/roughness texture on a canvas.
+         */
+        function createBrushedMetalTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#808080';
+            ctx.fillRect(0, 0, 256, 256);
+
+            for (let y = 0; y < 256; y++) {
+                const shade = 110 + Math.floor(Math.random() * 40);
+                ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+                ctx.fillRect(0, y, 256, 1);
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2, 2);
+            return tex;
+        }
+
+        /**
+         * Draws a crisp, high-resolution 1024x1024 precision dial face texture
+         * featuring 100 main graduations (0.01 mm), reverse red scale,
+         * 0–10 mm revolution counter sub-dial, and metrology markings.
+         */
+        function createDialFaceTexture() {
+            const size = 1024;
+            const cx = size / 2;
+            const cy = size / 2;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Matte off-white anti-glare dial background
+            const bgGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, size * 0.5);
+            bgGrad.addColorStop(0, '#ffffff');
+            bgGrad.addColorStop(0.85, '#f8fafc');
+            bgGrad.addColorStop(1, '#e2e8f0');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // Subtle outer chapter rings
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 456, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 385, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 100 precision graduations around main perimeter
+            for (let i = 0; i < 100; i++) {
+                const angle = (i / 100) * Math.PI * 2 - Math.PI / 2;
+                const isMajor = i % 10 === 0;
+                const isMid = i % 5 === 0 && !isMajor;
+
+                const rOuter = 452;
+                const rInner = isMajor ? 396 : isMid ? 412 : 426;
+
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = isMajor ? 6 : isMid ? 4 : 2.2;
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(angle) * rOuter, cy + Math.sin(angle) * rOuter);
+                ctx.lineTo(cx + Math.cos(angle) * rInner, cy + Math.sin(angle) * rInner);
+                ctx.stroke();
+
+                // Major black numbers (0, 10, 20, ... 90)
+                if (isMajor) {
+                    const numR = 342;
+                    const nx = cx + Math.cos(angle) * numR;
+                    const ny = cy + Math.sin(angle) * numR;
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '700 44px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(String(i), nx, ny);
+
+                    // Reverse red counter-clockwise scale (100 - i)
+                    const revVal = i === 0 ? 0 : 100 - i;
+                    if (i !== 0) {
+                        const redR = 290;
+                        const rx = cx + Math.cos(angle) * redR;
+                        const ry = cy + Math.sin(angle) * redR;
+                        ctx.fillStyle = '#dc2626';
+                        ctx.font = '600 22px Inter, sans-serif';
+                        ctx.fillText(String(revVal), rx, ry);
+                    }
+                }
+            }
+
+            // Direction arrows near top (0)
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 22px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('+', cx + 52, cy - 338);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('−', cx - 52, cy - 338);
+
+            // Revolution Counter Sub-Dial (centered at x = cx - 102, y = cy + 68)
+            // Corresponding to local 3D coordinates (-6.2, -4.0) on a R=25 mm dial
+            const subX = cx - 113;
+            const subY = cy + 73;
+            const subR = 80;
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.beginPath();
+            ctx.arc(subX, subY, subR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(subX, subY, subR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let j = 0; j < 10; j++) {
+                const a = (j / 10) * Math.PI * 2 - Math.PI / 2;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(subX + Math.cos(a) * (subR - 4), subY + Math.sin(a) * (subR - 4));
+                ctx.lineTo(subX + Math.cos(a) * (subR - 14), subY + Math.sin(a) * (subR - 14));
+                ctx.stroke();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '700 18px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(
+                    String(j),
+                    subX + Math.cos(a) * (subR - 26),
+                    subY + Math.sin(a) * (subR - 26)
+                );
+            }
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 16px Inter, sans-serif';
+            ctx.fillText('mm', subX, subY + 26);
+
+            // Brand & Metrology Specifications
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 32px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('METROLOGY', cx, cy - 165);
+
+            ctx.fillStyle = '#334155';
+            ctx.font = '600 24px "JetBrains Mono", monospace';
+            ctx.fillText('0.01 mm', cx + 110, cy + 56);
+            ctx.font = '500 20px "JetBrains Mono", monospace';
+            ctx.fillText('0–10 mm', cx + 110, cy + 88);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 17px Inter, sans-serif';
+            ctx.fillText('JEWELED · SHOCKPROOF', cx, cy + 205);
+
+            // Decorative dial mounting screws (top-right and bottom-right)
+            const screwPositions = [
+                { x: cx + 165, y: cy - 135 },
+                { x: cx + 145, y: cy + 165 }
+            ];
+            screwPositions.forEach((sp) => {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(sp.x - 10, sp.y - 6);
+                ctx.lineTo(sp.x + 10, sp.y + 6);
+                ctx.stroke();
+            });
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.anisotropy = 8;
+            texture.encoding = THREE.sRGBEncoding;
+            return texture;
+        }
+
+        /**
+         * Procedurally builds a 3D spur gear geometry with proper involute-style teeth.
+         */
+        function createGearGeometry(teeth, outerR, innerR, holeR, thickness) {
+            const shape = new THREE.Shape();
+            const step = (Math.PI * 2) / teeth;
+
+            for (let i = 0; i < teeth; i++) {
+                const a0 = i * step;
+                const a1 = a0 + step * 0.22;
+                const a2 = a0 + step * 0.34;
+                const a3 = a0 + step * 0.66;
+                const a4 = a0 + step * 0.78;
+
+                const p0x = Math.cos(a0) * innerR;
+                const p0y = Math.sin(a0) * innerR;
+                if (i === 0) shape.moveTo(p0x, p0y);
+                else shape.lineTo(p0x, p0y);
+
+                shape.lineTo(Math.cos(a1) * innerR, Math.sin(a1) * innerR);
+                shape.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+                shape.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+                shape.lineTo(Math.cos(a4) * innerR, Math.sin(a4) * innerR);
+            }
+            shape.closePath();
+
+            if (holeR > 0) {
+                const hole = new THREE.Path();
+                hole.absarc(0, 0, holeR, 0, Math.PI * 2, true);
+                shape.holes.push(hole);
+            }
+
+            const geom = new THREE.ExtrudeGeometry(shape, {
+                depth: thickness,
+                bevelEnabled: true,
+                bevelSegments: 2,
+                steps: 1,
+                bevelSize: 0.15,
+                bevelThickness: 0.15
+            });
+            geom.translate(0, 0, -thickness / 2);
+            return geom;
+        }
+
+        /**
+         * Dial face as a flat disc with real holes for the centre arbor and the revolution-counter
+         * arbor, so those arbors pass through the face without intersecting it. UVs are normalised
+         * to the 1024 px dial texture so the printed face lines up exactly as before.
+         */
+        function createDialFaceGeometry(radius, holes) {
+            const shape = new THREE.Shape();
+            shape.absarc(0, 0, radius, 0, Math.PI * 2, false);
+            holes.forEach((h) => {
+                const hole = new THREE.Path();
+                hole.absarc(h.x, h.y, h.r, 0, Math.PI * 2, true);
+                shape.holes.push(hole);
+            });
+            const geom = new THREE.ShapeGeometry(shape, 96);
+            const pos = geom.attributes.position;
+            const uv = new Float32Array(pos.count * 2);
+            for (let i = 0; i < pos.count; i++) {
+                uv[i * 2] = pos.getX(i) / (2 * radius) + 0.5;
+                uv[i * 2 + 1] = pos.getY(i) / (2 * radius) + 0.5;
+            }
+            geom.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+            return geom;
+        }
+
+        /**
+         * Registers a material to become translucent when X-Ray mode is toggled.
+         */
+        function registerXrayMaterial(mat, xrayOpacity) {
+            xrayTargets.push({
+                mat,
+                origTransparent: mat.transparent,
+                origOpacity: mat.opacity,
+                origDepthWrite: mat.depthWrite,
+                xrayOpacity
+            });
+        }
+
+        /**
+         * Constructs the complete 3D Precision Dial Gauge with all 15 labeled parts
+         * plus the internal rack & pinion gear train.
+         */
+        function buildDialGauge() {
+            gaugeRoot = new THREE.Group();
+            scene.add(gaugeRoot);
+
+            const brushedTex = createBrushedMetalTexture();
+            const dialTex = createDialFaceTexture();
+
+            // Shared Physically Based Materials
+            const matChrome = new THREE.MeshStandardMaterial({
+                color: 0xf1f5f9,
+                metalness: 0.92,
+                roughness: 0.16
+            });
+
+            const matBrushedSteel = new THREE.MeshStandardMaterial({
+                color: 0xdbe2ea,
+                metalness: 0.86,
+                roughness: 0.30,
+                bumpMap: brushedTex,
+                bumpScale: 0.08
+            });
+
+            const matCaseBody = new THREE.MeshStandardMaterial({
+                color: 0xcbd5e1,
+                metalness: 0.84,
+                roughness: 0.32,
+                bumpMap: brushedTex,
+                bumpScale: 0.08
+            });
+            registerXrayMaterial(matCaseBody, 0.05);
+
+            const matDarkAnodized = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                metalness: 0.55,
+                roughness: 0.42
+            });
+
+            const matBezelRing = new THREE.MeshStandardMaterial({
+                color: 0xe2e8f0,
+                metalness: 0.90,
+                roughness: 0.22
+            });
+            registerXrayMaterial(matBezelRing, 0.07);
+
+            const matBrass = new THREE.MeshStandardMaterial({
+                color: 0xd9a036,
+                metalness: 0.88,
+                roughness: 0.26
+            });
+
+            // High-contrast internal mechanism materials for razor-sharp X-Ray inspection
+            const matInternalBrass = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                metalness: 0.72,
+                roughness: 0.24
+            });
+            xrayHighlightMats.push({ mat: matInternalBrass, emissiveHex: 0xb45309, intensity: 0.28 });
+
+            const matInternalSteel = new THREE.MeshStandardMaterial({
+                color: 0x64748b,
+                metalness: 0.78,
+                roughness: 0.22
+            });
+            xrayHighlightMats.push({ mat: matInternalSteel, emissiveHex: 0x334155, intensity: 0.32 });
+
+            const matHairspring = new THREE.MeshStandardMaterial({
+                color: 0x2563eb,
+                metalness: 0.45,
+                roughness: 0.30
+            });
+            xrayHighlightMats.push({ mat: matHairspring, emissiveHex: 0x1d4ed8, intensity: 0.45 });
+
+            const matRubyJewel = new THREE.MeshStandardMaterial({
+                color: 0xe11d48,
+                metalness: 0.25,
+                roughness: 0.15
+            });
+            xrayHighlightMats.push({ mat: matRubyJewel, emissiveHex: 0xbe123c, intensity: 0.5 });
+
+            const matCarbide = new THREE.MeshStandardMaterial({
+                color: 0x334155,
+                metalness: 0.94,
+                roughness: 0.12
+            });
+
+            const matPointerBlack = new THREE.MeshStandardMaterial({
+                color: 0x0f172a,
+                metalness: 0.35,
+                roughness: 0.35
+            });
+            registerXrayMaterial(matPointerBlack, 0.14);
+
+            const matPointerRed = new THREE.MeshStandardMaterial({
+                color: 0xdc2626,
+                metalness: 0.3,
+                roughness: 0.4
+            });
+            registerXrayMaterial(matPointerRed, 0.14);
+
+            const matLimitGreen = new THREE.MeshStandardMaterial({
+                color: 0x16a34a,
+                metalness: 0.25,
+                roughness: 0.35
+            });
+            registerXrayMaterial(matLimitGreen, 0.14);
+
+            const matDialFace = new THREE.MeshStandardMaterial({
+                map: dialTex,
+                metalness: 0.04,
+                roughness: 0.55
+            });
+            registerXrayMaterial(matDialFace, 0.04);
+
+            const matCrystal = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                metalness: 0.0,
+                roughness: 0.05,
+                transparent: true,
+                opacity: 0.22,
+                reflectivity: 0.9,
+                depthWrite: false
+            });
+            registerXrayMaterial(matCrystal, 0.0);
+
+            const matXrayEdge = new THREE.LineBasicMaterial({
+                color: 0x64748b,
+                transparent: true,
+                opacity: 0.42
+            });
+
+            // =================================================================
+            // 1. MAIN CASE HOUSING (Outer Cylinder, Chamfered Rim, Back Plate)
+            // =================================================================
+            const caseGroup = new THREE.Group();
+            gaugeRoot.add(caseGroup);
+
+            // Hollow case in two C-shaped shells. Openings at top and bottom (±9°) let the spindle
+            // pass through the wall, so nothing solid is shared with the movement.
+            const CASE_R = 27.0, CASE_RI = 24.2, CASE_GAP = 0.16;
+            function caseShell(a0, a1) {
+                const sh = new THREE.Shape();
+                sh.moveTo(Math.cos(a0) * CASE_R, Math.sin(a0) * CASE_R);
+                sh.absarc(0, 0, CASE_R, a0, a1, false);
+                sh.lineTo(Math.cos(a1) * CASE_RI, Math.sin(a1) * CASE_RI);
+                sh.absarc(0, 0, CASE_RI, a1, a0, true);
+                sh.closePath();
+                const g = new THREE.ExtrudeGeometry(sh, { depth: 14.0, bevelEnabled: false, curveSegments: 72 });
+                g.translate(0, 0, -7.0);
+                return g;
+            }
+            // Bored ring along Y (for the stem and flange): the spindle slides inside the bore
+            function ringY(rOut, rIn, h) {
+                const sh = new THREE.Shape();
+                sh.absarc(0, 0, rOut, 0, Math.PI * 2, false);
+                const hole = new THREE.Path();
+                hole.absarc(0, 0, rIn, 0, Math.PI * 2, true);
+                sh.holes.push(hole);
+                const g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 48 });
+                g.translate(0, 0, -h / 2);
+                g.rotateX(-Math.PI / 2);
+                return g;
+            }
+
+            const mainCaseCylinder = new THREE.Mesh(caseShell(Math.PI / 2 + CASE_GAP, 3 * Math.PI / 2 - CASE_GAP), matCaseBody);
+            mainCaseCylinder.position.z = -3.5;
+            mainCaseCylinder.renderOrder = 1;
+            caseGroup.add(mainCaseCylinder);
+
+            const caseRightMesh = new THREE.Mesh(caseShell(-Math.PI / 2 + CASE_GAP, Math.PI / 2 - CASE_GAP), matCaseBody);
+            caseRightMesh.position.z = -3.5;
+            caseRightMesh.renderOrder = 1;
+            caseGroup.add(caseRightMesh);
+
+            // Clean CAD silhouette outlines for both shells, shown only in X-Ray mode
+            [mainCaseCylinder, caseRightMesh].forEach((shell) => {
+                const edges = new THREE.LineSegments(new THREE.EdgesGeometry(shell.geometry, 28), matXrayEdge);
+                edges.position.copy(shell.position);
+                edges.visible = false;
+                caseGroup.add(edges);
+                xrayOutlineObjects.push(edges);
+            });
+
+            // Main bridge: a brass plate spanning the movement behind the gear train, fixed to
+            // the case wall (radius 24.2) and held by four screws
+            const matBridge = new THREE.MeshStandardMaterial({ color: 0xd9a036, metalness: 0.88, roughness: 0.26 });
+            registerXrayMaterial(matBridge, 0.3);
+            const bridgePlate = new THREE.Mesh(new THREE.CylinderGeometry(24.2, 24.2, 0.6, 72), matBridge);
+            bridgePlate.rotation.x = Math.PI / 2;
+            bridgePlate.position.set(0, 0, -6.8);
+            gaugeRoot.add(bridgePlate);
+            const bridgeScrews = [];
+            for (let i = 0; i < 4; i++) {
+                const a = Math.PI / 6 + (i * Math.PI) / 2;
+                const head = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.5, 20), matChrome);
+                head.rotation.x = Math.PI / 2;
+                head.position.set(Math.cos(a) * 19.0, Math.sin(a) * 19.0, -6.25);
+                gaugeRoot.add(head);
+                bridgeScrews.push(head);
+            }
+
+            const backPlate = new THREE.Mesh(
+                new THREE.CylinderGeometry(26.2, 25.0, 2.2, 64),
+                matCaseBody
+            );
+            backPlate.rotation.x = Math.PI / 2;
+            backPlate.position.z = -11.6;   // back face at z -12.7, seats on the case rear (z -10.5)
+            backPlate.renderOrder = 1;
+            caseGroup.add(backPlate);
+
+            // 4 precision rear cover screws
+            const backScrewMeshes = [];
+            for (let i = 0; i < 4; i++) {
+                const ang = (i * Math.PI) / 2 + Math.PI / 4;
+                const bScrew = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.4, 1.4, 1.0, 16),
+                    matChrome
+                );
+                bScrew.rotation.x = Math.PI / 2;
+                bScrew.position.set(Math.cos(ang) * 21.5, Math.sin(ang) * 21.5, -13.2);
+                caseGroup.add(bScrew);
+                backScrewMeshes.push(bScrew);
+            }
+
+            // =================================================================
+            // 2. BACK MOUNTING LUG (Rear Mounting Ear with Ø6.5 mm Bore)
+            // =================================================================
+            const lugShape = new THREE.Shape();
+            lugShape.moveTo(-8.5, -10);
+            lugShape.lineTo(8.5, -10);
+            lugShape.lineTo(8.5, 5.5);
+            lugShape.absarc(0, 5.5, 8.5, 0, Math.PI, false);
+            lugShape.lineTo(-8.5, -10);
+
+            const lugHole = new THREE.Path();
+            lugHole.absarc(0, 5.5, 3.25, 0, Math.PI * 2, true);
+            lugShape.holes.push(lugHole);
+
+            const lugGeom = new THREE.ExtrudeGeometry(lugShape, {
+                depth: 5.0,
+                bevelEnabled: true,
+                bevelSegments: 3,
+                steps: 1,
+                bevelSize: 0.4,
+                bevelThickness: 0.4
+            });
+            lugGeom.translate(0, 0, -2.5);
+            const mountingLug = new THREE.Mesh(lugGeom, matBrushedSteel);
+            mountingLug.rotation.y = Math.PI / 2;
+            mountingLug.position.set(0, 2.0, -21.2);   // lug face touches the back plate at z -12.5
+            gaugeRoot.add(mountingLug);
+
+            // =================================================================
+            // 3. KNURLED ROTATABLE BEZEL (90-Tooth Machined Grip Ring)
+            // =================================================================
+            bezelGroup = new THREE.Group();
+            gaugeRoot.add(bezelGroup);
+
+            const bezelOuterShape = new THREE.Shape();
+            bezelOuterShape.absarc(0, 0, 28.6, 0, Math.PI * 2, false);
+            const bezelInnerHole = new THREE.Path();
+            bezelInnerHole.absarc(0, 0, 25.0, 0, Math.PI * 2, true);
+            bezelOuterShape.holes.push(bezelInnerHole);
+
+            const bezelGeom = new THREE.ExtrudeGeometry(bezelOuterShape, {
+                depth: 6.4,
+                bevelEnabled: true,
+                bevelSegments: 4,
+                steps: 1,
+                bevelSize: 0.65,
+                bevelThickness: 0.65
+            });
+            const bezelRingMesh = new THREE.Mesh(bezelGeom, matBezelRing);
+            bezelRingMesh.position.z = 4.15;   // sits on the case top (z 3.5), bevel included
+            bezelRingMesh.renderOrder = 1;
+            bezelGroup.add(bezelRingMesh);
+
+            const bezelEdges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(bezelGeom, 30),
+                matXrayEdge
+            );
+            bezelEdges.position.copy(bezelRingMesh.position);
+            bezelEdges.visible = false;
+            bezelGroup.add(bezelEdges);
+            xrayOutlineObjects.push(bezelEdges);
+
+            // 90 precision knurling ridges around bezel circumference
+            const knurlCount = 90;
+            const knurlGeom = new THREE.BoxGeometry(0.55, 0.9, 5.4);
+            const knurlInst = new THREE.InstancedMesh(knurlGeom, matBezelRing, knurlCount);
+            const dummy = new THREE.Object3D();
+            for (let i = 0; i < knurlCount; i++) {
+                const a = (i / knurlCount) * Math.PI * 2;
+                dummy.position.set(Math.cos(a) * 29.25, Math.sin(a) * 29.25, 7.05);
+                dummy.rotation.set(0, 0, a);
+                dummy.updateMatrix();
+                knurlInst.setMatrixAt(i, dummy.matrix);
+            }
+            bezelGroup.add(knurlInst);
+            xrayHideObjects.push(knurlInst);
+
+            // =================================================================
+            // 4. BEZEL CLAMP SCREW (Zero-Setting Thumbscrew)
+            // =================================================================
+            const clampGroup = new THREE.Group();
+            const clampAngle = -0.88;
+            clampGroup.position.set(Math.cos(clampAngle) * 31.0, Math.sin(clampAngle) * 31.0, 6.5);
+            clampGroup.rotation.z = clampAngle - Math.PI / 2;   // boss axis points radially outward
+            gaugeRoot.add(clampGroup);
+
+            const clampBoss = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.6, 3.0, 3.0, 24),
+                matBrushedSteel
+            );
+            clampBoss.position.y = 0.5;
+            clampGroup.add(clampBoss);
+
+            const clampStem = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.7, 1.7, 5.5, 20),
+                matChrome
+            );
+            clampStem.position.y = 4.2;
+            clampGroup.add(clampStem);
+
+            const clampKnob = new THREE.Mesh(
+                new THREE.CylinderGeometry(4.0, 4.0, 4.2, 32),
+                matDarkAnodized
+            );
+            clampKnob.position.y = 7.8;
+            clampGroup.add(clampKnob);
+
+            // =================================================================
+            // 5. DOMED PROTECTIVE CRYSTAL (Clear Optical Lens)
+            // =================================================================
+            // Clamp bracket: a tab that carries the thumbscrew boss out from the knurled bezel
+            const clampBracket = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.0, 3.0), matBrushedSteel);
+            clampBracket.position.set(Math.cos(clampAngle) * 29.9, Math.sin(clampAngle) * 29.9, 6.5);
+            clampBracket.rotation.z = clampAngle;
+            gaugeRoot.add(clampBracket);
+
+            const crystalMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(120, 96, 32, 0, Math.PI * 2, 0, 0.2085),
+                matCrystal   // shallow 2.6 mm dome, rim radius 24.9
+            );
+            crystalMesh.rotation.x = Math.PI / 2;
+            crystalMesh.position.z = -107.5;
+            bezelGroup.add(crystalMesh);
+            xrayHideObjects.push(crystalMesh);
+            // =================================================================
+            // 6. HIGH-RESOLUTION GRADUATED DIAL FACE
+            // =================================================================
+            const dialFaceMesh = new THREE.Mesh(
+                createDialFaceGeometry(25.0, [{ x: 0, y: 0, r: 0.6 }, { x: -6.2, y: -4.0, r: 0.35 }]),
+                matDialFace
+            );
+            dialFaceMesh.position.z = 3.8;
+            gaugeRoot.add(dialFaceMesh);
+
+            // =================================================================
+            // 7. COLOR-CODED TOLERANCE LIMIT MARKERS (Clip-on Bezel Pointers)
+            // =================================================================
+            function createLimitClip(angleRad, material) {
+                const clipGroup = new THREE.Group();
+                clipGroup.rotation.z = angleRad;
+
+                const clipBase = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.2, 4.2, 2.2),
+                    material
+                );
+                clipBase.position.set(0, 27.2, 12.3);   // rides on the bezel top, clear of the crystal
+                clipGroup.add(clipBase);
+
+                const pointerShape = new THREE.Shape();
+                pointerShape.moveTo(-1.3, 0);
+                pointerShape.lineTo(1.3, 0);
+                pointerShape.lineTo(0, -4.6);
+                pointerShape.closePath();
+
+                const ptrGeom = new THREE.ExtrudeGeometry(pointerShape, {
+                    depth: 0.7,
+                    bevelEnabled: false
+                });
+                const ptrMesh = new THREE.Mesh(ptrGeom, material);
+                ptrMesh.position.set(0, 25.4, 12.3);
+                clipGroup.add(ptrMesh);
+
+                return clipGroup;
+            }
+
+            const greenLimitMarker = createLimitClip(-0.55, matLimitGreen);
+            const redLimitMarker = createLimitClip(0.55, matPointerRed);
+            bezelGroup.add(greenLimitMarker);
+            bezelGroup.add(redLimitMarker);
+
+            // =================================================================
+            // 8. MAIN POINTER HAND (Tapered Needle + Counterweight + Center Cap)
+            // =================================================================
+            mainPointerGroup = new THREE.Group();
+            mainPointerGroup.position.set(0, 0, 5.2);
+            gaugeRoot.add(mainPointerGroup);
+
+            const needleShape = new THREE.Shape();
+            needleShape.moveTo(-0.9, -6.5);
+            needleShape.lineTo(0.9, -6.5);
+            needleShape.lineTo(0.42, 22.0);
+            needleShape.lineTo(0, 23.4);
+            needleShape.lineTo(-0.42, 22.0);
+            needleShape.closePath();
+
+            const needleGeom = new THREE.ExtrudeGeometry(needleShape, {
+                depth: 0.45,
+                bevelEnabled: true,
+                bevelSegments: 1,
+                bevelSize: 0.08,
+                bevelThickness: 0.08
+            });
+            const mainNeedleMesh = new THREE.Mesh(needleGeom, matPointerBlack);
+            mainPointerGroup.add(mainNeedleMesh);
+
+            // Counterweight circle at tail
+            const tailWeight = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.7, 1.7, 0.55, 24),
+                matPointerBlack
+            );
+            tailWeight.rotation.x = Math.PI / 2;
+            tailWeight.position.set(0, -6.2, 0.25);
+            mainPointerGroup.add(tailWeight);
+
+            // Center brushed brass/chrome hub cap
+            const centerHub = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.3, 2.5, 1.6, 32),
+                matChrome
+            );
+            centerHub.rotation.x = Math.PI / 2;
+            centerHub.position.z = 0.4;
+            mainPointerGroup.add(centerHub);
+
+            const centerPin = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.9, 0.9, 2.0, 20),
+                matBrass
+            );
+            centerPin.rotation.x = Math.PI / 2;
+            centerPin.position.z = 0.5;
+            mainPointerGroup.add(centerPin);
+
+            // =================================================================
+            // 9. REVOLUTION COUNTER SUB-DIAL POINTER (0–10 mm Hand)
+            // =================================================================
+            subPointerGroup = new THREE.Group();
+            // Matches canvas sub-dial centre (-6.2, -4.0) and the revolution gear
+            subPointerGroup.position.set(-6.2, -4.0, 4.4);
+            gaugeRoot.add(subPointerGroup);
+
+            const subShape = new THREE.Shape();
+            subShape.moveTo(-0.45, -1.0);
+            subShape.lineTo(0.45, -1.0);
+            subShape.lineTo(0.16, 2.8);
+            subShape.lineTo(0, 3.3);
+            subShape.lineTo(-0.16, 2.8);
+            subShape.closePath();
+
+            const subNeedleMesh = new THREE.Mesh(
+                new THREE.ExtrudeGeometry(subShape, { depth: 0.35, bevelEnabled: false }),
+                matPointerRed
+            );
+            subPointerGroup.add(subNeedleMesh);
+
+            const subHub = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.0, 1.0, 0.9, 20),
+                matChrome
+            );
+            subHub.rotation.x = Math.PI / 2;
+            subHub.position.z = 0.25;
+            subPointerGroup.add(subHub);
+
+            // =================================================================
+            // 10. UPPER SPINDLE SLEEVE & 11. TOP DUST CAP
+            // =================================================================
+            const upperSleeve = new THREE.Mesh(
+                new THREE.CylinderGeometry(3.4, 3.8, 12.0, 32),
+                matBrushedSteel
+            );
+            upperSleeve.position.set(0, 33.0, -3.5);   // starts on the case top (y 27)
+            gaugeRoot.add(upperSleeve);
+
+            const dustCapBase = new THREE.Mesh(
+                new THREE.CylinderGeometry(4.5, 4.5, 5.5, 32),
+                matDarkAnodized
+            );
+            dustCapBase.position.set(0, 41.75, -3.5);
+            gaugeRoot.add(dustCapBase);
+
+            const dustCapDome = new THREE.Mesh(
+                new THREE.SphereGeometry(4.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+                matDarkAnodized
+            );
+            dustCapDome.position.set(0, 44.5, -3.5);
+            gaugeRoot.add(dustCapDome);
+
+            // =================================================================
+            // 12. Ø8 mm MOUNTING STEM (Lower Machined Shank)
+            // =================================================================
+            // Bored flange and stem: the spindle slides through a 2.6 mm bore (2.4 mm rod)
+            const stemFlange = new THREE.Mesh(ringY(6.2, 2.6, 4.2), matBrushedSteel);
+            stemFlange.position.set(0, -29.1, -3.5);
+            gaugeRoot.add(stemFlange);
+
+            const mountingStem = new THREE.Mesh(ringY(4.0, 2.6, 18.0), matChrome);
+            mountingStem.position.set(0, -40.2, -3.5);
+            gaugeRoot.add(mountingStem);
+
+            // =================================================================
+            // 13. SLIDING SPINDLE & 14. TUNGSTEN CARBIDE CONTACT POINT
+            // =================================================================
+            spindleAssembly = new THREE.Group();
+            gaugeRoot.add(spindleAssembly);
+
+            // Hardened steel sliding spindle (Ø 4.8 mm)
+            const spindleRod = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.4, 2.4, 80.0, 32),
+                matChrome
+            );
+            spindleRod.position.set(0, -24.0, -3.5);
+            spindleAssembly.add(spindleRod);
+
+            // Spindle collar: rides on top of the spindle, above the rack, and moves with the plunger
+            const spindleCollar = new THREE.Mesh(ringY(3.3, 2.4, 1.0), matBrushedSteel);
+            spindleCollar.position.set(0, 14.5, -3.5);
+            spindleAssembly.add(spindleCollar);
+
+            // Anti-shock spring: twelve coil turns between the collar and the upper bushing.
+            // updateReturnSpring() re-spaces the visible turns every time the plunger moves.
+            springRings = [];
+            for (let i = 0; i < 12; i++) {
+                const turn = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.22, 8, 32), matChrome);
+                turn.rotation.x = Math.PI / 2;
+                gaugeRoot.add(turn);
+                springRings.push(turn);
+            }
+
+            // Layer constants for the whole gear train (shared by every block below).
+            //   Z_RACK (-3.5): spindle plane, holds the rack and the rack pinion
+            //   Z_MOVE (-0.2): movement plate, 0.15 mm clear of the spindle surface
+            //   Z_HAIR ( 1.6): balance wheel and hairspring, clear of the plate and the dial
+            const Z_RACK = -3.5, Z_MOVE = -0.2, Z_HAIR = 1.6;
+            const rackParts = [];
+
+            // Toothed rack tangent to the spindle surface (x 2.4 .. 4.8)
+            const rackBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 30.0, 2.4), matInternalSteel);
+            rackBody.position.set(3.6, -2.0, Z_RACK);
+            rackBody.renderOrder = 2;
+            spindleAssembly.add(rackBody);
+            rackParts.push(rackBody);
+
+            // 20 rack teeth on the +X face at 1.5 mm pitch
+            for (let t = 0; t < 20; t++) {
+                const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 2.0), matInternalSteel);
+                tooth.position.set(5.2, -15.5 + t * 1.5, Z_RACK);
+                tooth.renderOrder = 2;
+                spindleAssembly.add(tooth);
+                rackParts.push(tooth);
+            }
+
+            // Contact point sub-assembly at bottom of spindle (Y = -64.0)
+            const contactGroup = new THREE.Group();
+            contactGroup.position.set(0, -64.0, -3.5);
+            spindleAssembly.add(contactGroup);
+
+            const tipCollar = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.5, 2.5, 3.0, 24),
+                matBrushedSteel
+            );
+            tipCollar.position.y = -1.5;
+            contactGroup.add(tipCollar);
+
+            const tipNeck = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.55, 1.9, 2.8, 24),
+                matChrome
+            );
+            tipNeck.position.y = -3.9;
+            contactGroup.add(tipNeck);
+
+            // Tungsten Carbide Spherical Measuring Ball (Ø 3.2 mm)
+            const carbideBall = new THREE.Mesh(
+                new THREE.SphereGeometry(1.75, 32, 32),
+                matCarbide
+            );
+            carbideBall.position.y = -7.2;
+            contactGroup.add(carbideBall);
+
+            // =================================================================
+            // 15. MEASURED OBJECT (Machined Precision Calibration Ramp Block)
+            // =================================================================
+            // Bottom of carbide ball at 0.00 mm displacement is at Y = -72.95 mm
+            const ballZeroY = -72.95;
+
+            // Precision Machined Reference Base Plate (stationary datum table)
+            const datumPlate = new THREE.Mesh(
+                new THREE.BoxGeometry(120, 3.2, 26),
+                matDarkAnodized
+            );
+            datumPlate.position.set(0, ballZeroY - 11.9, -3.5);
+            gaugeRoot.add(datumPlate);
+
+            // Subtle machined top rail trim on the datum base
+            const datumTrim = new THREE.Mesh(
+                new THREE.BoxGeometry(118, 0.5, 24),
+                matBrushedSteel
+            );
+            datumTrim.position.set(0, ballZeroY - 10.05, -3.5);   // top face = workpiece base
+            gaugeRoot.add(datumTrim);
+
+            // Sliding Precision Tapered Workpiece (0.00 mm to 10.00 mm profile)
+            workpieceGroup = new THREE.Group();
+            workpieceGroup.position.set(22, ballZeroY, -3.5);
+            gaugeRoot.add(workpieceGroup);
+
+            const matWorkpiece = new THREE.MeshStandardMaterial({
+                color: 0x0284c7,
+                metalness: 0.62,
+                roughness: 0.28,
+                bumpMap: brushedTex,
+                bumpScale: 0.05
+            });
+
+            // 2D side profile: flat datum (x: -32 to -22, y: 0), precision ramp (x: -22 to 22, y: 0 -> 10), flat top (x: 22 to 32, y: 10)
+            const wpShape = new THREE.Shape();
+            wpShape.moveTo(-32, -9.8);
+            wpShape.lineTo(32, -9.8);
+            wpShape.lineTo(32, 10.0);
+            wpShape.lineTo(22, 10.0);
+            wpShape.lineTo(-22, 0.0);
+            wpShape.lineTo(-32, 0.0);
+            wpShape.closePath();
+
+            const wpGeom = new THREE.ExtrudeGeometry(wpShape, {
+                depth: 16,
+                bevelEnabled: true,
+                bevelSegments: 3,
+                steps: 1,
+                bevelSize: 0.35,
+                bevelThickness: 0.35
+            });
+            // Center depth along Z so the workpiece aligns with Z = -3.5
+            wpGeom.translate(0, 0, -8);
+
+            const workpieceMesh = new THREE.Mesh(wpGeom, matWorkpiece);
+            workpieceGroup.add(workpieceMesh);
+
+            // Precision machined calibration witness grooves on front face of workpiece
+            for (let g = 0; g <= 4; g++) {
+                const gx = -22 + g * 11;
+                const gy = g * 2.5;
+                const groove = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.45, gy + 7.5, 0.3),
+                    matChrome
+                );
+                groove.position.set(gx, (gy - 9.8) / 2 + 1.0, 8.35);
+                workpieceGroup.add(groove);
+            }
+
+            // =================================================================
+            // Every wheel sits on a pitch circle that touches its neighbour (centre distance
+            // = sum of pitch radii), and each layer is separated by a clear gap, so no two solids
+            // interpenetrate. Rotation is kinematic: the rack drives the pinion; the rest follow.
+            const gearTrainGroup = new THREE.Group();
+            gaugeRoot.add(gearTrainGroup);
+            const jewelMeshes = [];
+
+            // Ruby jewel bearing: a short cap that sits on a wheel face, never inside its hole
+            function addJewelPivot(x, y, z, r = 0.9) {
+                const pivot = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.8, 24), matRubyJewel);
+                pivot.rotation.x = Math.PI / 2;
+                pivot.position.set(x, y, z);
+                pivot.renderOrder = 3;
+                gearTrainGroup.add(pivot);
+                jewelMeshes.push(pivot);
+            }
+
+            // Steel arbor joining two faces that share one axis
+            function addArbor(x, y, zFrom, zTo, r = 0.45) {
+                const arbor = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.abs(zTo - zFrom), 20), matChrome);
+                arbor.rotation.x = Math.PI / 2;
+                arbor.position.set(x, y, (zFrom + zTo) / 2);
+                gearTrainGroup.add(arbor);
+            }
+
+            // 1) Rack pinion (12 T) meshing with the spindle rack on its +X face
+            const PINION_X = 8.3, PINION_Y = -2.0;
+            const rackPinion = new THREE.Mesh(createGearGeometry(12, 3.0, 2.4, 0.9, 1.2), matInternalBrass);
+            rackPinion.position.set(PINION_X, PINION_Y, Z_RACK);
+            rackPinion.renderOrder = 2;
+            gearTrainGroup.add(rackPinion);
+            internalGears.push({ mesh: rackPinion, ratio: 1.0 });
+
+            // 2) Intermediate wheel (30 T) on the same arbor, one layer forward
+            const interGear = new THREE.Mesh(createGearGeometry(30, 5.0, 4.4, 0.9, 1.2), matInternalBrass);
+            interGear.position.set(PINION_X, PINION_Y, Z_MOVE);
+            interGear.renderOrder = 2;
+            gearTrainGroup.add(interGear);
+            internalGears.push({ mesh: interGear, ratio: 1.0 });
+            addArbor(PINION_X, PINION_Y, -2.75, -0.95, 0.5);
+            addJewelPivot(PINION_X, PINION_Y, -4.65);
+            addJewelPivot(PINION_X, PINION_Y, 0.95);
+
+            // 3) Centre pinion (16 T) on the main pointer arbor, meshing the intermediate wheel
+            //    centre distance 8.5 = 4.7 (wheel pitch) + 3.7 (pinion pitch)
+            const centerGear = new THREE.Mesh(createGearGeometry(16, 4.0, 3.3, 1.0, 1.2), matInternalSteel);
+            centerGear.position.set(0, 0, Z_MOVE);
+            centerGear.renderOrder = 2;
+            gearTrainGroup.add(centerGear);
+            internalGears.push({ mesh: centerGear, ratio: -2.4 });
+            addJewelPivot(0, 0, 0.95);
+            addArbor(0, 0, 1.35, 4.8, 0.45);
+
+            // 4) Revolution gear (14 T) meshing the centre pinion; drives the 0–10 mm sub-dial hand
+            //    centre distance 7.4 = 3.7 + 3.7; its arbor passes through the dial's sub-dial hole
+            const subGear = new THREE.Mesh(createGearGeometry(14, 4.2, 3.4, 0.7, 1.2), matInternalBrass);
+            subGear.position.set(-6.2, -4.0, Z_MOVE);
+            subGear.renderOrder = 2;
+            gearTrainGroup.add(subGear);
+            internalGears.push({ mesh: subGear, ratio: -0.24 });
+            addJewelPivot(-6.2, -4.0, 0.95, 0.6);
+            addArbor(-6.2, -4.0, 1.35, 3.95, 0.3);
+
+            // 5) Balance wheel (24-tooth rim) and hairspring on the regulating layer
+            const balanceWheel = new THREE.Mesh(createGearGeometry(24, 4.6, 4.0, 3.6, 0.6), matBrass);
+            balanceWheel.position.set(-10.5, 8.0, Z_HAIR);
+            balanceWheel.renderOrder = 2;
+            gearTrainGroup.add(balanceWheel);
+            internalGears.push({ mesh: balanceWheel, ratio: -1.7 });
+            addJewelPivot(-10.5, 8.0, Z_HAIR, 0.9);
+
+            // Spiral hairspring lies inside the wheel's open hole (outer turn 3.4 < hole 3.6)
+            const spiralPoints = [];
+            for (let s = 0; s <= 120; s++) {
+                const t = s / 120;
+                const ang = t * Math.PI * 6;
+                const rad = 1.5 + t * 1.7;
+                spiralPoints.push(new THREE.Vector3(Math.cos(ang) * rad, Math.sin(ang) * rad, 0));
+            }
+            const hairspringMesh = new THREE.Mesh(
+                new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiralPoints), 160, 0.2, 8, false),
+                matHairspring
+            );
+            hairspringMesh.position.set(-10.5, 8.0, Z_HAIR);
+            hairspringMesh.renderOrder = 3;
+            gearTrainGroup.add(hairspringMesh);
+
+            // 6) Escape wheel (15 T) meshing the revolution gear (centre distance 7.4 = 3.6 + 3.8)
+            const escapeWheel = new THREE.Mesh(createGearGeometry(15, 4.0, 3.2, 0.9, 1.2), matBrass);
+            escapeWheel.position.set(-13.6, -4.0, Z_MOVE);
+            escapeWheel.renderOrder = 2;
+            gearTrainGroup.add(escapeWheel);
+            internalGears.push({ mesh: escapeWheel, ratio: 2.1 });
+            addJewelPivot(-13.6, -4.0, 0.95, 0.6);
+
+            // =================================================================
+            // PART DEFINITIONS & 3D CALLOUT ANCHORS (15 LABELED COMPONENTS)
+            // =================================================================
+            partDefinitions = [
+                {
+                    id: 'dust-cap',
+                    num: '01',
+                    name: 'Top Dust Cap',
+                    side: 'right',
+                    anchor: new THREE.Vector3(4.0, 43.2, -3.5),
+                    meshes: [dustCapBase, dustCapDome],
+                    desc: 'Protective anodized cap sealing the upper spindle bore against dust, oil, and workshop debris.',
+                    spec: 'Anodized Aluminum · Protective Seal'
+                },
+                {
+                    id: 'upper-sleeve',
+                    num: '02',
+                    name: 'Upper Spindle Sleeve',
+                    side: 'left',
+                    anchor: new THREE.Vector3(-3.6, 33.0, -3.5),
+                    meshes: [upperSleeve],
+                    desc: 'Precision-honed guide bushing that keeps the top of the sliding spindle concentric during travel.',
+                    spec: 'Hardened Stainless Steel · Low-Friction Bore'
+                },
+                {
+                    id: 'clamp-screw',
+                    num: '03',
+                    name: 'Bezel Clamp Screw',
+                    side: 'right',
+                    anchor: new THREE.Vector3(20.1, -24.3, 6.5),
+                    meshes: [clampKnob, clampStem, clampBoss, clampBracket],
+                    desc: 'Knurled locking thumbscrew that secures the rotating bezel after zeroing the dial to the pointer.',
+                    spec: 'M3 Knurled Thumbscrew · Zero-Lock Mechanism'
+                },
+                {
+                    id: 'bezel',
+                    num: '04',
+                    name: 'Knurled Rotatable Bezel',
+                    side: 'left',
+                    anchor: new THREE.Vector3(-27.2, 9.6, 7.0),
+                    meshes: [bezelRingMesh],
+                    desc: '360° rotatable outer ring with 90 precision knurling ridges allowing instant zero-setting at any position.',
+                    spec: 'Ø 57.0 mm · 360° Continuous Rotation'
+                },
+                {
+                    id: 'crystal',
+                    num: '05',
+                    name: 'Domed Protective Crystal',
+                    side: 'right',
+                    anchor: new THREE.Vector3(13.0, 14.0, 11.0),
+                    meshes: [crystalMesh],
+                    desc: 'Scratch-resistant domed optical lens shielding the dial face and pointers from impact and glare.',
+                    spec: 'Hard-Coated Optical Crystal · Anti-Glare'
+                },
+                {
+                    id: 'tolerance-markers',
+                    num: '06',
+                    name: 'Tolerance Limit Markers',
+                    side: 'left',
+                    anchor: new THREE.Vector3(-14.2, 23.2, 12.3),
+                    meshes: [greenLimitMarker, redLimitMarker],
+                    desc: 'Adjustable green and red bezel clips used to mark Go / No-Go inspection tolerance bands.',
+                    spec: 'Dual Clip-On Hands · Rapid Pass/Fail Check'
+                },
+                {
+                    id: 'dial-face',
+                    num: '07',
+                    name: 'Graduated Dial Face',
+                    side: 'right',
+                    anchor: new THREE.Vector3(19.5, 4.0, 4.2),
+                    meshes: [dialFaceMesh],
+                    desc: 'High-contrast anti-glare dial graduated into 100 divisions (0.01 mm per division) with bidirectional scales.',
+                    spec: '0–100 Scale · 0.01 mm Least Count'
+                },
+                {
+                    id: 'main-pointer',
+                    num: '08',
+                    name: 'Main Pointer Hand',
+                    side: 'right',
+                    anchor: new THREE.Vector3(2.0, 10.0, 5.8),
+                    meshes: [mainNeedleMesh, centerHub, tailWeight],
+                    desc: 'Counterbalanced precision indicator needle completing one full 360° revolution per 1.00 mm of spindle travel.',
+                    spec: '1.00 mm / Rev · Anti-Backlash Driven'
+                },
+                {
+                    id: 'rev-counter',
+                    num: '09',
+                    name: 'Revolution Counter',
+                    side: 'left',
+                    anchor: new THREE.Vector3(-6.2, -1.2, 4.6),
+                    meshes: [subNeedleMesh, subHub],
+                    desc: 'Secondary sub-dial pointer tracking whole millimeters (full revolutions of the main hand) from 0 to 10 mm.',
+                    spec: '0–10 mm Range · 1.0 mm / Division'
+                },
+                {
+                    id: 'main-case',
+                    num: '10',
+                    name: 'Main Case Housing',
+                    side: 'left',
+                    anchor: new THREE.Vector3(-27.0, -10.5, -3.5),
+                    meshes: [mainCaseCylinder, caseRightMesh, backPlate],
+                    desc: 'Rigid machined metallic body housing the jeweled rack-and-pinion gear train and shockproof spring assembly.',
+                    spec: 'Ø 54.0 mm · Rigid Machined Housing'
+                },
+                {
+                    id: 'mounting-lug',
+                    num: '11',
+                    name: 'Back Mounting Lug',
+                    side: 'left',
+                    anchor: new THREE.Vector3(2.5, 6.0, -21.0),
+                    meshes: [mountingLug],
+                    desc: 'Rear mounting ear with precision Ø 6.5 mm bore for securing the gauge onto magnetic bases or height stands.',
+                    spec: 'Ø 6.5 mm Bore · Rear Center-Lug'
+                },
+                {
+                    id: 'mounting-stem',
+                    num: '12',
+                    name: 'Ø 8 mm Mounting Stem',
+                    side: 'right',
+                    anchor: new THREE.Vector3(4.0, -40.2, -3.5),
+                    meshes: [mountingStem, stemFlange],
+                    desc: 'Precision-ground clamping shank providing a rigid, repeatable mounting datum in fixture collets.',
+                    spec: 'Ø 8.0 mm h6 · Hardened Stainless Steel'
+                },
+                {
+                    id: 'spindle',
+                    num: '13',
+                    name: 'Sliding Spindle',
+                    side: 'left',
+                    anchor: new THREE.Vector3(-2.6, -56.5, -3.5),
+                    meshes: [spindleRod],
+                    desc: 'Hardened stainless steel measuring plunger with an internal precision rack driving the gear train.',
+                    spec: 'Ø 4.8 mm · 10.0 mm Linear Stroke'
+                },
+                {
+                    id: 'contact-point',
+                    num: '14',
+                    name: 'Carbide Contact Point',
+                    side: 'right',
+                    anchor: new THREE.Vector3(1.8, -71.2, -3.5),
+                    meshes: [carbideBall, tipNeck, tipCollar],
+                    desc: 'Interchangeable M2.5 threaded measuring tip fitted with an ultra-wear-resistant tungsten carbide ball.',
+                    spec: 'Ø 3.2 mm Tungsten Carbide Ball'
+                },
+                {
+                    id: 'workpiece',
+                    num: '15',
+                    name: 'Measured Workpiece',
+                    side: 'left',
+                    anchor: new THREE.Vector3(-3.0, -78.0, 4.5),
+                    meshes: [workpieceMesh],
+                    desc: 'Precision anodized calibration ramp block sliding beneath the contact point to verify linear height variations from 0.00 to 10.00 mm.',
+                    spec: '0–10 mm Tapered Calibration Block'
+                },
+                { id: 'rack', num: '16', name: 'Spindle Rack', side: 'left', followY: true, xrayOnly: true,
+                    anchor: new THREE.Vector3(5.2, -2.0, Z_RACK), meshes: rackParts,
+                    desc: 'Toothed rack cut along the spindle; its linear travel is converted into rotation by the pinion.',
+                    spec: '20 Teeth · 1.5 mm Pitch'
+                },
+                { id: 'pinion', num: '17', name: 'Rack Pinion', side: 'right', xrayOnly: true,
+                    anchor: new THREE.Vector3(11.0, -2.0, Z_RACK), meshes: [rackPinion],
+                    desc: 'Twelve-tooth brass pinion meshing with the rack, turning the whole train without slip.',
+                    spec: '12 T · Ø 6.0 mm Pitch Circle'
+                },
+                { id: 'intermediate', num: '18', name: 'Intermediate Wheel', side: 'right', xrayOnly: true,
+                    anchor: new THREE.Vector3(8.3, 2.8, Z_MOVE), meshes: [interGear],
+                    desc: 'Thirty-tooth wheel on the pinion arbor that steps the motion down to the centre pinion.',
+                    spec: '30 T · Ø 10.0 mm'
+                },
+                { id: 'center-pinion', num: '19', name: 'Centre Pinion', side: 'left', xrayOnly: true,
+                    anchor: new THREE.Vector3(-2.4, 2.4, 0.55), meshes: [centerGear],
+                    desc: 'Pinion on the main pointer arbor, driven by the intermediate wheel.',
+                    spec: '16 T · Main Pointer Drive'
+                },
+                { id: 'revolution-gear', num: '20', name: 'Revolution Gear', side: 'left', xrayOnly: true,
+                    anchor: new THREE.Vector3(-6.2, -7.9, Z_MOVE), meshes: [subGear],
+                    desc: 'Fourteen-tooth gear that advances the 0–10 mm counter once per full turn of the main hand.',
+                    spec: '14 T · Counter Drive'
+                },
+                { id: 'balance', num: '21', name: 'Balance Wheel', side: 'left', xrayOnly: true,
+                    anchor: new THREE.Vector3(-15.0, 8.0, Z_HAIR), meshes: [balanceWheel],
+                    desc: 'Oscillating balance wheel that sets the rate of the train and damps shock.',
+                    spec: 'Ø 9.2 mm · Brass Rim'
+                },
+                { id: 'hairspring', num: '22', name: 'Hairspring', side: 'left', xrayOnly: true,
+                    anchor: new THREE.Vector3(-7.3, 8.0, Z_HAIR), meshes: [hairspringMesh],
+                    desc: 'Cobalt-blue spiral spring that returns the balance wheel to centre after every swing.',
+                    spec: '3 Turns · Anti-Magnetic Alloy'
+                },
+                { id: 'jewels', num: '23', name: 'Ruby Jewel Bearings', side: 'right', xrayOnly: true,
+                    anchor: new THREE.Vector3(0.9, 0.0, 0.95), meshes: jewelMeshes,
+                    desc: 'Synthetic ruby bearings that cradle every arbor, cutting friction and wear in the train.',
+                    spec: 'Synthetic Ruby · Low-Friction Pivots'
+                },
+                { id: 'bridge', num: '24', name: 'Main Bridge Plate', side: 'right', xrayOnly: true,
+                    anchor: new THREE.Vector3(21.0, -8.0, -6.8), meshes: [bridgePlate, ...bridgeScrews],
+                    desc: 'Brass bridge that carries the pivots of the whole train and is screwed to the inside of the case wall.',
+                    spec: 'Ø 48.4 mm Brass Plate · 4 Screws'
+                },
+                { id: 'back-screws', num: '25', name: 'Back Cover Screws', side: 'right', xrayOnly: true,
+                    anchor: new THREE.Vector3(15.2, 15.2, -13.2), meshes: backScrewMeshes,
+                    desc: 'Four chrome screws that clamp the rear cover to the case and seal the movement.',
+                    spec: 'M2.8 Chrome · Rear Seal'
+                },
+                { id: 'spindle-collar', num: '26', name: 'Spindle Collar', side: 'left', followY: true, xrayOnly: true,
+                    anchor: new THREE.Vector3(3.3, 14.5, -3.5), meshes: [spindleCollar],
+                    desc: 'Hardened collar on the top of the spindle that carries the return spring and moves with the plunger.',
+                    spec: 'Ø 6.6 mm · Hardened Steel'
+                },
+                { id: 'anti-shock-spring', num: '27', name: 'Anti-Shock Spring', side: 'left', xrayOnly: true,
+                    anchor: new THREE.Vector3(3.1, 21.0, -3.5), meshes: springRings,
+                    desc: 'Coil spring between the spindle collar and the upper bushing that cushions shocks and returns the plunger.',
+                    spec: '12 Turns · Ø 5.8 mm Coil'
+                },
+                { id: 'escape-wheel', num: '28', name: 'Escape Wheel', side: 'right', xrayOnly: true,
+                    anchor: new THREE.Vector3(-11.6, -4.0, 0.55), meshes: [escapeWheel],
+                    desc: 'Fifteen-tooth wheel driven by the revolution gear; it releases the train one tooth at a time.',
+                    spec: '15 T · Ø 8.0 mm'
+                }
+            ];
+
+            // Build DOM elements for every label
+            buildCalloutDOM();
+        }
+
+        /**
+         * Builds the interactive HTML callout pills and SVG leader line elements once.
+         */
+        function buildCalloutDOM() {
+            const labelsLayer = document.getElementById('labels-layer');
+            const leaderSvg = document.getElementById('leader-svg');
+            labelsLayer.innerHTML = '';
+            leaderSvg.innerHTML = '';
+
+            const svgNS = 'http://www.w3.org/2000/svg';
+
+            partDefinitions.forEach((part) => {
+                // Create HTML Callout Pill
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.className = 'callout-label';
+                el.dataset.partId = part.id;
+                el.innerHTML = `<span class="callout-index">${part.num}</span><span>${part.name}</span>`;
+
+                el.addEventListener('mouseenter', () => {
+                    hoveredPartId = part.id;
+                    updatePartHighlights();
+                });
+                el.addEventListener('mouseleave', () => {
+                    hoveredPartId = null;
+                    updatePartHighlights();
+                });
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectPart(part.id);
+                });
+
+                labelsLayer.appendChild(el);
+                part.domEl = el;
+
+                // Create SVG Leader Polyline + 3D Anchor Dot
+                const line = document.createElementNS(svgNS, 'polyline');
+                line.setAttribute('fill', 'none');
+                line.setAttribute('stroke', '#94a3b8');
+                line.setAttribute('stroke-width', '1.25');
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('stroke-linejoin', 'round');
+                leaderSvg.appendChild(line);
+                part.svgLine = line;
+
+                const dot = document.createElementNS(svgNS, 'circle');
+                dot.setAttribute('r', '3.2');
+                dot.setAttribute('fill', '#0f172a');
+                dot.setAttribute('stroke', '#ffffff');
+                dot.setAttribute('stroke-width', '1.4');
+                leaderSvg.appendChild(dot);
+                part.svgDot = dot;
+            });
+        }
+
+        /**
+         * Applies a subtle sky-blue emissive highlight to the hovered or selected 3D part.
+         */
+        function updatePartHighlights() {
+            // Restore previously highlighted materials
+            originalEmissives.forEach((origHex, mat) => {
+                mat.emissive.setHex(origHex);
+            });
+            originalEmissives.clear();
+
+            // Re-apply X-Ray internal contrast if X-Ray is active
+            if (isXray) {
+                xrayHighlightMats.forEach((entry) => {
+                    entry.mat.emissive.setHex(entry.emissiveHex);
+                    entry.mat.emissiveIntensity = entry.intensity;
+                });
+            }
+
+            const activeId = hoveredPartId || selectedPartId;
+            if (!activeId) return;
+
+            const part = partDefinitions.find((p) => p.id === activeId);
+            if (!part) return;
+
+            const highlightMesh = (obj) => {
+                if (obj.isMesh && obj.material && obj.material.emissive) {
+                    if (!originalEmissives.has(obj.material)) {
+                        originalEmissives.set(obj.material, obj.material.emissive.getHex());
+                    }
+                    obj.material.emissive.setHex(0x0284c7);
+                } else if (obj.children && obj.children.length > 0) {
+                    obj.children.forEach(highlightMesh);
+                }
+            };
+            part.meshes.forEach(highlightMesh);
+        }
+
+        /**
+         * Selects or deselects a component and displays its engineering specification card.
+         */
+        function selectPart(partId) {
+            const card = document.getElementById('part-info-card');
+            if (selectedPartId === partId) {
+                selectedPartId = null;
+                card.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            } else {
+                selectedPartId = partId;
+                const part = partDefinitions.find((p) => p.id === partId);
+                if (part) {
+                    document.getElementById('info-badge').textContent = `Part #${part.num}`;
+                    document.getElementById('info-title').textContent = part.name;
+                    document.getElementById('info-desc').textContent = part.desc;
+                    document.getElementById('info-spec').textContent = part.spec;
+                    card.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+                }
+            }
+
+            partDefinitions.forEach((p) => {
+                if (p.domEl) {
+                    p.domEl.classList.toggle('active', p.id === selectedPartId);
+                }
+            });
+            updatePartHighlights();
+        }
+
+        /**
+         * Synchronizes the sliding workpiece, plunger spindle, main needle,
+         * revolution counter, internal gear train, and live digital readout.
+         */
+        function setDisplacement(mm) {
+            displacementMM = Math.max(0, Math.min(10, mm));
+
+            // Move sliding spindle vertically (1 unit = 1 mm)
+            if (spindleAssembly) {
+                spindleAssembly.position.y = displacementMM;
+                updateReturnSpring(displacementMM);
+            }
+
+            // Slide the 0–10 mm calibration ramp workpiece beneath the carbide ball
+            if (workpieceGroup) {
+                workpieceGroup.position.x = 22 - (displacementMM / 10) * 44;
+            }
+
+            // Main pointer: 1 full clockwise revolution per 1.00 mm
+            if (mainPointerGroup) {
+                mainPointerGroup.rotation.z = -displacementMM * Math.PI * 2;
+            }
+
+            // Revolution counter sub-dial: 1 full clockwise revolution per 10.00 mm
+            if (subPointerGroup) {
+                subPointerGroup.rotation.z = -(displacementMM / 10) * Math.PI * 2;
+            }
+
+            // Animate meshing internal gear train proportionally
+            internalGears.forEach((g) => {
+                g.mesh.rotation.z = displacementMM * Math.PI * 0.85 * g.ratio;
+            });
+
+            // Update HUD digital readout and slider
+            const readout = document.getElementById('live-reading');
+            if (readout) readout.textContent = `${displacementMM.toFixed(2)} mm`;
+
+            const slider = document.getElementById('plunger-slider');
+            if (slider && document.activeElement !== slider) {
+                slider.value = displacementMM.toFixed(2);
+            }
+        }
+
+        /**
+         * Projects 3D component anchor points to 2D screen space and lays out
+         * non-overlapping callout pills with crisp elbow leader lines.
+         */
+        function updateCalloutPositions() {
+            if (demo.active) return;
+            const labelsLayer = document.getElementById('labels-layer');
+            const leaderSvg = document.getElementById('leader-svg');
+
+            if (!showLabels) {
+                labelsLayer.style.display = 'none';
+                leaderSvg.style.display = 'none';
+                return;
+            }
+            labelsLayer.style.display = 'block';
+            leaderSvg.style.display = 'block';
+
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const isMobile = w < 768;
+            const leftItems = [];
+            const rightItems = [];
+
+            partDefinitions.forEach((part) => {
+                tempVec.copy(part.anchor);
+
+                // Follow dynamic vertical/horizontal movement for moving parts
+                if (part.id === 'spindle' || part.id === 'contact-point' || part.followY) {
+                    tempVec.y += displacementMM;
+                } else if (part.id === 'anti-shock-spring') {
+                    tempVec.y += displacementMM * 0.5;
+                } else if (part.id === 'workpiece' && workpieceGroup) {
+                    tempVec.x += workpieceGroup.position.x - 22;
+                }
+
+                tempVec.project(camera);
+
+                const sx = (tempVec.x * 0.5 + 0.5) * w;
+                const sy = (-tempVec.y * 0.5 + 0.5) * h;
+                const inFront = tempVec.z < 1.0 && (!part.xrayOnly || isXray);
+
+                const entry = { part, sx, sy, targetY: sy, inFront };
+                if (part.side === 'left') leftItems.push(entry);
+                else rightItems.push(entry);
+            });
+
+            // Vertical collision-avoidance solver for a column of labels
+            function layoutColumn(items, isLeft) {
+                items.sort((a, b) => a.sy - b.sy);
+                const minGap = isMobile ? 24 : 30;
+                const topPad = isLeft ? (isMobile ? 96 : 96) : (isMobile ? 54 : 44);
+                const bottomPad = isMobile ? 150 : 130;
+
+                // Forward pass to push overlapping labels down
+                for (let i = 0; i < items.length; i++) {
+                    if (i === 0) {
+                        items[i].targetY = Math.max(topPad, items[i].sy);
+                    } else {
+                        items[i].targetY = Math.max(items[i].sy, items[i - 1].targetY + minGap);
+                    }
+                }
+
+                // Backward pass to keep labels within bottom viewport boundary
+                for (let i = items.length - 1; i >= 0; i--) {
+                    const maxY = h - bottomPad - (items.length - 1 - i) * minGap;
+                    if (items[i].targetY > maxY) {
+                        items[i].targetY = Math.max(topPad, maxY);
+                    }
+                }
+
+                const edgeMargin = isMobile ? 8 : Math.max(20, Math.min(72, w * 0.04));
+
+                items.forEach((item) => {
+                    const { part, sx, sy, targetY, inFront } = item;
+                    const el = part.domEl;
+                    const line = part.svgLine;
+                    const dot = part.svgDot;
+
+                    if (!inFront) {
+                        el.style.opacity = '0';
+                        line.style.opacity = '0';
+                        dot.style.opacity = '0';
+                        return;
+                    }
+
+                    el.style.opacity = '1';
+                    line.style.opacity = '1';
+                    dot.style.opacity = '1';
+
+                    const isActive = part.id === selectedPartId || part.id === hoveredPartId;
+                    const pillW = el.offsetWidth || 120;
+
+                    let labelX, elbowX, lineEndX;
+                    if (isLeft) {
+                        labelX = edgeMargin;
+                        lineEndX = labelX + pillW;
+                        elbowX = Math.min(sx - 10, lineEndX + (isMobile ? 10 : 22));
+                        el.style.left = `${labelX}px`;
+                        el.style.right = 'auto';
+                    } else {
+                        labelX = w - edgeMargin - pillW;
+                        lineEndX = labelX;
+                        elbowX = Math.max(sx + 10, lineEndX - (isMobile ? 10 : 22));
+                        el.style.left = `${labelX}px`;
+                        el.style.right = 'auto';
+                    }
+                    el.style.top = `${targetY}px`;
+
+                    line.setAttribute('points', `${sx.toFixed(1)},${sy.toFixed(1)} ${elbowX.toFixed(1)},${targetY.toFixed(1)} ${lineEndX.toFixed(1)},${targetY.toFixed(1)}`);
+                    line.setAttribute('stroke', isActive ? '#0284c7' : '#94a3b8');
+                    line.setAttribute('stroke-width', isActive ? '2' : '1.25');
+
+                    dot.setAttribute('cx', sx.toFixed(1));
+                    dot.setAttribute('cy', sy.toFixed(1));
+                    dot.setAttribute('fill', isActive ? '#0284c7' : '#0f172a');
+                });
+            }
+
+            layoutColumn(leftItems, true);
+            layoutColumn(rightItems, false);
+        }
+
+        /**
+         * Toggles X-Ray mode so users can inspect the internal rack, pinion, and hairspring
+         * with crystal-clear ghosted housing, CAD outlines, and boosted internal gear contrast.
+         */
+        function toggleXray() {
+            isXray = !isXray;
+
+            // Ghost exterior materials
+            xrayTargets.forEach((t) => {
+                if (isXray) {
+                    t.mat.transparent = true;
+                    t.mat.opacity = t.xrayOpacity;
+                    t.mat.depthWrite = false;
+                } else {
+                    t.mat.transparent = t.origTransparent;
+                    t.mat.opacity = t.origOpacity;
+                    t.mat.depthWrite = t.origDepthWrite;
+                }
+                t.mat.needsUpdate = true;
+            });
+
+            // Hide cluttered exterior parts (knurling & crystal) during X-Ray
+            xrayHideObjects.forEach((obj) => {
+                obj.visible = !isXray;
+            });
+
+            // Show clean CAD edge outlines only in X-Ray
+            xrayOutlineObjects.forEach((obj) => {
+                obj.visible = isXray;
+            });
+
+            // Boost contrast on internal gears, rack, ruby pivots, and cobalt hairspring
+            xrayHighlightMats.forEach((entry) => {
+                if (isXray) {
+                    entry.mat.emissive.setHex(entry.emissiveHex);
+                    entry.mat.emissiveIntensity = entry.intensity;
+                } else {
+                    entry.mat.emissive.setHex(0x000000);
+                    entry.mat.emissiveIntensity = 1.0;
+                }
+            });
+
+            const btn = document.getElementById('btn-xray');
+            if (isXray) {
+                btn.classList.remove('bg-slate-100', 'text-slate-700');
+                btn.classList.add('bg-amber-500', 'text-white');
+            } else {
+                btn.classList.remove('bg-amber-500', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            }
+        }
+
+        /**
+         * Translates the camera pan target along the camera's local screen-space axes
+         * so panning feels 1:1 with cursor or two-finger drag at any zoom distance.
+         */
+        function panCamera(dx, dy) {
+            const fovRad = THREE.MathUtils.degToRad(camera.fov);
+            const panScale = (2 * Math.tan(fovRad / 2) * targetCamState.radius) / Math.max(1, window.innerHeight);
+
+            const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+            const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+
+            const offset = new THREE.Vector3()
+                .addScaledVector(right, -dx * panScale)
+                .addScaledVector(up, dy * panScale);
+
+            targetCamState.targetX = Math.max(-180, Math.min(180, targetCamState.targetX + offset.x));
+            targetCamState.targetY = Math.max(-180, Math.min(180, targetCamState.targetY + offset.y));
+            targetCamState.targetZ = Math.max(-180, Math.min(180, targetCamState.targetZ + offset.z));
+        }
+
+        /**
+         * Computes optimal framing distance so the full gauge + workpiece covers the viewport.
+         */
+        function computeOptimalRadius() {
+            const aspect = window.innerWidth / window.innerHeight;
+            // Gauge + measured workpiece total height is ~138 mm; FOV is 36°
+            return aspect < 0.85 ? 250 : 205;
+        }
+
+        /**
+         * Initializes the Three.js scene, pure white studio lighting, and UI hooks.
+         */
+        function init() {
+            try {
+                const container = document.getElementById('canvas-container');
+
+                // Scene with pure white background
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xffffff);
+
+                // Camera framed to cover the full page
+                camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 1, 1200);
+                defaultCam.radius = computeOptimalRadius();
+                camState.radius = defaultCam.radius;
+                targetCamState.radius = defaultCam.radius;
+
+                // High-DPI Antialiased Renderer (shadows disabled for clean pure-white studio look)
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.08;
+                renderer.outputEncoding = THREE.sRGBEncoding;
+                renderer.shadowMap.enabled = false;
+                container.appendChild(renderer.domElement);
+
+                // Procedural Studio Reflection Environment
+                scene.environment = createStudioEnvironment(renderer);
+
+                // Studio Three-Point Lighting Setup on Pure White Background (no shadows)
+                const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.9);
+                scene.add(hemiLight);
+
+                const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+                keyLight.position.set(70, 110, 110);
+                scene.add(keyLight);
+
+                const fillLight = new THREE.DirectionalLight(0xf1f5f9, 0.65);
+                fillLight.position.set(-90, 30, 80);
+                scene.add(fillLight);
+
+                const rimLight = new THREE.DirectionalLight(0xffffff, 0.75);
+                rimLight.position.set(10, 50, -120);
+                scene.add(rimLight);
+
+                // Build the Detailed 3D Dial Gauge
+                buildDialGauge();
+                setDisplacement(0);
+
+                // Setup Mouse, Touch, Resize, and UI Controls
+                setupControls(container);
+
+                // Start Render Loop
+                animate();
+            } catch (err) {
+                const errBox = document.getElementById('error-box');
+                const errText = document.getElementById('error-text');
+                errText.textContent = err && err.message ? err.message : 'Unable to initialize WebGL context.';
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Attaches mouse orbit, pan, wheel zoom, touch drag/pan/pinch, and toolbar listeners.
+         */
+        function setupControls(container) {
+            // Prevent context menu on canvas so right-click drag pans smoothly
+            container.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            // Mouse Drag: Left-Click to Orbit, Right/Middle-Click or Shift+Left-Click to Pan
+            container.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                dragMoved = false;
+                dragMode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit';
+                container.style.cursor = dragMode === 'pan' ? 'move' : 'grabbing';
+                prevPointer.x = e.clientX;
+                prevPointer.y = e.clientY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevPointer.x;
+                const dy = e.clientY - prevPointer.y;
+                if (Math.abs(dx) > 1 || Math.abs(dy) > 1) dragMoved = true;
+                prevPointer.x = e.clientX;
+                prevPointer.y = e.clientY;
+
+                if (dragMode === 'pan') {
+                    panCamera(dx, dy);
+                } else {
+                    targetCamState.theta -= dx * 0.007;
+                    targetCamState.phi = Math.max(0.22, Math.min(Math.PI - 0.22, targetCamState.phi - dy * 0.007));
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+                container.style.cursor = 'grab';
+            });
+
+            // Scroll Wheel Zoom
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                targetCamState.radius = Math.max(70, Math.min(420, targetCamState.radius + e.deltaY * 0.14));
+            }, { passive: false });
+
+            // Touch: 1-Finger Orbit, 2-Finger Pinch Zoom + Pan
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    dragMode = 'orbit';
+                    prevPointer.x = e.touches[0].clientX;
+                    prevPointer.y = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    pinchStartDist = Math.hypot(dx, dy);
+                    pinchStartRadius = targetCamState.radius;
+                    prevTouchMid.x = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+                    prevTouchMid.y = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging) {
+                    const dx = e.touches[0].clientX - prevPointer.x;
+                    const dy = e.touches[0].clientY - prevPointer.y;
+                    prevPointer.x = e.touches[0].clientX;
+                    prevPointer.y = e.touches[0].clientY;
+
+                    targetCamState.theta -= dx * 0.008;
+                    targetCamState.phi = Math.max(0.22, Math.min(Math.PI - 0.22, targetCamState.phi - dy * 0.008));
+                } else if (e.touches.length === 2 && pinchStartDist > 0) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    const scale = pinchStartDist / Math.max(1, dist);
+                    targetCamState.radius = Math.max(70, Math.min(420, pinchStartRadius * scale));
+
+                    // Two-finger pan tracking
+                    const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+                    const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+                    panCamera(midX - prevTouchMid.x, midY - prevTouchMid.y);
+                    prevTouchMid.x = midX;
+                    prevTouchMid.y = midY;
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+
+            // Click empty canvas to close part inspector (ignored after drag/pan)
+            container.addEventListener('click', () => {
+                if (!dragMoved && selectedPartId) {
+                    selectPart(selectedPartId);
+                }
+            });
+
+            // Plunger Manual Slider
+            const slider = document.getElementById('plunger-slider');
+            slider.addEventListener('input', (e) => {
+                autoMeasure = false;
+                updateAnimateButtonUI();
+                setDisplacement(parseFloat(e.target.value));
+            });
+
+            // Auto Measure Button
+            document.getElementById('btn-animate').addEventListener('click', () => {
+                autoMeasure = !autoMeasure;
+                updateAnimateButtonUI();
+            });
+
+            // X-Ray Button
+            document.getElementById('btn-xray').addEventListener('click', toggleXray);
+
+            // Labels Toggle Button
+            document.getElementById('btn-labels').addEventListener('click', () => {
+                showLabels = !showLabels;
+                const btn = document.getElementById('btn-labels');
+                btn.textContent = showLabels ? 'Labels: ON' : 'Labels: OFF';
+                if (showLabels) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-700', 'border-transparent');
+                    btn.classList.add('bg-sky-50', 'text-sky-700', 'border-sky-200');
+                } else {
+                    btn.classList.remove('bg-sky-50', 'text-sky-700', 'border-sky-200');
+                    btn.classList.add('bg-slate-100', 'text-slate-700', 'border-transparent');
+                }
+            });
+
+            // Reset View Button
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                defaultCam.radius = computeOptimalRadius();
+                targetCamState = { ...defaultCam };
+            });
+
+            // Close Inspector Card Button
+            document.getElementById('close-info-btn').addEventListener('click', () => {
+                if (selectedPartId) selectPart(selectedPartId);
+            });
+
+            // Responsive Window Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        /**
+         * Updates the visual state of the Auto Measure toggle button.
+         */
+        function updateAnimateButtonUI() {
+            const dot = document.getElementById('animate-dot');
+            const text = document.getElementById('animate-text');
+            if (autoMeasure) {
+                dot.classList.remove('bg-slate-400');
+                dot.classList.add('bg-emerald-400');
+                text.textContent = 'Auto Measure';
+            } else {
+                dot.classList.remove('bg-emerald-400');
+                dot.classList.add('bg-slate-400');
+                text.textContent = 'Paused';
+            }
+        }
+
+        /**
+         * Main animation loop: smooth camera damping, live measurement sweep,
+         * WebGL rendering, and 2D callout projection.
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Smooth spherical camera & pan damping
+            const damp = 0.1;
+            camState.theta += (targetCamState.theta - camState.theta) * damp;
+            camState.phi += (targetCamState.phi - camState.phi) * damp;
+            camState.radius += (targetCamState.radius - camState.radius) * damp;
+            camState.targetX += (targetCamState.targetX - camState.targetX) * damp;
+            camState.targetY += (targetCamState.targetY - camState.targetY) * damp;
+            camState.targetZ += (targetCamState.targetZ - camState.targetZ) * damp;
+
+            if (cine.active) updateCinematic(performance.now());
+
+            const sinPhi = Math.sin(camState.phi);
+            camera.position.set(
+                camState.targetX + camState.radius * sinPhi * Math.sin(camState.theta),
+                camState.targetY + camState.radius * Math.cos(camState.phi),
+                camState.targetZ + camState.radius * sinPhi * Math.cos(camState.theta)
+            );
+            camera.lookAt(camState.targetX, camState.targetY, camState.targetZ);
+
+            // Smooth automatic calibration measurement sweep (0.00 mm <-> 10.00 mm)
+            if (autoMeasure && !demo.active && !cine.active) {
+                animClock += 0.012;
+                const wave = (Math.sin(animClock - Math.PI / 2) + 1) * 0.5;
+                setDisplacement(wave * 10.0);
+            }
+
+            // Step-by-step demo: drives plunger and camera through each explanation step
+            if (demo.active) {
+                updateDemo(performance.now());
+            }
+
+            renderer.render(scene, camera);
+            updateCalloutPositions();
+            updateMeasure(performance.now());
+        }
+
+        /* =====================================================================
+         * STEP-BY-STEP DEMO: full-screen animation, labels only (no paragraphs)
+         * ===================================================================== */
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+
+        const RAMP_LABELS = [
+            { text: 'Plunger',      at: [-2.6, -56.5, -3.5], follow: true,  side: 'left'  },
+            { text: 'Carbide ball', at: [1.8, -71.2, -3.5],  follow: true,  side: 'right' },
+            { text: 'Ramp',         ramp: -5,                               side: 'left'  }
+        ];
+
+        const DEMO_STEPS = [
+            { cam: 'external',    phase: 'none', disp: 0,   labels: RAMP_LABELS },
+            { cam: 'external',    phase: 'none', disp: 2.5, labels: RAMP_LABELS },
+            { cam: 'zoom-rack',   phase: 'xray', disp: 2.5, labels: [
+                { text: 'Spindle rack', at: [5.2, -2, -3.5],   follow: true,  side: 'left'  },
+                { text: 'Rack pinion',  at: [11.0, -2, -3.5],  follow: false, side: 'right' }
+            ]},
+            { cam: 'zoom-gears',  phase: 'xray', disp: 6.0, labels: [
+                { text: 'Rack pinion',        at: [11.0, -2, -3.5], follow: false, side: 'right' },
+                { text: 'Intermediate wheel', at: [8.3, 2.8, -0.2], follow: false, side: 'right' },
+                { text: 'Centre pinion',      at: [-2.4, 2.4, 0.55], follow: false, side: 'left' },
+                { text: 'Main hand',          at: [2, 10, 5.8],     follow: false, side: 'left'  }
+            ]},
+            { cam: 'zoom-spring', phase: 'xray', disp: 8.4, labels: [
+                { text: 'Revolution gear', at: [-6.2, -7.9, 0.55], follow: false, side: 'left' },
+                { text: 'Balance wheel',   at: [-15.0, 8.0, 1.6],  follow: false, side: 'left' },
+                { text: 'Hairspring',      at: [-7.3, 8.0, 1.6],   follow: false, side: 'left' },
+                { text: 'Ruby bearing',    at: [-10.5, 8.9, 2.0],  follow: false, side: 'left' }
+            ]},
+            { cam: 'external',    phase: 'none', disp: 8.4, overlay: true, labels: [] }
+        ];
+
+        const CAM_PRESETS = {
+            external:     { theta: 0.34, phi: 1.46, radius: 205, targetX: 0,  targetY: -15, targetZ: -3.5 },
+            'zoom-rack':  { theta: 0.9,  phi: 1.2,  radius: 95,  targetX: 4,  targetY: -4,  targetZ: -3.5 },
+            'zoom-gears': { theta: 1.25, phi: 0.95, radius: 70,  targetX: 4,  targetY: 0,   targetZ: -2   },
+            'zoom-spring':{ theta: -0.4, phi: 1.05, radius: 75,  targetX: -8, targetY: 6,   targetZ: -2   }
+        };
+
+        const demo = {
+            active: false,
+            paused: false,
+            stepIndex: 0,
+            stepT: 0,
+            stepDuration: 5,
+            lastTime: 0,
+            fromDisp: 0
+        };
+
+        /* =====================================================================
+         * CINEMATIC FILM: one scripted camera flight across the whole page.
+         * Each shot eases the camera, plunger and X-ray state from the previous
+         * shot's end, so the film is continuous. Cuts get a short fade.
+         * ===================================================================== */
+        const cine = { active: false, start: 0, shotIndex: -1 };
+        const CAM_KEYS = ['theta', 'phi', 'radius', 'targetX', 'targetY', 'targetZ'];
+        const CINE_START = { theta: -1.15, phi: 1.3, radius: 340, targetX: 0, targetY: -12, targetZ: -3.5 };
+        const CAM_MEASURE = { theta: 0.5, phi: 1.42, radius: 96, targetX: 4, targetY: -84, targetZ: -3.5 };
+        const CINE_SHOTS = [
+            { dur: 7, title: 'Precision Dial Indicator', sub: 'Metrology grade · 0.01 mm resolution', caption: '',
+              disp: [0, 0], xray: false, measure: false,
+              cam: { theta: 0.34, phi: 1.46, radius: 205, targetX: 0, targetY: -15, targetZ: -3.5 } },
+            { dur: 9, title: '', sub: '', caption: 'The plunger travels 0 to 10 mm; the main hand turns once per millimetre.',
+              disp: [0, 10], xray: false, measure: false,
+              cam: { theta: 2.1, phi: 1.12, radius: 175, targetX: 0, targetY: -16, targetZ: -3.5 } },
+            { dur: 8, title: '', sub: '', caption: 'X-ray: the spindle rack drives the pinion without slip.',
+              disp: [10, 4], xray: true, measure: false, cam: { ...CAM_PRESETS['zoom-rack'] } },
+            { dur: 8, title: '', sub: '', caption: 'The intermediate wheel, centre pinion and revolution gear mesh on touching pitch circles.',
+              disp: [4, 6.5], xray: true, measure: false, cam: { ...CAM_PRESETS['zoom-gears'] } },
+            { dur: 8, title: '', sub: '', caption: 'The balance wheel, escape wheel and hairspring keep the train steady.',
+              disp: [6.5, 8.4], xray: true, measure: false, cam: { ...CAM_PRESETS['zoom-spring'] } },
+            { dur: 5, title: '', sub: '', caption: 'Step 1 · Zero the dial: the bezel sets the main pointer to 0.',
+              disp: [8.4, 0], xray: false, measure: true, step: 0, cam: { ...CAM_MEASURE } },
+            { dur: 6, title: '', sub: '', caption: 'Step 2 · Place the part on the datum; the plunger rises onto the ramp.',
+              disp: [0, 2.37], xray: false, measure: true, step: 1, cam: { ...CAM_MEASURE } },
+            { dur: 7, title: '', sub: '', caption: 'Step 3 · Read it: counter 2 mm + main scale 37 divisions = 2.37 mm.',
+              disp: [2.37, 2.37], xray: false, measure: true, step: 2, cam: { ...CAM_MEASURE } },
+            { dur: 10, title: '', sub: '', caption: 'Every part, labelled: the X-ray shows the internal parts as well.',
+              disp: [2.37, 5], xray: true, measure: false,
+              cam: { theta: 0.6, phi: 1.3, radius: 230, targetX: 0, targetY: -14, targetZ: -3.5 } },
+            { dur: 8, title: '', sub: '', caption: 'Pulling back out through the case, the full sweep returns to zero.',
+              disp: [5, 0], xray: false, measure: false,
+              cam: { theta: 3.4, phi: 1.3, radius: 300, targetX: 0, targetY: -12, targetZ: -3.5 } },
+            { dur: 5, title: 'Precision, in full view', sub: 'Every part, measured', caption: '',
+              disp: [0, 0], xray: false, measure: false,
+              cam: { theta: 3.9, phi: 1.42, radius: 240, targetX: 0, targetY: -15, targetZ: -3.5 } }
+        ];
+        const CINE_TOTAL = CINE_SHOTS.reduce((a, s) => a + s.dur, 0);
+
+        function cineCut(shot) {
+            const fade = demoEl('cine-fade');
+            fade.style.transition = 'none';
+            fade.style.opacity = '0.9';
+            requestAnimationFrame(() => {
+                fade.style.transition = 'opacity 0.7s ease';
+                fade.style.opacity = '0';
+            });
+            setMeasure(!!shot.measure);
+            measure.shotStep = shot.step !== undefined ? shot.step : null;
+            demoEl('cine-title-h').textContent = shot.title || '';
+            demoEl('cine-title-p').textContent = shot.sub || '';
+            demoEl('cine-caption').textContent = shot.caption || '';
+        }
+
+        /** Evaluates the film at wall-clock time `now` and drives camera, plunger and X-ray. */
+        function updateCinematic(now) {
+            const t = (now - cine.start) / 1000;
+            if (t >= CINE_TOTAL) { stopCinema(); return; }
+
+            let acc = 0, idx = 0;
+            while (idx < CINE_SHOTS.length - 1 && t >= acc + CINE_SHOTS[idx].dur) {
+                acc += CINE_SHOTS[idx].dur;
+                idx++;
+            }
+            const shot = CINE_SHOTS[idx];
+            const local = (t - acc) / shot.dur;
+            const e = local * local * (3 - 2 * local);           // smoothstep ease in and out
+            const from = idx === 0 ? CINE_START : CINE_SHOTS[idx - 1].cam;
+
+            const cam = {};
+            CAM_KEYS.forEach((k) => { cam[k] = from[k] + (shot.cam[k] - from[k]) * e; });
+            // Gentle handheld drift so the flight feels filmed rather than scripted
+            cam.theta += Math.sin(t * 0.55) * 0.02;
+            cam.phi += Math.cos(t * 0.4) * 0.012;
+            camState = cam;
+            targetCamState = { ...cam };
+
+            setDisplacement(shot.disp[0] + (shot.disp[1] - shot.disp[0]) * e);
+
+            if (idx !== cine.shotIndex) {
+                cine.shotIndex = idx;
+                setXrayState(shot.xray);
+                cineCut(shot);
+            }
+            const showText = local > 0.12 && local < 0.88;
+            demoEl('cine-title').style.opacity = shot.title && showText ? '1' : '0';
+            demoEl('cine-caption').style.opacity = shot.caption && showText ? '1' : '0';
+            measure.shotU = local;
+            demoEl('cine-progress').style.width = `${(t / CINE_TOTAL) * 100}%`;
+        }
+
+        function startCinema() {
+            if (demo.active) stopDemo();
+            if (selectedPartId) selectPart(selectedPartId);
+            autoMeasure = false;
+            updateAnimateButtonUI();
+            cine.active = true;
+            cine.start = performance.now();
+            const root = document.documentElement;
+            if (root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
+            cine.shotIndex = -1;
+            document.body.classList.add('cine-mode');
+            demoEl('cine-bar-top').style.height = '0';
+            demoEl('cine-bar-bottom').style.height = '0';
+            demoEl('btn-cine').textContent = '■ Stop Animation';
+        }
+
+        function stopCinema() {
+            if (!cine.active) return;
+            cine.active = false;
+            document.body.classList.remove('cine-mode');
+            demoEl('cine-bar-top').style.height = '0';
+            demoEl('cine-bar-bottom').style.height = '0';
+            demoEl('cine-title').style.opacity = '0';
+            demoEl('cine-caption').style.opacity = '0';
+            if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            setXrayState(false);
+            setMeasure(false);
+            measure.shotStep = null;
+            targetCamState = { ...defaultCam, radius: computeOptimalRadius() };
+            autoMeasure = true;
+            updateAnimateButtonUI();
+            demoEl('btn-cine').textContent = '▶ Animate';
+        }
+
+        /* =====================================================================
+         * ANTI-SHOCK SPRING: turns are re-spaced with plunger travel
+         * ===================================================================== */
+        function updateReturnSpring(d) {
+            if (!springRings.length) return;
+            const lo = 15.5 + d, hi = 26.5;           // from above the collar to the upper bushing
+            const len = Math.max(0.5, hi - lo);
+            const count = Math.max(2, Math.min(springRings.length, Math.floor(len / 0.55) + 1));
+            springRings.forEach((t, i) => {
+                if (i < count) {
+                    t.visible = true;
+                    t.position.set(0, lo + (len * i) / (count - 1), -3.5);
+                } else {
+                    t.visible = false;
+                }
+            });
+        }
+
+        /* =====================================================================
+         * MEASUREMENT GUIDE: dimension line from the datum to the contact point,
+         * a live reading (revolution counter + main scale) and the three steps
+         * ===================================================================== */
+        let measureEls = null;
+
+        function buildMeasureSVG() {
+            const svg = document.getElementById('measure-svg');
+            const mk = (tag, attrs) => {
+                const el = document.createElementNS(SVG_NS, tag);
+                Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+                svg.appendChild(el);
+                return el;
+            };
+            const ext = { stroke: '#94a3b8', 'stroke-width': '1.2', 'stroke-dasharray': '4 4' };
+            const dimStyle = { stroke: '#0284c7', 'stroke-width': '1.8', fill: 'none', 'stroke-linecap': 'round' };
+            measureEls = {
+                ext1: mk('line', ext),
+                ext2: mk('line', ext),
+                dim: mk('line', dimStyle),
+                headA: mk('polyline', dimStyle),
+                headB: mk('polyline', dimStyle),
+                ball: mk('circle', { r: '4', fill: '#0284c7', stroke: '#ffffff', 'stroke-width': '1.5' }),
+                pulseA: mk('circle', { r: '10', fill: 'none', stroke: '#0284c7', 'stroke-width': '2' }),
+                pulseB: mk('circle', { r: '10', fill: 'none', stroke: '#16a34a', 'stroke-width': '2' })
+            };
+        }
+
+        /** Unit direction rotated by angle a. */
+        function rotDir(tx, ty, a) {
+            return [tx * Math.cos(a) - ty * Math.sin(a), tx * Math.sin(a) + ty * Math.cos(a)];
+        }
+
+        function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+        /**
+         * What the animation does in each guide step (u runs 0 to 1 inside the step):
+         *   0 ZERO  : plunger lifts clear, the bezel is turned off and brought back to 0
+         *   1 PLACE : part sits on the datum, plunger rests on the ramp (0 to 2.37 mm)
+         *   2 READ  : the reading holds at 2.37 mm while the counter and main scale count up
+         */
+        function guideState(stage, u) {
+            if (stage === 0) {
+                return {
+                    disp: 2.37 * (1 - easeInOut(clamp01(u / 0.4))),
+                    bezel: 0.5 * Math.sin(Math.PI * clamp01((u - 0.4) / 0.6))
+                };
+            }
+            if (stage === 1) return { disp: 2.37 * easeInOut(clamp01(u)), bezel: 0 };
+            return { disp: 2.37, bezel: 0 };
+        }
+
+        function setMeasure(on) {
+            measure.on = on;
+            document.body.classList.toggle('measure-on', on);
+            demoEl('btn-measure').textContent = on ? '■ Stop Guide' : 'Measure Guide';
+            if (on) {
+                guide.t0 = performance.now();
+                autoMeasure = false;
+            } else {
+                bezelGroup.rotation.z = 0;
+                if (!cine.active) autoMeasure = true;
+            }
+            updateAnimateButtonUI();
+        }
+
+        /** Runs each frame while the guide is on: 3D motion, 2D pulses, dimension line and count-up tags. */
+        function updateMeasure(now) {
+            if (!measure.on || !measureEls) return;
+
+            let stage, u;
+            const filmed = measure.shotStep !== null;
+            if (filmed) {
+                stage = measure.shotStep;
+                u = clamp01(measure.shotU);
+            } else {
+                let t = ((now - guide.t0) / 1000) % GUIDE_LEN.reduce((a, b) => a + b, 0);
+                stage = 0;
+                while (t >= GUIDE_LEN[stage]) { t -= GUIDE_LEN[stage]; stage++; }
+                u = t / GUIDE_LEN[stage];
+            }
+            const gs = guideState(stage, u);
+            bezelGroup.rotation.z = gs.bezel;
+            if (!filmed) setDisplacement(gs.disp);
+
+            const d = displacementMM;
+            const W = window.innerWidth, H = window.innerHeight;
+            const proj = (x, y, z) => {
+                tempVec.set(x, y, z).project(camera);
+                return [(tempVec.x * 0.5 + 0.5) * W, (-tempVec.y * 0.5 + 0.5) * H];
+            };
+            const E = measureEls;
+
+            // Datum (zero plane) and contact point; the dimension line sits to the right of the ramp
+            const yZero = -72.95, yC = yZero + d, xDim = 12.5, z = -3.5;
+            const pZ = proj(0, yZero, z), pC = proj(0, yC, z);
+            const dZ = proj(xDim, yZero, z), dC = proj(xDim, yC, z);
+            const setL = (el, a, b) => {
+                el.setAttribute('x1', a[0]); el.setAttribute('y1', a[1]);
+                el.setAttribute('x2', b[0]); el.setAttribute('y2', b[1]);
+            };
+            setL(E.ext1, pZ, dZ);
+            setL(E.ext2, pC, dC);
+            setL(E.dim, dZ, dC);
+            E.ball.setAttribute('cx', pC[0]); E.ball.setAttribute('cy', pC[1]);
+
+            const len = Math.hypot(dC[0] - dZ[0], dC[1] - dZ[1]);
+            const ux = len > 0 ? (dC[0] - dZ[0]) / len : 0, uy = len > 0 ? (dC[1] - dZ[1]) / len : 0;
+            const head = (tip, tx, ty) => {
+                const l = rotDir(-tx, -ty, 0.45), r = rotDir(-tx, -ty, -0.45);
+                return `${tip[0] + l[0] * 10},${tip[1] + l[1] * 10} ${tip[0]},${tip[1]} ${tip[0] + r[0] * 10},${tip[1] + r[1] * 10}`;
+            };
+            E.headA.setAttribute('points', head(dZ, ux, uy));
+            E.headB.setAttribute('points', head(dC, -ux, -uy));
+
+            // Pointer tips in screen space: main hand turns 1 rev per mm, revolution hand 1 rev per 10 mm
+            const phiM = -d * Math.PI * 2;
+            const mainTip = proj(-23.4 * Math.sin(phiM), 23.4 * Math.cos(phiM), 5.2);
+            const phiS = -(d / 10) * Math.PI * 2;
+            const subTip = proj(-6.2 - 3.3 * Math.sin(phiS), -4.0 + 3.3 * Math.cos(phiS), 4.4);
+
+            // Pulses mark what the current step is about
+            const f = (now / 900) % 1;
+            const pulse = (el, pt, show) => {
+                el.setAttribute('cx', pt[0]); el.setAttribute('cy', pt[1]);
+                el.setAttribute('r', String(8 + 16 * f));
+                el.style.opacity = show ? String((1 - f) * 0.9) : '0';
+            };
+            const focus = stage === 0 ? mainTip : stage === 1 ? pC : subTip;
+            pulse(E.pulseA, focus, true);
+            pulse(E.pulseB, mainTip, stage === 2);
+
+            // Count-up tags in the READ step
+            const frac = easeInOut(clamp01(u / 0.6));
+            const whole = Math.floor(d + 1e-9);
+            const hund = Math.round((d - whole) * 100);
+            const tag = (el, pt, text, show, dx, dy) => {
+                el.textContent = text;
+                el.style.left = `${pt[0] + dx}px`;
+                el.style.top = `${pt[1] + dy}px`;
+                el.classList.toggle('on', show);
+            };
+            const reading = stage === 2;
+            tag(demoEl('gtag-counter'), subTip, `${Math.round(whole * frac)} mm`, reading, 34, -22);
+            tag(demoEl('gtag-main'), mainTip, `${String(Math.round(hund * frac)).padStart(2, '0')} div`, reading, 40, -6);
+            const mx = (dZ[0] + dC[0]) / 2 + 40, my = (dZ[1] + dC[1]) / 2;
+            tag(demoEl('gtag-total'), [mx, my], `h = ${d.toFixed(2)} mm`, d >= 0.05, 0, 0);
+
+            // The dimension line exists only while the plunger is off zero
+            const show = d >= 0.05 ? '1' : '0';
+            [E.ext2, E.dim, E.headA, E.headB].forEach((el) => { el.style.opacity = show; });
+
+            const names = ['1 · ZERO', '2 · PLACE', '3 · READ'];
+            demoEl('guide-pill').textContent = names[stage];
+        }
+        let demoLabels = [];
+
+        function demoEl(id) { return document.getElementById(id); }
+
+        function easeInOut(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        function setDemoMode(on) {
+            document.body.classList.toggle('demo-mode', on);
+        }
+
+        /** Builds the numbered step dots once; clicking a dot jumps to that step. */
+        function buildStepDots() {
+            const wrap = demoEl('demo-steps');
+            wrap.innerHTML = '';
+            DEMO_STEPS.forEach((_, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'demo-step-dot';
+                b.textContent = String(i + 1);
+                b.setAttribute('aria-label', `Step ${i + 1}`);
+                b.addEventListener('click', () => {
+                    if (!demo.active) startDemo(i);
+                    else goToStep(i);
+                });
+                wrap.appendChild(b);
+            });
+        }
+
+        function refreshStepDots() {
+            [...demoEl('demo-steps').children].forEach((b, i) => {
+                b.classList.toggle('active', i === demo.stepIndex);
+                b.classList.toggle('done', i < demo.stepIndex);
+            });
+        }
+
+        function showStepOverlay(on) {
+            demoEl('surface-overlay').classList.toggle('hidden', !on);
+        }
+
+        function setXrayState(on) {
+            if (isXray !== on) toggleXray();
+        }
+
+        /** Removes all demo labels and leader lines. */
+        function clearDemoLabels() {
+            demoEl('demo-labels').innerHTML = '';
+            demoEl('demo-leaders').innerHTML = '';
+            demoLabels = [];
+        }
+
+        /** Creates one pill, one leader line and one anchor dot per label of the step. */
+        function buildDemoLabels(step) {
+            clearDemoLabels();
+            const layer = demoEl('demo-labels');
+            const svg = demoEl('demo-leaders');
+            step.labels.forEach((lab) => {
+                const el = document.createElement('div');
+                el.className = 'demo-pill';
+                const dot = document.createElement('span');
+                dot.className = 'demo-pill-dot';
+                const txt = document.createElement('span');
+                txt.textContent = lab.text;
+                el.appendChild(dot);
+                el.appendChild(txt);
+                layer.appendChild(el);
+
+                const line = document.createElementNS(SVG_NS, 'polyline');
+                line.setAttribute('class', 'demo-leader');
+                svg.appendChild(line);
+
+                const anchor = document.createElementNS(SVG_NS, 'circle');
+                anchor.setAttribute('r', '4');
+                anchor.setAttribute('class', 'demo-anchor');
+                svg.appendChild(anchor);
+
+                demoLabels.push({ lab, el, line, dot: anchor, sx: 0, sy: 0, ty: 0, visible: true });
+            });
+        }
+
+        /** World position of a label anchor for the current frame. */
+        function demoAnchor(lab, out) {
+            if (lab.ramp !== undefined) {
+                // Point on the sliding ramp, so the label follows the ramp
+                const h = Math.max(0, Math.min(1, (lab.ramp + 22) / 44)) * 10;
+                return out.set(workpieceGroup.position.x + lab.ramp, -72.95 + h, -3.5);
+            }
+            out.set(lab.at[0], lab.at[1], lab.at[2]);
+            if (lab.follow) out.y += displacementMM;
+            return out;
+        }
+
+        /** Stacks labels on one side with a minimum gap so they never overlap. */
+        function placeDemoColumn(items, isLeft) {
+            const w = window.innerWidth, h = window.innerHeight;
+            const narrow = w < 640;
+            const GAP = narrow ? 32 : 40, TOP = narrow ? 80 : 96, BOTTOM = h - (narrow ? 124 : 96);
+            const margin = Math.max(24, Math.min(72, w * 0.04));
+
+            items.sort((a, b) => a.sy - b.sy);
+            items.forEach((d, i) => {
+                d.ty = i === 0 ? Math.max(TOP, d.sy) : Math.max(d.sy, items[i - 1].ty + GAP);
+            });
+            for (let i = items.length - 1; i >= 0; i--) {
+                const maxY = BOTTOM - (items.length - 1 - i) * GAP;
+                if (items[i].ty > maxY) items[i].ty = maxY;
+            }
+            for (let i = 1; i < items.length; i++) {
+                if (items[i].ty < items[i - 1].ty + GAP) items[i].ty = items[i - 1].ty + GAP;
+            }
+
+            items.forEach((d) => {
+                const pillW = d.el.offsetWidth || 120;
+                const lx = isLeft ? margin : w - margin - pillW;
+                const endX = isLeft ? lx + pillW : lx;
+                const elbow = isLeft ? Math.min(d.sx - 12, endX + 24) : Math.max(d.sx + 12, endX - 24);
+
+                d.el.style.left = `${lx}px`;
+                d.el.style.top = `${d.ty}px`;
+                d.line.setAttribute('points',
+                    `${d.sx.toFixed(1)},${d.sy.toFixed(1)} ${elbow.toFixed(1)},${d.ty.toFixed(1)} ${endX.toFixed(1)},${d.ty.toFixed(1)}`);
+                d.dot.setAttribute('cx', d.sx.toFixed(1));
+                d.dot.setAttribute('cy', d.sy.toFixed(1));
+
+                const o = d.visible ? '1' : '0';
+                d.el.style.opacity = o;
+                d.line.style.opacity = o;
+                d.dot.style.opacity = o;
+            });
+        }
+
+        /** Projects every label anchor and lays out both columns. Runs each frame. */
+        function updateDemoLabels() {
+            const w = window.innerWidth, h = window.innerHeight;
+            const left = [], right = [];
+            demoLabels.forEach((d) => {
+                demoAnchor(d.lab, tempVec).project(camera);
+                d.sx = (tempVec.x * 0.5 + 0.5) * w;
+                d.sy = (-tempVec.y * 0.5 + 0.5) * h;
+                d.visible = tempVec.z < 1;
+                (d.lab.side === 'left' ? left : right).push(d);
+            });
+            placeDemoColumn(left, true);
+            placeDemoColumn(right, false);
+        }
+
+        function drawLabelPill(ctx, text, x, y, align, stroke) {
+            const fs = Math.max(11, Math.min(15, window.innerWidth / 42));
+            ctx.font = `600 ${fs}px Inter, sans-serif`;
+            const padX = fs * 0.8, pillH = fs * 2;
+            const w = ctx.measureText(text).width + padX * 2;
+            const left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(left, y - pillH / 2, w, pillH, 15);
+            else ctx.rect(left, y - pillH / 2, w, pillH);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = stroke;
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, left + padX, y + 1);
+        }
+
+        /** Full-screen cross-section of the ramp and ball for step 6. Labels only. */
+        function updateSurfaceOverlay(disp) {
+            const canvas = demoEl('surface-canvas');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = window.innerWidth, H = window.innerHeight;
+            const pw = Math.floor(W * dpr), ph = Math.floor(H * dpr);
+            if (canvas.width !== pw || canvas.height !== ph) {
+                canvas.width = pw;
+                canvas.height = ph;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+
+            const ppm = H * 0.05;            // 10 mm = half the screen height
+            const baseY = H * 0.8;
+            const slope = W * 0.4;
+            const cx = W * 0.5;              // contact point stays fixed; ramp slides under it
+            const rL = cx - (disp / 10) * slope;
+            const rR = rL + slope;
+            const yOf = (mm) => baseY - mm * ppm;
+            const contactY = yOf(disp);
+
+            // Ramp block
+            ctx.beginPath();
+            ctx.moveTo(0, baseY);
+            ctx.lineTo(rL, baseY);
+            ctx.lineTo(rR, yOf(10));
+            ctx.lineTo(W, yOf(10));
+            ctx.lineTo(W, H);
+            ctx.lineTo(0, H);
+            ctx.closePath();
+            ctx.fillStyle = '#bae6fd';
+            ctx.fill();
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Scale ticks with numbers (labels)
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 13px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let m = 0; m <= 10; m++) {
+                const y = yOf(m);
+                ctx.beginPath();
+                ctx.moveTo(W * 0.035, y);
+                ctx.lineTo(W * 0.035 + 10, y);
+                ctx.stroke();
+                ctx.fillText(String(m), W * 0.035 - 8, y);
+            }
+
+            // Plunger column and carbide ball
+            const ballR = 9;
+            const ballY = contactY - ballR;
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(cx - 7, H * 0.12, 14, ballY - H * 0.12);
+            ctx.beginPath();
+            ctx.arc(cx, ballY, ballR, 0, Math.PI * 2);
+            ctx.fillStyle = '#334155';
+            ctx.fill();
+
+            // Deflection marker
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = '#16a34a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx + 36, baseY);
+            ctx.lineTo(cx + 36, contactY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Labels (fixed positions relative to the geometry, so they cannot collide)
+            drawLabelPill(ctx, 'Plunger', cx + 22, H * 0.12 + 10, 'left', '#94a3b8');
+            drawLabelPill(ctx, 'Carbide ball', cx - 22, ballY, 'right', '#334155');
+            drawLabelPill(ctx, 'Ramp', cx, baseY + (H - baseY) * 0.5, 'center', '#0284c7');
+            drawLabelPill(ctx, `Deflection ${disp.toFixed(2)} mm`, cx + 52, (baseY + contactY) / 2, 'left', '#16a34a');
+        }
+
+        function demoAnchorHasOverlay(step) { return !!step.overlay; }
+
+        /** Sets the camera, X-Ray state and label/overlay view for step i. */
+        function beginStep(i, instant) {
+            demo.stepIndex = i;
+            demo.stepT = 0;
+            demo.fromDisp = displacementMM;
+            const s = DEMO_STEPS[i];
+            const preset = CAM_PRESETS[s.cam];
+            if (instant) camState = { ...preset };
+            targetCamState = { ...preset };
+            setXrayState(s.phase === 'xray');
+
+            if (demoAnchorHasOverlay(s)) {
+                clearDemoLabels();
+                showStepOverlay(true);
+            } else {
+                showStepOverlay(false);
+                buildDemoLabels(s);
+            }
+            refreshStepDots();
+        }
+
+        function goToStep(i) {
+            demo.paused = false;
+            demoEl('demo-pause').innerHTML = '&#10074;&#10074;';
+            beginStep(i, false);
+        }
+
+        function startDemo(i = 0) {
+            demo.active = true;
+            demo.paused = false;
+            demo.lastTime = performance.now();
+            autoMeasure = false;
+            updateAnimateButtonUI();
+            setDemoMode(true);
+            demoEl('btn-demo').textContent = '■ Stop Demo';
+            demoEl('demo-pause').innerHTML = '&#10074;&#10074;';
+            beginStep(i, true);
+        }
+
+        function stopDemo() {
+            demo.active = false;
+            demo.paused = false;
+            clearDemoLabels();
+            showStepOverlay(false);
+            setXrayState(false);
+            setDemoMode(false);
+            demoEl('btn-demo').textContent = '▶ Animate Step by Step';
+            targetCamState = { ...defaultCam, radius: computeOptimalRadius() };
+            autoMeasure = true;
+            updateAnimateButtonUI();
+        }
+
+        /** Runs each frame: advances the timeline unless paused, then refreshes labels or overlay. */
+        function updateDemo(now) {
+            if (!demo.active) return;
+
+            if (!demo.paused) {
+                const dt = Math.min(0.05, (now - demo.lastTime) / 1000);
+                demo.stepT = Math.min(1, demo.stepT + dt / demo.stepDuration);
+                const s = DEMO_STEPS[demo.stepIndex];
+                setDisplacement(demo.fromDisp + (s.disp - demo.fromDisp) * easeInOut(demo.stepT));
+
+                if (demo.stepT >= 1) {
+                    if (demo.stepIndex < DEMO_STEPS.length - 1) {
+                        beginStep(demo.stepIndex + 1, false);
+                    } else {
+                        demo.paused = true;
+                        demoEl('demo-pause').textContent = '↻';
+                    }
+                }
+            }
+            demo.lastTime = now;
+
+            const cur = DEMO_STEPS[demo.stepIndex];
+            if (cur.overlay) updateSurfaceOverlay(displacementMM);
+            else updateDemoLabels();
+        }
+
+        function setupDemoControls() {
+            buildStepDots();
+            buildMeasureSVG();
+            demoEl('btn-measure').addEventListener('click', () => setMeasure(!measure.on));
+
+            demoEl('btn-cine').addEventListener('click', () => {
+                if (cine.active) stopCinema();
+                else startCinema();
+            });
+            demoEl('cine-exit').addEventListener('click', stopCinema);
+            document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cine.active) stopCinema(); });
+            window.addEventListener('keydown', (e) => { if (e.key === 'Escape') stopCinema(); });
+
+            demoEl('demo-stop').addEventListener('click', stopDemo);
+            demoEl('surface-close').addEventListener('click', stopDemo);
+
+            demoEl('demo-next').addEventListener('click', () => {
+                if (demo.active) goToStep(Math.min(DEMO_STEPS.length - 1, demo.stepIndex + 1));
+            });
+            demoEl('demo-prev').addEventListener('click', () => {
+                if (demo.active) goToStep(Math.max(0, demo.stepIndex - 1));
+            });
+            demoEl('demo-pause').addEventListener('click', () => {
+                if (!demo.active) return;
+                if (demo.paused && demo.stepIndex === DEMO_STEPS.length - 1 && demo.stepT >= 1) {
+                    startDemo(0);
+                    return;
+                }
+                demo.paused = !demo.paused;
+                demoEl('demo-pause').innerHTML = demo.paused ? '&#9654;' : '&#10074;&#10074;';
+            });
+        }
+
+        // Start the application after window load
+        window.onload = function () {
+            init();
+            setupDemoControls();
+        };
+        </script>
+</body>
+</html>

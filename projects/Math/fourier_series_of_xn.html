@@ -1,0 +1,3826 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fourier Series of xⁿ — Step-by-Step DI Derivation &amp; Interactive Visualizer</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts: Inter (UI & concise prose) + Playfair Display (refined math headings) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Theme Extension -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- MathJax 3 Configuration (Minimal 2-accent palette using safe RGB definitions) -->
+  <script>
+    window.mathJaxReady = false;
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true,
+        macros: {
+          cBlue: ['{\\color[RGB]{37,99,235}#1}', 1],
+          cRust: ['{\\color[RGB]{194,65,12}#1}', 1],
+          cZero: ['{\\color[RGB]{148,163,184}#1}', 1]
+        }
+      },
+      chtml: {
+        scale: 1.0,
+        matchFontHeight: true
+      },
+      startup: {
+        ready: function () {
+          try {
+            MathJax.startup.defaultReady();
+            MathJax.startup.promise.then(function () {
+              window.mathJaxReady = true;
+              if (typeof window.onMathJaxReady === 'function') {
+                window.onMathJaxReady();
+              }
+            }).catch(function (err) {
+              console.error('MathJax startup promise error:', err);
+            });
+          } catch (err) {
+            console.error('MathJax startup ready error:', err);
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Self-contained MathJax 3 bundle (includes ams, color, and cancel with no extra fetches) -->
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js"></script>
+
+  <!-- Minimal Custom Styles -->
+  <style>
+    html, body {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Keep math symbols properly cased, spaced, and crisp inside uppercase/bold headings and badges */
+    mjx-container {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+      word-spacing: normal !important;
+      font-weight: 400 !important;
+      font-style: normal !important;
+      font-synthesis: none !important;
+      outline: none;
+    }
+
+    mjx-container[display="true"] {
+      margin: 0.45rem 0 !important;
+    }
+
+    /* Smooth horizontal scroll wrapper for wide equations on mobile */
+    .math-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.35rem 0.25rem;
+    }
+
+    .math-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .math-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Clean subtle range slider */
+    input[type="range"].clean-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].clean-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].clean-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* Subtle dot grid for interactive plot wrappers */
+    .plot-frame {
+      background-color: #ffffff;
+      background-image: radial-gradient(#e2e8f0 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+
+    /* Crisp canvas sizing */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* DI table clickable row highlight */
+    .di-row {
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2 shrink-0">
+        <span class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-serif text-sm font-semibold">F</span>
+        <span class="font-semibold text-sm sm:text-base tracking-tight text-slate-900">Fourier Series of $x^n$</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-5 text-xs font-medium text-slate-600">
+        <a href="#explore" class="hover:text-slate-900 transition">Explore</a>
+        <a href="#proof" class="hover:text-slate-900 transition">Proof</a>
+        <a href="#di-table" class="hover:text-slate-900 transition">DI Table</a>
+        <a href="#examples" class="hover:text-slate-900 transition">Examples</a>
+        <a href="#basel" class="hover:text-slate-900 transition">Basel</a>
+        <a href="#bernoulli" class="hover:text-slate-900 transition">Bernoulli</a>
+        <a href="#generator" class="hover:text-slate-900 transition">Generator</a>
+      </nav>
+
+      <a href="/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shrink-0">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+        <span>Back</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-16 sm:space-y-20">
+
+    <!-- Hero Section -->
+    <section class="pt-10 sm:pt-14 text-center space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600">
+        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+        <span>Even: cosine waves</span>
+        <span class="text-slate-300">|</span>
+        <span class="w-2 h-2 rounded-full bg-orange-700"></span>
+        <span>Odd: sine waves</span>
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+        Fourier Series of $x^n$
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-600">
+        Step-by-step derivation on $[-\pi, \pi]$ using the <strong>DI (tabular) method</strong>, extended to Basel sums, Bernoulli numbers, and an interactive polynomial generator &amp; root finder.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <a href="#proof" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">Read Derivation</a>
+        <a href="#di-table" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">DI Table</a>
+        <a href="#basel" class="px-4 py-2 rounded-xl border border-blue-200 bg-blue-50/50 text-blue-700 text-xs sm:text-sm font-semibold hover:bg-blue-50 transition">Basel Sums</a>
+        <a href="#bernoulli" class="px-4 py-2 rounded-xl border border-orange-200 bg-orange-50/50 text-orange-700 text-xs sm:text-sm font-semibold hover:bg-orange-50 transition">Bernoulli</a>
+        <a href="#generator" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">Polynomial Generator</a>
+      </div>
+    </section>
+
+    <!-- SECTION 1: INTERACTIVE VISUAL EXPLORER -->
+    <section id="explore" class="scroll-mt-20 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Interactive Visualizer</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Watch Waves Build $x^n$</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">Hover or drag on the graph to compare $x^n$ with the sum of $N$ waves.</p>
+      </div>
+
+      <div class="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-5">
+        <!-- Controls Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <!-- Power buttons -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Choose power</div>
+            <div id="powerButtons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Wave count slider & Play -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="space-y-1 min-w-[200px]">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium text-slate-600">Number of waves ($N$)</span>
+                <span id="harmLabel" class="font-bold text-slate-900 tabular-nums">6</span>
+              </div>
+              <input id="harmSlider" type="range" min="1" max="25" value="6" class="clean-slider w-full" />
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="playBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Play</button>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                <input id="repeatToggle" type="checkbox" class="accent-slate-900 rounded" />
+                <span>Repeat $2\pi$</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                <input id="wavesToggle" type="checkbox" checked class="accent-slate-900 rounded" />
+                <span>First 3 waves</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Synchronized Canvases -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Main Curve Canvas -->
+          <div class="lg:col-span-8 space-y-2 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-slate-900 inline-block rounded"></span>Exact $x^n$</span>
+                <span class="inline-flex items-center gap-1.5"><span id="sumLegendDot" class="w-4 h-0.5 bg-blue-600 inline-block rounded"></span>Wave sum $S_N(x)$</span>
+                <span class="inline-flex items-center gap-1.5 text-slate-400"><span class="w-4 h-0.5 border-t border-dashed border-slate-400 inline-block"></span>First waves</span>
+              </div>
+              <div id="hoverReadout" class="font-medium text-slate-500 tabular-nums">Move pointer across curve</div>
+            </div>
+            <div class="plot-frame rounded-2xl border border-slate-200 overflow-hidden h-[290px] sm:h-[340px]">
+              <canvas id="mainPlotCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Spectrum Bar Chart -->
+          <div class="lg:col-span-4 space-y-2 min-w-0 flex flex-col">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-700">Wave sizes ($n = 1\dots 12$)</span>
+              <span id="decayBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Shrinks like $1/n^2$</span>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden h-[210px] sm:h-[235px]">
+              <canvas id="spectrumCanvas"></canvas>
+            </div>
+            <div id="barInfoBox" class="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs text-slate-600 flex-1 flex items-center justify-between gap-2">
+              <span>Tap or hover any bar to isolate that wave.</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-white px-3 py-2">
+                <div class="text-[10px] uppercase tracking-wide text-slate-400 font-semibold">Avg. Gap (RMS)</div>
+                <div id="metricGap" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-white px-3 py-2">
+                <div class="text-[10px] uppercase tracking-wide text-slate-400 font-semibold">Parity</div>
+                <div id="metricParity" class="text-sm font-bold text-blue-600 mt-0.5">Even</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Formula Box -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-700">Exact Fourier Series for Selected Power</span>
+            <span id="liveShiftNote" class="text-slate-500">Average height $a_0/2 = \frac{\pi^2}{3} \approx 3.29$</span>
+          </div>
+          <div id="liveFormulaBox" class="math-scroll block text-center text-sm sm:text-base text-slate-900"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STEP-BY-STEP DERIVATION -->
+    <section id="proof" class="scroll-mt-20 space-y-8">
+      <div class="space-y-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Stepwise Proof</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Complete Derivation via the DI Method</h2>
+        <p class="text-sm text-slate-600">Every equation is written one line at a time using tabular integration.</p>
+      </div>
+
+      <!-- STEP 1: Setup -->
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+          <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Write the Fourier Series Template</h3>
+        </div>
+        <div class="divide-y divide-slate-100 text-sm text-slate-700">
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">1a.</strong> Expand any curve $f(x)$ on $[-\pi, \pi]$ as a sum of cosine and sine waves:</div>
+            <div class="math-scroll">$$f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \Big( \cBlue{a_n \cos(nx)} + \cRust{b_n \sin(nx)} \Big)$$</div>
+          </div>
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">1b.</strong> Compute each coefficient by integrating over $[-\pi, \pi]$:</div>
+            <div class="math-scroll">$$a_0 = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx, \qquad \cBlue{a_n} = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cBlue{\cos(nx)}\,dx, \qquad \cRust{b_n} = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cRust{\sin(nx)}\,dx$$</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- STEP 2: Symmetry -->
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+          <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Use Symmetry to Drop Half the Terms</h3>
+        </div>
+
+        <div class="divide-y divide-slate-100 text-sm text-slate-700">
+          <div class="py-2 space-y-1">
+            <div><strong class="text-slate-800">2a.</strong> For an even function $g(-x) = g(x)$, the left and right halves double; for an odd function $g(-x) = -g(x)$, they cancel to $0$.</div>
+          </div>
+          <div class="py-2 space-y-1">
+            <div><strong class="text-slate-800">2b.</strong> <span class="text-blue-700 font-semibold">Even power $f(x) = x^{2k}$ ($k \ge 1$):</span> $x^{2k}\sin(nx)$ is odd, so $\cRust{b_n = 0}$.</div>
+            <div class="math-scroll">$$a_0 = \frac{2}{\pi}\int_{0}^{\pi} x^{2k}\,dx = \frac{2\pi^{2k}}{2k+1} \implies \frac{a_0}{2} = \frac{\pi^{2k}}{2k+1}, \qquad \cBlue{a_n} = \frac{2}{\pi}\int_{0}^{\pi} x^{2k}\cBlue{\cos(nx)}\,dx$$</div>
+          </div>
+          <div class="py-2 space-y-1">
+            <div><strong class="text-slate-800">2c.</strong> <span class="text-orange-700 font-semibold">Odd power $f(x) = x^{2k+1}$ ($k \ge 0$):</span> $x^{2k+1}$ and $x^{2k+1}\cos(nx)$ are odd, so $a_0 = 0$ and $\cBlue{a_n = 0}$.</div>
+            <div class="math-scroll">$$\cRust{b_n} = \frac{2}{\pi}\int_{0}^{\pi} x^{2k+1}\cRust{\sin(nx)}\,dx$$</div>
+          </div>
+        </div>
+
+        <!-- Interactive Symmetry Area Graph -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="symButtons" class="flex flex-wrap gap-1.5"></div>
+            <div id="symSummary" class="text-xs font-medium text-slate-600 tabular-nums"></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white overflow-hidden h-[195px] sm:h-[220px]">
+            <canvas id="symCanvas"></canvas>
+          </div>
+        </div>
+      </article>
+
+      <!-- STEP 3: INTERACTIVE DI TABLE -->
+      <article id="di-table" class="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <div>
+              <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">DI (Tabular Integration) Table</h3>
+              <p class="text-xs text-slate-500">Differentiate $D$ down to $0$; integrate $I$ repeatedly; multiply along each diagonal arrow.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DI Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div id="diModeButtons" class="flex flex-wrap gap-1.5"></div>
+          <div id="diPowerButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Integral Header -->
+        <div id="diIntegralHeader" class="math-scroll text-center text-sm sm:text-base text-slate-900 py-1"></div>
+
+        <!-- DI Table Container with SVG Arrow Overlay -->
+        <div class="overflow-x-auto -mx-1 px-1">
+          <div id="diTableWrapper" class="relative min-w-[540px] rounded-2xl border border-slate-200 bg-white overflow-hidden">
+            <!-- Column Header -->
+            <div class="grid grid-cols-12 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div class="col-span-2 px-3 py-2">Row $t$</div>
+              <div class="col-span-4 px-3 py-2 text-right">D (Differentiate)</div>
+              <div class="col-span-1"></div>
+              <div class="col-span-5 px-3 py-2">I (Integrate)</div>
+            </div>
+            <!-- SVG Arrows Overlay -->
+            <svg id="diArrowsSvg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
+            <!-- Rows injected via JS -->
+            <div id="diRowsContainer" class="divide-y divide-slate-100 relative z-0"></div>
+          </div>
+        </div>
+
+        <!-- Selected Row Inspector -->
+        <div id="diInspector" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs sm:text-sm text-slate-700 space-y-1.5">
+          <div class="text-slate-500">Tap any row above to inspect its diagonal product.</div>
+        </div>
+      </article>
+
+      <!-- STEP 4: FACTORIAL DERIVATION -->
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+          <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Write the $D$-Column Entry as a Factorial</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">Each arrow landing on row $t$ multiplies row $t-1$ of column $D$ by row $t$ of column $I$.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Even factorial card -->
+          <div class="rounded-2xl border border-blue-200 bg-blue-50/20 p-4 space-y-2.5 min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wide text-blue-700">Even case: $x^{2k}\cos(nx)$</div>
+            <div class="divide-y divide-blue-100/70 text-xs sm:text-sm text-slate-700">
+              <div class="py-2 space-y-1">
+                <div><strong>4a.</strong> Row $t-1$ in column $D$ has $t-1$ factors:</div>
+                <div class="math-scroll">$$(2k)(2k-1)\cdots(2k-t+2)\,x^{2k+1-t}$$</div>
+              </div>
+              <div class="py-2 space-y-1">
+                <div><strong>4b.</strong> Multiply and divide by $(2k+1-t)!$ to cancel:</div>
+                <div class="math-scroll">$$\frac{(2k)(2k-1)\cdots(2k-t+2)\,\cancel{(2k+1-t)!}}{\cancel{(2k+1-t)!}}\,x^{2k+1-t} = \cBlue{\frac{(2k)!}{(2k+1-t)!}\,x^{2k+1-t}}$$</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Odd factorial card -->
+          <div class="rounded-2xl border border-orange-200 bg-orange-50/20 p-4 space-y-2.5 min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wide text-orange-700">Odd case: $x^{2k+1}\sin(nx)$</div>
+            <div class="divide-y divide-orange-100/70 text-xs sm:text-sm text-slate-700">
+              <div class="py-2 space-y-1">
+                <div><strong>4c.</strong> Row $t-1$ in column $D$ has $t-1$ factors:</div>
+                <div class="math-scroll">$$(2k+1)(2k)\cdots(2k+3-t)\,x^{2k+2-t}$$</div>
+              </div>
+              <div class="py-2 space-y-1">
+                <div><strong>4d.</strong> Multiply and divide by $(2k+2-t)!$ to cancel:</div>
+                <div class="math-scroll">$$\frac{(2k+1)(2k)\cdots(2k+3-t)\,\cancel{(2k+2-t)!}}{\cancel{(2k+2-t)!}}\,x^{2k+2-t} = \cRust{\frac{(2k+1)!}{(2k+2-t)!}\,x^{2k+2-t}}$$</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- STEP 5: EVALUATE [0, PI] & UNROLLER -->
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
+          <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Evaluate $[0, \pi]$ &amp; Combine Signs</h3>
+        </div>
+
+        <div class="divide-y divide-slate-100 text-sm text-slate-700">
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">5a.</strong> Every row with $\sin(nx)$ disappears at both limits:</div>
+            <div class="math-scroll">$$\cZero{\sin(n\pi) = 0} \quad \text{and} \quad \cZero{\sin(0) = 0}$$</div>
+          </div>
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">5b.</strong> Only $\cos(nx)$ rows survive; at $x = 0$, the power $x^{\text{pos}} = 0$ vanishes too:</div>
+            <div class="math-scroll">$$\cos(n\pi) = (-1)^n, \qquad \cos(0) = 1, \qquad 0^{\text{positive}} = 0$$</div>
+          </div>
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">5c.</strong> Even powers keep only <strong>even $t$</strong> ($t = 2, 4, \dots, 2k$). Sign = $(-1)^{t-1}(-1)^{t/2} = (-1)^{\frac{t}{2}-1}$:</div>
+            <div class="math-scroll">$$\cBlue{a_n} = \frac{2}{\pi}\sum_{\substack{t=2\\t\text{ even}}}^{2k} (-1)^{\frac{t}{2}-1}\frac{(2k)!}{(2k+1-t)!}\frac{\pi^{2k+1-t}(-1)^n}{n^t}$$</div>
+          </div>
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">5d.</strong> Cancel one $\pi$ in $\frac{\pi^{2k+1-t}}{\pi} = \pi^{2k-t}$ and pull out $2(-1)^n$:</div>
+            <div class="math-scroll">$$\cBlue{a_n} = 2(-1)^n \sum_{\substack{t=2\\t\text{ even}}}^{2k} (-1)^{\frac{t}{2}-1}\frac{(2k)!}{(2k+1-t)!}\frac{\pi^{2k-t}}{n^t}$$</div>
+          </div>
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">5e.</strong> Odd powers keep only <strong>odd $t$</strong> ($t = 1, 3, \dots, 2k+1$). Sign = $(-1)^{t-1}(-1)^{\frac{t+1}{2}}(-1)^n = \cRust{(-1)^{n+1}}(-1)^{\frac{t-1}{2}}$:</div>
+            <div class="math-scroll">$$\cRust{b_n} = 2\cRust{(-1)^{n+1}} \sum_{\substack{t=1\\t\text{ odd}}}^{2k+1} (-1)^{\frac{t-1}{2}}\frac{(2k+1)!}{(2k+2-t)!}\frac{\pi^{2k+1-t}}{n^t}$$</div>
+          </div>
+        </div>
+
+        <!-- Interactive Term-by-Term Unroller -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-700">Unroll the $t$-sum for any example:</span>
+            <div id="builderButtons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div id="builderOutput" class="space-y-2"></div>
+        </div>
+      </article>
+
+      <!-- STEP 6: FINAL GENERAL THEOREM -->
+      <article class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">6</span>
+            <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Final General Theorem</h3>
+          </div>
+          <button id="copyTheoremBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <span>Copy LaTeX</span>
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Even 2k Box -->
+          <div class="rounded-2xl border border-blue-200 border-l-4 border-l-blue-600 bg-blue-50/25 p-5 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-blue-700 uppercase tracking-wide">Even powers: $x^{2k}$ ($k = 1, 2, 3, \dots$)</span>
+              <span class="text-xs text-slate-500">Exact on $[-\pi, \pi]$</span>
+            </div>
+            <div class="math-scroll py-1">
+              $$x^{2k} = \frac{\pi^{2k}}{2k+1} + 2\sum_{n=1}^{\infty} (-1)^n \left( \sum_{\substack{t=2 \\ t\text{ even}}}^{2k} (-1)^{\frac{t}{2}-1} \frac{(2k)!}{(2k+1-t)!} \frac{\pi^{2k-t}}{n^{t}} \right) \cBlue{\cos(nx)}$$
+            </div>
+            <div class="text-xs text-slate-500 text-center pt-2 border-t border-blue-100/80 space-y-1">
+              <div>Or substitute $t = 2m$:</div>
+              <div class="math-scroll text-xs sm:text-sm text-slate-700">
+                $$x^{2k} = \frac{\pi^{2k}}{2k+1} + 2\sum_{n=1}^{\infty} (-1)^n \left( \sum_{m=1}^{k} (-1)^{m-1} \frac{(2k)!}{(2k+1-2m)!} \frac{\pi^{2k-2m}}{n^{2m}} \right) \cBlue{\cos(nx)}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Odd 2k+1 Box -->
+          <div class="rounded-2xl border border-orange-200 border-l-4 border-l-orange-700 bg-orange-50/25 p-5 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-orange-700 uppercase tracking-wide">Odd powers: $x^{2k+1}$ ($k = 0, 1, 2, \dots$)</span>
+              <span class="text-xs text-slate-500">Exact on $(-\pi, \pi)$; equals $0$ right at $\pm\pi$</span>
+            </div>
+            <div class="math-scroll py-1">
+              $$x^{2k+1} = 2\sum_{n=1}^{\infty} \cRust{(-1)^{n+1}} \left( \sum_{\substack{t=1 \\ t\text{ odd}}}^{2k+1} (-1)^{\frac{t-1}{2}} \frac{(2k+1)!}{(2k+2-t)!} \frac{\pi^{2k+1-t}}{n^{t}} \right) \cRust{\sin(nx)}$$
+            </div>
+            <div class="text-xs text-slate-500 text-center pt-2 border-t border-orange-100/80 space-y-1">
+              <div>Or substitute $t = 2m+1$:</div>
+              <div class="math-scroll text-xs sm:text-sm text-slate-700">
+                $$x^{2k+1} = 2\sum_{n=1}^{\infty} \cRust{(-1)^{n+1}} \left( \sum_{m=0}^{k} (-1)^{m} \frac{(2k+1)!}{(2k+1-2m)!} \frac{\pi^{2k-2m}}{n^{2m+1}} \right) \cRust{\sin(nx)}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 3: WORKED EXAMPLES TABLE -->
+    <section id="examples" class="scroll-mt-20 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Special Cases</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Worked Examples ($x^1$ to $x^6$)</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">Click any row to plot it in the visualizer above.</p>
+      </div>
+
+      <div class="rounded-3xl border border-slate-200 bg-white overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3 whitespace-nowrap">Power</th>
+                <th class="px-4 py-3 whitespace-nowrap">Type</th>
+                <th class="px-4 py-3">Fourier Series on $(-\pi, \pi)$</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+              <tr data-load-power="1" class="hover:bg-orange-50/40 cursor-pointer transition">
+                <td class="px-4 py-3 font-medium whitespace-nowrap">$x$</td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-100">Odd ($k=0$)</span></td>
+                <td class="px-4 py-3"><div class="math-scroll">$2\displaystyle\sum_{n=1}^{\infty} \frac{\cRust{(-1)^{n+1}}}{n}\,\cRust{\sin(nx)}$</div></td>
+              </tr>
+              <tr data-load-power="2" class="hover:bg-blue-50/40 cursor-pointer transition">
+                <td class="px-4 py-3 font-medium whitespace-nowrap">$x^2$</td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Even ($k=1$)</span></td>
+                <td class="px-4 py-3"><div class="math-scroll">$\dfrac{\pi^2}{3} + 4\displaystyle\sum_{n=1}^{\infty} \frac{(-1)^n}{n^2}\,\cBlue{\cos(nx)}$</div></td>
+              </tr>
+              <tr data-load-power="3" class="hover:bg-orange-50/40 cursor-pointer transition">
+                <td class="px-4 py-3 font-medium whitespace-nowrap">$x^3$</td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-100">Odd ($k=1$)</span></td>
+                <td class="px-4 py-3"><div class="math-scroll">$2\displaystyle\sum_{n=1}^{\infty} \cRust{(-1)^{n+1}}\!\left(\frac{\pi^2}{n} - \frac{6}{n^3}\right)\cRust{\sin(nx)}$</div></td>
+              </tr>
+              <tr data-load-power="4" class="hover:bg-blue-50/40 cursor-pointer transition">
+                <td class="px-4 py-3 font-medium whitespace-nowrap">$x^4$</td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Even ($k=2$)</span></td>
+                <td class="px-4 py-3"><div class="math-scroll">$\dfrac{\pi^4}{5} + 8\displaystyle\sum_{n=1}^{\infty} (-1)^n\!\left(\frac{\pi^2}{n^2} - \frac{6}{n^4}\right)\cBlue{\cos(nx)}$</div></td>
+              </tr>
+              <tr data-load-power="5" class="hover:bg-orange-50/40 cursor-pointer transition">
+                <td class="px-4 py-3 font-medium whitespace-nowrap">$x^5$</td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-100">Odd ($k=2$)</span></td>
+                <td class="px-4 py-3"><div class="math-scroll">$2\displaystyle\sum_{n=1}^{\infty} \cRust{(-1)^{n+1}}\!\left(\frac{\pi^4}{n} - \frac{20\pi^2}{n^3} + \frac{120}{n^5}\right)\cRust{\sin(nx)}$</div></td>
+              </tr>
+              <tr data-load-power="6" class="hover:bg-blue-50/40 cursor-pointer transition">
+                <td class="px-4 py-3 font-medium whitespace-nowrap">$x^6$</td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-block whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Even ($k=3$)</span></td>
+                <td class="px-4 py-3"><div class="math-scroll">$\dfrac{\pi^6}{7} + 2\displaystyle\sum_{n=1}^{\infty} (-1)^n\!\left(\frac{6\pi^4}{n^2} - \frac{120\pi^2}{n^4} + \frac{720}{n^6}\right)\cBlue{\cos(nx)}$</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BASEL PROBLEM (EVEN & ODD POWERS) -->
+    <section id="basel" class="scroll-mt-20 space-y-6">
+      <div class="space-y-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Application</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Basel Problem: Even &amp; Odd Powers</h2>
+        <p class="text-sm text-slate-600">Plug smart values of $x$ into our general Fourier series to solve infinite sums exactly.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- EVEN POWERS: PLUG x = pi -->
+        <article class="min-w-0 max-w-full overflow-hidden rounded-3xl border border-blue-200 bg-white p-4 sm:p-6 space-y-3">
+          <div class="pb-2 border-b border-blue-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Plug $x = \pi$</h3>
+              <span class="whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100 shrink-0">Even Powers</span>
+            </div>
+            <div class="math-scroll text-sm text-slate-900">
+              $$\cBlue{\zeta(2k)} = \sum_{n=1}^{\infty}\frac{1}{n^{2k}}$$
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B1a.</strong> Evaluate the even $x^{2k}$ formula ($m$-form) at $x = \pi$:</div>
+              <div class="math-scroll">$$\pi^{2k} = \frac{\pi^{2k}}{2k+1} + 2\sum_{n=1}^{\infty} (-1)^n \left(\sum_{m=1}^{k}(-1)^{m-1}\frac{(2k)!}{(2k+1-2m)!}\frac{\pi^{2k-2m}}{n^{2m}}\right)\cos(n\pi)$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B1b.</strong> Use $\cos(n\pi) = (-1)^n$, so $(-1)^n(-1)^n = +1$:</div>
+              <div class="math-scroll">$$\pi^{2k} - \frac{\pi^{2k}}{2k+1} = \frac{2k}{2k+1}\pi^{2k} = 2\sum_{m=1}^{k}(-1)^{m-1}\frac{(2k)!}{(2k+1-2m)!}\pi^{2k-2m}\sum_{n=1}^{\infty}\frac{1}{n^{2m}}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B1c.</strong> Divide by $2$ to get the exact recurrence for $\cBlue{\zeta(2k)}$:</div>
+              <div class="math-scroll">$$\frac{k}{2k+1}\pi^{2k} = \sum_{m=1}^{k}(-1)^{m-1}\frac{(2k)!}{(2k+1-2m)!}\pi^{2k-2m}\,\cBlue{\zeta(2m)}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B1d.</strong> Isolate the last term ($m = k$) to solve recursively:</div>
+              <div class="math-scroll">$$\cBlue{\zeta(2k)} = \frac{(-1)^{k-1}}{(2k)!}\!\left[\frac{k}{2k+1}\pi^{2k} - \sum_{m=1}^{k-1}(-1)^{m-1}\frac{(2k)!}{(2k+1-2m)!}\pi^{2k-2m}\,\cBlue{\zeta(2m)}\right]$$</div>
+            </div>
+            <div class="py-2.5 space-y-1.5">
+              <div><strong class="text-slate-800">B1e.</strong> Evaluate $k = 1, 2, 3$ in order:</div>
+              <div class="math-scroll text-xs sm:text-sm text-slate-900 space-y-2">
+                <div class="whitespace-nowrap">$\displaystyle k=1:\;\; \frac{1}{3}\pi^2 = 2\,\cBlue{\zeta(2)} \implies \cBlue{\zeta(2)} = \frac{\pi^2}{6}$</div>
+                <div class="whitespace-nowrap">$\displaystyle k=2:\;\; \frac{2}{5}\pi^4 = 4\pi^2\!\left(\frac{\pi^2}{6}\right) - 24\,\cBlue{\zeta(4)} \implies \cBlue{\zeta(4)} = \frac{\pi^4}{90}$</div>
+                <div class="whitespace-nowrap">$\displaystyle k=3:\;\; \frac{3}{7}\pi^6 = 6\pi^4\!\left(\frac{\pi^2}{6}\right) - 120\pi^2\!\left(\frac{\pi^4}{90}\right) + 720\,\cBlue{\zeta(6)} \implies \cBlue{\zeta(6)} = \frac{\pi^6}{945}$</div>
+              </div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B1f.</strong> Bonus at $x = 0$: $\cos(0) = 1$ gives alternating $\eta(2k) = (1 - 2^{1-2k})\zeta(2k)$:</div>
+              <div class="math-scroll">$$\eta(2) = \sum_{n=1}^{\infty}\frac{(-1)^{n-1}}{n^2} = \frac{\pi^2}{12}, \qquad \eta(4) = \frac{7\pi^4}{720}$$</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ODD POWERS: PLUG x = pi/2 -->
+        <article class="min-w-0 max-w-full overflow-hidden rounded-3xl border border-orange-200 bg-white p-4 sm:p-6 space-y-3">
+          <div class="pb-2 border-b border-orange-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Plug $x = \pi/2$</h3>
+              <span class="whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-100 shrink-0">Odd Powers</span>
+            </div>
+            <div class="math-scroll text-sm text-slate-900">
+              $$\cRust{\beta(2k+1)} = \sum_{j=0}^{\infty}\frac{(-1)^j}{(2j+1)^{2k+1}}$$
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B2a.</strong> Evaluate the odd $x^{2k+1}$ formula ($m$-form) at $x = \pi/2$:</div>
+              <div class="math-scroll">$$\left(\frac{\pi}{2}\right)^{2k+1} = 2\sum_{n=1}^{\infty}(-1)^{n+1}\left(\sum_{m=0}^{k}(-1)^m\frac{(2k+1)!}{(2k+1-2m)!}\frac{\pi^{2k-2m}}{n^{2m+1}}\right)\sin\!\left(\frac{n\pi}{2}\right)$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B2b.</strong> Even $n$ give $\sin(n\pi/2)=0$; for odd $n = 2j+1$:</div>
+              <div class="math-scroll">$$(-1)^{2j+2}\sin\!\left(\frac{(2j+1)\pi}{2}\right) = (+1)(-1)^j = (-1)^j$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B2c.</strong> Divide by $2$ to get the exact recurrence for $\cRust{\beta(2k+1)}$:</div>
+              <div class="math-scroll">$$\frac{1}{2}\!\left(\frac{\pi}{2}\right)^{2k+1} = \sum_{m=0}^{k}(-1)^m\frac{(2k+1)!}{(2k+1-2m)!}\pi^{2k-2m}\,\cRust{\beta(2m+1)}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B2d.</strong> Isolate the last term ($m = k$) to solve recursively:</div>
+              <div class="math-scroll">$$\cRust{\beta(2k+1)} = \frac{(-1)^k}{(2k+1)!}\!\left[\frac{1}{2}\!\left(\frac{\pi}{2}\right)^{2k+1} - \sum_{m=0}^{k-1}(-1)^m\frac{(2k+1)!}{(2k+1-2m)!}\pi^{2k-2m}\,\cRust{\beta(2m+1)}\right]$$</div>
+            </div>
+            <div class="py-2.5 space-y-1.5">
+              <div><strong class="text-slate-800">B2e.</strong> Evaluate $k = 0, 1, 2, 3$ in order:</div>
+              <div class="math-scroll text-xs sm:text-sm text-slate-900 space-y-2">
+                <div class="whitespace-nowrap">$\displaystyle k=0:\;\; \frac{\pi}{4} = \cRust{\beta(1)} \implies \cRust{\beta(1)} = 1 - \frac{1}{3} + \frac{1}{5} - \cdots = \frac{\pi}{4}$</div>
+                <div class="whitespace-nowrap">$\displaystyle k=1:\;\; \frac{\pi^3}{16} = \pi^2\!\left(\frac{\pi}{4}\right) - 6\,\cRust{\beta(3)} \implies \cRust{\beta(3)} = \frac{\pi^3}{32}$</div>
+                <div class="whitespace-nowrap">$\displaystyle k=2:\;\; \frac{\pi^5}{64} = \pi^4\!\left(\frac{\pi}{4}\right) - 20\pi^2\!\left(\frac{\pi^3}{32}\right) + 120\,\cRust{\beta(5)} \implies \cRust{\beta(5)} = \frac{5\pi^5}{1536}$</div>
+                <div class="whitespace-nowrap">$\displaystyle k=3:\;\; \frac{\pi^7}{256} = \frac{\pi^7}{4} - 42\pi^4\!\left(\frac{\pi^3}{32}\right) + 840\pi^2\!\left(\frac{5\pi^5}{1536}\right) - 5040\,\cRust{\beta(7)} \implies \cRust{\beta(7)} = \frac{61\pi^7}{184320}$</div>
+              </div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">B2f.</strong> Bonus (unsigned odd denominators, even power):</div>
+              <div class="math-scroll">$$\sum_{j=0}^{\infty}\frac{1}{(2j+1)^{2k}} = \left(1 - 2^{-2k}\right)\cBlue{\zeta(2k)}$$</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Why not zeta(2k+1)? -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1">
+          <div class="font-semibold text-slate-900">Why not $\zeta(2k+1)$ at $x = 0, \pi$?</div>
+          <p class="text-slate-600">Odd powers use $\sin(nx)$, which vanishes at both $x = 0$ and $x = \pi$ ($0 = 0$).</p>
+        </div>
+        <div class="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1">
+          <div class="font-semibold text-slate-900">Why not $\zeta(2k+1)$ at $x = \pi/2$?</div>
+          <p class="text-slate-600">$\sin(n\pi/2)$ drops even $n$ and alternates signs, giving $\beta(2k+1)$ instead of $\zeta(2k+1)$.</p>
+        </div>
+        <div class="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1">
+          <div class="font-semibold text-slate-900">Why not Parseval's identity?</div>
+          <p class="text-slate-600">Squaring $n^{-(2m+1)}$ produces even exponents $n^{-(4m+2)}$ — never $\zeta(3), \zeta(5), \dots$.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Basel Convergence Graph -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Interactive Convergence Explorer</h3>
+            <p id="baselOriginNote" class="text-xs text-slate-500">Obtained by setting $x = \pi$ in the Fourier series of $x^2$ ($k = 1$).</p>
+          </div>
+          <div id="baselButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="baselFormulaBox" class="math-scroll block text-center text-sm sm:text-base rounded-2xl border border-slate-200 bg-slate-50/60 p-3 text-slate-900"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-3 flex-1 max-w-sm">
+            <span class="font-medium text-slate-600 whitespace-nowrap">Terms $M$: <strong id="baselTermsLabel" class="text-slate-900 tabular-nums">18</strong></span>
+            <input id="baselSlider" type="range" min="1" max="40" value="18" class="clean-slider w-full" />
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <button id="baselPlayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Play</button>
+            <span id="baselReadout" class="text-slate-600 tabular-nums">Partial sum: —</span>
+          </div>
+        </div>
+
+        <div class="plot-frame rounded-2xl border border-slate-200 overflow-hidden h-[240px] sm:h-[270px]">
+          <canvas id="baselCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: BERNOULLI NUMBERS VIA GENERATING FUNCTION -->
+    <section id="bernoulli" class="scroll-mt-20 space-y-6">
+      <div class="space-y-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Closed Forms</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">In Terms of Bernoulli Numbers</h2>
+        <p class="text-sm text-slate-600">Derived directly from the generating function of $B_r$ and our recurrences B1c &amp; B2c.</p>
+      </div>
+
+      <!-- Step G1: Generating Function -->
+      <article class="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">G1</span>
+          <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Generating Function &amp; Key Identity</h3>
+        </div>
+        <div class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">G1a.</strong> Define Bernoulli numbers $B_r$ by their exponential generating function:</div>
+            <div class="math-scroll">$$\frac{t}{e^t - 1} = \sum_{r=0}^{\infty} B_r\,\frac{t^r}{r!}$$</div>
+          </div>
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">G1b.</strong> Multiply by $(e^t - 1) = \sum_{j=1}^{\infty}\frac{t^j}{j!}$ and equate coefficients of $t^{n+1}$:</div>
+            <div class="math-scroll">$$B_0 = 1, \qquad \sum_{r=0}^{n}\binom{n+1}{r}B_r = 0 \quad (n \ge 1)$$</div>
+          </div>
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">G1c.</strong> Find the first values step by step from the recurrence:</div>
+            <div class="math-scroll text-xs sm:text-sm text-slate-900 space-y-2">
+              <div class="whitespace-nowrap">$\displaystyle n=1:\; B_0 + 2B_1 = 0 \implies B_1 = -\frac{1}{2}$</div>
+              <div class="whitespace-nowrap">$\displaystyle n=2:\; B_0 + 3B_1 + 3B_2 = 0 \implies \cBlue{B_2 = \frac{1}{6}}$</div>
+              <div class="whitespace-nowrap">$\displaystyle n=4:\; B_0 + 5B_1 + 10B_2 + 5B_4 = 0 \implies \cBlue{B_4 = -\frac{1}{30}}, \quad \cBlue{B_6 = \frac{1}{42}}, \quad \cBlue{B_8 = -\frac{1}{30}}$</div>
+            </div>
+          </div>
+          <div class="py-2.5 space-y-1">
+            <div><strong class="text-slate-800">G1d.</strong> Add $\frac{t}{2}$ to make the function even — so all odd $B_{2j+1} = 0$ ($j \ge 1$), and put $t = 2z$:</div>
+            <div class="math-scroll">$$z\coth(z) = z + \frac{2z}{e^{2z} - 1} = 1 + \sum_{k=1}^{\infty} \frac{2^{2k}\cBlue{B_{2k}}}{(2k)!}\,z^{2k}$$</div>
+          </div>
+        </div>
+      </article>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- CARD A: EVEN POWERS -> ZETA(2k) -->
+        <article class="min-w-0 max-w-full overflow-hidden rounded-3xl border border-blue-200 bg-white p-4 sm:p-6 space-y-3">
+          <div class="pb-2 border-b border-blue-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Even Powers: $\cBlue{\zeta(2k)}$</h3>
+              <span class="whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100 shrink-0">Uses $B_{2k}$</span>
+            </div>
+            <div class="math-scroll text-sm text-slate-900">$$\text{Start from recurrence B1c}$$</div>
+          </div>
+          <div class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G2a.</strong> Divide B1c by $(2k)!\,\pi^{2k}$ and multiply both sides by $2$:</div>
+              <div class="math-scroll">$$\frac{2k}{(2k+1)!} = \sum_{m=1}^{k}\left(\frac{2(-1)^{m-1}\cBlue{\zeta(2m)}}{\pi^{2m}}\right)\frac{1}{(2k+1-2m)!}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G2b.</strong> Multiply G1d by $\sinh(z) = \sum_{j=0}^{\infty}\frac{z^{2j+1}}{(2j+1)!}$:</div>
+              <div class="math-scroll">$$z\cosh(z) - \sinh(z) = \big(z\coth(z) - 1\big)\sinh(z)$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G2c.</strong> Expand the LHS coefficient of $z^{2k+1}$:</div>
+              <div class="math-scroll">$$\frac{1}{(2k)!} - \frac{1}{(2k+1)!} = \frac{2k}{(2k+1)!}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G2d.</strong> Expand the RHS Cauchy product at $z^{2k+1}$:</div>
+              <div class="math-scroll">$$\sum_{m=1}^{k}\left(\frac{2^{2m}\cBlue{B_{2m}}}{(2m)!}\right)\frac{1}{(2k+1-2m)!}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G2e.</strong> Compare G2a with G2c–G2d term by term:</div>
+              <div class="math-scroll">$$\frac{2(-1)^{m-1}\cBlue{\zeta(2m)}}{\pi^{2m}} = \frac{2^{2m}\cBlue{B_{2m}}}{(2m)!}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G2f.</strong> Solve for $\cBlue{\zeta(2k)}$ (set $m = k$):</div>
+              <div class="math-scroll">$$\cBlue{\zeta(2k) = (-1)^{k+1}\,\frac{B_{2k}(2\pi)^{2k}}{2(2k)!}}, \qquad \eta(2k) = \left(1 - 2^{1-2k}\right)\cBlue{\zeta(2k)}$$</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD B: ODD POWERS -> BETA(2k+1) VIA B_{2k+1}(1/4) & E_{2k} -->
+        <article class="min-w-0 max-w-full overflow-hidden rounded-3xl border border-orange-200 bg-white p-4 sm:p-6 space-y-3">
+          <div class="pb-2 border-b border-orange-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Odd Powers: $\cRust{\beta(2k+1)}$</h3>
+              <span class="whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-100 shrink-0">Uses $B_{2k+1}(\tfrac{1}{4})$</span>
+            </div>
+            <div class="math-scroll text-sm text-slate-900">
+              $$\text{Start from recurrence B2c}$$
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G3a.</strong> Divide B2c by $(2k+1)!\,\pi^{2k}$:</div>
+              <div class="math-scroll">$$\frac{\pi}{4(2k+1)!\,2^{2k}} = \sum_{m=0}^{k}\left(\frac{(-1)^m\cRust{\beta(2m+1)}}{\pi^{2m}}\right)\frac{1}{(2k+1-2m)!}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G3b.</strong> Multiply by $z^{2k+1}$ and sum $k \ge 0$; divide by $\sinh(z) = 2\sinh(z/2)\cosh(z/2)$:</div>
+              <div class="math-scroll">$$\sum_{m=0}^{\infty}\frac{(-1)^m\cRust{\beta(2m+1)}}{\pi^{2m}}\,z^{2m} = \frac{\pi}{4}\operatorname{sech}\!\left(\frac{z}{2}\right)$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G3c.</strong> Bernoulli polynomial generating function $\frac{te^{xt}}{e^t-1} = \sum B_r(x)\frac{t^r}{r!}$ at $x = \tfrac{1}{4}, \tfrac{3}{4}$:</div>
+              <div class="math-scroll">$$\frac{t(e^{t/4} - e^{3t/4})}{e^t - 1} = -\frac{t}{2}\operatorname{sech}\!\left(\frac{t}{4}\right)$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G3d.</strong> Use $B_{2k+1}(\tfrac{3}{4}) = -B_{2k+1}(\tfrac{1}{4})$ and substitute $t = 2z$:</div>
+              <div class="math-scroll">$$\operatorname{sech}\!\left(\frac{z}{2}\right) = -4\sum_{k=0}^{\infty}\frac{B_{2k+1}(\tfrac{1}{4})}{(2k+1)!}\,(2z)^{2k}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G3e.</strong> Match $z^{2k}$ coefficients with G3b:</div>
+              <div class="math-scroll">$$\cRust{\beta(2k+1) = (-1)^{k+1}\,\frac{(2\pi)^{2k+1}}{2(2k+1)!}\,B_{2k+1}\!\left(\tfrac{1}{4}\right)}$$</div>
+            </div>
+            <div class="py-2.5 space-y-1">
+              <div><strong class="text-slate-800">G3f.</strong> Equivalently, via Euler numbers $\operatorname{sech}(u) = \sum \frac{E_{2k}}{(2k)!}u^{2k}$:</div>
+              <div class="math-scroll">$$\cRust{\beta(2k+1)} = (-1)^k\,\frac{E_{2k}\,(\pi/2)^{2k+1}}{2(2k)!}$$</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Interactive k-Checker -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-semibold text-slate-900">Verify Any $k$ Directly</h3>
+            <p class="text-xs text-slate-500">Pick $k$ to check our closed Bernoulli formulas against the exact Basel sums.</p>
+          </div>
+          <div id="bernButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="bernPanel" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: POLYNOMIAL FOURIER GENERATOR & ROOT FINDER -->
+    <section id="generator" class="scroll-mt-20 space-y-6">
+      <div class="space-y-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Interactive Tool</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Polynomial Fourier Generator &amp; Root Finder</h2>
+        <p class="text-sm text-slate-600">Type any polynomial (expanded or factored, up to degree 20) to get its Fourier series, plot both curves, and find roots using Fourier–Newton iterations.</p>
+      </div>
+
+      <div class="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-5">
+        <!-- Input Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+          <div class="lg:col-span-6 space-y-1.5">
+            <label for="genInput" class="block text-xs font-semibold text-slate-700">Polynomial $P(x)$</label>
+            <input id="genInput" type="text" value="x^3 - pi^2*x" placeholder="e.g. (x-1)(x+2)(x-3) or x^4 - 5x^2 + 4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500" />
+          </div>
+
+          <div class="lg:col-span-4 space-y-1.5">
+            <div class="text-xs font-semibold text-slate-700">Interval $[-L, L]$</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-gen-l="pi" class="gen-l-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition">$[-\pi,\pi]$</button>
+              <button type="button" data-gen-l="2pi" class="gen-l-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition">$[-2\pi,2\pi]$</button>
+              <button type="button" data-gen-l="5" class="gen-l-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition">$[-5,5]$</button>
+              <button type="button" data-gen-l="10" class="gen-l-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition">$[-10,10]$</button>
+              <input id="genCustomL" type="number" step="0.5" min="0.5" max="100" placeholder="L" class="w-16 px-2 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-slate-500" />
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 flex gap-2">
+            <button id="genRunBtn" type="button" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">Generate</button>
+          </div>
+        </div>
+
+        <!-- Presets + Error Box -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-slate-400 font-medium mr-1">Try:</span>
+          <button type="button" data-preset="x^3 - pi^2*x" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">$x^3 - \pi^2 x$</button>
+          <button type="button" data-preset="(x-1)(x+1)(x-2)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">$(x-1)(x+1)(x-2)$</button>
+          <button type="button" data-preset="x^4 - 5x^2 + 4" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">$x^4 - 5x^2 + 4$</button>
+          <button type="button" data-preset="(x-1)^2*(x+2)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">$(x-1)^2(x+2)$</button>
+          <button type="button" data-preset="0.1x^5 - x^3 + 2x" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">$0.1x^5 - x^3 + 2x$</button>
+        </div>
+        <div id="genErrorBox" class="hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700"></div>
+
+        <!-- Generated Formulas -->
+        <div class="grid grid-cols-1 gap-3">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-700">Expanded Polynomial &amp; Exact Fourier Series (by linearity)</span>
+              <button id="genCopyBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700 hover:bg-slate-50 transition">Copy Formula</button>
+            </div>
+            <div id="genPolyBox" class="math-scroll block text-center text-xs sm:text-sm text-slate-700"></div>
+            <div id="genFormulaBox" class="math-scroll block text-center text-sm sm:text-base text-slate-900 pt-1 border-t border-slate-200/70"></div>
+            <div id="genModeNote" class="text-[11px] text-slate-500 text-center"></div>
+          </div>
+        </div>
+
+        <!-- Graph Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-3 flex-1 max-w-sm text-xs">
+            <span class="font-medium text-slate-600 whitespace-nowrap">Waves $N$: <strong id="genHarmLabel" class="text-slate-900 tabular-nums">12</strong></span>
+            <input id="genHarmSlider" type="range" min="1" max="50" value="12" class="clean-slider w-full" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button id="genPlayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">Play</button>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
+              <input id="genRepeatToggle" type="checkbox" class="accent-slate-900" />
+              <span>Repeat</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
+              <input id="genZoomToggle" type="checkbox" class="accent-slate-900" />
+              <span>Zoom roots</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dual Plot Canvas -->
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-slate-900 inline-block"></span>$P(x)$</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-blue-600 inline-block"></span>Fourier $S_N(x)$</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-700 inline-block"></span>Roots</span>
+              <span class="text-slate-400">Click/tap graph to drop Newton seed $x_0$</span>
+            </div>
+            <div id="genReadout" class="tabular-nums text-slate-500">Ready</div>
+          </div>
+          <div class="plot-frame rounded-2xl border border-slate-200 overflow-hidden h-[300px] sm:h-[360px]">
+            <canvas id="genCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Root Finding Guide (R1-R3) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1">
+            <div class="font-semibold text-slate-900">R1. Replace $P(x)$ by waves</div>
+            <p class="text-slate-600">On $(-L, L)$, the wave sum $S_N(x)$ approaches $P(x)$, so their $x$-intercepts match closely.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1">
+            <div class="font-semibold text-slate-900">R2. Scan sign changes</div>
+            <p class="text-slate-600">Wherever $S_N(x_i)$ and $S_N(x_{i+1})$ flip sign, a root is trapped between them; bisect to shrink the bracket.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1">
+            <div class="font-semibold text-slate-900">R3. Fourier–Newton step</div>
+            <p class="text-slate-600">Differentiate each wave term-by-term to get $S_N'(x)$ and iterate $x_{j+1} = x_j - \frac{S_N(x_j)}{S_N'(x_j)}$.</p>
+          </div>
+        </div>
+
+        <!-- Outside-interval warning banner -->
+        <div id="genOutsideNote" class="hidden rounded-2xl border border-orange-200 bg-orange-50/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-orange-900">
+          <span id="genOutsideText"></span>
+          <button id="genExpandLBtn" type="button" class="px-3 py-1 rounded-lg bg-orange-700 text-white font-semibold hover:bg-orange-800 transition">Expand $L$</button>
+        </div>
+
+        <!-- Root Comparison & Newton Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Roots Comparison Table -->
+          <div class="rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>Roots Inside $[-L, L]$</span>
+              <span id="genRootCountBadge" class="text-[11px] font-medium text-slate-500"></span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-100 text-[10px] uppercase tracking-wider text-slate-400">
+                    <th class="px-3 py-2">#</th>
+                    <th class="px-3 py-2">Fourier $S_N$ Root</th>
+                    <th class="px-3 py-2">Exact $P(x)$ Root</th>
+                    <th class="px-3 py-2">|Gap|</th>
+                  </tr>
+                </thead>
+                <tbody id="genRootsBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Fourier-Newton Iteration Table -->
+          <div class="rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 text-xs font-semibold text-slate-700">
+              <span>Fourier–Newton Steps ($x_0 = $ <span id="genSeedLabel" class="tabular-nums text-orange-700">—</span>)</span>
+              <div class="flex items-center gap-1.5">
+                <button id="genAutoSeedBtn" type="button" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[11px] font-medium hover:bg-slate-100">Seed</button>
+                <button id="genClearSeedBtn" type="button" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[11px] font-medium hover:bg-slate-100">Clear</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-100 text-[10px] uppercase tracking-wider text-slate-400">
+                    <th class="px-3 py-2">Step $j$</th>
+                    <th class="px-3 py-2">$x_j$</th>
+                    <th class="px-3 py-2">$S_N(x_j)$</th>
+                    <th class="px-3 py-2">$S_N'(x_j)$</th>
+                  </tr>
+                </thead>
+                <tbody id="genNewtonBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. GLOBAL STATE & SHARED HELPERS
+      // ============================================================
+      var COLORS = {
+        ink: '#0f172a',
+        grid: '#f1f5f9',
+        axis: '#94a3b8',
+        blue: '#2563eb',
+        blueSoft: 'rgba(37, 99, 235, 0.14)',
+        blueFaint: 'rgba(37, 99, 235, 0.30)',
+        rust: '#c2410c',
+        rustSoft: 'rgba(194, 65, 12, 0.14)',
+        rustFaint: 'rgba(194, 65, 12, 0.30)',
+        muted: '#64748b'
+      };
+
+      var state = {
+        power: 2,
+        N: 6,
+        repeat: false,
+        showWaves: true,
+        hoverX: null,
+        hoverBar: null,
+        pinnedBar: null,
+        animTimer: null,
+        symKey: 'x2cos',
+        diMode: 'even',
+        diPower: 'general',
+        diSelectedT: 2,
+        builderPower: 3
+      };
+
+      var toastTimer = null;
+      var mathJaxQueue = Promise.resolve();
+      var lastLiveTypesetP = null;
+      var lastBaselTypesetId = null;
+
+      function showToast(msg) {
+        var el = document.getElementById('toastBox');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-2');
+        }, 2100);
+      }
+
+      /** Copy plain text safely inside iframes using document.execCommand('copy'). */
+      function copyText(text, successMsg) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(ok ? (successMsg || 'Copied!') : 'Could not copy — select text manually.');
+        } catch (err) {
+          console.error('Copy error:', err);
+          showToast('Copy unavailable in this browser.');
+        }
+      }
+
+      /** Remove custom MathJax color macros cleanly for portable LaTeX export. */
+      function stripColorMacros(tex) {
+        var out = String(tex || '');
+        var names = ['\\cBlue{', '\\cRust{', '\\cZero{'];
+        for (var k = 0; k < names.length; k++) {
+          var token = names[k];
+          var idx = out.indexOf(token);
+          while (idx !== -1) {
+            var start = idx + token.length;
+            var depth = 1;
+            var pos = start;
+            while (pos < out.length && depth > 0) {
+              if (out.charAt(pos) === '\\') {
+                pos += 2;
+                continue;
+              }
+              if (out.charAt(pos) === '{') depth++;
+              else if (out.charAt(pos) === '}') depth--;
+              pos++;
+            }
+            if (depth === 0) {
+              out = out.slice(0, idx) + out.slice(start, pos - 1) + out.slice(pos);
+            } else {
+              break;
+            }
+            idx = out.indexOf(token);
+          }
+        }
+        return out;
+      }
+
+      /** Queue MathJax 3 typesetting calls to avoid concurrent clear/typeset race conditions. */
+      function typesetElements(elements, onDone) {
+        if (!window.mathJaxReady || !window.MathJax || typeof MathJax.typesetPromise !== 'function') {
+          if (typeof onDone === 'function') onDone(false);
+          return;
+        }
+        var valid = [];
+        for (var i = 0; i < (elements ? elements.length : 0); i++) {
+          if (elements[i]) valid.push(elements[i]);
+        }
+        if (valid.length === 0) {
+          if (typeof onDone === 'function') onDone(true);
+          return;
+        }
+        mathJaxQueue = mathJaxQueue.then(function () {
+          try {
+            if (typeof MathJax.typesetClear === 'function') {
+              MathJax.typesetClear(valid);
+            }
+            return MathJax.typesetPromise(valid).then(function () {
+              return true;
+            });
+          } catch (err) {
+            console.error('MathJax wrapper error:', err);
+            return false;
+          }
+        }).then(function (ok) {
+          if (typeof onDone === 'function') onDone(!!ok);
+        }).catch(function (err) {
+          console.error('MathJax typeset error:', err);
+          if (typeof onDone === 'function') onDone(false);
+        });
+      }
+
+      function factorial(n) {
+        var r = 1;
+        for (var i = 2; i <= n; i++) r *= i;
+        return r;
+      }
+
+      function formatShort(val, digits) {
+        if (!isFinite(val)) return '0';
+        var d = typeof digits === 'number' ? digits : 2;
+        if (Math.abs(val) < 1e-10) return '0';
+        return Number(val.toFixed(d)).toString();
+      }
+
+      function fitCanvas(canvas) {
+        if (!canvas || !canvas.parentElement) return null;
+        var rect = canvas.parentElement.getBoundingClientRect();
+        var w = Math.max(120, Math.floor(rect.width));
+        var h = Math.max(100, Math.floor(rect.height));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx: ctx, w: w, h: h };
+      }
+
+      function wrapPi(x) {
+        var p = 2 * Math.PI;
+        var r = ((x + Math.PI) % p + p) % p - Math.PI;
+        return r;
+      }
+
+      function wrapL(x, L) {
+        var p = 2 * L;
+        return ((x + L) % p + p) % p - L;
+      }
+
+      // ============================================================
+      // 2. FOURIER COEFFICIENTS FOR x^p ON [-pi, pi]
+      // ============================================================
+      function getShift(p) {
+        if (p === 0) return 1;
+        if (p % 2 === 1) return 0;
+        return Math.pow(Math.PI, p) / (p + 1);
+      }
+
+      function getCoeff(p, n) {
+        if (p === 0 || n < 1) return 0;
+        if (p % 2 === 0) {
+          var k = p / 2;
+          var s = 0;
+          for (var m = 1; m <= k; m++) {
+            var sign = (m - 1) % 2 === 0 ? 1 : -1;
+            var factRatio = factorial(p) / factorial(p + 1 - 2 * m);
+            s += sign * factRatio * Math.pow(Math.PI, p - 2 * m) / Math.pow(n, 2 * m);
+          }
+          return 2 * (n % 2 === 0 ? 1 : -1) * s;
+        } else {
+          var ko = (p - 1) / 2;
+          var so = 0;
+          for (var mo = 0; mo <= ko; mo++) {
+            var signo = mo % 2 === 0 ? 1 : -1;
+            var factRatioO = factorial(p) / factorial(p - 2 * mo);
+            so += signo * factRatioO * Math.pow(Math.PI, p - 1 - 2 * mo) / Math.pow(n, 2 * mo + 1);
+          }
+          return 2 * ((n + 1) % 2 === 0 ? 1 : -1) * so;
+        }
+      }
+
+      function evalFourierSum(p, N, x) {
+        if (p === 0) return 1;
+        var val = getShift(p);
+        var isEven = p % 2 === 0;
+        for (var n = 1; n <= N; n++) {
+          var c = getCoeff(p, n);
+          val += c * (isEven ? Math.cos(n * x) : Math.sin(n * x));
+        }
+        return val;
+      }
+
+      function evalExactPower(p, x) {
+        var u = state.repeat ? wrapPi(x) : x;
+        if (p === 0) return 1;
+        return Math.pow(u, p);
+      }
+
+      function computeRmsGap() {
+        var p = state.power;
+        var N = state.N;
+        if (p === 0) return 0;
+        var samples = 240;
+        var sumSq = 0;
+        var span = Math.PI - 0.04;
+        for (var i = 0; i <= samples; i++) {
+          var x = -span + (2 * span * i) / samples;
+          var d = Math.pow(x, p) - evalFourierSum(p, N, x);
+          sumSq += d * d;
+        }
+        return Math.sqrt(sumSq / (samples + 1));
+      }
+
+      function buildLiveLatex(p) {
+        if (p === 0) return '$$x^0 = 1 \\qquad (\\text{constant; all } a_n = b_n = 0)$$';
+        if (p === 1) return '$$x = 2\\sum_{n=1}^{\\infty} \\frac{\\cRust{(-1)^{n+1}}}{n}\\,\\cRust{\\sin(nx)}$$';
+        if (p === 2) return '$$x^2 = \\frac{\\pi^2}{3} + 4\\sum_{n=1}^{\\infty} \\frac{(-1)^n}{n^2}\\,\\cBlue{\\cos(nx)}$$';
+        if (p === 3) return '$$x^3 = 2\\sum_{n=1}^{\\infty} \\cRust{(-1)^{n+1}}\\!\\left(\\frac{\\pi^2}{n} - \\frac{6}{n^3}\\right)\\cRust{\\sin(nx)}$$';
+        if (p === 4) return '$$x^4 = \\frac{\\pi^4}{5} + 8\\sum_{n=1}^{\\infty} (-1)^n\\!\\left(\\frac{\\pi^2}{n^2} - \\frac{6}{n^4}\\right)\\cBlue{\\cos(nx)}$$';
+        if (p === 5) return '$$x^5 = 2\\sum_{n=1}^{\\infty} \\cRust{(-1)^{n+1}}\\!\\left(\\frac{\\pi^4}{n} - \\frac{20\\pi^2}{n^3} + \\frac{120}{n^5}\\right)\\cRust{\\sin(nx)}$$';
+        if (p === 6) return '$$x^6 = \\frac{\\pi^6}{7} + 2\\sum_{n=1}^{\\infty} (-1)^n\\!\\left(\\frac{6\\pi^4}{n^2} - \\frac{120\\pi^2}{n^4} + \\frac{720}{n^6}\\right)\\cBlue{\\cos(nx)}$$';
+        return '';
+      }
+
+      // ============================================================
+      // 3. EXPLORER CONTROLS, MAIN PLOT & SPECTRUM CHART
+      // ============================================================
+      var powerButtonsEl = document.getElementById('powerButtons');
+      var harmSlider = document.getElementById('harmSlider');
+      var harmLabel = document.getElementById('harmLabel');
+      var playBtn = document.getElementById('playBtn');
+      var repeatToggle = document.getElementById('repeatToggle');
+      var wavesToggle = document.getElementById('wavesToggle');
+      var mainCanvas = document.getElementById('mainPlotCanvas');
+      var specCanvas = document.getElementById('spectrumCanvas');
+      var hoverReadout = document.getElementById('hoverReadout');
+      var sumLegendDot = document.getElementById('sumLegendDot');
+      var decayBadge = document.getElementById('decayBadge');
+      var barInfoBox = document.getElementById('barInfoBox');
+      var metricGap = document.getElementById('metricGap');
+      var metricParity = document.getElementById('metricParity');
+      var liveShiftNote = document.getElementById('liveShiftNote');
+      var liveFormulaBox = document.getElementById('liveFormulaBox');
+
+      function renderPowerButtons() {
+        if (!powerButtonsEl) return;
+        var html = '';
+        for (var p = 0; p <= 6; p++) {
+          var isEven = p % 2 === 0;
+          var active = state.power === p;
+          var cls = active
+            ? (isEven ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-orange-700 text-white border-orange-700 shadow-sm')
+            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400';
+          html += '<button type="button" data-power="' + p + '" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition ' + cls + '">$x^' + p + '$</button>';
+        }
+        powerButtonsEl.innerHTML = html;
+        var btns = powerButtonsEl.querySelectorAll('[data-power]');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function () {
+            state.power = parseInt(this.getAttribute('data-power'), 10);
+            state.pinnedBar = null;
+            state.hoverBar = null;
+            updateAll(false);
+          });
+        }
+      }
+
+      function updateBarInfo() {
+        if (!barInfoBox) return;
+        var activeN = state.hoverBar !== null ? state.hoverBar : state.pinnedBar;
+        if (state.power === 0) {
+          barInfoBox.innerHTML = '<span class="text-slate-500">Constant function $x^0 = 1$ needs no sine or cosine waves.</span>';
+          typesetElements([barInfoBox]);
+          return;
+        }
+        if (activeN === null) {
+          barInfoBox.innerHTML = '<span class="text-slate-600">Tap or hover any bar to isolate that wave.</span>';
+          return;
+        }
+        var isEven = state.power % 2 === 0;
+        var coef = getCoeff(state.power, activeN);
+        var label = isEven ? ('\\cBlue{a_{' + activeN + '}}') : ('\\cRust{b_{' + activeN + '}}');
+        var clearBtn = state.pinnedBar !== null
+          ? '<button type="button" id="unpinBarBtn" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-100 shrink-0">Clear</button>'
+          : '';
+        barInfoBox.innerHTML = '<span class="tabular-nums">$' + label + ' \\approx ' + formatShort(coef, 3) + '$</span>' + clearBtn;
+        var ub = document.getElementById('unpinBarBtn');
+        if (ub) {
+          ub.addEventListener('click', function () {
+            state.pinnedBar = null;
+            updateBarInfo();
+            drawMainPlot();
+            drawSpectrum();
+          });
+        }
+        typesetElements([barInfoBox]);
+      }
+
+      function updateAll(skipTypeset) {
+        var p = state.power;
+        var isEven = p % 2 === 0;
+        renderPowerButtons();
+        typesetElements([powerButtonsEl]);
+
+        if (harmSlider) harmSlider.value = String(state.N);
+        if (harmLabel) harmLabel.textContent = String(state.N);
+
+        if (sumLegendDot) {
+          sumLegendDot.className = 'w-4 h-0.5 inline-block rounded ' + (isEven ? 'bg-blue-600' : 'bg-orange-700');
+        }
+
+        if (metricParity) {
+          metricParity.textContent = p === 0 ? 'Constant' : (isEven ? 'Even' : 'Odd');
+          metricParity.className = 'text-sm font-bold mt-0.5 ' + (isEven ? 'text-blue-600' : 'text-orange-700');
+        }
+
+        if (decayBadge) {
+          var badgeKey = p === 0 ? 'const' : (isEven ? 'even' : 'odd');
+          if (decayBadge.getAttribute('data-decay-key') !== badgeKey) {
+            decayBadge.setAttribute('data-decay-key', badgeKey);
+            if (p === 0) {
+              decayBadge.innerHTML = 'No waves needed';
+              decayBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+            } else if (isEven) {
+              decayBadge.innerHTML = 'Shrinks like $1/n^2$';
+              decayBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100';
+            } else {
+              decayBadge.innerHTML = 'Shrinks like $1/n$';
+              decayBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-100';
+            }
+            if (!skipTypeset) typesetElements([decayBadge]);
+          }
+        }
+
+        if (liveShiftNote) {
+          var shift = getShift(p);
+          var shiftChanged = liveShiftNote.getAttribute('data-shift-p') !== String(p);
+          if (shiftChanged) {
+            if (p === 0) {
+              liveShiftNote.innerHTML = 'Average height $a_0/2 = 1$';
+            } else if (isEven) {
+              liveShiftNote.innerHTML = 'Average height $a_0/2 = \\frac{\\pi^{' + p + '}}{' + (p + 1) + '} \\approx ' + formatShort(shift, 2) + '$';
+            } else {
+              liveShiftNote.innerHTML = 'Average height $a_0/2 = 0$ (odd curve balances around $0$)';
+            }
+            liveShiftNote.setAttribute('data-shift-p', String(p));
+          }
+        }
+
+        if (metricGap) {
+          metricGap.textContent = computeRmsGap().toFixed(p === 0 ? 2 : 3);
+        }
+
+        var formulaKey = String(p);
+        if (liveFormulaBox) {
+          var formulaChanged = liveFormulaBox.getAttribute('data-formula-p') !== formulaKey;
+          if (formulaChanged) {
+            liveFormulaBox.innerHTML = buildLiveLatex(p);
+            liveFormulaBox.setAttribute('data-formula-p', formulaKey);
+            lastLiveTypesetP = null;
+          }
+          if (!skipTypeset && (formulaChanged || (window.mathJaxReady && lastLiveTypesetP !== formulaKey))) {
+            var toTypesetExplore = [liveFormulaBox];
+            if (liveShiftNote) toTypesetExplore.push(liveShiftNote);
+            typesetElements(toTypesetExplore, function (ok) {
+              if (ok && liveFormulaBox.getAttribute('data-formula-p') === formulaKey) {
+                lastLiveTypesetP = formulaKey;
+              }
+            });
+          }
+        }
+
+        updateBarInfo();
+        drawMainPlot();
+        drawSpectrum();
+      }
+
+      function drawMainPlot() {
+        var fit = fitCanvas(mainCanvas);
+        if (!fit) return;
+        var ctx = fit.ctx, w = fit.w, h = fit.h;
+        ctx.clearRect(0, 0, w, h);
+
+        var p = state.power;
+        var N = state.N;
+        var isEven = p % 2 === 0;
+        var accent = isEven ? COLORS.blue : COLORS.rust;
+        var accentFaint = isEven ? COLORS.blueFaint : COLORS.rustFaint;
+        var xMin = state.repeat ? -2.2 * Math.PI : -1.08 * Math.PI;
+        var xMax = state.repeat ? 2.2 * Math.PI : 1.08 * Math.PI;
+
+        var peak = p === 0 ? 1 : Math.pow(Math.PI, p);
+        var yMin = p === 0 ? -0.5 : (isEven ? -0.18 * peak : -1.24 * peak);
+        var yMax = p === 0 ? 1.8 : (isEven ? 1.18 * peak : 1.24 * peak);
+
+        var padL = 46, padR = 16, padT = 16, padB = 26;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+        function toX(x) { return padL + ((x - xMin) / (xMax - xMin)) * plotW; }
+        function toY(y) { return padT + ((yMax - y) / (yMax - yMin)) * plotH; }
+
+        // Soft highlight for [-pi, pi]
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+        ctx.fillRect(toX(-Math.PI), padT, toX(Math.PI) - toX(-Math.PI), plotH);
+
+        // Axes
+        ctx.strokeStyle = COLORS.axis;
+        ctx.lineWidth = 1;
+        var y0 = toY(0);
+        if (y0 >= padT && y0 <= h - padB) {
+          ctx.beginPath();
+          ctx.moveTo(padL, y0);
+          ctx.lineTo(w - padR, y0);
+          ctx.stroke();
+        }
+        var x0 = toX(0);
+        ctx.beginPath();
+        ctx.moveTo(x0, padT);
+        ctx.lineTo(x0, h - padB);
+        ctx.stroke();
+
+        // Vertical pi markers
+        var xTicks = state.repeat
+          ? [{ x: -2 * Math.PI, l: '-2π' }, { x: -Math.PI, l: '-π' }, { x: 0, l: '0' }, { x: Math.PI, l: 'π' }, { x: 2 * Math.PI, l: '2π' }]
+          : [{ x: -Math.PI, l: '-π' }, { x: -Math.PI / 2, l: '-π/2' }, { x: 0, l: '0' }, { x: Math.PI / 2, l: 'π/2' }, { x: Math.PI, l: 'π' }];
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (var ti = 0; ti < xTicks.length; ti++) {
+          var tx = toX(xTicks[ti].x);
+          if (xTicks[ti].x !== 0) {
+            ctx.strokeStyle = COLORS.grid;
+            ctx.beginPath();
+            ctx.moveTo(tx, padT);
+            ctx.lineTo(tx, h - padB);
+            ctx.stroke();
+          }
+          ctx.fillText(xTicks[ti].l, tx, h - padB + 6);
+        }
+
+        // Y-axis top/bottom ticks
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        var yTickVals = p === 0 ? [0, 1] : (isEven ? [0, peak / 2, peak] : [-peak, 0, peak]);
+        for (var yi = 0; yi < yTickVals.length; yi++) {
+          var yv = yTickVals[yi];
+          var ty = toY(yv);
+          ctx.fillText(Math.abs(yv) >= 100 ? yv.toFixed(0) : formatShort(yv, 1), padL - 6, ty);
+        }
+
+        // First 3 individual waves
+        var steps = 420;
+        if (state.showWaves && p > 0) {
+          var shift = getShift(p);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.2;
+          for (var wn = 1; wn <= Math.min(3, N); wn++) {
+            var wc = getCoeff(p, wn);
+            ctx.strokeStyle = accentFaint;
+            ctx.beginPath();
+            for (var s = 0; s <= steps; s++) {
+              var wx = xMin + ((xMax - xMin) * s) / steps;
+              var wy = shift + wc * (isEven ? Math.cos(wn * wx) : Math.sin(wn * wx));
+              if (s === 0) ctx.moveTo(toX(wx), toY(wy));
+              else ctx.lineTo(toX(wx), toY(wy));
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Isolated bar highlight
+        var isoN = state.hoverBar !== null ? state.hoverBar : state.pinnedBar;
+        if (isoN !== null && p > 0) {
+          var ic = getCoeff(p, isoN);
+          var base = getShift(p);
+          ctx.strokeStyle = COLORS.ink;
+          ctx.lineWidth = 2;
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          for (var si = 0; si <= steps; si++) {
+            var ix = xMin + ((xMax - xMin) * si) / steps;
+            var iy = base + ic * (isEven ? Math.cos(isoN * ix) : Math.sin(isoN * ix));
+            if (si === 0) ctx.moveTo(toX(ix), toY(iy));
+            else ctx.lineTo(toX(ix), toY(iy));
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Exact curve
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        var prevU = null;
+        for (var e = 0; e <= steps; e++) {
+          var ex = xMin + ((xMax - xMin) * e) / steps;
+          if (!state.repeat && (ex < -Math.PI || ex > Math.PI)) continue;
+          var u = state.repeat ? wrapPi(ex) : ex;
+          var ey = evalExactPower(p, ex);
+          var px = toX(ex), py = toY(ey);
+          if (e === 0 || (!state.repeat && ex - ((xMax - xMin) / steps) < -Math.PI) || (prevU !== null && Math.abs(u - prevU) > Math.PI)) {
+            ctx.moveTo(px, py);
+          } else {
+            ctx.lineTo(px, py);
+          }
+          prevU = u;
+        }
+        ctx.stroke();
+
+        // Fourier partial sum curve
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (var f = 0; f <= steps; f++) {
+          var fx = xMin + ((xMax - xMin) * f) / steps;
+          var fy = evalFourierSum(p, N, fx);
+          if (f === 0) ctx.moveTo(toX(fx), toY(fy));
+          else ctx.lineTo(toX(fx), toY(fy));
+        }
+        ctx.stroke();
+
+        // Hover / touch crosshair
+        if (state.hoverX !== null && state.hoverX >= xMin && state.hoverX <= xMax) {
+          var hx = state.hoverX;
+          var hExact = evalExactPower(p, hx);
+          var hApprox = evalFourierSum(p, N, hx);
+          var hpx = toX(hx);
+          var hpy1 = toY(hExact);
+          var hpy2 = toY(hApprox);
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hpx, padT);
+          ctx.lineTo(hpx, h - padB);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = accent;
+          ctx.beginPath();
+          ctx.moveTo(hpx, hpy1);
+          ctx.lineTo(hpx, hpy2);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = COLORS.ink;
+          ctx.beginPath();
+          ctx.arc(hpx, hpy1, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(hpx, hpy2, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (hoverReadout) {
+            hoverReadout.textContent = 'x=' + hx.toFixed(2) + ' | Exact ' + hExact.toFixed(2) + ' | Sum ' + hApprox.toFixed(2) + ' | Gap ' + Math.abs(hExact - hApprox).toFixed(2);
+          }
+        } else if (hoverReadout) {
+          hoverReadout.textContent = 'Move pointer across curve';
+        }
+      }
+
+      function drawSpectrum() {
+        var fit = fitCanvas(specCanvas);
+        if (!fit) return;
+        var ctx = fit.ctx, w = fit.w, h = fit.h;
+        ctx.clearRect(0, 0, w, h);
+
+        var p = state.power;
+        var isEven = p % 2 === 0;
+        var count = 12;
+        var vals = [];
+        var maxAbs = 0.001;
+        for (var n = 1; n <= count; n++) {
+          var v = getCoeff(p, n);
+          vals.push(v);
+          if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+        }
+
+        var padL = 28, padR = 12, padT = 18, padB = 24;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+        var yMid = padT + plotH / 2;
+
+        ctx.strokeStyle = COLORS.axis;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, yMid);
+        ctx.lineTo(w - padR, yMid);
+        ctx.stroke();
+
+        var step = plotW / count;
+        var barW = Math.max(8, step * 0.62);
+        var activeN = state.hoverBar !== null ? state.hoverBar : state.pinnedBar;
+
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        for (var i = 0; i < count; i++) {
+          var idx = i + 1;
+          var val = vals[i];
+          var cx = padL + i * step + step / 2;
+          var bh = (Math.abs(val) / maxAbs) * (plotH * 0.44);
+          var bx = cx - barW / 2;
+          var by = val >= 0 ? yMid - bh : yMid;
+          var inSum = idx <= state.N;
+          var isSelected = activeN === idx;
+
+          if (p === 0) {
+            ctx.fillStyle = '#e2e8f0';
+          } else if (isSelected) {
+            ctx.fillStyle = COLORS.ink;
+          } else if (val >= 0) {
+            ctx.fillStyle = inSum ? COLORS.blue : 'rgba(37,99,235,0.22)';
+          } else {
+            ctx.fillStyle = inSum ? COLORS.rust : 'rgba(194,65,12,0.22)';
+          }
+          ctx.fillRect(bx, by, barW, Math.max(2, bh));
+
+          ctx.fillStyle = isSelected ? COLORS.ink : COLORS.muted;
+          ctx.fillText(String(idx), cx, h - padB + 6);
+        }
+
+        ctx.fillStyle = COLORS.muted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(isEven ? 'aₙ' : 'bₙ', 6, 6);
+      }
+
+      // Pointer handlers for mainCanvas
+      function getPointerX(canvas, evt, xMin, xMax, padL, padR) {
+        var rect = canvas.getBoundingClientRect();
+        var clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        var px = clientX - rect.left;
+        var plotW = rect.width - padL - padR;
+        if (plotW <= 0) return 0;
+        var t = (px - padL) / plotW;
+        if (t < 0) t = 0;
+        if (t > 1) t = 1;
+        return xMin + t * (xMax - xMin);
+      }
+
+      if (mainCanvas) {
+        var onMainMove = function (e) {
+          var xMin = state.repeat ? -2.2 * Math.PI : -1.08 * Math.PI;
+          var xMax = state.repeat ? 2.2 * Math.PI : 1.08 * Math.PI;
+          state.hoverX = getPointerX(mainCanvas, e, xMin, xMax, 46, 16);
+          drawMainPlot();
+        };
+        mainCanvas.addEventListener('mousemove', onMainMove);
+        mainCanvas.addEventListener('touchstart', onMainMove, { passive: true });
+        mainCanvas.addEventListener('touchmove', function (e) { onMainMove(e); }, { passive: true });
+        mainCanvas.addEventListener('mouseleave', function () {
+          state.hoverX = null;
+          drawMainPlot();
+        });
+      }
+
+      function getBarFromEvent(evt) {
+        var rect = specCanvas.getBoundingClientRect();
+        var clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        var px = clientX - rect.left;
+        var padL = 28, padR = 12;
+        var plotW = rect.width - padL - padR;
+        if (px < padL || px > rect.width - padR) return null;
+        var idx = Math.floor(((px - padL) / plotW) * 12) + 1;
+        if (idx < 1) idx = 1;
+        if (idx > 12) idx = 12;
+        return idx;
+      }
+
+      if (specCanvas) {
+        specCanvas.addEventListener('mousemove', function (e) {
+          var b = getBarFromEvent(e);
+          if (b !== state.hoverBar) {
+            state.hoverBar = b;
+            updateBarInfo();
+            drawMainPlot();
+            drawSpectrum();
+          }
+        });
+        specCanvas.addEventListener('mouseleave', function () {
+          state.hoverBar = null;
+          updateBarInfo();
+          drawMainPlot();
+          drawSpectrum();
+        });
+        specCanvas.addEventListener('click', function (e) {
+          var b = getBarFromEvent(e);
+          if (b !== null) {
+            state.pinnedBar = state.pinnedBar === b ? null : b;
+            updateBarInfo();
+            drawMainPlot();
+            drawSpectrum();
+          }
+        });
+      }
+
+      if (harmSlider) {
+        harmSlider.addEventListener('input', function () {
+          state.N = parseInt(this.value, 10);
+          if (harmLabel) harmLabel.textContent = String(state.N);
+          if (metricGap) metricGap.textContent = computeRmsGap().toFixed(state.power === 0 ? 2 : 3);
+          drawMainPlot();
+          drawSpectrum();
+        });
+      }
+
+      if (repeatToggle) {
+        repeatToggle.addEventListener('change', function () {
+          state.repeat = this.checked;
+          drawMainPlot();
+        });
+      }
+
+      if (wavesToggle) {
+        wavesToggle.addEventListener('change', function () {
+          state.showWaves = this.checked;
+          drawMainPlot();
+        });
+      }
+
+      if (playBtn) {
+        playBtn.addEventListener('click', function () {
+          if (state.animTimer) {
+            clearInterval(state.animTimer);
+            state.animTimer = null;
+            playBtn.textContent = 'Play';
+            return;
+          }
+          if (state.N >= 25) state.N = 1;
+          playBtn.textContent = 'Pause';
+          state.animTimer = setInterval(function () {
+            state.N += 1;
+            if (harmSlider) harmSlider.value = String(state.N);
+            if (harmLabel) harmLabel.textContent = String(state.N);
+            if (metricGap) metricGap.textContent = computeRmsGap().toFixed(state.power === 0 ? 2 : 3);
+            drawMainPlot();
+            drawSpectrum();
+            if (state.N >= 25) {
+              clearInterval(state.animTimer);
+              state.animTimer = null;
+              playBtn.textContent = 'Play';
+            }
+          }, 190);
+        });
+      }
+
+      // Worked examples table click-to-load
+      var loadRows = document.querySelectorAll('[data-load-power]');
+      for (var lr = 0; lr < loadRows.length; lr++) {
+        loadRows[lr].addEventListener('click', function () {
+          state.power = parseInt(this.getAttribute('data-load-power'), 10);
+          state.pinnedBar = null;
+          updateAll(false);
+          var el = document.getElementById('explore');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      // ============================================================
+      // 4. SYMMETRY AREA GRAPH (STEP 2)
+      // ============================================================
+      var SYM_ITEMS = [
+        { key: 'x2cos', label: '$x^2\\cos x$', even: true, fn: function (x) { return x * x * Math.cos(x); } },
+        { key: 'x2sin', label: '$x^2\\sin x$', even: false, fn: function (x) { return x * x * Math.sin(x); } },
+        { key: 'xcos', label: '$x\\cos x$', even: false, fn: function (x) { return x * Math.cos(x); } },
+        { key: 'xsin', label: '$x\\sin x$', even: true, fn: function (x) { return x * Math.sin(x); } }
+      ];
+      var symButtonsEl = document.getElementById('symButtons');
+      var symSummaryEl = document.getElementById('symSummary');
+      var symCanvas = document.getElementById('symCanvas');
+
+      function simpson(fn, a, b, n) {
+        var m = n % 2 === 0 ? n : n + 1;
+        var h = (b - a) / m;
+        var s = fn(a) + fn(b);
+        for (var i = 1; i < m; i++) {
+          s += (i % 2 === 0 ? 2 : 4) * fn(a + i * h);
+        }
+        return (h / 3) * s;
+      }
+
+      function renderSymButtons() {
+        if (!symButtonsEl) return;
+        var html = '';
+        for (var i = 0; i < SYM_ITEMS.length; i++) {
+          var item = SYM_ITEMS[i];
+          var active = state.symKey === item.key;
+          var cls = active
+            ? (item.even ? 'bg-blue-600 text-white border-blue-600' : 'bg-orange-700 text-white border-orange-700')
+            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400';
+          html += '<button type="button" data-sym="' + item.key + '" class="px-2.5 py-1 rounded-xl border text-xs font-semibold transition ' + cls + '">' + item.label + '</button>';
+        }
+        symButtonsEl.innerHTML = html;
+        var btns = symButtonsEl.querySelectorAll('[data-sym]');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].addEventListener('click', function () {
+            state.symKey = this.getAttribute('data-sym');
+            renderSymButtons();
+            drawSymmetryPlot();
+          });
+        }
+        typesetElements([symButtonsEl]);
+      }
+
+      function drawSymmetryPlot() {
+        var fit = fitCanvas(symCanvas);
+        if (!fit) return;
+        var ctx = fit.ctx, w = fit.w, h = fit.h;
+        ctx.clearRect(0, 0, w, h);
+
+        var item = SYM_ITEMS[0];
+        for (var i = 0; i < SYM_ITEMS.length; i++) {
+          if (SYM_ITEMS[i].key === state.symKey) { item = SYM_ITEMS[i]; break; }
+        }
+
+        var leftArea = simpson(item.fn, -Math.PI, 0, 120);
+        var rightArea = simpson(item.fn, 0, Math.PI, 120);
+        if (symSummaryEl) {
+          var total = leftArea + rightArea;
+          symSummaryEl.textContent = 'Left: ' + leftArea.toFixed(2) + ' | Right: ' + rightArea.toFixed(2) + ' | Total: ' + (Math.abs(total) < 0.01 ? '0 (cancels!)' : total.toFixed(2) + ' (doubles!)');
+        }
+
+        var maxY = 0.5;
+        var samples = 240;
+        for (var s = 0; s <= samples; s++) {
+          var x = -Math.PI + (2 * Math.PI * s) / samples;
+          var ay = Math.abs(item.fn(x));
+          if (ay > maxY) maxY = ay;
+        }
+        maxY *= 1.15;
+
+        var padL = 24, padR = 24, padT = 14, padB = 24;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+        function toX(x) { return padL + ((x + Math.PI) / (2 * Math.PI)) * plotW; }
+        function toY(y) { return padT + ((maxY - y) / (2 * maxY)) * plotH; }
+        var y0 = toY(0);
+
+        // Shade left and right areas under curve
+        for (var k = 0; k < samples; k++) {
+          var xa = -Math.PI + (2 * Math.PI * k) / samples;
+          var xb = -Math.PI + (2 * Math.PI * (k + 1)) / samples;
+          var ym = item.fn((xa + xb) / 2);
+          ctx.fillStyle = ym >= 0 ? COLORS.blueSoft : COLORS.rustSoft;
+          ctx.beginPath();
+          ctx.moveTo(toX(xa), y0);
+          ctx.lineTo(toX(xa), toY(item.fn(xa)));
+          ctx.lineTo(toX(xb), toY(item.fn(xb)));
+          ctx.lineTo(toX(xb), y0);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Axes
+        ctx.strokeStyle = COLORS.axis;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(w - padR, y0);
+        ctx.moveTo(toX(0), padT);
+        ctx.lineTo(toX(0), h - padB);
+        ctx.stroke();
+
+        // Curve
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (var c = 0; c <= samples; c++) {
+          var cx = -Math.PI + (2 * Math.PI * c) / samples;
+          if (c === 0) ctx.moveTo(toX(cx), toY(item.fn(cx)));
+          else ctx.lineTo(toX(cx), toY(item.fn(cx)));
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('-π', toX(-Math.PI), h - padB + 6);
+        ctx.fillText('0', toX(0), h - padB + 6);
+        ctx.fillText('π', toX(Math.PI), h - padB + 6);
+      }
+
+      // ============================================================
+      // 5. DI (TABULAR INTEGRATION) TABLE UP TO D = 0
+      // ============================================================
+      var diModeButtonsEl = document.getElementById('diModeButtons');
+      var diPowerButtonsEl = document.getElementById('diPowerButtons');
+      var diIntegralHeaderEl = document.getElementById('diIntegralHeader');
+      var diRowsContainerEl = document.getElementById('diRowsContainer');
+      var diArrowsSvg = document.getElementById('diArrowsSvg');
+      var diInspectorEl = document.getElementById('diInspector');
+      var currentDiRows = [];
+
+      function getEvenTrig(r) {
+        var mod = r % 4;
+        if (mod === 0) return { sign: '+', func: '\\cos(nx)', isSin: false, numSign: 1 };
+        if (mod === 1) return { sign: '+', func: '\\sin(nx)', isSin: true, numSign: 1 };
+        if (mod === 2) return { sign: '−', func: '\\cos(nx)', isSin: false, numSign: -1 };
+        return { sign: '−', func: '\\sin(nx)', isSin: true, numSign: -1 };
+      }
+
+      function getOddTrig(r) {
+        var mod = r % 4;
+        if (mod === 0) return { sign: '+', func: '\\sin(nx)', isSin: true, numSign: 1 };
+        if (mod === 1) return { sign: '−', func: '\\cos(nx)', isSin: false, numSign: -1 };
+        if (mod === 2) return { sign: '−', func: '\\sin(nx)', isSin: true, numSign: -1 };
+        return { sign: '+', func: '\\cos(nx)', isSin: false, numSign: 1 };
+      }
+
+      function renderDiControls() {
+        if (diModeButtonsEl) {
+          var modes = [
+            { id: 'even', label: 'Even: $x^{2k}\\cos(nx)$', activeCls: 'bg-blue-600 text-white border-blue-600' },
+            { id: 'odd', label: 'Odd: $x^{2k+1}\\sin(nx)$', activeCls: 'bg-orange-700 text-white border-orange-700' }
+          ];
+          var mHtml = '';
+          for (var i = 0; i < modes.length; i++) {
+            var m = modes[i];
+            var cls = state.diMode === m.id ? m.activeCls : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400';
+            mHtml += '<button type="button" data-di-mode="' + m.id + '" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition ' + cls + '">' + m.label + '</button>';
+          }
+          diModeButtonsEl.innerHTML = mHtml;
+          var mBtns = diModeButtonsEl.querySelectorAll('[data-di-mode]');
+          for (var j = 0; j < mBtns.length; j++) {
+            mBtns[j].addEventListener('click', function () {
+              var nextMode = this.getAttribute('data-di-mode');
+              if (nextMode !== state.diMode) {
+                state.diMode = nextMode;
+                state.diPower = 'general';
+                state.diSelectedT = nextMode === 'even' ? 't2' : 't1';
+                renderDiTable();
+              }
+            });
+          }
+        }
+
+        if (diPowerButtonsEl) {
+          var options = state.diMode === 'even'
+            ? [
+                { id: 'general', label: 'General $2k$' },
+                { id: '2', label: '$x^2$' },
+                { id: '4', label: '$x^4$' },
+                { id: '6', label: '$x^6$' }
+              ]
+            : [
+                { id: 'general', label: 'General $2k+1$' },
+                { id: '1', label: '$x^1$' },
+                { id: '3', label: '$x^3$' },
+                { id: '5', label: '$x^5$' }
+              ];
+          var pHtml = '';
+          for (var oi = 0; oi < options.length; oi++) {
+            var opt = options[oi];
+            var active = state.diPower === opt.id;
+            var pCls = active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400';
+            pHtml += '<button type="button" data-di-power="' + opt.id + '" class="px-2.5 py-1.5 rounded-xl border text-xs font-medium transition ' + pCls + '">' + opt.label + '</button>';
+          }
+          diPowerButtonsEl.innerHTML = pHtml;
+          var pBtns = diPowerButtonsEl.querySelectorAll('[data-di-power]');
+          for (var pj = 0; pj < pBtns.length; pj++) {
+            pBtns[pj].addEventListener('click', function () {
+              state.diPower = this.getAttribute('data-di-power');
+              state.diSelectedT = state.diMode === 'even' ? 't2' : 't1';
+              renderDiTable();
+            });
+          }
+        }
+      }
+
+      function buildDiRowsData() {
+        var rows = [];
+        var isEven = state.diMode === 'even';
+        var i;
+
+        if (state.diPower === 'general') {
+          if (isEven) {
+            var headEven = [
+              { key: 't0', dTex: 'x^{2k}', note: '' },
+              { key: 't1', dTex: '2k\\,x^{2k-1}', note: 'Odd $t = 1$ row $\\to$ $\\sin(nx)$ vanishes at $0$ and $\\pi$.' },
+              { key: 't2', dTex: '2k(2k-1)\\,x^{2k-2}', note: 'Survives! $(-)(-) = +$ gives $+\\frac{2k\\pi^{2k-1}(-1)^n}{n^2}$.' },
+              { key: 't3', dTex: '2k(2k-1)(2k-2)\\,x^{2k-3}', note: 'Odd $t = 3$ row $\\to$ $\\sin(nx)$ vanishes at $0$ and $\\pi$.' },
+              { key: 't4', dTex: '2k\\cdots(2k-3)\\,x^{2k-4}', note: 'Survives! $(-)(+) = -$ gives $-\\frac{2k(2k-1)(2k-2)\\pi^{2k-3}(-1)^n}{n^4}$.' }
+            ];
+            for (i = 0; i < headEven.length; i++) {
+              var trE = getEvenTrig(i);
+              rows.push({
+                key: headEven[i].key,
+                tLabel: 't = ' + i,
+                tMath: 't = ' + i,
+                dSign: i % 2 === 0 ? '+' : '−',
+                dTex: headEven[i].dTex,
+                iSign: trE.sign,
+                iTex: (trE.sign === '−' ? '-' : '+') + '\\frac{' + trE.func + '}{' + (i === 0 ? 'n^0' : (i === 1 ? 'n' : 'n^' + i)) + '}',
+                isSin: trE.isSin,
+                isZeroD: false,
+                canArrowFromPrev: i > 0,
+                arrowSignNote: headEven[i].note,
+                detailTex: i === 0 ? '' : (trE.isSin ? '$$\\cZero{\\sin(n\\pi) = \\sin(0) = 0 \\implies \\text{vanishes}}$$' : '$$\\text{Matches } \\cBlue{a_n} \\text{ formula at } t = ' + i + '$$')
+              });
+            }
+            rows.push({ isEllipsis: true, label: '⋮  continue differentiating until D = 0  ⋮' });
+            var tailEven = [
+              { key: '2k-3', tLabel: 't = 2k−3', tMath: 't = 2k-3', dSign: '−', dTex: '\\frac{(2k)!}{3!}\\,x^3', iSignSym: '(-1)^{k-2}', iTex: '(-1)^{k-2}\\frac{\\sin(nx)}{n^{2k-3}}', isSin: true, isZeroD: false, canArrowFromPrev: false, note: 'Odd $t$ row $\\to$ $\\sin(nx)$ vanishes at $0$ and $\\pi$.' },
+              { key: '2k-2', tLabel: 't = 2k−2', tMath: 't = 2k-2', dSign: '+', dTex: '\\frac{(2k)!}{2!}\\,x^2', iSignSym: '(-1)^{k-1}', iTex: '(-1)^{k-1}\\frac{\\cos(nx)}{n^{2k-2}}', isSin: false, isZeroD: false, canArrowFromPrev: true, note: 'Arrow from $D_{2k-3} \\times I_{2k-2}$ survives $\\to$ gives $1/n^{2k-2}$ term.' },
+              { key: '2k-1', tLabel: 't = 2k−1', tMath: 't = 2k-1', dSign: '−', dTex: '(2k)!\\,x', iSignSym: '(-1)^{k-1}', iTex: '(-1)^{k-1}\\frac{\\sin(nx)}{n^{2k-1}}', isSin: true, isZeroD: false, canArrowFromPrev: true, note: 'Odd $t$ row $\\to$ $\\sin(nx)$ vanishes at $0$ and $\\pi$.' },
+              { key: '2k', tLabel: 't = 2k', tMath: 't = 2k', dSign: '+', dTex: '(2k)!', iSignSym: '(-1)^k', iTex: '(-1)^k\\frac{\\cos(nx)}{n^{2k}}', isSin: false, isZeroD: false, canArrowFromPrev: true, note: 'Final surviving arrow: $D_{2k-1} \\times I_{2k}$ gives the leading $\\pm(2k)!/n^{2k}$ term.' },
+              { key: '2k+1', tLabel: 't = 2k+1', tMath: 't = 2k+1', dSign: '', dTex: '0', iSignSym: '(-1)^k', iTex: '(-1)^k\\frac{\\sin(nx)}{n^{2k+1}}', isSin: true, isZeroD: true, canArrowFromPrev: true, note: 'Stop! $D = 0$ ends the table (and $\\sin(nx)$ vanishes at $0$ and $\\pi$ too).' }
+            ];
+            for (i = 0; i < tailEven.length; i++) {
+              var te = tailEven[i];
+              rows.push({
+                key: te.key,
+                tLabel: te.tLabel,
+                tMath: te.tMath,
+                dSign: te.dSign,
+                dTex: te.dTex,
+                iSign: te.iSignSym,
+                iTex: te.iTex,
+                isSin: te.isSin,
+                isZeroD: te.isZeroD,
+                canArrowFromPrev: te.canArrowFromPrev,
+                arrowSignNote: te.note,
+                detailTex: te.isZeroD ? '$$\\cZero{\\text{Derivative reached } 0 \\implies \\text{stop}}$$' : (te.isSin ? '$$\\cZero{\\sin(n\\pi) = \\sin(0) = 0 \\implies \\text{vanishes}}$$' : '$$\\text{Matches } \\cBlue{a_n} \\text{ formula at } ' + te.tMath + '$$')
+              });
+            }
+          } else {
+            var headOdd = [
+              { key: 't0', dTex: 'x^{2k+1}', note: '' },
+              { key: 't1', dTex: '(2k+1)\\,x^{2k}', note: 'Survives! $(+)(-) = -$ gives $\\frac{(-1)^{n+1}\\pi^{2k+1}}{n}$.' },
+              { key: 't2', dTex: '(2k+1)(2k)\\,x^{2k-1}', note: 'Even $t = 2$ row $\\to$ $\\sin(nx)$ vanishes at $0$ and $\\pi$.' },
+              { key: 't3', dTex: '(2k+1)(2k)(2k-1)\\,x^{2k-2}', note: 'Survives! $(+)(+) = +$ gives $-\\frac{(-1)^{n+1}(2k+1)(2k)\\pi^{2k-1}}{n^3}$.' },
+              { key: 't4', dTex: '(2k+1)\\cdots(2k-2)\\,x^{2k-3}', note: 'Even $t = 4$ row $\\to$ $\\sin(nx)$ vanishes at $0$ and $\\pi$.' }
+            ];
+            for (i = 0; i < headOdd.length; i++) {
+              var trO = getOddTrig(i);
+              rows.push({
+                key: headOdd[i].key,
+                tLabel: 't = ' + i,
+                tMath: 't = ' + i,
+                dSign: i % 2 === 0 ? '+' : '−',
+                dTex: headOdd[i].dTex,
+                iSign: trO.sign,
+                iTex: (trO.sign === '−' ? '-' : '+') + '\\frac{' + trO.func + '}{' + (i === 0 ? 'n^0' : (i === 1 ? 'n' : 'n^' + i)) + '}',
+                isSin: trO.isSin,
+                isZeroD: false,
+                canArrowFromPrev: i > 0,
+                arrowSignNote: headOdd[i].note,
+                detailTex: i === 0 ? '' : (trO.isSin ? '$$\\cZero{\\sin(n\\pi) = \\sin(0) = 0 \\implies \\text{vanishes}}$$' : '$$\\text{Matches } \\cRust{b_n} \\text{ formula at } t = ' + i + '$$')
+              });
+            }
+            rows.push({ isEllipsis: true, label: '⋮  continue differentiating until D = 0  ⋮' });
+            var tailOdd = [
+              { key: '2k-2', tLabel: 't = 2k−2', tMath: 't = 2k-2', dSign: '+', dTex: '\\frac{(2k+1)!}{3!}\\,x^3', iSignSym: '(-1)^{k-1}', iTex: '(-1)^{k-1}\\frac{\\sin(nx)}{n^{2k-2}}', isSin: true, isZeroD: false, canArrowFromPrev: false, note: 'Even $t$ row $\\to$ $\\sin(nx)$ vanishes at $0$ and $\\pi$.' },
+              { key: '2k-1', tLabel: 't = 2k−1', tMath: 't = 2k-1', dSign: '−', dTex: '\\frac{(2k+1)!}{2!}\\,x^2', iSignSym: '(-1)^k', iTex: '(-1)^k\\frac{\\cos(nx)}{n^{2k-1}}', isSin: false, isZeroD: false, canArrowFromPrev: true, note: 'Arrow from $D_{2k-2} \\times I_{2k-1}$ survives $\\to$ gives $1/n^{2k-1}$ term.' },
+              { key: '2k', tLabel: 't = 2k', tMath: 't = 2k', dSign: '+', dTex: '(2k+1)!\\,x', iSignSym: '(-1)^k', iTex: '(-1)^k\\frac{\\sin(nx)}{n^{2k}}', isSin: true, isZeroD: false, canArrowFromPrev: true, note: 'Even $t$ row $\\to$ $\\sin(nx)$ vanishes at $0$ and $\\pi$.' },
+              { key: '2k+1', tLabel: 't = 2k+1', tMath: 't = 2k+1', dSign: '−', dTex: '(2k+1)!', iSignSym: '(-1)^{k+1}', iTex: '(-1)^{k+1}\\frac{\\cos(nx)}{n^{2k+1}}', isSin: false, isZeroD: false, canArrowFromPrev: true, note: 'Final surviving arrow: $D_{2k} \\times I_{2k+1}$ gives the $\\pm(2k+1)!/n^{2k+1}$ term.' },
+              { key: '2k+2', tLabel: 't = 2k+2', tMath: 't = 2k+2', dSign: '', dTex: '0', iSignSym: '(-1)^{k+1}', iTex: '(-1)^{k+1}\\frac{\\sin(nx)}{n^{2k+2}}', isSin: true, isZeroD: true, canArrowFromPrev: true, note: 'Stop! $D = 0$ ends the table.' }
+            ];
+            for (i = 0; i < tailOdd.length; i++) {
+              var to = tailOdd[i];
+              rows.push({
+                key: to.key,
+                tLabel: to.tLabel,
+                tMath: to.tMath,
+                dSign: to.dSign,
+                dTex: to.dTex,
+                iSign: to.iSignSym,
+                iTex: to.iTex,
+                isSin: to.isSin,
+                isZeroD: to.isZeroD,
+                canArrowFromPrev: to.canArrowFromPrev,
+                arrowSignNote: to.note,
+                detailTex: to.isZeroD ? '$$\\cZero{\\text{Derivative reached } 0 \\implies \\text{stop}}$$' : (to.isSin ? '$$\\cZero{\\sin(n\\pi) = \\sin(0) = 0 \\implies \\text{vanishes}}$$' : '$$\\text{Matches } \\cRust{b_n} \\text{ formula at } ' + to.tMath + '$$')
+              });
+            }
+          }
+        } else {
+          var deg = parseInt(state.diPower, 10);
+          var totalRows = deg + 1;
+          for (var r = 0; r <= totalRows; r++) {
+            var isZeroD = r === totalRows;
+            var pow = deg - r;
+            var coef = isZeroD ? 0 : factorial(deg) / factorial(pow);
+            var dTex = isZeroD ? '0' : (pow === 0 ? String(coef) : (coef === 1 ? '' : coef + '\\,') + (pow === 1 ? 'x' : 'x^{' + pow + '}'));
+            var tr = isEven ? getEvenTrig(r) : getOddTrig(r);
+            var nDen = r === 0 ? 'n^0' : (r === 1 ? 'n' : 'n^{' + r + '}');
+            var iTex = (tr.sign === '−' ? '-' : '+') + '\\frac{' + tr.func + '}{' + nDen + '}';
+
+            var evalTex = '';
+            if (r > 0) {
+              var prevPow = deg - (r - 1);
+              var prevCoef = factorial(deg) / factorial(prevPow);
+              var prevSign = (r - 1) % 2 === 0 ? 1 : -1;
+              var combSign = prevSign * tr.numSign;
+              if (isZeroD) {
+                evalTex = '$$\\cZero{\\text{Derivative reached } 0 \\implies \\text{stop}}$$';
+              } else if (tr.isSin) {
+                evalTex = '$$\\cZero{\\sin(n\\pi) = \\sin(0) = 0 \\implies \\text{vanishes}}$$';
+              } else {
+                var sChar = combSign > 0 ? '+' : '-';
+                var xPowStr = prevPow === 1 ? 'x' : 'x^{' + prevPow + '}';
+                var piPowStr = prevPow === 1 ? '\\pi' : '\\pi^{' + prevPow + '}';
+                evalTex = '$$\\left[' + sChar + '\\frac{' + prevCoef + '\\,' + xPowStr + '\\cos(nx)}{' + nDen + '}\\right]_0^{\\pi} = ' + sChar + '\\frac{' + prevCoef + piPowStr + '(-1)^n}{' + nDen + '}$$';
+              }
+            }
+
+            rows.push({
+              key: 't' + r,
+              tLabel: 't = ' + r,
+              tMath: 't = ' + r,
+              dSign: isZeroD ? '' : (r % 2 === 0 ? '+' : '−'),
+              dTex: dTex,
+              iSign: tr.sign,
+              iTex: iTex,
+              isSin: tr.isSin,
+              isZeroD: isZeroD,
+              canArrowFromPrev: r > 0,
+              arrowSignNote: r > 0 ? (isZeroD ? 'Stop! $D = 0$ ends the table.' : (tr.isSin ? '$\\sin(nx)$ vanishes at $0$ and $\\pi$.' : 'Survives! Plug in $x = \\pi$ and $x = 0$.')) : '',
+              detailTex: evalTex
+            });
+          }
+        }
+        return rows;
+      }
+
+      function findSelectedDiRowIndex() {
+        for (var i = 0; i < currentDiRows.length; i++) {
+          if (!currentDiRows[i].isEllipsis && currentDiRows[i].key === state.diSelectedT) return i;
+        }
+        return -1;
+      }
+
+      function renderDiTable() {
+        renderDiControls();
+        var isEven = state.diMode === 'even';
+        if (diIntegralHeaderEl) {
+          if (state.diPower === 'general') {
+            diIntegralHeaderEl.innerHTML = isEven
+              ? '$$\\cBlue{a_n} = \\frac{2}{\\pi}\\int_{0}^{\\pi} x^{2k}\\cBlue{\\cos(nx)}\\,dx$$'
+              : '$$\\cRust{b_n} = \\frac{2}{\\pi}\\int_{0}^{\\pi} x^{2k+1}\\cRust{\\sin(nx)}\\,dx$$';
+          } else {
+            var d = parseInt(state.diPower, 10);
+            var pStr = d === 1 ? 'x' : 'x^{' + d + '}';
+            diIntegralHeaderEl.innerHTML = isEven
+              ? '$$\\cBlue{a_n} = \\frac{2}{\\pi}\\int_{0}^{\\pi} ' + pStr + '\\cBlue{\\cos(nx)}\\,dx$$'
+              : '$$\\cRust{b_n} = \\frac{2}{\\pi}\\int_{0}^{\\pi} ' + pStr + '\\cRust{\\sin(nx)}\\,dx$$';
+          }
+        }
+
+        currentDiRows = buildDiRowsData();
+        if (findSelectedDiRowIndex() === -1 && currentDiRows.length > 2) {
+          state.diSelectedT = currentDiRows[isEven ? 2 : 1].key;
+        }
+
+        if (!diRowsContainerEl) return;
+        var html = '';
+        var selIdx = findSelectedDiRowIndex();
+
+        for (var i = 0; i < currentDiRows.length; i++) {
+          var r = currentDiRows[i];
+          if (r.isEllipsis) {
+            html += '<div class="px-4 py-2.5 bg-slate-50/80 text-center text-xs font-medium text-slate-400 tracking-wide">' + r.label + '</div>';
+            continue;
+          }
+          var isSelected = i === selIdx;
+          var isPrevOfSelected = selIdx > 0 && currentDiRows[selIdx].canArrowFromPrev && i === selIdx - 1;
+          var rowBg = isSelected
+            ? (isEven ? 'bg-blue-50/60' : 'bg-orange-50/60')
+            : (r.isZeroD ? 'bg-slate-50/90' : (r.isSin ? 'bg-white' : (isEven ? 'bg-blue-50/15' : 'bg-orange-50/15')));
+          var dBg = isPrevOfSelected ? (isEven ? 'bg-blue-100/60 rounded-lg' : 'bg-orange-100/60 rounded-lg') : '';
+          var badge = r.isZeroD
+            ? '<span class="ml-2 inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">stop (D = 0)</span>'
+            : (i > 0 && !r.isSin ? '<span class="ml-2 inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ' + (isEven ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700') + '">keeps</span>' : '');
+          var clickAttr = i > 0 ? ' cursor-pointer hover:bg-slate-50' : '';
+
+          html += '<div data-di-row="' + i + '" class="di-row grid grid-cols-12 items-center min-h-[48px] text-xs sm:text-sm ' + rowBg + clickAttr + '">';
+          html += '  <div class="col-span-2 px-3 py-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">' + r.tLabel + '</div>';
+          html += '  <div data-d-cell="' + i + '" class="col-span-4 px-3 py-2 text-right font-medium ' + (r.isZeroD ? 'text-slate-400 font-bold' : 'text-slate-800') + ' ' + dBg + '">';
+          html += (r.dSign ? '<span class="text-slate-400 mr-1">(' + r.dSign + ')</span>' : '') + '$' + r.dTex + '$';
+          html += '  </div>';
+          html += '  <div class="col-span-1"></div>';
+          html += '  <div data-i-cell="' + i + '" class="col-span-5 px-3 py-2 flex items-center flex-wrap ' + (r.isSin || r.isZeroD ? 'text-slate-400' : 'text-slate-900') + '">';
+          html += '    <span>$' + r.iTex + '$</span>' + badge;
+          html += '  </div>';
+          html += '</div>';
+        }
+        diRowsContainerEl.innerHTML = html;
+
+        var rowEls = diRowsContainerEl.querySelectorAll('[data-di-row]');
+        for (var re = 0; re < rowEls.length; re++) {
+          rowEls[re].addEventListener('click', function () {
+            var idx = parseInt(this.getAttribute('data-di-row'), 10);
+            if (idx > 0 && currentDiRows[idx] && !currentDiRows[idx].isEllipsis) {
+              state.diSelectedT = currentDiRows[idx].key;
+              renderDiTableHighlightOnly();
+            }
+          });
+        }
+
+        updateDiInspector();
+        var toTypeset = [diModeButtonsEl, diPowerButtonsEl, diIntegralHeaderEl, diRowsContainerEl];
+        typesetElements(toTypeset, function () {
+          setTimeout(drawDiArrows, 25);
+        });
+      }
+
+      function renderDiTableHighlightOnly() {
+        var isEven = state.diMode === 'even';
+        var selIdx = findSelectedDiRowIndex();
+        var rowEls = diRowsContainerEl.querySelectorAll('[data-di-row]');
+        for (var i = 0; i < rowEls.length; i++) {
+          var rowEl = rowEls[i];
+          var idx = parseInt(rowEl.getAttribute('data-di-row'), 10);
+          var r = currentDiRows[idx];
+          if (!r || r.isEllipsis) continue;
+          var isSelected = idx === selIdx;
+          var isPrev = selIdx > 0 && currentDiRows[selIdx].canArrowFromPrev && idx === selIdx - 1;
+          rowEl.className = 'di-row grid grid-cols-12 items-center min-h-[48px] text-xs sm:text-sm ' +
+            (isSelected ? (isEven ? 'bg-blue-50/60' : 'bg-orange-50/60') : (r.isZeroD ? 'bg-slate-50/90' : (r.isSin ? 'bg-white' : (isEven ? 'bg-blue-50/15' : 'bg-orange-50/15')))) +
+            (idx > 0 ? ' cursor-pointer hover:bg-slate-50' : '');
+          var dCell = rowEl.querySelector('[data-d-cell]');
+          if (dCell) {
+            dCell.className = 'col-span-4 px-3 py-2 text-right font-medium ' +
+              (r.isZeroD ? 'text-slate-400 font-bold' : 'text-slate-800') +
+              (isPrev ? (isEven ? ' bg-blue-100/60 rounded-lg' : ' bg-orange-100/60 rounded-lg') : '');
+          }
+        }
+        updateDiInspector();
+        drawDiArrows();
+      }
+
+      function updateDiInspector() {
+        if (!diInspectorEl) return;
+        var selIdx = findSelectedDiRowIndex();
+        if (selIdx < 1 || !currentDiRows[selIdx]) {
+          diInspectorEl.innerHTML = '<div class="text-slate-500">Tap any row above to inspect its diagonal product.</div>';
+          return;
+        }
+        var r = currentDiRows[selIdx];
+        var prev = currentDiRows[selIdx - 1];
+        var tDisp = '$' + (r.tMath || r.tLabel) + '$';
+        var topText = prev && !prev.isEllipsis
+          ? '<strong>Arrow into ' + tDisp + ':</strong> ' + (r.arrowSignNote || '')
+          : '<strong>' + tDisp + ':</strong> ' + (r.arrowSignNote || '');
+        diInspectorEl.innerHTML = '<div>' + topText + '</div>' + (r.detailTex ? '<div class="math-scroll text-xs sm:text-sm">' + r.detailTex + '</div>' : '');
+        typesetElements([diInspectorEl]);
+      }
+
+      function drawDiArrows() {
+        var wrapper = document.getElementById('diTableWrapper');
+        if (!wrapper || !diArrowsSvg || !diRowsContainerEl) return;
+        var wRect = wrapper.getBoundingClientRect();
+        if (wRect.width < 10 || wRect.height < 10) return;
+
+        diArrowsSvg.setAttribute('viewBox', '0 0 ' + wRect.width + ' ' + wRect.height);
+        var isEven = state.diMode === 'even';
+        var activeColor = isEven ? COLORS.blue : COLORS.rust;
+        var selIdx = findSelectedDiRowIndex();
+
+        var svgHtml = '<defs>';
+        svgHtml += '<marker id="arrMuted" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#cbd5e1"/></marker>';
+        svgHtml += '<marker id="arrActive" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="' + activeColor + '"/></marker>';
+        svgHtml += '</defs>';
+
+        for (var i = 1; i < currentDiRows.length; i++) {
+          var r = currentDiRows[i];
+          var prev = currentDiRows[i - 1];
+          if (!r || r.isEllipsis || !prev || prev.isEllipsis || !r.canArrowFromPrev) continue;
+          var dEl = diRowsContainerEl.querySelector('[data-d-cell="' + (i - 1) + '"]');
+          var iEl = diRowsContainerEl.querySelector('[data-i-cell="' + i + '"]');
+          if (!dEl || !iEl) continue;
+
+          var dRect = dEl.getBoundingClientRect();
+          var iRect = iEl.getBoundingClientRect();
+          var x1 = dRect.right - wRect.left + 4;
+          var y1 = dRect.top + dRect.height / 2 - wRect.top;
+          var x2 = iRect.left - wRect.left - 4;
+          var y2 = iRect.top + iRect.height / 2 - wRect.top;
+          var isActive = i === selIdx;
+
+          svgHtml += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (isActive ? activeColor : '#cbd5e1') + '" stroke-width="' + (isActive ? '2.2' : '1.3') + '" marker-end="url(#' + (isActive ? 'arrActive' : 'arrMuted') + ')" />';
+        }
+        diArrowsSvg.innerHTML = svgHtml;
+      }
+
+      // ============================================================
+      // 6. STEP 5 TERM-BY-TERM UNROLLER
+      // ============================================================
+      var BUILDER_STEPS = {
+        1: [
+          {
+            label: 'Odd $k = 0$ ($x^1$) $\\to t = 1$',
+            note: 'Single surviving arrow into $-\\cos(nx)/n$.',
+            tex: '$$\\cRust{b_n} = 2\\cRust{(-1)^{n+1}}\\left(\\frac{1!}{1!}\\frac{\\pi^0}{n^1}\\right) = \\frac{2\\cRust{(-1)^{n+1}}}{n}$$'
+          }
+        ],
+        2: [
+          {
+            label: 'Even $k = 1$ ($x^2$) $\\to t = 2$',
+            note: 'Plus $a_0/2 = \\pi^2/3$ in front.',
+            tex: '$$\\cBlue{a_n} = 2(-1)^n\\left(+\\frac{2!}{1!}\\frac{\\pi^0}{n^2}\\right) = \\frac{4(-1)^n}{n^2}$$'
+          }
+        ],
+        3: [
+          {
+            label: 'Odd $k = 1$ ($x^3$) $\\to t = 1, 3$',
+            note: '$3!/3! = 1$ and $3!/1! = 6$.',
+            tex: '$$\\cRust{b_n} = 2\\cRust{(-1)^{n+1}}\\left(\\underbrace{\\frac{3!}{3!}\\frac{\\pi^2}{n^1}}_{t=1} - \\underbrace{\\frac{3!}{1!}\\frac{\\pi^0}{n^3}}_{t=3}\\right) = 2\\cRust{(-1)^{n+1}}\\left(\\frac{\\pi^2}{n} - \\frac{6}{n^3}\\right)$$'
+          }
+        ],
+        4: [
+          {
+            label: 'Even $k = 2$ ($x^4$) $\\to t = 2, 4$',
+            note: '$4!/3! = 4$ and $4!/1! = 24$ (factor out $4$).',
+            tex: '$$\\cBlue{a_n} = 2(-1)^n\\left(\\underbrace{\\frac{4!}{3!}\\frac{\\pi^2}{n^2}}_{t=2} - \\underbrace{\\frac{4!}{1!}\\frac{\\pi^0}{n^4}}_{t=4}\\right) = 8(-1)^n\\left(\\frac{\\pi^2}{n^2} - \\frac{6}{n^4}\\right)$$'
+          }
+        ],
+        5: [
+          {
+            label: 'Odd $k = 2$ ($x^5$) $\\to t = 1, 3, 5$',
+            note: '$5!/5! = 1$, $5!/3! = 20$, $5!/1! = 120$.',
+            tex: '$$\\cRust{b_n} = 2\\cRust{(-1)^{n+1}}\\left(\\underbrace{\\frac{\\pi^4}{n}}_{t=1} - \\underbrace{\\frac{20\\pi^2}{n^3}}_{t=3} + \\underbrace{\\frac{120}{n^5}}_{t=5}\\right)$$'
+          }
+        ],
+        6: [
+          {
+            label: 'Even $k = 3$ ($x^6$) $\\to t = 2, 4, 6$',
+            note: '$6!/5! = 6$, $6!/3! = 120$, $6!/1! = 720$. Plus $a_0/2 = \\pi^6/7$.',
+            tex: '$$\\cBlue{a_n} = 2(-1)^n\\left(\\underbrace{\\frac{6\\pi^4}{n^2}}_{t=2} - \\underbrace{\\frac{120\\pi^2}{n^4}}_{t=4} + \\underbrace{\\frac{720}{n^6}}_{t=6}\\right)$$'
+          }
+        ]
+      };
+      var builderButtonsEl = document.getElementById('builderButtons');
+      var builderOutputEl = document.getElementById('builderOutput');
+
+      function renderBuilder() {
+        if (!builderButtonsEl || !builderOutputEl) return;
+        var bHtml = '';
+        for (var p = 1; p <= 6; p++) {
+          var active = state.builderPower === p;
+          var cls = active
+            ? (p % 2 === 0 ? 'bg-blue-600 text-white border-blue-600' : 'bg-orange-700 text-white border-orange-700')
+            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400';
+          bHtml += '<button type="button" data-builder="' + p + '" class="px-2.5 py-1 rounded-xl border text-xs font-semibold transition ' + cls + '">$x^' + p + '$</button>';
+        }
+        builderButtonsEl.innerHTML = bHtml;
+        var btns = builderButtonsEl.querySelectorAll('[data-builder]');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function () {
+            state.builderPower = parseInt(this.getAttribute('data-builder'), 10);
+            renderBuilder();
+          });
+        }
+
+        var items = BUILDER_STEPS[state.builderPower] || [];
+        var outHtml = '';
+        for (var k = 0; k < items.length; k++) {
+          outHtml += '<div class="rounded-xl border border-slate-200 bg-white p-3 space-y-1">';
+          outHtml += '  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">';
+          outHtml += '    <span class="font-semibold text-slate-800">' + items[k].label + '</span>';
+          outHtml += '    <span class="text-slate-500">' + items[k].note + '</span>';
+          outHtml += '  </div>';
+          outHtml += '  <div class="math-scroll text-xs sm:text-sm text-slate-900">' + items[k].tex + '</div>';
+          outHtml += '</div>';
+        }
+        builderOutputEl.innerHTML = outHtml;
+        typesetElements([builderButtonsEl, builderOutputEl]);
+      }
+
+      // Copy general theorem button
+      var copyTheoremBtn = document.getElementById('copyTheoremBtn');
+      if (copyTheoremBtn) {
+        copyTheoremBtn.addEventListener('click', function () {
+          var latex = [
+            'x^{2k} = \\frac{\\pi^{2k}}{2k+1} + 2\\sum_{n=1}^{\\infty} (-1)^n \\left( \\sum_{\\substack{t=2 \\\\ t\\text{ even}}}^{2k} (-1)^{\\frac{t}{2}-1} \\frac{(2k)!}{(2k+1-t)!} \\frac{\\pi^{2k-t}}{n^t} \\right) \\cos(nx)',
+            'x^{2k+1} = 2\\sum_{n=1}^{\\infty} (-1)^{n+1} \\left( \\sum_{\\substack{t=1 \\\\ t\\text{ odd}}}^{2k+1} (-1)^{\\frac{t-1}{2}} \\frac{(2k+1)!}{(2k+2-t)!} \\frac{\\pi^{2k+1-t}}{n^t} \\right) \\sin(nx)'
+          ].join('\n\n');
+          copyText(latex, 'Copied general Fourier theorem LaTeX!');
+        });
+      }
+
+      // ============================================================
+      // 7. BASEL CONVERGENCE EXPLORER
+      // ============================================================
+      var BASEL_ITEMS = [
+        {
+          id: 'z2', label: 'ζ(2)', kind: 'even',
+          exact: Math.pow(Math.PI, 2) / 6,
+          term: function (m) { return 1 / (m * m); },
+          tex: '$$\\cBlue{\\zeta(2)} = \\sum_{n=1}^{\\infty} \\frac{1}{n^2} = 1 + \\frac{1}{4} + \\frac{1}{9} + \\cdots = \\frac{\\pi^2}{6}$$',
+          origin: 'Obtained by setting $x = \\pi$ in the Fourier series of $x^2$ ($k = 1$).'
+        },
+        {
+          id: 'z4', label: 'ζ(4)', kind: 'even',
+          exact: Math.pow(Math.PI, 4) / 90,
+          term: function (m) { return 1 / Math.pow(m, 4); },
+          tex: '$$\\cBlue{\\zeta(4)} = \\sum_{n=1}^{\\infty} \\frac{1}{n^4} = 1 + \\frac{1}{16} + \\frac{1}{81} + \\cdots = \\frac{\\pi^4}{90}$$',
+          origin: 'Obtained by setting $x = \\pi$ in the Fourier series of $x^4$ ($k = 2$) using $\\zeta(2)$.'
+        },
+        {
+          id: 'z6', label: 'ζ(6)', kind: 'even',
+          exact: Math.pow(Math.PI, 6) / 945,
+          term: function (m) { return 1 / Math.pow(m, 6); },
+          tex: '$$\\cBlue{\\zeta(6)} = \\sum_{n=1}^{\\infty} \\frac{1}{n^6} = 1 + \\frac{1}{64} + \\frac{1}{729} + \\cdots = \\frac{\\pi^6}{945}$$',
+          origin: 'Obtained by setting $x = \\pi$ in the Fourier series of $x^6$ ($k = 3$) using $\\zeta(2)$, $\\zeta(4)$.'
+        },
+        {
+          id: 'z8', label: 'ζ(8)', kind: 'even',
+          exact: Math.pow(Math.PI, 8) / 9450,
+          term: function (m) { return 1 / Math.pow(m, 8); },
+          tex: '$$\\cBlue{\\zeta(8)} = \\sum_{n=1}^{\\infty} \\frac{1}{n^8} = 1 + \\frac{1}{256} + \\frac{1}{6561} + \\cdots = \\frac{\\pi^8}{9450}$$',
+          origin: 'Obtained from the $k = 4$ even recurrence using $\\zeta(2)$, $\\zeta(4)$, $\\zeta(6)$.'
+        },
+        {
+          id: 'eta2', label: 'η(2)', kind: 'even',
+          exact: Math.pow(Math.PI, 2) / 12,
+          term: function (m) { return ((m - 1) % 2 === 0 ? 1 : -1) / (m * m); },
+          tex: '$$\\cBlue{\\eta(2)} = \\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n^2} = 1 - \\frac{1}{4} + \\frac{1}{9} - \\cdots = \\frac{\\pi^2}{12}$$',
+          origin: 'Obtained by setting $x = 0$ in the Fourier series of $x^2$ (alternating Basel).'
+        },
+        {
+          id: 'b1', label: 'β(1)', kind: 'odd',
+          exact: Math.PI / 4,
+          term: function (m) { return ((m - 1) % 2 === 0 ? 1 : -1) / (2 * m - 1); },
+          tex: '$$\\cRust{\\beta(1)} = \\sum_{j=0}^{\\infty} \\frac{(-1)^j}{2j+1} = 1 - \\frac{1}{3} + \\frac{1}{5} - \\cdots = \\frac{\\pi}{4}$$',
+          origin: 'Obtained by setting $x = \\pi/2$ in the Fourier series of $x$ (Leibniz formula).'
+        },
+        {
+          id: 'b3', label: 'β(3)', kind: 'odd',
+          exact: Math.pow(Math.PI, 3) / 32,
+          term: function (m) { return ((m - 1) % 2 === 0 ? 1 : -1) / Math.pow(2 * m - 1, 3); },
+          tex: '$$\\cRust{\\beta(3)} = \\sum_{j=0}^{\\infty} \\frac{(-1)^j}{(2j+1)^3} = 1 - \\frac{1}{27} + \\frac{1}{125} - \\cdots = \\frac{\\pi^3}{32}$$',
+          origin: 'Obtained by setting $x = \\pi/2$ in the Fourier series of $x^3$ using $\\beta(1)$.'
+        },
+        {
+          id: 'b5', label: 'β(5)', kind: 'odd',
+          exact: 5 * Math.pow(Math.PI, 5) / 1536,
+          term: function (m) { return ((m - 1) % 2 === 0 ? 1 : -1) / Math.pow(2 * m - 1, 5); },
+          tex: '$$\\cRust{\\beta(5)} = \\sum_{j=0}^{\\infty} \\frac{(-1)^j}{(2j+1)^5} = 1 - \\frac{1}{243} + \\frac{1}{3125} - \\cdots = \\frac{5\\pi^5}{1536}$$',
+          origin: 'Obtained by setting $x = \\pi/2$ in the Fourier series of $x^5$ using $\\beta(1)$, $\\beta(3)$.'
+        },
+        {
+          id: 'b7', label: 'β(7)', kind: 'odd',
+          exact: 61 * Math.pow(Math.PI, 7) / 184320,
+          term: function (m) { return ((m - 1) % 2 === 0 ? 1 : -1) / Math.pow(2 * m - 1, 7); },
+          tex: '$$\\cRust{\\beta(7)} = \\sum_{j=0}^{\\infty} \\frac{(-1)^j}{(2j+1)^7} = 1 - \\frac{1}{2187} + \\frac{1}{78125} - \\cdots = \\frac{61\\pi^7}{184320}$$',
+          origin: 'Obtained from the $k = 3$ odd recurrence using $\\beta(1)$, $\\beta(3)$, $\\beta(5)$.'
+        }
+      ];
+
+      var baselState = { id: 'z2', M: 18, hoverM: null, animTimer: null };
+      var baselButtonsEl = document.getElementById('baselButtons');
+      var baselFormulaBox = document.getElementById('baselFormulaBox');
+      var baselOriginNote = document.getElementById('baselOriginNote');
+      var baselSlider = document.getElementById('baselSlider');
+      var baselTermsLabel = document.getElementById('baselTermsLabel');
+      var baselPlayBtn = document.getElementById('baselPlayBtn');
+      var baselReadout = document.getElementById('baselReadout');
+      var baselCanvas = document.getElementById('baselCanvas');
+
+      function getBaselItem() {
+        for (var i = 0; i < BASEL_ITEMS.length; i++) {
+          if (BASEL_ITEMS[i].id === baselState.id) return BASEL_ITEMS[i];
+        }
+        return BASEL_ITEMS[0];
+      }
+
+      function renderBaselButtons() {
+        if (!baselButtonsEl) return;
+        var html = '';
+        for (var i = 0; i < BASEL_ITEMS.length; i++) {
+          var it = BASEL_ITEMS[i];
+          var active = it.id === baselState.id;
+          var cls = active
+            ? (it.kind === 'even' ? 'bg-blue-600 text-white border-blue-600' : 'bg-orange-700 text-white border-orange-700')
+            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400';
+          html += '<button type="button" data-basel="' + it.id + '" class="px-2.5 py-1 rounded-xl border text-xs font-semibold transition ' + cls + '">' + it.label + '</button>';
+        }
+        baselButtonsEl.innerHTML = html;
+        var btns = baselButtonsEl.querySelectorAll('[data-basel]');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].addEventListener('click', function () {
+            baselState.id = this.getAttribute('data-basel');
+            baselState.hoverM = null;
+            updateBasel(false);
+          });
+        }
+      }
+
+      function updateBasel(skipTypeset) {
+        var item = getBaselItem();
+        renderBaselButtons();
+        if (baselSlider) baselSlider.value = String(baselState.M);
+        if (baselTermsLabel) baselTermsLabel.textContent = String(baselState.M);
+
+        if (baselFormulaBox) {
+          var baselChanged = baselFormulaBox.getAttribute('data-basel-id') !== item.id;
+          if (baselChanged) {
+            baselFormulaBox.innerHTML = item.tex;
+            baselFormulaBox.setAttribute('data-basel-id', item.id);
+            if (baselOriginNote) baselOriginNote.innerHTML = item.origin;
+            lastBaselTypesetId = null;
+          }
+          if (!skipTypeset && (baselChanged || (window.mathJaxReady && lastBaselTypesetId !== item.id))) {
+            var toTypesetBasel = [baselFormulaBox];
+            if (baselOriginNote) toTypesetBasel.push(baselOriginNote);
+            typesetElements(toTypesetBasel, function (ok) {
+              if (ok && baselFormulaBox.getAttribute('data-basel-id') === item.id) {
+                lastBaselTypesetId = item.id;
+              }
+            });
+          }
+        }
+        drawBaselPlot();
+      }
+
+      function drawBaselPlot() {
+        var fit = fitCanvas(baselCanvas);
+        if (!fit) return;
+        var ctx = fit.ctx, w = fit.w, h = fit.h;
+        ctx.clearRect(0, 0, w, h);
+
+        var item = getBaselItem();
+        var maxM = 40;
+        var sums = [];
+        var acc = 0;
+        var minY = item.exact;
+        var maxY = item.exact;
+        for (var m = 1; m <= maxM; m++) {
+          acc += item.term(m);
+          sums.push(acc);
+          if (acc < minY) minY = acc;
+          if (acc > maxY) maxY = acc;
+        }
+        var span = Math.max(0.05, maxY - minY);
+        minY -= span * 0.14;
+        maxY += span * 0.14;
+
+        var padL = 52, padR = 18, padT = 18, padB = 26;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+        function toX(m) { return padL + ((m - 1) / (maxM - 1)) * plotW; }
+        function toY(y) { return padT + ((maxY - y) / (maxY - minY)) * plotH; }
+
+        // Exact limit dashed line
+        var yExact = toY(item.exact);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padL, yExact);
+        ctx.lineTo(w - padR, yExact);
+        ctx.stroke();
+        ctx.restore();
+
+        // Axes labels
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.exact.toFixed(4), padL - 6, yExact);
+        ctx.fillText(maxY.toFixed(3), padL - 6, padT + 4);
+        ctx.fillText(minY.toFixed(3), padL - 6, h - padB - 4);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        var ticks = [1, 10, 20, 30, 40];
+        for (var t = 0; t < ticks.length; t++) {
+          ctx.fillText(String(ticks[t]), toX(ticks[t]), h - padB + 6);
+        }
+
+        // Trajectory up to baselState.M
+        var accent = item.kind === 'even' ? COLORS.blue : COLORS.rust;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (var k = 0; k < baselState.M; k++) {
+          var px = toX(k + 1), py = toY(sums[k]);
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Dots
+        for (var d = 0; d < baselState.M; d++) {
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(toX(d + 1), toY(sums[d]), d === baselState.M - 1 ? 4 : 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        var inspectM = baselState.hoverM !== null ? Math.min(baselState.hoverM, maxM) : baselState.M;
+        var val = sums[inspectM - 1];
+        if (baselState.hoverM !== null) {
+          var hx = toX(inspectM), hy = toY(val);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, padT);
+          ctx.lineTo(hx, h - padB);
+          ctx.stroke();
+          ctx.fillStyle = COLORS.ink;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (baselReadout) {
+          baselReadout.textContent = 'M=' + inspectM + ': ' + val.toFixed(6) + ' | Exact: ' + item.exact.toFixed(6) + ' | Err: ' + Math.abs(item.exact - val).toExponential(2);
+        }
+      }
+
+      if (baselSlider) {
+        baselSlider.addEventListener('input', function () {
+          baselState.M = parseInt(this.value, 10);
+          baselState.hoverM = null;
+          if (baselTermsLabel) baselTermsLabel.textContent = String(baselState.M);
+          drawBaselPlot();
+        });
+      }
+
+      if (baselPlayBtn) {
+        baselPlayBtn.addEventListener('click', function () {
+          if (baselState.animTimer) {
+            clearInterval(baselState.animTimer);
+            baselState.animTimer = null;
+            baselPlayBtn.textContent = 'Play';
+            return;
+          }
+          if (baselState.M >= 40) baselState.M = 1;
+          baselPlayBtn.textContent = 'Pause';
+          baselState.animTimer = setInterval(function () {
+            baselState.M += 1;
+            if (baselSlider) baselSlider.value = String(baselState.M);
+            if (baselTermsLabel) baselTermsLabel.textContent = String(baselState.M);
+            drawBaselPlot();
+            if (baselState.M >= 40) {
+              clearInterval(baselState.animTimer);
+              baselState.animTimer = null;
+              baselPlayBtn.textContent = 'Play';
+            }
+          }, 100);
+        });
+      }
+
+      if (baselCanvas) {
+        var onBaselMove = function (e) {
+          var rect = baselCanvas.getBoundingClientRect();
+          var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          var px = clientX - rect.left;
+          var padL = 52, padR = 18;
+          var t = (px - padL) / Math.max(1, rect.width - padL - padR);
+          var m = Math.round(1 + Math.max(0, Math.min(1, t)) * 39);
+          baselState.hoverM = m;
+          drawBaselPlot();
+        };
+        baselCanvas.addEventListener('mousemove', onBaselMove);
+        baselCanvas.addEventListener('touchmove', onBaselMove, { passive: true });
+        baselCanvas.addEventListener('mouseleave', function () {
+          baselState.hoverM = null;
+          drawBaselPlot();
+        });
+      }
+
+      // ============================================================
+      // 8. BERNOULLI k-CHECKER
+      // ============================================================
+      var BERNOULLI_DATA = [
+        {
+          k: 0,
+          evenTitle: 'Constant base case ($k = 0$)',
+          evenPolyTex: '$$B_0 = 1$$',
+          evenValTex: '$$\\text{Sum formula G2f starts at } k = 1$$',
+          evenNote: '$B_0 = 1$ anchors the recurrence for all higher Bernoulli numbers.',
+          oddTitle: 'Odd $k = 0 \\to \\beta(1)$ (Leibniz)',
+          oddPolyTex: '$$B_1(x) = x - \\tfrac{1}{2} \\implies \\cRust{B_1\\!\\left(\\tfrac{1}{4}\\right) = -\\tfrac{1}{4}}, \\quad E_0 = 1$$',
+          oddValTex: '$$\\cRust{\\beta(1)} = (-1)^1\\,\\frac{(2\\pi)^1}{2\\cdot 1!}\\left(-\\frac{1}{4}\\right) = \\frac{\\pi}{4}$$',
+          oddNote: 'Matches B2e ($k = 0$) directly.'
+        },
+        {
+          k: 1,
+          evenTitle: 'Even $k = 1 \\to \\zeta(2)$ &amp; $\\eta(2)$',
+          evenPolyTex: '$$\\cBlue{B_2 = \\tfrac{1}{6}}$$',
+          evenValTex: '$$\\cBlue{\\zeta(2)} = (-1)^2\\,\\frac{(1/6)(2\\pi)^2}{2\\cdot 2!} = \\frac{\\pi^2}{6}, \\qquad \\eta(2) = \\frac{\\pi^2}{12}$$',
+          evenNote: 'Classic Basel problem from $x^2$ at $x = \\pi$ and $x = 0$.',
+          oddTitle: 'Odd $k = 1 \\to \\beta(3)$',
+          oddPolyTex: '$$B_3(x) = x^3 - \\tfrac{3}{2}x^2 + \\tfrac{1}{2}x \\implies \\cRust{B_3\\!\\left(\\tfrac{1}{4}\\right) = \\tfrac{3}{64}}, \\quad E_2 = -1$$',
+          oddValTex: '$$\\cRust{\\beta(3)} = (-1)^2\\,\\frac{(2\\pi)^3}{2\\cdot 3!}\\left(\\frac{3}{64}\\right) = \\frac{\\pi^3}{32}$$',
+          oddNote: 'Matches B2e ($k = 1$) directly.'
+        },
+        {
+          k: 2,
+          evenTitle: 'Even $k = 2 \\to \\zeta(4)$ &amp; $\\eta(4)$',
+          evenPolyTex: '$$\\cBlue{B_4 = -\\tfrac{1}{30}}$$',
+          evenValTex: '$$\\cBlue{\\zeta(4)} = (-1)^3\\,\\frac{(-1/30)(2\\pi)^4}{2\\cdot 4!} = \\frac{\\pi^4}{90}, \\qquad \\eta(4) = \\frac{7\\pi^4}{720}$$',
+          evenNote: 'Matches B1e ($k = 2$) directly.',
+          oddTitle: 'Odd $k = 2 \\to \\beta(5)$',
+          oddPolyTex: '$$B_5(x) = x^5 - \\tfrac{5}{2}x^4 + \\tfrac{5}{3}x^3 - \\tfrac{1}{6}x \\implies \\cRust{B_5\\!\\left(\\tfrac{1}{4}\\right) = -\\tfrac{25}{1024}}, \\quad E_4 = 5$$',
+          oddValTex: '$$\\cRust{\\beta(5)} = (-1)^3\\,\\frac{(2\\pi)^5}{2\\cdot 5!}\\left(-\\frac{25}{1024}\\right) = \\frac{5\\pi^5}{1536}$$',
+          oddNote: 'Matches B2e ($k = 2$) directly.'
+        },
+        {
+          k: 3,
+          evenTitle: 'Even $k = 3 \\to \\zeta(6)$ &amp; $\\eta(6)$',
+          evenPolyTex: '$$\\cBlue{B_6 = \\tfrac{1}{42}}$$',
+          evenValTex: '$$\\cBlue{\\zeta(6)} = (-1)^4\\,\\frac{(1/42)(2\\pi)^6}{2\\cdot 6!} = \\frac{\\pi^6}{945}, \\qquad \\eta(6) = \\frac{31\\pi^6}{30240}$$',
+          evenNote: 'Matches B1e ($k = 3$) directly.',
+          oddTitle: 'Odd $k = 3 \\to \\beta(7)$',
+          oddPolyTex: '$$B_7(x) = x^7 - \\tfrac{7}{2}x^6 + \\tfrac{7}{2}x^5 - \\tfrac{7}{6}x^3 + \\tfrac{1}{6}x \\implies \\cRust{B_7\\!\\left(\\tfrac{1}{4}\\right) = \\tfrac{427}{16384}}, \\quad E_6 = -61$$',
+          oddValTex: '$$\\cRust{\\beta(7)} = (-1)^4\\,\\frac{(2\\pi)^7}{2\\cdot 7!}\\left(\\frac{427}{16384}\\right) = \\frac{61\\pi^7}{184320}$$',
+          oddNote: 'Matches B2e ($k = 3$) directly.'
+        },
+        {
+          k: 4,
+          evenTitle: 'Even $k = 4 \\to \\zeta(8)$ &amp; $\\eta(8)$',
+          evenPolyTex: '$$\\cBlue{B_8 = -\\tfrac{1}{30}}$$',
+          evenValTex: '$$\\cBlue{\\zeta(8)} = (-1)^5\\,\\frac{(-1/30)(2\\pi)^8}{2\\cdot 8!} = \\frac{\\pi^8}{9450}, \\qquad \\eta(8) = \\frac{127\\pi^8}{1209600}$$',
+          evenNote: 'Note $B_8 = B_4 = -\\frac{1}{30}$, yet $\\zeta(8) \\neq \\zeta(4)$ because of $\\frac{(2\\pi)^{2k}}{(2k)!}$.',
+          oddTitle: 'Odd $k = 4 \\to \\beta(9)$',
+          oddPolyTex: '$$\\cRust{B_9\\!\\left(\\tfrac{1}{4}\\right) = -\\tfrac{12465}{262144}}, \\quad E_8 = 1385$$',
+          oddValTex: '$$\\cRust{\\beta(9)} = (-1)^5\\,\\frac{(2\\pi)^9}{2\\cdot 9!}\\left(-\\frac{12465}{262144}\\right) = \\frac{277\\pi^9}{8257536}$$',
+          oddNote: 'Using $B_9(x) = x^9 - \\frac{9}{2}x^8 + 6x^7 - \\frac{21}{5}x^5 + 2x^3 - \\frac{3}{10}x$.'
+        }
+      ];
+      var bernState = { k: 1 };
+      var bernButtonsEl = document.getElementById('bernButtons');
+      var bernPanelEl = document.getElementById('bernPanel');
+
+      function renderBernoulliCheck() {
+        if (!bernButtonsEl || !bernPanelEl) return;
+        var bHtml = '';
+        for (var i = 0; i < BERNOULLI_DATA.length; i++) {
+          var item = BERNOULLI_DATA[i];
+          var active = bernState.k === item.k;
+          var cls = active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400';
+          bHtml += '<button type="button" data-bern-k="' + item.k + '" class="px-3 py-1 rounded-xl border text-xs font-semibold transition ' + cls + '">$k = ' + item.k + '$</button>';
+        }
+        bernButtonsEl.innerHTML = bHtml;
+        var btns = bernButtonsEl.querySelectorAll('[data-bern-k]');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].addEventListener('click', function () {
+            bernState.k = parseInt(this.getAttribute('data-bern-k'), 10);
+            renderBernoulliCheck();
+          });
+        }
+
+        var d = BERNOULLI_DATA[bernState.k] || BERNOULLI_DATA[1];
+        bernPanelEl.innerHTML =
+          '<div class="rounded-2xl border border-blue-200 bg-blue-50/20 p-4 space-y-2 min-w-0">' +
+            '<div class="text-xs font-semibold text-blue-700">' + d.evenTitle + '</div>' +
+            '<div class="math-scroll text-xs sm:text-sm text-slate-900">' + d.evenPolyTex + '</div>' +
+            '<div class="math-scroll text-xs sm:text-sm text-slate-900">' + d.evenValTex + '</div>' +
+            '<div class="text-[11px] text-slate-500">' + d.evenNote + '</div>' +
+          '</div>' +
+          '<div class="rounded-2xl border border-orange-200 bg-orange-50/20 p-4 space-y-2 min-w-0">' +
+            '<div class="text-xs font-semibold text-orange-700">' + d.oddTitle + '</div>' +
+            '<div class="math-scroll text-xs sm:text-sm text-slate-900">' + d.oddPolyTex + '</div>' +
+            '<div class="math-scroll text-xs sm:text-sm text-slate-900">' + d.oddValTex + '</div>' +
+            '<div class="text-[11px] text-slate-500">' + d.oddNote + '</div>' +
+          '</div>';
+        typesetElements([bernButtonsEl, bernPanelEl]);
+      }
+
+      // ============================================================
+      // 9. POLYNOMIAL FOURIER GENERATOR & ROOT FINDER
+      // ============================================================
+      var genInput = document.getElementById('genInput');
+      var genCustomL = document.getElementById('genCustomL');
+      var genRunBtn = document.getElementById('genRunBtn');
+      var genErrorBox = document.getElementById('genErrorBox');
+      var genPolyBox = document.getElementById('genPolyBox');
+      var genFormulaBox = document.getElementById('genFormulaBox');
+      var genModeNote = document.getElementById('genModeNote');
+      var genCopyBtn = document.getElementById('genCopyBtn');
+      var genHarmSlider = document.getElementById('genHarmSlider');
+      var genHarmLabel = document.getElementById('genHarmLabel');
+      var genPlayBtn = document.getElementById('genPlayBtn');
+      var genRepeatToggle = document.getElementById('genRepeatToggle');
+      var genZoomToggle = document.getElementById('genZoomToggle');
+      var genCanvas = document.getElementById('genCanvas');
+      var genReadout = document.getElementById('genReadout');
+      var genOutsideNote = document.getElementById('genOutsideNote');
+      var genOutsideText = document.getElementById('genOutsideText');
+      var genExpandLBtn = document.getElementById('genExpandLBtn');
+      var genRootsBody = document.getElementById('genRootsBody');
+      var genRootCountBadge = document.getElementById('genRootCountBadge');
+      var genNewtonBody = document.getElementById('genNewtonBody');
+      var genSeedLabel = document.getElementById('genSeedLabel');
+      var genAutoSeedBtn = document.getElementById('genAutoSeedBtn');
+      var genClearSeedBtn = document.getElementById('genClearSeedBtn');
+
+      var genState = {
+        coeffs: [0, -Math.PI * Math.PI, 0, 1],
+        lKey: 'pi',
+        L: Math.PI,
+        N: 12,
+        repeat: false,
+        zoomRoots: false,
+        hoverX: null,
+        seedX: null,
+        animTimer: null,
+        fourier: null,
+        trueRootsIn: [],
+        trueRootsOut: [],
+        fourierRoots: [],
+        newtonSteps: [],
+        lastLatex: ''
+      };
+
+      // Safe polynomial arithmetic (coefficient arrays [c0, c1, ..., cd])
+      function polyTrim(a) {
+        var out = a.slice();
+        while (out.length > 1 && Math.abs(out[out.length - 1]) < 1e-12) out.pop();
+        return out;
+      }
+      function polyAdd(a, b) {
+        var len = Math.max(a.length, b.length);
+        var out = [];
+        for (var i = 0; i < len; i++) out.push((a[i] || 0) + (b[i] || 0));
+        return polyTrim(out);
+      }
+      function polySub(a, b) {
+        var len = Math.max(a.length, b.length);
+        var out = [];
+        for (var i = 0; i < len; i++) out.push((a[i] || 0) - (b[i] || 0));
+        return polyTrim(out);
+      }
+      function polyMul(a, b) {
+        if (a.length + b.length - 2 > 20) {
+          throw new Error('Degree exceeds maximum supported degree (20).');
+        }
+        var out = new Array(a.length + b.length - 1);
+        for (var k = 0; k < out.length; k++) out[k] = 0;
+        for (var i = 0; i < a.length; i++) {
+          for (var j = 0; j < b.length; j++) out[i + j] += a[i] * b[j];
+        }
+        return polyTrim(out);
+      }
+      function polyPow(base, exp) {
+        var e = Math.round(exp);
+        if (Math.abs(exp - e) > 1e-9 || e < 0) throw new Error('Exponents must be non-negative whole numbers.');
+        if (e === 0) return [1];
+        if ((base.length - 1) * e > 20) throw new Error('Degree exceeds maximum supported degree (20).');
+        var res = [1];
+        var cur = base.slice();
+        while (e > 0) {
+          if (e % 2 === 1) res = polyMul(res, cur);
+          e = Math.floor(e / 2);
+          if (e > 0) cur = polyMul(cur, cur);
+        }
+        return res;
+      }
+
+      /** Safe recursive-descent polynomial parser (no eval). */
+      function parsePolynomial(rawInput) {
+        var s = String(rawInput || '').trim();
+        if (!s) throw new Error('Enter a polynomial such as x^3 - pi^2*x.');
+        s = s.replace(/−/g, '-').replace(/π/g, 'pi').replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/⁵/g, '^5').replace(/×|·/g, '*').replace(/\s+/g, '');
+
+        // Tokenize
+        var tokens = [];
+        var i = 0;
+        while (i < s.length) {
+          var ch = s.charAt(i);
+          if ((ch >= '0' && ch <= '9') || ch === '.') {
+            var numStr = '';
+            while (i < s.length && ((s.charAt(i) >= '0' && s.charAt(i) <= '9') || s.charAt(i) === '.')) {
+              numStr += s.charAt(i++);
+            }
+            var val = parseFloat(numStr);
+            if (!isFinite(val)) throw new Error('Invalid number: ' + numStr);
+            tokens.push({ t: 'num', v: val });
+          } else if (s.slice(i, i + 2).toLowerCase() === 'pi') {
+            tokens.push({ t: 'num', v: Math.PI });
+            i += 2;
+          } else if (ch === 'e' || ch === 'E') {
+            tokens.push({ t: 'num', v: Math.E });
+            i++;
+          } else if (ch === 'x' || ch === 'X') {
+            tokens.push({ t: 'var' });
+            i++;
+          } else if ('+-*/^()'.indexOf(ch) !== -1) {
+            tokens.push({ t: 'op', v: ch });
+            i++;
+          } else {
+            throw new Error('Unexpected character "' + ch + '". Use x, numbers, pi, +, -, *, /, ^, and parentheses.');
+          }
+        }
+
+        // Insert implicit multiplication tokens
+        var out = [];
+        for (var k = 0; k < tokens.length; k++) {
+          var cur = tokens[k];
+          if (k > 0) {
+            var prev = tokens[k - 1];
+            var prevEnds = prev.t === 'num' || prev.t === 'var' || (prev.t === 'op' && prev.v === ')');
+            var curStarts = cur.t === 'num' || cur.t === 'var' || (cur.t === 'op' && cur.v === '(');
+            if (prevEnds && curStarts) out.push({ t: 'op', v: '*' });
+          }
+          out.push(cur);
+        }
+
+        var pos = 0;
+        function peek() { return pos < out.length ? out[pos] : null; }
+        function eat() { return out[pos++]; }
+
+        function parseExpr() {
+          var left = parseTerm();
+          while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+            var op = eat().v;
+            var right = parseTerm();
+            left = op === '+' ? polyAdd(left, right) : polySub(left, right);
+          }
+          return left;
+        }
+        function parseTerm() {
+          var left = parseUnary();
+          while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) {
+            var op = eat().v;
+            var right = parseUnary();
+            if (op === '*') {
+              left = polyMul(left, right);
+            } else {
+              if (right.length > 1 || Math.abs(right[0]) < 1e-12) throw new Error('Division is only allowed by a non-zero constant.');
+              var denom = right[0];
+              left = left.map(function (c) { return c / denom; });
+            }
+          }
+          return left;
+        }
+        function parseUnary() {
+          if (peek() && peek().t === 'op' && peek().v === '+') { eat(); return parseUnary(); }
+          if (peek() && peek().t === 'op' && peek().v === '-') {
+            eat();
+            return parseUnary().map(function (c) { return -c; });
+          }
+          return parsePower();
+        }
+        function parsePower() {
+          var base = parsePrimary();
+          if (peek() && peek().t === 'op' && peek().v === '^') {
+            eat();
+            var expPoly = parseUnary();
+            if (expPoly.length > 1) throw new Error('Exponents must be constant non-negative integers.');
+            base = polyPow(base, expPoly[0]);
+          }
+          return base;
+        }
+        function parsePrimary() {
+          var tk = peek();
+          if (!tk) throw new Error('Incomplete expression.');
+          if (tk.t === 'num') { eat(); return [tk.v]; }
+          if (tk.t === 'var') { eat(); return [0, 1]; }
+          if (tk.t === 'op' && tk.v === '(') {
+            eat();
+            var inner = parseExpr();
+            if (!peek() || peek().t !== 'op' || peek().v !== ')') throw new Error('Missing closing parenthesis ")".');
+            eat();
+            return inner;
+          }
+          throw new Error('Unexpected token near "' + (tk.v || 'x') + '".');
+        }
+
+        var result = polyTrim(parseExpr());
+        if (pos !== out.length) throw new Error('Could not parse the entire expression.');
+        return result;
+      }
+
+      function evalPoly(coeffs, x) {
+        var r = 0;
+        for (var i = coeffs.length - 1; i >= 0; i--) r = r * x + coeffs[i];
+        return r;
+      }
+      function evalPolyDeriv(coeffs, x) {
+        var r = 0;
+        for (var i = coeffs.length - 1; i >= 1; i--) r = r * x + coeffs[i] * i;
+        return r;
+      }
+
+      function fmtLatexNum(v) {
+        if (Math.abs(v) < 1e-10) return '0';
+        var rounded = Math.round(v);
+        if (Math.abs(v - rounded) < 1e-8 && Math.abs(rounded) < 1e7) return String(rounded);
+        if (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) {
+          var parts = v.toExponential(2).split('e');
+          var mantissa = parts[0].replace(/\.?0+$/, '');
+          var exp = parseInt(parts[1], 10);
+          return mantissa + '\\times 10^{' + exp + '}';
+        }
+        return formatShort(v, 3);
+      }
+
+      function formatPolyLatex(coeffs) {
+        var parts = [];
+        for (var p = coeffs.length - 1; p >= 0; p--) {
+          var c = coeffs[p];
+          if (Math.abs(c) < 1e-10) continue;
+          var sign = parts.length === 0 ? (c < 0 ? '-' : '') : (c < 0 ? ' - ' : ' + ');
+          var absC = Math.abs(c);
+          var cStr = (p > 0 && Math.abs(absC - 1) < 1e-9) ? '' : fmtLatexNum(absC);
+          var xStr = p === 0 ? '' : (p === 1 ? 'x' : 'x^{' + p + '}');
+          parts.push(sign + cStr + xStr);
+        }
+        return '$$P(x) = ' + (parts.length ? parts.join('') : '0') + '$$';
+      }
+
+      /** Compute exact Fourier series by linearity (degree <= 12) or Simpson fallback (degree > 12). */
+      function computePolyFourier(coeffs, L) {
+        var deg = coeffs.length - 1;
+        var maxN = 50;
+        var aCoeffs = new Array(maxN + 1);
+        var bCoeffs = new Array(maxN + 1);
+        for (var z = 0; z <= maxN; z++) { aCoeffs[z] = 0; bCoeffs[z] = 0; }
+
+        if (deg > 12) {
+          var a0Half = simpson(function (x) { return evalPoly(coeffs, x); }, -L, L, 240) / (2 * L);
+          for (var n = 1; n <= maxN; n++) {
+            (function (hn) {
+              var w = hn * Math.PI / L;
+              aCoeffs[hn] = simpson(function (x) { return evalPoly(coeffs, x) * Math.cos(w * x); }, -L, L, 240) / L;
+              bCoeffs[hn] = simpson(function (x) { return evalPoly(coeffs, x) * Math.sin(w * x); }, -L, L, 240) / L;
+            })(n);
+          }
+          return { numeric: true, a0Half: a0Half, aCoeffs: aCoeffs, bCoeffs: bCoeffs, A: [], B: [] };
+        }
+
+        // Exact DI linearity: x = (L/pi) u
+        var a0 = 0;
+        var maxM = Math.floor(deg / 2);
+        var A = new Array(maxM + 1);
+        var B = new Array(maxM + 1);
+        for (var zi = 0; zi <= maxM; zi++) { A[zi] = 0; B[zi] = 0; }
+
+        for (var p = 0; p <= deg; p++) {
+          var cp = coeffs[p];
+          if (Math.abs(cp) < 1e-12) continue;
+          if (p % 2 === 0) {
+            a0 += cp * Math.pow(L, p) / (p + 1);
+            var ke = p / 2;
+            for (var m = 1; m <= ke; m++) {
+              var sgnA = (m - 1) % 2 === 0 ? 1 : -1;
+              var ratioA = factorial(p) / factorial(p + 1 - 2 * m);
+              A[m] += 2 * cp * Math.pow(L, p) * sgnA * ratioA / Math.pow(Math.PI, 2 * m);
+            }
+          } else {
+            var ko = (p - 1) / 2;
+            for (var mo = 0; mo <= ko; mo++) {
+              var sgnB = mo % 2 === 0 ? 1 : -1;
+              var ratioB = factorial(p) / factorial(p - 2 * mo);
+              B[mo] += 2 * cp * Math.pow(L, p) * sgnB * ratioB / Math.pow(Math.PI, 2 * mo + 1);
+            }
+          }
+        }
+
+        for (var hn2 = 1; hn2 <= maxN; hn2++) {
+          var altA = hn2 % 2 === 0 ? 1 : -1;
+          var altB = (hn2 + 1) % 2 === 0 ? 1 : -1;
+          var sumA = 0, sumB = 0;
+          for (var ma = 1; ma < A.length; ma++) sumA += A[ma] / Math.pow(hn2, 2 * ma);
+          for (var mb = 0; mb < B.length; mb++) sumB += B[mb] / Math.pow(hn2, 2 * mb + 1);
+          aCoeffs[hn2] = altA * sumA;
+          bCoeffs[hn2] = altB * sumB;
+        }
+        return { numeric: false, a0Half: a0, aCoeffs: aCoeffs, bCoeffs: bCoeffs, A: A, B: B };
+      }
+
+      function buildGenFourierLatex(fourier, L, lKey) {
+        if (fourier.numeric) {
+          var sampleTerms = [];
+          if (Math.abs(fourier.a0Half) > 1e-8) sampleTerms.push(fmtLatexNum(fourier.a0Half));
+          for (var n = 1; n <= 4; n++) {
+            var argN = lKey === 'pi'
+              ? (n === 1 ? 'x' : n + 'x')
+              : (lKey === '2pi'
+                ? (n === 1 ? '\\frac{x}{2}' : '\\frac{' + n + 'x}{2}')
+                : '\\frac{' + n + '\\pi x}{' + formatShort(L, 2) + '}');
+            if (Math.abs(fourier.aCoeffs[n]) > 1e-6) {
+              var ac = fourier.aCoeffs[n];
+              sampleTerms.push((sampleTerms.length ? (ac >= 0 ? ' + ' : ' - ') : (ac < 0 ? '-' : '')) + fmtLatexNum(Math.abs(ac)) + '\\cBlue{\\cos(' + argN + ')}');
+            }
+            if (Math.abs(fourier.bCoeffs[n]) > 1e-6) {
+              var bc = fourier.bCoeffs[n];
+              sampleTerms.push((sampleTerms.length ? (bc >= 0 ? ' + ' : ' - ') : (bc < 0 ? '-' : '')) + fmtLatexNum(Math.abs(bc)) + '\\cRust{\\sin(' + argN + ')}');
+            }
+          }
+          return '$$S(x) \\approx ' + (sampleTerms.length ? sampleTerms.join('') : '0') + ' + \\cdots$$';
+        }
+
+        var arg = lKey === 'pi' ? 'nx' : (lKey === '2pi' ? '\\tfrac{nx}{2}' : '\\tfrac{n\\pi x}{' + formatShort(L, 2) + '}');
+        var pieces = [];
+        if (Math.abs(fourier.a0Half) > 1e-9) pieces.push(fmtLatexNum(fourier.a0Half));
+
+        var cosTerms = [];
+        for (var m = 1; m < fourier.A.length; m++) {
+          var av = fourier.A[m];
+          if (Math.abs(av) < 1e-9) continue;
+          var signA = cosTerms.length === 0 ? (av < 0 ? '-' : '') : (av < 0 ? ' - ' : ' + ');
+          cosTerms.push(signA + '\\frac{' + fmtLatexNum(Math.abs(av)) + '}{n^{' + (2 * m) + '}}');
+        }
+        if (cosTerms.length > 0) {
+          var cNeg = cosTerms.length === 1 && cosTerms[0].charAt(0) === '-';
+          var cBody = cosTerms.length === 1 ? (cNeg ? cosTerms[0].slice(1) : cosTerms[0]) : '\\left(' + cosTerms.join('') + '\\right)';
+          var cPrefix = pieces.length === 0 ? (cNeg ? '-' : '') : (cNeg ? ' - ' : ' + ');
+          pieces.push(cPrefix + '\\sum_{n=1}^{\\infty} (-1)^n ' + cBody + ' \\cBlue{\\cos(' + arg + ')}');
+        }
+
+        var sinTerms = [];
+        for (var r = 0; r < fourier.B.length; r++) {
+          var bv = fourier.B[r];
+          if (Math.abs(bv) < 1e-9) continue;
+          var signB = sinTerms.length === 0 ? (bv < 0 ? '-' : '') : (bv < 0 ? ' - ' : ' + ');
+          var denB = r === 0 ? 'n' : 'n^{' + (2 * r + 1) + '}';
+          sinTerms.push(signB + '\\frac{' + fmtLatexNum(Math.abs(bv)) + '}{' + denB + '}');
+        }
+        if (sinTerms.length > 0) {
+          var sNeg = sinTerms.length === 1 && sinTerms[0].charAt(0) === '-';
+          var sBody = sinTerms.length === 1 ? (sNeg ? sinTerms[0].slice(1) : sinTerms[0]) : '\\left(' + sinTerms.join('') + '\\right)';
+          var sPrefix = pieces.length === 0 ? (sNeg ? '-' : '') : (sNeg ? ' - ' : ' + ');
+          pieces.push(sPrefix + '\\sum_{n=1}^{\\infty} \\cRust{(-1)^{n+1}} ' + sBody + ' \\cRust{\\sin(' + arg + ')}');
+        }
+
+        if (pieces.length === 0) return '$$S(x) = 0$$';
+        return '$$P(x) = ' + pieces.join('') + '$$';
+      }
+
+      function evalGenFourier(fourier, N, L, x) {
+        if (!fourier) return 0;
+        var val = fourier.a0Half;
+        var w0 = Math.PI / L;
+        for (var n = 1; n <= N; n++) {
+          val += fourier.aCoeffs[n] * Math.cos(n * w0 * x) + fourier.bCoeffs[n] * Math.sin(n * w0 * x);
+        }
+        return val;
+      }
+
+      function evalGenFourierDeriv(fourier, N, L, x) {
+        if (!fourier) return 0;
+        var val = 0;
+        var w0 = Math.PI / L;
+        for (var n = 1; n <= N; n++) {
+          var w = n * w0;
+          val += -fourier.aCoeffs[n] * w * Math.sin(w * x) + fourier.bCoeffs[n] * w * Math.cos(w * x);
+        }
+        return val;
+      }
+
+      function findRootsByScan(fn, a, b, steps) {
+        var roots = [];
+        var h = (b - a) / steps;
+        var prevX = a;
+        var prevY = fn(a);
+        for (var i = 1; i <= steps; i++) {
+          var x = a + i * h;
+          var y = fn(x);
+          if (Math.abs(prevY) < 1e-10) {
+            if (!roots.length || Math.abs(prevX - roots[roots.length - 1]) > h * 1.5) roots.push(prevX);
+          } else if (prevY * y < 0) {
+            var lo = prevX, hi = x, yLo = prevY;
+            for (var it = 0; it < 38; it++) {
+              var mid = 0.5 * (lo + hi);
+              var ym = fn(mid);
+              if (Math.abs(ym) < 1e-12) { lo = hi = mid; break; }
+              if (yLo * ym <= 0) hi = mid;
+              else { lo = mid; yLo = ym; }
+            }
+            var root = 0.5 * (lo + hi);
+            if (!roots.length || Math.abs(root - roots[roots.length - 1]) > 0.015) roots.push(root);
+          }
+          prevX = x;
+          prevY = y;
+        }
+        return roots;
+      }
+
+      function findTrueRealRoots(coeffs, L) {
+        var deg = coeffs.length - 1;
+        if (deg <= 0) return { inside: [], outside: [] };
+        var lead = Math.abs(coeffs[deg]) || 1;
+        var maxCoef = 0;
+        for (var i = 0; i < deg; i++) maxCoef = Math.max(maxCoef, Math.abs(coeffs[i]));
+        var bound = Math.min(200, Math.max(L * 1.5, 1 + maxCoef / lead));
+
+        // Catch both simple roots and even-multiplicity tangent roots via sign changes of P and P'
+        var cand = findRootsByScan(function (x) { return evalPoly(coeffs, x); }, -bound, bound, 1600);
+        var crit = findRootsByScan(function (x) { return evalPolyDeriv(coeffs, x); }, -bound, bound, 1200);
+        for (var c = 0; c < crit.length; c++) {
+          if (Math.abs(evalPoly(coeffs, crit[c])) < 1e-4) {
+            var dup = false;
+            for (var j = 0; j < cand.length; j++) if (Math.abs(cand[j] - crit[c]) < 0.03) dup = true;
+            if (!dup) cand.push(crit[c]);
+          }
+        }
+        cand.sort(function (a, b) { return a - b; });
+        var inside = [], outside = [];
+        for (var k = 0; k < cand.length; k++) {
+          if (Math.abs(cand[k]) <= L + 1e-4) inside.push(cand[k]);
+          else outside.push(cand[k]);
+        }
+        return { inside: inside, outside: outside };
+      }
+
+      function computeNewtonSteps() {
+        genState.newtonSteps = [];
+        if (genState.seedX === null || !genState.fourier) return;
+        var x = genState.seedX;
+        for (var j = 0; j < 7; j++) {
+          var fx = evalGenFourier(genState.fourier, genState.N, genState.L, x);
+          var dfx = evalGenFourierDeriv(genState.fourier, genState.N, genState.L, x);
+          genState.newtonSteps.push({ j: j, x: x, fx: fx, dfx: dfx });
+          if (Math.abs(fx) < 1e-9 || Math.abs(dfx) < 1e-10) break;
+          var nextX = x - fx / dfx;
+          if (!isFinite(nextX) || Math.abs(nextX) > genState.L * 3) break;
+          x = nextX;
+        }
+      }
+
+      function recomputeGenRootsAndRender() {
+        if (!genState.fourier) return;
+        var span = genState.L * 0.992;
+        genState.fourierRoots = findRootsByScan(function (x) {
+          return evalGenFourier(genState.fourier, genState.N, genState.L, x);
+        }, -span, span, 480);
+
+        computeNewtonSteps();
+        renderGenTables();
+        drawGenPlot();
+      }
+
+      function renderGenTables() {
+        if (genOutsideNote && genOutsideText) {
+          if (genState.trueRootsOut.length > 0) {
+            var formatted = [];
+            for (var oi = 0; oi < Math.min(4, genState.trueRootsOut.length); oi++) {
+              formatted.push(formatShort(genState.trueRootsOut[oi], 2));
+            }
+            genOutsideText.innerHTML = 'This polynomial also has real root(s) outside $[-L, L]$: <strong>' + formatted.join(', ') + '</strong>.';
+            genOutsideNote.classList.remove('hidden');
+            typesetElements([genOutsideNote]);
+          } else {
+            genOutsideNote.classList.add('hidden');
+          }
+        }
+
+        if (genRootsBody) {
+          var trs = genState.trueRootsIn;
+          var frs = genState.fourierRoots;
+          if (genRootCountBadge) {
+            genRootCountBadge.textContent = trs.length + ' exact, ' + frs.length + ' wave';
+          }
+          var rowsHtml = '';
+          if (trs.length === 0 && frs.length === 0) {
+            rowsHtml = '<tr><td colspan="4" class="px-3 py-3 text-slate-500 text-center">No real roots inside [-L, L].</td></tr>';
+          } else {
+            var maxLen = Math.max(trs.length, frs.length);
+            for (var i = 0; i < maxLen; i++) {
+              var trVal = i < trs.length ? trs[i] : null;
+              var frVal = null;
+              if (trVal !== null && frs.length > 0) {
+                var best = frs[0], bestD = Math.abs(frs[0] - trVal);
+                for (var fi = 1; fi < frs.length; fi++) {
+                  if (Math.abs(frs[fi] - trVal) < bestD) { best = frs[fi]; bestD = Math.abs(frs[fi] - trVal); }
+                }
+                if (bestD < genState.L * 0.35) frVal = best;
+              } else if (i < frs.length) {
+                frVal = frs[i];
+              }
+              var gapStr = (trVal !== null && frVal !== null) ? Math.abs(trVal - frVal).toFixed(4) : '—';
+              rowsHtml += '<tr>' +
+                '<td class="px-3 py-2 text-slate-400">' + (i + 1) + '</td>' +
+                '<td class="px-3 py-2 font-medium text-blue-700">' + (frVal !== null ? frVal.toFixed(4) : '—') + '</td>' +
+                '<td class="px-3 py-2 font-medium text-slate-900">' + (trVal !== null ? trVal.toFixed(4) : '—') + '</td>' +
+                '<td class="px-3 py-2 text-slate-500">' + gapStr + '</td>' +
+              '</tr>';
+            }
+          }
+          genRootsBody.innerHTML = rowsHtml;
+        }
+
+        if (genSeedLabel) {
+          genSeedLabel.textContent = genState.seedX !== null ? genState.seedX.toFixed(3) : '—';
+        }
+
+        if (genNewtonBody) {
+          if (genState.newtonSteps.length === 0) {
+            genNewtonBody.innerHTML = '<tr><td colspan="4" class="px-3 py-3 text-slate-500 text-center">Click/tap on the graph or hit Seed to trace Fourier–Newton steps.</td></tr>';
+          } else {
+            var nHtml = '';
+            for (var j = 0; j < genState.newtonSteps.length; j++) {
+              var st = genState.newtonSteps[j];
+              nHtml += '<tr>' +
+                '<td class="px-3 py-2 text-slate-400">' + st.j + '</td>' +
+                '<td class="px-3 py-2 font-medium text-slate-900">' + st.x.toFixed(5) + '</td>' +
+                '<td class="px-3 py-2 text-slate-600">' + st.fx.toExponential(2) + '</td>' +
+                '<td class="px-3 py-2 text-slate-500">' + st.dfx.toFixed(2) + '</td>' +
+              '</tr>';
+            }
+            genNewtonBody.innerHTML = nHtml;
+          }
+        }
+      }
+
+      function getGenBounds() {
+        var L = genState.L;
+        var xMin = genState.repeat ? -2 * L : -L * 1.06;
+        var xMax = genState.repeat ? 2 * L : L * 1.06;
+        if (genState.zoomRoots && genState.trueRootsIn.length > 0) {
+          var minR = Math.min.apply(null, genState.trueRootsIn);
+          var maxR = Math.max.apply(null, genState.trueRootsIn);
+          var rSpan = Math.max(1.2, (maxR - minR) * 0.45);
+          xMin = Math.max(-L, minR - rSpan);
+          xMax = Math.min(L, maxR + rSpan);
+        }
+        return { xMin: xMin, xMax: xMax };
+      }
+
+      function drawGenPlot() {
+        var fit = fitCanvas(genCanvas);
+        if (!fit || !genState.fourier) return;
+        var ctx = fit.ctx, w = fit.w, h = fit.h;
+        ctx.clearRect(0, 0, w, h);
+
+        var L = genState.L;
+        var bounds = getGenBounds();
+        var xMin = bounds.xMin, xMax = bounds.xMax;
+        var samples = 340;
+        var yMin = 0, yMax = 0;
+
+        for (var i = 0; i <= samples; i++) {
+          var sx = xMin + ((xMax - xMin) * i) / samples;
+          var px = genState.repeat ? wrapL(sx, L) : Math.max(-L, Math.min(L, sx));
+          var py = evalPoly(genState.coeffs, px);
+          var fy = evalGenFourier(genState.fourier, genState.N, L, sx);
+          if (i === 0) { yMin = Math.min(py, fy); yMax = Math.max(py, fy); }
+          else {
+            if (isFinite(py)) { yMin = Math.min(yMin, py); yMax = Math.max(yMax, py); }
+            if (isFinite(fy)) { yMin = Math.min(yMin, fy); yMax = Math.max(yMax, fy); }
+          }
+        }
+        if (Math.abs(yMax - yMin) < 1e-4) { yMin -= 1; yMax += 1; }
+        var yPad = (yMax - yMin) * 0.14;
+        yMin -= yPad; yMax += yPad;
+
+        var padL = 48, padR = 16, padT = 16, padB = 26;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+        function toX(x) { return padL + ((x - xMin) / (xMax - xMin)) * plotW; }
+        function toY(y) { return padT + ((yMax - y) / (yMax - yMin)) * plotH; }
+
+        // Highlight [-L, L]
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+        ctx.fillRect(toX(Math.max(xMin, -L)), padT, toX(Math.min(xMax, L)) - toX(Math.max(xMin, -L)), plotH);
+
+        // Axes
+        ctx.strokeStyle = COLORS.axis;
+        ctx.lineWidth = 1;
+        var y0 = toY(0), x0 = toX(0);
+        if (y0 >= padT && y0 <= h - padB) {
+          ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(w - padR, y0); ctx.stroke();
+        }
+        if (x0 >= padL && x0 <= w - padR) {
+          ctx.beginPath(); ctx.moveTo(x0, padT); ctx.lineTo(x0, h - padB); ctx.stroke();
+        }
+
+        // Ticks
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(formatShort(yMax, 1), padL - 6, padT + 6);
+        ctx.fillText('0', padL - 6, Math.max(padT + 14, Math.min(h - padB - 14, y0)));
+        ctx.fillText(formatShort(yMin, 1), padL - 6, h - padB - 6);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (var txIdx = 0; txIdx <= 4; txIdx++) {
+          var tv = xMin + ((xMax - xMin) * txIdx) / 4;
+          ctx.fillText(formatShort(tv, 2), toX(tv), h - padB + 6);
+        }
+
+        // Polynomial P(x)
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        var prevU = null;
+        for (var e = 0; e <= samples; e++) {
+          var ex = xMin + ((xMax - xMin) * e) / samples;
+          if (!genState.repeat && (ex < -L || ex > L)) continue;
+          var u = genState.repeat ? wrapL(ex, L) : ex;
+          var ey = evalPoly(genState.coeffs, u);
+          if (e === 0 || (!genState.repeat && ex - (xMax - xMin) / samples < -L) || (prevU !== null && Math.abs(u - prevU) > L)) {
+            ctx.moveTo(toX(ex), toY(ey));
+          } else {
+            ctx.lineTo(toX(ex), toY(ey));
+          }
+          prevU = u;
+        }
+        ctx.stroke();
+
+        // Fourier sum S_N(x)
+        ctx.strokeStyle = COLORS.blue;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (var f = 0; f <= samples; f++) {
+          var fx = xMin + ((xMax - xMin) * f) / samples;
+          var fy2 = evalGenFourier(genState.fourier, genState.N, L, fx);
+          if (f === 0) ctx.moveTo(toX(fx), toY(fy2));
+          else ctx.lineTo(toX(fx), toY(fy2));
+        }
+        ctx.stroke();
+
+        // Newton tangent lines
+        if (genState.newtonSteps.length > 0 && y0 >= padT - 40 && y0 <= h - padB + 40) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(194, 65, 12, 0.55)';
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([4, 3]);
+          for (var nj = 0; nj < Math.min(3, genState.newtonSteps.length); nj++) {
+            var st = genState.newtonSteps[nj];
+            if (Math.abs(st.dfx) < 1e-10) break;
+            var nx = st.x - st.fx / st.dfx;
+            ctx.beginPath();
+            ctx.moveTo(toX(st.x), toY(0));
+            ctx.lineTo(toX(st.x), toY(st.fx));
+            ctx.lineTo(toX(nx), toY(0));
+            ctx.stroke();
+
+            ctx.fillStyle = COLORS.rust;
+            ctx.beginPath();
+            ctx.arc(toX(st.x), toY(st.fx), 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Exact & Fourier roots markers on y = 0
+        for (var r1 = 0; r1 < genState.trueRootsIn.length; r1++) {
+          var rx1 = genState.trueRootsIn[r1];
+          if (rx1 < xMin || rx1 > xMax) continue;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = COLORS.ink;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(toX(rx1), y0, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        for (var r2 = 0; r2 < genState.fourierRoots.length; r2++) {
+          var rx2 = genState.fourierRoots[r2];
+          if (rx2 < xMin || rx2 > xMax) continue;
+          ctx.fillStyle = COLORS.rust;
+          ctx.beginPath();
+          ctx.arc(toX(rx2), y0, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Hover crosshair
+        if (genState.hoverX !== null && genState.hoverX >= xMin && genState.hoverX <= xMax) {
+          var hx = genState.hoverX;
+          var hp = evalPoly(genState.coeffs, genState.repeat ? wrapL(hx, L) : Math.max(-L, Math.min(L, hx)));
+          var hf = evalGenFourier(genState.fourier, genState.N, L, hx);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(toX(hx), padT); ctx.lineTo(toX(hx), h - padB); ctx.stroke();
+          if (genReadout) {
+            genReadout.textContent = 'x=' + hx.toFixed(2) + ' | P=' + hp.toFixed(2) + ' | S_N=' + hf.toFixed(2) + ' | Gap=' + Math.abs(hp - hf).toFixed(3);
+          }
+        } else if (genReadout) {
+          genReadout.textContent = 'Degree ' + (genState.coeffs.length - 1) + ' • Click graph to drop Newton seed';
+        }
+      }
+
+      function syncGenLButtons() {
+        var btns = document.querySelectorAll('.gen-l-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var key = btns[i].getAttribute('data-gen-l');
+          var active = genState.lKey === key;
+          btns[i].className = 'gen-l-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition ' +
+            (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400');
+        }
+      }
+
+      function applyGeneratorInput(skipTypeset) {
+        try {
+          var coeffs = parsePolynomial(genInput ? genInput.value : 'x^3 - pi^2*x');
+          if (genErrorBox) genErrorBox.classList.add('hidden');
+          genState.coeffs = coeffs;
+          genState.fourier = computePolyFourier(coeffs, genState.L);
+          genState.lastLatex = buildGenFourierLatex(genState.fourier, genState.L, genState.lKey);
+
+          var tr = findTrueRealRoots(coeffs, genState.L);
+          genState.trueRootsIn = tr.inside;
+          genState.trueRootsOut = tr.outside;
+
+          if (genState.seedX === null || Math.abs(genState.seedX) > genState.L) {
+            genState.seedX = tr.inside.length > 0 ? Math.max(-genState.L * 0.9, Math.min(genState.L * 0.9, tr.inside[0] + 0.45)) : null;
+          }
+
+          if (genPolyBox) genPolyBox.innerHTML = formatPolyLatex(coeffs);
+          if (genFormulaBox) genFormulaBox.innerHTML = genState.lastLatex;
+          if (genModeNote) {
+            genModeNote.textContent = genState.fourier.numeric
+              ? 'Degree > 12: coefficients computed via Simpson numerical integration (showing first 4 terms above).'
+              : 'Exact symbolic Fourier formula computed by linearity from our DI theorem on [−' + formatShort(genState.L, 2) + ', ' + formatShort(genState.L, 2) + '].';
+          }
+          syncGenLButtons();
+          recomputeGenRootsAndRender();
+          if (!skipTypeset) typesetElements([genPolyBox, genFormulaBox]);
+        } catch (err) {
+          if (genErrorBox) {
+            genErrorBox.textContent = err && err.message ? err.message : 'Invalid polynomial.';
+            genErrorBox.classList.remove('hidden');
+          }
+        }
+      }
+
+      var genListenersReady = false;
+      function initGeneratorListeners() {
+        if (genListenersReady) return;
+        genListenersReady = true;
+
+        if (genRunBtn) genRunBtn.addEventListener('click', function () { applyGeneratorInput(false); });
+        if (genInput) {
+          genInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') applyGeneratorInput(false);
+          });
+        }
+
+        var lBtns = document.querySelectorAll('.gen-l-btn');
+        for (var i = 0; i < lBtns.length; i++) {
+          lBtns[i].addEventListener('click', function () {
+            var key = this.getAttribute('data-gen-l');
+            genState.lKey = key;
+            if (key === 'pi') genState.L = Math.PI;
+            else if (key === '2pi') genState.L = 2 * Math.PI;
+            else genState.L = parseFloat(key);
+            if (genCustomL) genCustomL.value = '';
+            applyGeneratorInput(false);
+          });
+        }
+
+        if (genCustomL) {
+          genCustomL.addEventListener('change', function () {
+            var v = parseFloat(this.value);
+            if (isFinite(v) && v >= 0.5 && v <= 100) {
+              genState.lKey = 'custom';
+              genState.L = v;
+              applyGeneratorInput(false);
+            }
+          });
+        }
+
+        var presets = document.querySelectorAll('[data-preset]');
+        for (var p = 0; p < presets.length; p++) {
+          presets[p].addEventListener('click', function () {
+            if (genInput) genInput.value = this.getAttribute('data-preset');
+            genState.seedX = null;
+            applyGeneratorInput(false);
+          });
+        }
+
+        if (genCopyBtn) {
+          genCopyBtn.addEventListener('click', function () {
+            copyText(stripColorMacros(genState.lastLatex.replace(/\$\$/g, '')), 'Copied polynomial Fourier formula!');
+          });
+        }
+
+        if (genHarmSlider) {
+          genHarmSlider.addEventListener('input', function () {
+            genState.N = parseInt(this.value, 10);
+            if (genHarmLabel) genHarmLabel.textContent = String(genState.N);
+            recomputeGenRootsAndRender();
+          });
+        }
+
+        if (genPlayBtn) {
+          genPlayBtn.addEventListener('click', function () {
+            if (genState.animTimer) {
+              clearInterval(genState.animTimer);
+              genState.animTimer = null;
+              genPlayBtn.textContent = 'Play';
+              return;
+            }
+            if (genState.N >= 50) genState.N = 1;
+            genPlayBtn.textContent = 'Pause';
+            genState.animTimer = setInterval(function () {
+              genState.N = Math.min(50, genState.N + 1);
+              if (genHarmSlider) genHarmSlider.value = String(genState.N);
+              if (genHarmLabel) genHarmLabel.textContent = String(genState.N);
+              recomputeGenRootsAndRender();
+              if (genState.N >= 50) {
+                clearInterval(genState.animTimer);
+                genState.animTimer = null;
+                genPlayBtn.textContent = 'Play';
+              }
+            }, 130);
+          });
+        }
+
+        if (genRepeatToggle) {
+          genRepeatToggle.addEventListener('change', function () {
+            genState.repeat = this.checked;
+            drawGenPlot();
+          });
+        }
+
+        if (genZoomToggle) {
+          genZoomToggle.addEventListener('change', function () {
+            genState.zoomRoots = this.checked;
+            drawGenPlot();
+          });
+        }
+
+        if (genExpandLBtn) {
+          genExpandLBtn.addEventListener('click', function () {
+            var maxOut = 0;
+            for (var oi = 0; oi < genState.trueRootsOut.length; oi++) {
+              maxOut = Math.max(maxOut, Math.abs(genState.trueRootsOut[oi]));
+            }
+            var newL = Math.min(100, Math.ceil(maxOut + 1.5));
+            genState.lKey = 'custom';
+            genState.L = newL;
+            if (genCustomL) genCustomL.value = String(newL);
+            applyGeneratorInput(false);
+          });
+        }
+
+        if (genAutoSeedBtn) {
+          genAutoSeedBtn.addEventListener('click', function () {
+            var base = genState.trueRootsIn.length > 0 ? genState.trueRootsIn[0] + 0.45 : 0.6;
+            genState.seedX = Math.max(-genState.L * 0.9, Math.min(genState.L * 0.9, base));
+            recomputeGenRootsAndRender();
+          });
+        }
+
+        if (genClearSeedBtn) {
+          genClearSeedBtn.addEventListener('click', function () {
+            genState.seedX = null;
+            recomputeGenRootsAndRender();
+          });
+        }
+
+        if (genCanvas) {
+          genCanvas.addEventListener('mousemove', function (e) {
+            var b = getGenBounds();
+            genState.hoverX = getPointerX(genCanvas, e, b.xMin, b.xMax, 48, 16);
+            drawGenPlot();
+          });
+          genCanvas.addEventListener('mouseleave', function () {
+            genState.hoverX = null;
+            drawGenPlot();
+          });
+          var onSeedClick = function (e) {
+            var b = getGenBounds();
+            var x = getPointerX(genCanvas, e, b.xMin, b.xMax, 48, 16);
+            genState.seedX = Math.max(-genState.L * 0.95, Math.min(genState.L * 0.95, x));
+            recomputeGenRootsAndRender();
+          };
+          genCanvas.addEventListener('click', onSeedClick);
+          genCanvas.addEventListener('touchstart', onSeedClick, { passive: true });
+        }
+      }
+
+      // ============================================================
+      // 10. RESIZE HANDLING & SAFE BOOTSTRAP
+      // ============================================================
+      var resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          drawMainPlot();
+          drawSpectrum();
+          drawSymmetryPlot();
+          drawDiArrows();
+          drawBaselPlot();
+          drawGenPlot();
+        }, 60);
+      });
+
+      var appBooted = false;
+      function bootApp() {
+        if (appBooted) return;
+        appBooted = true;
+        try {
+          renderSymButtons();
+          drawSymmetryPlot();
+          renderDiTable();
+          renderBuilder();
+          updateAll(false);
+          updateBasel(false);
+          renderBernoulliCheck();
+          initGeneratorListeners();
+          applyGeneratorInput(false);
+        } catch (err) {
+          console.error('App boot error:', err);
+        }
+      }
+
+      window.onMathJaxReady = function () {
+        if (!appBooted) {
+          bootApp();
+          return;
+        }
+        updateAll(false);
+        renderDiTable();
+        renderBuilder();
+        updateBarInfo();
+        updateBasel(false);
+        renderBernoulliCheck();
+        applyGeneratorInput(false);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp);
+      } else {
+        bootApp();
+      }
+
+      window.addEventListener('load', function () {
+        if (!appBooted) {
+          bootApp();
+        } else {
+          drawMainPlot();
+          drawSpectrum();
+          drawSymmetryPlot();
+          drawDiArrows();
+          drawBaselPlot();
+          drawGenPlot();
+        }
+      });
+
+      if (window.mathJaxReady) {
+        window.onMathJaxReady();
+      }
+    })();
+  </script>
+</body>
+</html>

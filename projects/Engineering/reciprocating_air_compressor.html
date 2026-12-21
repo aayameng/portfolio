@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Interactive 3D Air Compressor — Assembled & Exploded Viewer</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #ffffff;
+            font-family: 'Inter', sans-serif;
+            color: #0f172a;
+            user-select: none;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            background: #ffffff;
+            cursor: grab;
+            touch-action: none;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        #canvas-container.pan-cursor {
+            cursor: move;
+        }
+        .hud-panel {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+        }
+        input[type="range"].cad-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(15, 23, 42, 0.12);
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].cad-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].cad-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        #labels-svg, #labels-layer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        #labels-svg {
+            z-index: 25;
+        }
+        #labels-layer {
+            z-index: 30;
+        }
+        #labels-layer .part-label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background-color: rgba(15, 23, 42, 0.92);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: 0.01em;
+            color: #ffffff;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #labels-layer .part-label:hover {
+            background-color: #1e293b;
+            border-color: #f59e0b;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+            z-index: 34;
+        }
+        #labels-layer .part-label.active {
+            background-color: #f59e0b;
+            border-color: #ffffff;
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+            z-index: 35;
+        }
+        #labels-layer .part-label-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #fbbf24;
+            flex-shrink: 0;
+        }
+        #labels-layer .part-label.active .part-label-dot {
+            background-color: #ffffff;
+        }
+        @media (max-width: 640px) {
+            #labels-layer .part-label {
+                font-size: 10px;
+                padding: 3px 7px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Full-Screen 3D WebGL Canvas Container -->
+    <div id="canvas-container" aria-label="Interactive 3D Reciprocating Air Compressor Viewport"></div>
+
+    <!-- 3D-Tracked Callout Leader Lines & Interactive Part Labels -->
+    <svg id="labels-svg" aria-hidden="true"></svg>
+    <div id="labels-layer" aria-label="3D Component Callout Labels"></div>
+
+    <!-- SINGLE LIVE STATUS LINE & TOP-RIGHT BACK BUTTON -->
+    <header class="fixed top-4 left-4 right-4 z-40 flex items-start justify-between gap-2 sm:gap-4 pointer-events-none">
+        <!-- Balance spacer on desktop so the status pill stays centered -->
+        <div class="hidden md:block w-[88px] shrink-0" aria-hidden="true"></div>
+
+        <!-- Centered live status pill -->
+        <div class="flex-1 flex justify-start md:justify-center min-w-0">
+            <div class="hud-panel rounded-2xl px-4 sm:px-5 py-2.5 pointer-events-auto w-fit max-w-full sm:max-w-4xl flex items-start gap-2.5">
+                <span id="live-status-dot" class="w-2.5 h-2.5 rounded-full shrink-0 mt-[3px] sm:mt-[5px] bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.55)]"></span>
+                <p id="live-status-text" class="min-w-0 text-xs sm:text-sm font-medium text-slate-800 leading-snug whitespace-normal break-words">
+                    Loading interactive 3D air compressor model...
+                </p>
+            </div>
+        </div>
+
+        <!-- Top-right Back button linking to "/" -->
+        <a id="btn-back" href="/" aria-label="Back to home"
+           class="hud-panel shrink-0 pointer-events-auto inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:text-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/40 active:scale-95 transition whitespace-nowrap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"></path>
+                <path d="M12 19l-7-7 7-7"></path>
+            </svg>
+            <span>Back</span>
+        </a>
+    </header>
+
+    <!-- COMPACT BOTTOM INTERACTIVE CONTROLS -->
+    <footer class="fixed bottom-4 left-4 right-4 z-40 flex justify-center pointer-events-none">
+        <div class="hud-panel rounded-2xl px-3.5 py-2.5 pointer-events-auto w-full max-w-4xl flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Assembled / Exploded Toggle & Slider -->
+            <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button id="btn-assembled" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-white shadow-sm transition">Assembled</button>
+                    <button id="btn-exploded" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Exploded</button>
+                </div>
+                <input id="slider-explode" type="range" min="0" max="100" value="0" class="cad-slider flex-1" aria-label="Exploded View Amount">
+                <span id="label-explode" class="font-mono-tech text-xs font-bold text-amber-600 w-9 text-right">0%</span>
+            </div>
+
+            <!-- Live Operation, Pan, Labels & Cutaway Controls -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="btn-labels" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white shadow-sm border border-amber-500 transition" title="Show or Hide 3D Component Labels">
+                    Labels: ON
+                </button>
+                <button id="btn-pan" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition" title="Toggle Pan Mode (or Right-Drag / Middle-Drag / Shift-Drag / Two-Finger Drag)">
+                    Pan
+                </button>
+                <button id="btn-xray" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                    X-Ray
+                </button>
+                <button id="btn-power" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-sm transition">
+                    <span id="power-btn-text">Motor: ON</span>
+                </button>
+                <button id="btn-bleed" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">
+                    <span id="bleed-btn-text">Use Air Hose</span>
+                </button>
+                <button id="btn-slowmo" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                    1.0x
+                </button>
+                <button id="btn-reset" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    /**
+     * =========================================================================
+     * INTERACTIVE 3D RECIPROCATING BELT-DRIVEN AIR COMPRESSOR
+     * Modeled after the industrial orange horizontal-tank compressor with
+     * V-twin finned pump, expanded wire-mesh belt guard, copper aftercooler,
+     * automatic red-knob pressure switch, brass check valve, and coiled blue hose.
+     * =========================================================================
+     */
+
+    // =========================================================================
+    // 1. GLOBAL STATE & CONFIGURATION
+    // =========================================================================
+    let scene, camera, renderer, raycaster;
+    const clock = new THREE.Clock();
+    const compressorRoot = new THREE.Group();
+
+    const APP = {
+        explodeTarget: 0.0,
+        explodeCurrent: 0.0,
+        showLabels: true,
+        xrayMode: false,
+        powerSwitchOn: true,
+        motorRunning: true,
+        bleedValveOpen: false,
+        speedFactor: 1.0,
+        tankPSI: 62.0,
+        cutInPSI: 85.0,
+        cutOutPSI: 120.0,
+        crankAngle: 0.0,
+        angularVel: 0.0,
+        unloaderPuffTimer: 0.0,
+        selectedPartId: null
+    };
+
+    // Camera spherical orbit + smooth screen-space pan state
+    const CAM = {
+        theta: 0.34,
+        phi: 1.30,
+        radius: 5.5,
+        target: new THREE.Vector3(-0.08, 0.38, 0.0),
+        goalTheta: 0.34,
+        goalPhi: 1.30,
+        goalRadius: 5.5,
+        goalTarget: new THREE.Vector3(-0.08, 0.38, 0.0),
+        panMode: false,
+        isDragging: false,
+        dragMode: 'orbit', // 'orbit' | 'pan'
+        dragMoved: false,
+        lastX: 0,
+        lastY: 0,
+        lastPinchDist: 0,
+        lastTouchMidX: 0,
+        lastTouchMidY: 0
+    };
+
+    // Registries for parts, exploded transforms, X-ray materials, picking & labels
+    const PARTS = {};
+    const XRAY_TARGETS = [];
+    const PICKABLE_MESHES = [];
+    const HIGHLIGHTED_MATS = [];
+    const LABEL_ITEMS = [];
+
+    // Live animated mechanical references & particle pools
+    const MECH = {
+        motorRotor: null,
+        drivePulley: null,
+        flywheel: null,
+        crankshaft: null,
+        pistons: [],
+        conRods: [],
+        intakeReeds: [],
+        exhaustReeds: [],
+        beltCurve: null,
+        beltBeads: [],
+        aftercoolerCurve: null,
+        aftercoolerParticles: [],
+        intakeParticles: [],
+        tankParticles: [],
+        hoseCurve: null,
+        hoseParticles: [],
+        unloaderParticles: [],
+        gaugeNeedle: null,
+        redKnob: null,
+        checkPlunger: null
+    };
+
+    // Shared PBR Materials Library
+    const MAT = {};
+
+    // Component descriptions for the single live explanation line
+    const PART_INFO = {
+        tank:        'Orange Receiver Tank — Stores high-pressure air up to 120 PSI to smooth out piston pulses and supply steady airflow.',
+        motor:       'Electric Induction Motor — Converts AC electrical power into rotational torque via copper stator windings and a spinning rotor.',
+        pulley:      'Aluminum Drive Pulley — Keyed to the motor shaft to transmit torque into the rubber V-belt at a speed-reducing ratio.',
+        flywheel:    'Cast-Iron Cooling Flywheel — Stores rotational inertia for smooth compression while its 6 angled fan blades cool the cylinders.',
+        belt:        'V-Belt Drive — Transfers power smoothly from the motor pulley to the flywheel while absorbing mechanical shock.',
+        guard:       'Expanded Wire-Mesh Belt Guard — Shields operators from the spinning belt and pulleys while allowing full cooling airflow.',
+        crankcase:   'Cast-Iron Crankcase & Oil Sight Glass — Houses the crankshaft in an oil bath that splash-lubricates bearings and cylinder walls.',
+        internals:   'Forged Crankshaft, Connecting Rods & Pistons — Converts rotation into V-twin reciprocating strokes that draw and compress air.',
+        cylinders:   'Finned Cast-Iron Cylinders — Precision-honed compression chambers with deep exterior cooling fins to dissipate compression heat.',
+        heads:       'Cylinder Heads & Reed Valves — Spring-steel intake and exhaust reed valves flex automatically with pressure differentials.',
+        filters:     'Dual Air Intake Filters — Pleated paper elements trap dust and grit before outside air enters the compression chambers.',
+        aftercooler: 'Finned Copper Discharge Aftercooler — Cools hot compressed air (up to 150°C) as it travels from the heads into the tank.',
+        checkvalve:  'Brass One-Way Check Valve — Lets compressed air enter the tank while blocking backflow so the pump never restarts under load.',
+        unloader:    'Copper Unloader Tube — Vents trapped head pressure when the switch cuts out at 120 PSI for an easy zero-load restart.',
+        pswitch:     'Automatic Pressure Switch & PSI Gauge — Red knob controls power; cuts motor OFF at 120 PSI and automatically back ON at 85 PSI.',
+        hose:        'Coiled Blue Pneumatic Air Hose — Delivers pressurized air from the quick-coupler to pneumatic tools and spray guns.'
+    };
+
+    // =========================================================================
+    // 2. PROCEDURAL TEXTURES & MATERIALS (NO EXTERNAL IMAGE URLS)
+    // =========================================================================
+    function createExpandedMeshAlphaTexture() {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        // Black background = transparent holes; White strokes = opaque metal mesh strands
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 128, 128);
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6.5;
+        ctx.lineJoin = 'round';
+
+        const stepX = 32;
+        const stepY = 24;
+        for (let row = -1; row <= 6; row++) {
+            const offsetX = (row % 2) * (stepX * 0.5);
+            for (let col = -1; col <= 5; col++) {
+                const cx = col * stepX + offsetX;
+                const cy = row * stepY;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - stepY * 0.52);
+                ctx.lineTo(cx + stepX * 0.52, cy);
+                ctx.lineTo(cx, cy + stepY * 0.52);
+                ctx.lineTo(cx - stepX * 0.52, cy);
+                ctx.closePath();
+                ctx.stroke();
+            }
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(9, 4.5);
+        return tex;
+    }
+
+    function createGaugeDialTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+
+        // White dial face
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(128, 128, 122, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer metallic ring border
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+
+        // Green operating arc (0 - 120 PSI) and Red danger arc (120 - 160 PSI)
+        const startAng = Math.PI * 0.75;
+        const totalSweep = Math.PI * 1.5;
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(128, 128, 96, startAng, startAng + totalSweep * 0.75);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(128, 128, 96, startAng + totalSweep * 0.75, startAng + totalSweep);
+        ctx.stroke();
+
+        // Ticks & numerals (0 to 160 PSI)
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let psi = 0; psi <= 160; psi += 10) {
+            const frac = psi / 160;
+            const ang = startAng + frac * totalSweep;
+            const isMajor = psi % 20 === 0;
+            const rOuter = 106;
+            const rInner = isMajor ? 84 : 94;
+
+            ctx.strokeStyle = psi >= 120 ? '#dc2626' : '#0f172a';
+            ctx.lineWidth = isMajor ? 4 : 2;
+            ctx.beginPath();
+            ctx.moveTo(128 + Math.cos(ang) * rInner, 128 + Math.sin(ang) * rInner);
+            ctx.lineTo(128 + Math.cos(ang) * rOuter, 128 + Math.sin(ang) * rOuter);
+            ctx.stroke();
+
+            if (psi % 40 === 0) {
+                const rText = 64;
+                ctx.fillText(String(psi), 128 + Math.cos(ang) * rText, 128 + Math.sin(ang) * rText);
+            }
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('PSI', 128, 178);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+    }
+
+    function initMaterials() {
+        // Signature industrial glossy orange receiver tank paint (matching user's photos)
+        MAT.tankOrange = new THREE.MeshStandardMaterial({
+            color: 0xf59216,
+            roughness: 0.24,
+            metalness: 0.22
+        });
+        MAT.darkIron = new THREE.MeshStandardMaterial({
+            color: 0x1e242c,
+            roughness: 0.56,
+            metalness: 0.55
+        });
+        MAT.blackPaint = new THREE.MeshStandardMaterial({
+            color: 0x171b22,
+            roughness: 0.42,
+            metalness: 0.35
+        });
+        MAT.motorDark = new THREE.MeshStandardMaterial({
+            color: 0x202630,
+            roughness: 0.48,
+            metalness: 0.5
+        });
+        MAT.aluminum = new THREE.MeshStandardMaterial({
+            color: 0xdbe2ea,
+            roughness: 0.25,
+            metalness: 0.85
+        });
+        MAT.machinedSteel = new THREE.MeshStandardMaterial({
+            color: 0x94a3b8,
+            roughness: 0.28,
+            metalness: 0.88
+        });
+        MAT.copper = new THREE.MeshStandardMaterial({
+            color: 0xd97336,
+            roughness: 0.26,
+            metalness: 0.88
+        });
+        MAT.copperWinding = new THREE.MeshStandardMaterial({
+            color: 0xc2591e,
+            roughness: 0.35,
+            metalness: 0.78
+        });
+        MAT.brass = new THREE.MeshStandardMaterial({
+            color: 0xd4a438,
+            roughness: 0.28,
+            metalness: 0.85
+        });
+        MAT.rubberBelt = new THREE.MeshStandardMaterial({
+            color: 0x15171c,
+            roughness: 0.88,
+            metalness: 0.05
+        });
+        MAT.redKnob = new THREE.MeshStandardMaterial({
+            color: 0xdc2626,
+            roughness: 0.32,
+            metalness: 0.1
+        });
+        MAT.blueHose = new THREE.MeshStandardMaterial({
+            color: 0x1d63eb,
+            roughness: 0.26,
+            metalness: 0.12
+        });
+        MAT.switchPlastic = new THREE.MeshStandardMaterial({
+            color: 0x2a303a,
+            roughness: 0.45,
+            metalness: 0.15
+        });
+        MAT.filterPaper = new THREE.MeshStandardMaterial({
+            color: 0xf4d38c,
+            roughness: 0.85,
+            metalness: 0.02
+        });
+        MAT.oilAmber = new THREE.MeshStandardMaterial({
+            color: 0xd97706,
+            roughness: 0.12,
+            metalness: 0.1,
+            transparent: true,
+            opacity: 0.85
+        });
+        MAT.reedSteel = new THREE.MeshStandardMaterial({
+            color: 0x38bdf8,
+            roughness: 0.2,
+            metalness: 0.85,
+            side: THREE.DoubleSide
+        });
+        MAT.exhaustReed = new THREE.MeshStandardMaterial({
+            color: 0xf97316,
+            roughness: 0.2,
+            metalness: 0.85,
+            side: THREE.DoubleSide
+        });
+
+        // Procedural expanded-metal wire-mesh guard material
+        // Procedural expanded-metal wire-mesh guard material (white-on-black alphaMap so strands stay crisp)
+        const meshAlphaTex = createExpandedMeshAlphaTexture();
+        MAT.wireMesh = new THREE.MeshStandardMaterial({
+            color: 0x181e26,
+            alphaMap: meshAlphaTex,
+            transparent: true,
+            alphaTest: 0.35,
+            roughness: 0.38,
+            metalness: 0.72,
+            side: THREE.DoubleSide
+        });
+
+        MAT.gaugeDial = new THREE.MeshBasicMaterial({
+            map: createGaugeDialTexture()
+        });
+    }
+
+    // =========================================================================
+    // 3. PART REGISTRATION & X-RAY HELPERS
+    // =========================================================================
+    function createPartGroup(id, basePos, explodeOffset) {
+        const group = new THREE.Group();
+        group.position.copy(basePos);
+        group.userData.partId = id;
+        compressorRoot.add(group);
+
+        PARTS[id] = {
+            id,
+            group,
+            basePos: basePos.clone(),
+            explodeOffset: explodeOffset.clone(),
+            meshes: []
+        };
+        return group;
+    }
+
+    function registerMesh(partId, mesh, allowXray = false, xrayOpacity = 0.18) {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.userData.partId = partId;
+        PICKABLE_MESHES.push(mesh);
+
+        // Clone material per-mesh if needed for independent X-ray or highlight
+        if (allowXray && mesh.material && !Array.isArray(mesh.material)) {
+            mesh.material = mesh.material.clone();
+            XRAY_TARGETS.push({
+                mesh,
+                origOpacity: mesh.material.opacity,
+                origTransparent: mesh.material.transparent,
+                origDepthWrite: mesh.material.depthWrite,
+                xrayOpacity
+            });
+        }
+        if (PARTS[partId]) {
+            PARTS[partId].meshes.push(mesh);
+        }
+        return mesh;
+    }
+
+    // =========================================================================
+    // 4. BUILD COMPLETE 3D AIR COMPRESSOR MODEL (16 DETAILED ASSEMBLIES)
+    // =========================================================================
+    function buildCompressorModel() {
+        scene.add(compressorRoot);
+
+        // Calibrated non-overlapping spatial coordinates matching user's photos
+        const FLY_POS = new THREE.Vector3(-0.24, 1.08, 0.34);
+        const PUL_POS = new THREE.Vector3(0.90, 0.98, 0.34);
+        const FLY_R = 0.36;
+        const PUL_R = 0.145;
+
+        // ---------------------------------------------------------------------
+        // 4.1 ORANGE HORIZONTAL RECEIVER TANK
+        // ---------------------------------------------------------------------
+        const tankGroup = createPartGroup('tank', new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -0.85, 0));
+
+        // Main horizontal cylinder shell (X-axis)
+        const tankLen = 2.66;
+        const tankRad = 0.58;
+        const tankBody = new THREE.Mesh(
+            new THREE.CylinderGeometry(tankRad, tankRad, tankLen, 48, 1, false),
+            MAT.tankOrange
+        );
+        tankBody.rotation.z = Math.PI / 2;
+        tankGroup.add(registerMesh('tank', tankBody, true, 0.16));
+
+        // Hemispherical welded end caps
+        [-1, 1].forEach(side => {
+            const cap = new THREE.Mesh(
+                new THREE.SphereGeometry(tankRad, 36, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+                MAT.tankOrange
+            );
+            cap.position.x = side * (tankLen / 2);
+            cap.rotation.z = side === 1 ? -Math.PI / 2 : Math.PI / 2;
+            tankGroup.add(registerMesh('tank', cap, true, 0.16));
+
+            // Welded seam bead ring
+            const seam = new THREE.Mesh(
+                new THREE.TorusGeometry(tankRad + 0.004, 0.012, 10, 48),
+                MAT.tankOrange
+            );
+            seam.position.x = side * (tankLen / 2);
+            seam.rotation.y = Math.PI / 2;
+            tankGroup.add(registerMesh('tank', seam, true, 0.2));
+
+            // Welded top lifting handles (exact detail from photos 1 & 3)
+            const handle = new THREE.Mesh(
+                new THREE.TorusGeometry(0.105, 0.02, 10, 24, Math.PI),
+                MAT.tankOrange
+            );
+            handle.position.set(side * 1.56, 0.48, 0);
+            handle.rotation.z = side * -0.58;
+            tankGroup.add(registerMesh('tank', handle, false));
+        });
+
+        // Two heavy welded mounting legs/saddles under tank (matching photo 1)
+        [-0.95, 0.95].forEach(xPos => {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.72), MAT.tankOrange);
+            leg.position.set(xPos, -0.60, 0);
+            tankGroup.add(registerMesh('tank', leg, false));
+
+            const footPad = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.04, 0.80), MAT.darkIron);
+            footPad.position.set(xPos, -0.77, 0);
+            tankGroup.add(registerMesh('tank', footPad, false));
+        });
+
+        // Top welded steel baseplate deck for motor & pump (top surface cleanly at Y = 0.64)
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.06, 0.94), MAT.tankOrange);
+        deck.position.set(0.34, 0.61, -0.06);
+        tankGroup.add(registerMesh('tank', deck, false));
+
+        // Saddle gussets supporting the top deck cleanly onto tank curvature
+        [-0.46, 0.34, 1.16].forEach(xPos => {
+            const gusset = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.82), MAT.tankOrange);
+            gusset.position.set(xPos, 0.53, -0.06);
+            tankGroup.add(registerMesh('tank', gusset, false));
+        });
+
+        // Left vertical welded orange riser boss for the pressure switch (top at Y = 0.74)
+        const riserBoss = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.065, 0.22, 18), MAT.tankOrange);
+        riserBoss.position.set(-1.38, 0.63, 0.02);
+        tankGroup.add(registerMesh('tank', riserBoss, false));
+
+        // Bottom brass condensate drain petcock
+        const drainStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.11, 14), MAT.brass);
+        drainStem.position.set(0, -0.62, 0);
+        tankGroup.add(registerMesh('tank', drainStem, false));
+        const drainWing = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.025), MAT.brass);
+        drainWing.position.set(0, -0.68, 0);
+        tankGroup.add(registerMesh('tank', drainWing, false));
+
+        // ---------------------------------------------------------------------
+        // 4.2 ELECTRIC INDUCTION MOTOR (WITH INTERNAL COPPER WINDINGS & ROTOR)
+        // Seated cleanly on deck (Y = 0.64) and well behind belt guard (Z < 0.12)
+        // ---------------------------------------------------------------------
+        const motorGroup = createPartGroup('motor', new THREE.Vector3(0.90, 0.98, -0.22), new THREE.Vector3(1.05, 0.25, -0.35));
+
+        // Outer finned stator shell (becomes X-ray translucent)
+        const motorBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.48, 32), MAT.motorDark);
+        motorBarrel.rotation.x = Math.PI / 2;
+        motorGroup.add(registerMesh('motor', motorBarrel, true, 0.18));
+
+        // Axial motor cooling fins (outer radius 0.272 -> clears deck Y=0.64 cleanly)
+        for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2;
+            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.034, 0.44), MAT.motorDark);
+            fin.position.set(Math.cos(ang) * 0.254, Math.sin(ang) * 0.254, 0);
+            fin.rotation.z = ang + Math.PI / 2;
+            motorGroup.add(registerMesh('motor', fin, true, 0.2));
+        }
+
+        // Front & rear endbells (front face at world Z = +0.11, clearing guard back at Z = +0.20)
+        const frontBell = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.24, 0.09, 28), MAT.motorDark);
+        frontBell.rotation.x = Math.PI / 2;
+        frontBell.position.z = 0.285;
+        motorGroup.add(registerMesh('motor', frontBell, true, 0.22));
+
+        const rearShroud = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.15, 28), MAT.blackPaint);
+        rearShroud.rotation.x = Math.PI / 2;
+        rearShroud.position.z = -0.315;
+        motorGroup.add(registerMesh('motor', rearShroud, true, 0.22));
+
+        // Motor mounting feet (bottom sits flush at world Y = 0.64) & top terminal box
+        const motorFeet = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.40), MAT.motorDark);
+        motorFeet.position.set(0, -0.30, 0);
+        motorGroup.add(registerMesh('motor', motorFeet, false));
+
+        const termBox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.22), MAT.blackPaint);
+        termBox.position.set(0.12, 0.24, -0.02);
+        motorGroup.add(registerMesh('motor', termBox, false));
+
+        // Internal copper stator windings (visible in X-Ray)
+        for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2;
+            const coil = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.020, 8, 16), MAT.copperWinding);
+            coil.position.set(Math.cos(ang) * 0.158, Math.sin(ang) * 0.158, 0);
+            coil.rotation.y = Math.PI / 2;
+            coil.rotation.x = ang;
+            motorGroup.add(registerMesh('motor', coil, false));
+        }
+
+        // Spinning internal steel rotor + motor drive shaft (terminates flush inside drive pulley hub)
+        const rotorGroup = new THREE.Group();
+        const rotorCore = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.38, 20), MAT.machinedSteel);
+        rotorCore.rotation.x = Math.PI / 2;
+        rotorGroup.add(registerMesh('motor', rotorCore, false));
+        for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2;
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.016, 0.39), MAT.copper);
+            bar.position.set(Math.cos(ang) * 0.114, Math.sin(ang) * 0.114, 0);
+            rotorGroup.add(registerMesh('motor', bar, false));
+        }
+        const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.74, 16), MAT.machinedSteel);
+        motorShaft.rotation.x = Math.PI / 2;
+        motorShaft.position.z = 0.23;
+        rotorGroup.add(registerMesh('motor', motorShaft, false));
+        motorGroup.add(rotorGroup);
+        MECH.motorRotor = rotorGroup;
+
+        // ---------------------------------------------------------------------
+        // 4.3 ALUMINUM DRIVE PULLEY (ON MOTOR SHAFT)
+        // ---------------------------------------------------------------------
+        const pulleyGroup = createPartGroup('pulley', PUL_POS.clone(), new THREE.Vector3(1.05, 0.25, 0.72));
+        const pulSpin = new THREE.Group();
+        pulleyGroup.add(pulSpin);
+        MECH.drivePulley = pulSpin;
+
+        // Twin-flange V-groove pulley matching the shiny aluminum pulley in photos 1 & 2
+        const pulFrontFlange = new THREE.Mesh(new THREE.CylinderGeometry(PUL_R + 0.014, PUL_R + 0.014, 0.020, 32), MAT.aluminum);
+        pulFrontFlange.rotation.x = Math.PI / 2;
+        pulFrontFlange.position.z = 0.028;
+        pulSpin.add(registerMesh('pulley', pulFrontFlange, false));
+
+        const pulBackFlange = new THREE.Mesh(new THREE.CylinderGeometry(PUL_R + 0.014, PUL_R + 0.014, 0.020, 32), MAT.aluminum);
+        pulBackFlange.rotation.x = Math.PI / 2;
+        pulBackFlange.position.z = -0.028;
+        pulSpin.add(registerMesh('pulley', pulBackFlange, false));
+
+        const pulGroove = new THREE.Mesh(new THREE.CylinderGeometry(PUL_R - 0.020, PUL_R - 0.020, 0.044, 32), MAT.machinedSteel);
+        pulGroove.rotation.x = Math.PI / 2;
+        pulSpin.add(registerMesh('pulley', pulGroove, false));
+
+        const pulHub = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.082, 20), MAT.aluminum);
+        pulHub.rotation.x = Math.PI / 2;
+        pulSpin.add(registerMesh('pulley', pulHub, false));
+
+        // Keyway bolts so rotation is visually unmistakable
+        for (let i = 0; i < 4; i++) {
+            const ang = (i / 4) * Math.PI * 2;
+            const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.086, 12), MAT.darkIron);
+            hole.rotation.x = Math.PI / 2;
+            hole.position.set(Math.cos(ang) * 0.086, Math.sin(ang) * 0.086, 0);
+            pulSpin.add(registerMesh('pulley', hole, false));
+        }
+
+        // ---------------------------------------------------------------------
+        // 4.4 CAST-IRON 6-BLADE COOLING FLYWHEEL (CLEARS GUARD BOTTOM & DECK)
+        // ---------------------------------------------------------------------
+        const flywheelGroup = createPartGroup('flywheel', FLY_POS.clone(), new THREE.Vector3(-0.30, 0.15, 0.85));
+        const flySpin = new THREE.Group();
+        flywheelGroup.add(flySpin);
+        MECH.flywheel = flySpin;
+
+        // Heavy outer rim + recessed V-belt groove (lowest point Y = 1.08 - 0.384 = 0.696 > guard rail 0.67)
+        const flyRimFront = new THREE.Mesh(new THREE.TorusGeometry(FLY_R, 0.024, 14, 48), MAT.darkIron);
+        flyRimFront.position.z = 0.022;
+        flySpin.add(registerMesh('flywheel', flyRimFront, false));
+
+        const flyRimBack = new THREE.Mesh(new THREE.TorusGeometry(FLY_R, 0.024, 14, 48), MAT.darkIron);
+        flyRimBack.position.z = -0.022;
+        flySpin.add(registerMesh('flywheel', flyRimBack, false));
+
+        const flyGroove = new THREE.Mesh(new THREE.CylinderGeometry(FLY_R - 0.018, FLY_R - 0.018, 0.052, 42, 1, true), MAT.machinedSteel);
+        flyGroove.rotation.x = Math.PI / 2;
+        flySpin.add(registerMesh('flywheel', flyGroove, false));
+
+        // Central hub with machined silver center nut (matching photo 2)
+        const flyHub = new THREE.Mesh(new THREE.CylinderGeometry(0.080, 0.088, 0.095, 24), MAT.aluminum);
+        flyHub.rotation.x = Math.PI / 2;
+        flySpin.add(registerMesh('flywheel', flyHub, false));
+
+        const flyNut = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.112, 6), MAT.machinedSteel);
+        flyNut.rotation.x = Math.PI / 2;
+        flySpin.add(registerMesh('flywheel', flyNut, false));
+
+        // 6 angled fan-spoke cooling blades
+        for (let i = 0; i < 6; i++) {
+            const ang = (i / 6) * Math.PI * 2;
+            const spokePivot = new THREE.Group();
+            spokePivot.rotation.z = ang;
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(0.054, FLY_R - 0.07, 0.020), MAT.darkIron);
+            blade.position.y = (FLY_R - 0.06) * 0.5 + 0.025;
+            blade.rotation.y = 0.42; // Fan pitch angle
+            spokePivot.add(registerMesh('flywheel', blade, false));
+            flySpin.add(spokePivot);
+        }
+
+        // ---------------------------------------------------------------------
+        // 4.5 CONTINUOUS RUBBER V-BELT WITH MOVING RIB MARKERS
+        // ---------------------------------------------------------------------
+        const beltGroup = createPartGroup('belt', new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.28, 0.20, 1.35));
+
+        // Exact external tangent contour around Flywheel & Motor Pulley
+        const beltPts = [];
+        const dx = PUL_POS.x - FLY_POS.x;
+        const dy = PUL_POS.y - FLY_POS.y;
+        const dist = Math.hypot(dx, dy);
+        const baseAng = Math.atan2(dy, dx);
+        const alpha = Math.acos((FLY_R - PUL_R) / dist);
+
+        // Arc around large left flywheel
+        const flySteps = 28;
+        const flyStart = baseAng + alpha;
+        const flyEnd = baseAng + Math.PI * 2 - alpha;
+        for (let i = 0; i <= flySteps; i++) {
+            const a = flyStart + (i / flySteps) * (flyEnd - flyStart);
+            beltPts.push(new THREE.Vector3(FLY_POS.x + Math.cos(a) * FLY_R, FLY_POS.y + Math.sin(a) * FLY_R, FLY_POS.z));
+        }
+        // Arc around small right pulley
+        const pulSteps = 18;
+        const pulStart = baseAng - alpha;
+        const pulEnd = baseAng + alpha;
+        for (let i = 0; i <= pulSteps; i++) {
+            const a = pulStart + (i / pulSteps) * (pulEnd - pulStart);
+            beltPts.push(new THREE.Vector3(PUL_POS.x + Math.cos(a) * PUL_R, PUL_POS.y + Math.sin(a) * PUL_R, PUL_POS.z));
+        }
+
+        MECH.beltCurve = new THREE.CatmullRomCurve3(beltPts, true);
+        const beltMesh = new THREE.Mesh(new THREE.TubeGeometry(MECH.beltCurve, 96, 0.020, 8, true), MAT.rubberBelt);
+        beltGroup.add(registerMesh('belt', beltMesh, false));
+
+        // Subtle moving silver belt markers so belt velocity is clearly readable
+        for (let i = 0; i < 24; i++) {
+            const bead = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), MAT.machinedSteel);
+            beltGroup.add(bead);
+            MECH.beltBeads.push({ mesh: bead, t: i / 24 });
+        }
+
+        // ---------------------------------------------------------------------
+        // 4.6 BLACK EXPANDED-METAL WIRE-MESH BELT SAFETY GUARD
+        // Cleanly encloses flywheel & pulley (Z: 0.20 to 0.48) with zero clipping
+        // ---------------------------------------------------------------------
+        const guardGroup = createPartGroup('guard', new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.28, 0.10, 1.95));
+
+        const gR1 = FLY_R + 0.085;
+        const gR2 = PUL_R + 0.085;
+        const gBottomY = 0.655;
+        const gFrontZ = 0.48;
+        const gBackZ = 0.20;
+        const guardShape = new THREE.Shape();
+
+        const leftX = FLY_POS.x - gR1;
+        const rightX = PUL_POS.x + gR2;
+        guardShape.moveTo(leftX, gBottomY);
+        guardShape.lineTo(leftX, FLY_POS.y);
+
+        // Top arch over flywheel
+        const topSteps = 20;
+        for (let i = 0; i <= topSteps; i++) {
+            const a = Math.PI - (i / topSteps) * (Math.PI * 0.56);
+            guardShape.lineTo(FLY_POS.x + Math.cos(a) * gR1, FLY_POS.y + Math.sin(a) * gR1);
+        }
+        // Taper down smoothly to top of motor pulley
+        for (let i = 0; i <= 12; i++) {
+            const a = Math.PI * 0.44 - (i / 12) * (Math.PI * 0.44);
+            guardShape.lineTo(PUL_POS.x + Math.cos(a) * gR2, PUL_POS.y + Math.sin(a) * gR2);
+        }
+        // Right vertical edge down to bottom rail
+        guardShape.lineTo(rightX, gBottomY);
+        guardShape.closePath();
+
+        // Front & rear expanded-metal wire-mesh faces
+        const guardFaceGeo = new THREE.ShapeGeometry(guardShape, 24);
+        const posAttr = guardFaceGeo.attributes.position;
+        const uvAttr = guardFaceGeo.attributes.uv;
+        for (let i = 0; i < posAttr.count; i++) {
+            uvAttr.setXY(i, (posAttr.getX(i) - leftX) / (rightX - leftX), (posAttr.getY(i) - gBottomY) / 0.90);
+        }
+        uvAttr.needsUpdate = true;
+        const guardFrontMesh = new THREE.Mesh(guardFaceGeo, MAT.wireMesh);
+        guardFrontMesh.position.z = gFrontZ;
+        guardGroup.add(registerMesh('guard', guardFrontMesh, true, 0.14));
+
+        const guardBackMesh = new THREE.Mesh(guardFaceGeo, MAT.wireMesh);
+        guardBackMesh.position.z = gBackZ;
+        guardGroup.add(registerMesh('guard', guardBackMesh, true, 0.12));
+
+        // Solid black tubular outer frame rims around front & back perimeters
+        const shapePts2D = guardShape.getPoints(56);
+        const rimPts3D = shapePts2D.map(p => new THREE.Vector3(p.x, p.y, gFrontZ));
+        const rimCurve = new THREE.CatmullRomCurve3(rimPts3D, true);
+        const frontRim = new THREE.Mesh(new THREE.TubeGeometry(rimCurve, 80, 0.015, 8, true), MAT.blackPaint);
+        guardGroup.add(registerMesh('guard', frontRim, true, 0.25));
+
+        const backRimPts = shapePts2D.map(p => new THREE.Vector3(p.x, p.y, gBackZ));
+        const backRimCurve = new THREE.CatmullRomCurve3(backRimPts, true);
+        const backRim = new THREE.Mesh(new THREE.TubeGeometry(backRimCurve, 80, 0.014, 8, true), MAT.blackPaint);
+        guardGroup.add(registerMesh('guard', backRim, true, 0.25));
+
+        // Solid sheet-metal perimeter wrap connecting front & back rims (matches photo 2)
+        const wrapPositions = [];
+        const wrapIndices = [];
+        for (let i = 0; i < shapePts2D.length; i++) {
+            const p = shapePts2D[i];
+            wrapPositions.push(p.x, p.y, gBackZ, p.x, p.y, gFrontZ);
+        }
+        for (let i = 0; i < shapePts2D.length - 1; i++) {
+            const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+            wrapIndices.push(a, b, c, b, d, c);
+        }
+        const wrapGeo = new THREE.BufferGeometry();
+        wrapGeo.setAttribute('position', new THREE.Float32BufferAttribute(wrapPositions, 3));
+        wrapGeo.setIndex(wrapIndices);
+        wrapGeo.computeVertexNormals();
+        const wrapMat = MAT.blackPaint.clone();
+        wrapMat.side = THREE.DoubleSide;
+        const guardWrap = new THREE.Mesh(wrapGeo, wrapMat);
+        guardGroup.add(registerMesh('guard', guardWrap, true, 0.18));
+
+        // Heavy bottom steel mounting rail seated cleanly on top of orange deck (Y = 0.64 to 0.67)
+        const bottomRail = new THREE.Mesh(new THREE.BoxGeometry(rightX - leftX + 0.04, 0.032, gFrontZ - gBackZ + 0.02), MAT.blackPaint);
+        bottomRail.position.set((leftX + rightX) * 0.5, gBottomY, (gFrontZ + gBackZ) * 0.5);
+        guardGroup.add(registerMesh('guard', bottomRail, true, 0.25));
+
+        // ---------------------------------------------------------------------
+        // 4.7 CAST-IRON V-TWIN CRANKCASE & OIL SIGHT GLASS
+        // Centered on crankshaft axis (world Y = 1.08), sump flush on deck (Y = 0.64)
+        // ---------------------------------------------------------------------
+        const pumpOrigin = new THREE.Vector3(-0.24, 1.08, -0.16);
+        const crankcaseGroup = createPartGroup('crankcase', pumpOrigin.clone(), new THREE.Vector3(-0.30, 0.05, -0.25));
+
+        // Main crankcase block (local Y: -0.38 to +0.12 -> world Y: 0.70 to 1.20)
+        const ccBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.50, 0.38), MAT.darkIron);
+        ccBody.position.set(0, -0.13, 0);
+        crankcaseGroup.add(registerMesh('crankcase', ccBody, true, 0.16));
+
+        // Sump baseplate (local Y: -0.44 to -0.38 -> world Y: 0.64 to 0.70, flush on deck)
+        const ccSump = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.06, 0.48), MAT.darkIron);
+        ccSump.position.set(0, -0.41, 0);
+        crankcaseGroup.add(registerMesh('crankcase', ccSump, false));
+
+        // Front bearing boss extending toward flywheel (stops at world Z = +0.18, clearing guard at +0.20)
+        const ccNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.115, 0.16, 20), MAT.darkIron);
+        ccNeck.rotation.x = Math.PI / 2;
+        ccNeck.position.set(0, 0.0, 0.26);
+        crankcaseGroup.add(registerMesh('crankcase', ccNeck, true, 0.2));
+
+        // Amber oil sight glass on left side of crankcase
+        const sightRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.011, 10, 24), MAT.aluminum);
+        sightRing.rotation.y = Math.PI / 2;
+        sightRing.position.set(-0.215, -0.18, 0.04);
+        crankcaseGroup.add(registerMesh('crankcase', sightRing, false));
+
+        const oilGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.014, 20), MAT.oilAmber);
+        oilGlass.rotation.z = Math.PI / 2;
+        oilGlass.position.set(-0.212, -0.18, 0.04);
+        crankcaseGroup.add(registerMesh('crankcase', oilGlass, false));
+
+        // Crankcase oil filler & breather cap on right side
+        const breather = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.024, 0.085, 14), MAT.redKnob);
+        breather.position.set(0.225, -0.06, 0.06);
+        breather.rotation.z = -0.6;
+        crankcaseGroup.add(registerMesh('crankcase', breather, false));
+
+        // ---------------------------------------------------------------------
+        // 4.8 INTERNAL CRANKSHAFT, CONNECTING RODS & V-TWIN PISTONS
+        // Calibrated 73.4° V-angle (±0.64 rad) with a true split-journal crankshaft
+        // so pistons, rods & counterweights NEVER intersect the rotating shaft
+        // ---------------------------------------------------------------------
+        const internalsGroup = createPartGroup('internals', pumpOrigin.clone(), new THREE.Vector3(-0.30, 0.56, -0.25));
+
+        const crankCenterY = 0.0;
+        const crankSpinGroup = new THREE.Group();
+        crankSpinGroup.position.set(0, crankCenterY, 0);
+        internalsGroup.add(crankSpinGroup);
+        MECH.crankshaft = crankSpinGroup;
+
+        // Split main journals: NO straight shaft passes through the crank throw bay (z = -0.068 to +0.068)
+        const rearJournal = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.095, 20), MAT.machinedSteel);
+        rearJournal.rotation.x = Math.PI / 2;
+        rearJournal.position.z = -0.1425; // spans z = -0.190 to -0.095 (ends cleanly into rear web)
+        crankSpinGroup.add(registerMesh('internals', rearJournal, false));
+
+        const frontJournal = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.455, 20), MAT.machinedSteel);
+        frontJournal.rotation.x = Math.PI / 2;
+        frontJournal.position.z = 0.3225; // spans z = +0.095 to +0.550 (world Z = +0.39 into flywheel hub)
+        crankSpinGroup.add(registerMesh('internals', frontJournal, false));
+
+        // Bronze main bearing sleeves seated on the front & rear journals outside the webs
+        [-0.118, 0.118].forEach(zCollar => {
+            const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.026, 20), MAT.brass);
+            collar.rotation.x = Math.PI / 2;
+            collar.position.z = zCollar;
+            crankSpinGroup.add(registerMesh('internals', collar, false));
+        });
+
+        // Eccentric crankpin journal dimensions (radius R = 0.082, rod L = 0.30)
+        const CRANK_R = 0.082;
+        const ROD_L = 0.30;
+
+        // Forged teardrop counterweight webs framing the open crank throw bay
+        const webShape = new THREE.Shape();
+        webShape.absarc(0, -0.020, 0.085, Math.PI, Math.PI * 2, false);
+        webShape.absarc(0, CRANK_R, 0.036, 0, Math.PI, false);
+        webShape.closePath();
+
+        const webGeo = new THREE.ExtrudeGeometry(webShape, {
+            depth: 0.024,
+            bevelEnabled: true,
+            bevelThickness: 0.003,
+            bevelSize: 0.002,
+            bevelSegments: 2
+        });
+        webGeo.translate(0, 0, -0.012);
+
+        [-0.083, 0.083].forEach(zOff => {
+            const web = new THREE.Mesh(webGeo, MAT.machinedSteel);
+            web.position.z = zOff; // inner faces at z = -0.068 and +0.068
+            crankSpinGroup.add(registerMesh('internals', web, false));
+        });
+
+        // Crankpin bridging only between the rear & front webs (no shaft at x=0, y=0 inside the bay)
+        const crankPin = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.166, 18), MAT.brass);
+        crankPin.rotation.x = Math.PI / 2;
+        crankPin.position.set(0, CRANK_R, 0);
+        crankSpinGroup.add(registerMesh('internals', crankPin, false));
+
+        // V-Twin Pistons & Articulated Connecting Rods (Left Bank -36.7°, Right Bank +36.7°)
+        const BANK_ANGLES = [-0.64, 0.64];
+        const BANK_Z = [-0.030, 0.030];
+
+        BANK_ANGLES.forEach((bankAng, idx) => {
+            // Piston assembly (skirt raised to local y=-0.028 so it clears counterweight sweep by >0.08 units)
+            const pGroup = new THREE.Group();
+            const pBody = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.10, 24), MAT.aluminum);
+            pBody.position.y = 0.022;
+            pGroup.add(registerMesh('internals', pBody, false));
+
+            // 3 dark compression & oil scraper rings
+            [0.060, 0.040, 0.020].forEach(ry => {
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.096, 0.005, 8, 28), MAT.darkIron);
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = ry;
+                pGroup.add(registerMesh('internals', ring, false));
+            });
+
+            // Wrist pin matched cleanly to connecting rod small-end inner diameter
+            const wristPin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.165, 14), MAT.machinedSteel);
+            wristPin.rotation.x = Math.PI / 2;
+            wristPin.position.y = 0.0;
+            pGroup.add(registerMesh('internals', wristPin, false));
+
+            pGroup.rotation.z = -bankAng;
+            internalsGroup.add(pGroup);
+            MECH.pistons.push({ group: pGroup, bankAng, zOff: BANK_Z[idx], crankCenterY, R: CRANK_R, L: ROD_L });
+
+            // Connecting rod seated neatly inside the open crank throw bay between the forged webs
+            const rGroup = new THREE.Group();
+            const rBeam = new THREE.Mesh(new THREE.BoxGeometry(0.028, ROD_L, 0.018), MAT.aluminum);
+            rBeam.position.y = ROD_L * 0.5;
+            rGroup.add(registerMesh('internals', rBeam, false));
+
+            const bigEnd = new THREE.Mesh(new THREE.TorusGeometry(0.037, 0.011, 10, 22), MAT.brass);
+            rGroup.add(registerMesh('internals', bigEnd, false));
+
+            const smallEnd = new THREE.Mesh(new THREE.TorusGeometry(0.023, 0.009, 10, 18), MAT.machinedSteel);
+            smallEnd.position.y = ROD_L;
+            rGroup.add(registerMesh('internals', smallEnd, false));
+
+            internalsGroup.add(rGroup);
+            MECH.conRods.push({ group: rGroup, bankAng, zOff: BANK_Z[idx] });
+        });
+
+        // ---------------------------------------------------------------------
+        // 4.9 FINNED V-TWIN CYLINDER BARRELS (ZERO INTER-BANK FIN OVERLAP)
+        // ---------------------------------------------------------------------
+        const cylGroup = createPartGroup('cylinders', pumpOrigin.clone(), new THREE.Vector3(-0.30, 1.06, -0.25));
+
+        BANK_ANGLES.forEach((bankAng, idx) => {
+            const bankPivot = new THREE.Group();
+            bankPivot.position.set(0, crankCenterY, BANK_Z[idx]);
+            bankPivot.rotation.z = -bankAng;
+
+            // Precision cylinder barrel (transparent in X-Ray so pistons shine through)
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.30, 28, 1, false), MAT.darkIron);
+            barrel.position.y = 0.37;
+            bankPivot.add(registerMesh('cylinders', barrel, true, 0.16));
+
+            // 7 deep horizontal cooling fins (outer radius 0.165, starting at y=0.27 -> +0.058 clearance!)
+            for (let f = 0; f < 7; f++) {
+                const finY = 0.27 + f * 0.037;
+                const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.011, 28), MAT.darkIron);
+                fin.position.y = finY;
+                bankPivot.add(registerMesh('cylinders', fin, true, 0.22));
+            }
+            cylGroup.add(bankPivot);
+        });
+
+        // ---------------------------------------------------------------------
+        // 4.10 FINNED CYLINDER HEADS & ANIMATED INTAKE / EXHAUST REED VALVES
+        // ---------------------------------------------------------------------
+        const headGroup = createPartGroup('heads', pumpOrigin.clone(), new THREE.Vector3(-0.30, 1.56, -0.25));
+
+        BANK_ANGLES.forEach((bankAng, idx) => {
+            const headPivot = new THREE.Group();
+            headPivot.position.set(0, crankCenterY, BANK_Z[idx]);
+            headPivot.rotation.z = -bankAng;
+
+            // Valve plate cleanly atop barrel (y = 0.532)
+            const vPlate = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.024, 0.24), MAT.machinedSteel);
+            vPlate.position.y = 0.532;
+            headPivot.add(registerMesh('heads', vPlate, true, 0.25));
+
+            // Animated Intake Reed Valve (sky blue) & Exhaust Reed Valve (warm orange)
+            const inReedPivot = new THREE.Group();
+            inReedPivot.position.set(-0.062, 0.516, 0);
+            const inLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.007, 0.048), MAT.reedSteel);
+            inLeaf.position.x = 0.034;
+            inReedPivot.add(registerMesh('heads', inLeaf, false));
+            headPivot.add(inReedPivot);
+            MECH.intakeReeds.push(inReedPivot);
+
+            const exReedPivot = new THREE.Group();
+            exReedPivot.position.set(0.062, 0.548, 0);
+            const exLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.007, 0.048), MAT.exhaustReed);
+            exLeaf.position.x = -0.034;
+            exReedPivot.add(registerMesh('heads', exLeaf, false));
+            headPivot.add(exReedPivot);
+            MECH.exhaustReeds.push(exReedPivot);
+
+            // Finned cylinder head cap
+            const headCap = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.11, 0.25), MAT.blackPaint);
+            headCap.position.y = 0.60;
+            headPivot.add(registerMesh('heads', headCap, true, 0.2));
+
+            // Top cooling fins on cylinder head
+            for (let k = -3; k <= 3; k++) {
+                const hFin = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.048, 0.25), MAT.blackPaint);
+                hFin.position.set(k * 0.036, 0.675, 0);
+                headPivot.add(registerMesh('heads', hFin, true, 0.25));
+            }
+            headGroup.add(headPivot);
+        });
+
+        // ---------------------------------------------------------------------
+        // 4.11 DUAL AIR INTAKE FILTERS (WITH PLEATED PAPER ELEMENTS)
+        // ---------------------------------------------------------------------
+        const filterGroup = createPartGroup('filters', pumpOrigin.clone(), new THREE.Vector3(-0.30, 2.02, -0.45));
+
+        BANK_ANGLES.forEach((bankAng, idx) => {
+            const fPivot = new THREE.Group();
+            fPivot.position.set(0, crankCenterY, BANK_Z[idx]);
+            fPivot.rotation.z = -bankAng;
+
+            const sideSign = idx === 0 ? -1 : 1;
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.09, 14), MAT.darkIron);
+            stem.rotation.z = Math.PI / 2;
+            stem.position.set(sideSign * 0.165, 0.60, 0);
+            fPivot.add(registerMesh('filters', stem, false));
+
+            // Cylindrical filter canister
+            const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.095, 24), MAT.blackPaint);
+            housing.rotation.z = Math.PI / 2;
+            housing.position.set(sideSign * 0.235, 0.60, 0);
+            fPivot.add(registerMesh('filters', housing, true, 0.22));
+
+            // Internal pleated yellow filter cartridge (visible in X-Ray)
+            const paper = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.074, 0.078, 18), MAT.filterPaper);
+            paper.rotation.z = Math.PI / 2;
+            paper.position.set(sideSign * 0.235, 0.60, 0);
+            fPivot.add(registerMesh('filters', paper, false));
+
+            filterGroup.add(fPivot);
+        });
+
+        // ---------------------------------------------------------------------
+        // 4.12 FINNED COPPER DISCHARGE AFTERCOOLER TUBE
+        // Routed cleanly from both heads through the open bay (X = 0.48, Z = -0.02)
+        // ---------------------------------------------------------------------
+        const aftercoolerGroup = createPartGroup('aftercooler', new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.48, 0.65, -0.65));
+
+        const acPts = [
+            new THREE.Vector3(-0.56, 1.56, -0.19),
+            new THREE.Vector3(-0.24, 1.66, -0.15),
+            new THREE.Vector3(0.14, 1.58, -0.12),
+            new THREE.Vector3(0.42, 1.48, -0.04),
+            new THREE.Vector3(0.48, 1.24, -0.02),
+            new THREE.Vector3(0.48, 0.78, -0.02)
+        ];
+        MECH.aftercoolerCurve = new THREE.CatmullRomCurve3(acPts);
+        const acPipe = new THREE.Mesh(new THREE.TubeGeometry(MECH.aftercoolerCurve, 60, 0.022, 12, false), MAT.copper);
+        aftercoolerGroup.add(registerMesh('aftercooler', acPipe, true, 0.45));
+
+        // Short branch tapping right cylinder head cleanly into the discharge manifold
+        const branchPts = [
+            new THREE.Vector3(0.11, 1.55, -0.13),
+            new THREE.Vector3(0.14, 1.58, -0.12)
+        ];
+        const branchPipe = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(branchPts), 8, 0.020, 10, false),
+            MAT.copper
+        );
+        aftercoolerGroup.add(registerMesh('aftercooler', branchPipe, true, 0.45));
+
+        // Brass flare fittings at head exhaust ports & check-valve inlet
+        [
+            new THREE.Vector3(-0.56, 1.56, -0.19),
+            new THREE.Vector3(0.11, 1.55, -0.13),
+            new THREE.Vector3(0.48, 0.78, -0.02)
+        ].forEach(pos => {
+            const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.036, 6), MAT.brass);
+            nut.position.copy(pos);
+            aftercoolerGroup.add(registerMesh('aftercooler', nut, false));
+        });
+
+        // Copper radiating cooling fins along the open vertical aftercooler drop
+        for (let i = 0; i < 14; i++) {
+            const t = 0.56 + (i / 14) * 0.38;
+            const pt = MECH.aftercoolerCurve.getPointAt(t);
+            const tan = MECH.aftercoolerCurve.getTangentAt(t);
+            const cFin = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.007, 16), MAT.copper);
+            cFin.position.copy(pt);
+            cFin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+            aftercoolerGroup.add(registerMesh('aftercooler', cFin, false));
+        }
+
+        // ---------------------------------------------------------------------
+        // 4.13 BRASS ONE-WAY TANK CHECK VALVE (IN OPEN DECK BAY, BEHIND GUARD)
+        // ---------------------------------------------------------------------
+        const checkGroup = createPartGroup('checkvalve', new THREE.Vector3(0.48, 0.69, -0.02), new THREE.Vector3(0.42, 0.12, 0.32));
+
+        const cvHex = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.11, 6), MAT.brass);
+        checkGroup.add(registerMesh('checkvalve', cvHex, true, 0.28));
+
+        const cvTopNut = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.065, 6), MAT.brass);
+        cvTopNut.position.y = 0.08;
+        checkGroup.add(registerMesh('checkvalve', cvTopNut, true, 0.3));
+
+        const cvSidePort = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.075, 12), MAT.brass);
+        cvSidePort.rotation.z = Math.PI / 2;
+        cvSidePort.position.set(-0.062, 0.01, 0.02);
+        checkGroup.add(registerMesh('checkvalve', cvSidePort, false));
+
+        // Internal spring-loaded check plunger (moves in X-Ray when pumping)
+        const plunger = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.042, 14), MAT.redKnob);
+        plunger.position.y = 0.0;
+        checkGroup.add(registerMesh('checkvalve', plunger, false));
+        MECH.checkPlunger = plunger;
+
+        // ---------------------------------------------------------------------
+        // 4.14 COPPER UNLOADER TUBE (ROUTED CLEANLY BEHIND BELT GUARD, Z = 0.14)
+        // ---------------------------------------------------------------------
+        const unloaderGroup = createPartGroup('unloader', new THREE.Vector3(0, 0, 0), new THREE.Vector3(-0.28, 0.08, 0.55));
+
+        const unPts = [
+            new THREE.Vector3(0.41, 0.70, 0.00),
+            new THREE.Vector3(0.28, 0.70, 0.13),
+            new THREE.Vector3(-0.30, 0.70, 0.14),
+            new THREE.Vector3(-0.84, 0.71, 0.13),
+            new THREE.Vector3(-1.26, 0.73, 0.08),
+            new THREE.Vector3(-1.35, 0.77, 0.04),
+            new THREE.Vector3(-1.38, 0.84, 0.04)
+        ];
+        const unCurve = new THREE.CatmullRomCurve3(unPts);
+        const unPipe = new THREE.Mesh(new THREE.TubeGeometry(unCurve, 56, 0.014, 10, false), MAT.copper);
+        unloaderGroup.add(registerMesh('unloader', unPipe, false));
+
+        // ---------------------------------------------------------------------
+        // 4.15 AUTOMATIC PRESSURE SWITCH, RED KNOB, SAFETY VALVE & LIVE PSI GAUGE
+        // ---------------------------------------------------------------------
+        const switchGroup = createPartGroup('pswitch', new THREE.Vector3(-1.38, 0.84, 0.02), new THREE.Vector3(-0.85, 0.55, 0.15));
+
+        // Brass hex riser nipple bridging tank riser boss (Y=0.74) cleanly into manifold (Y=0.78)
+        const riserNipple = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.09, 6), MAT.brass);
+        riserNipple.position.set(0, -0.075, 0);
+        switchGroup.add(registerMesh('pswitch', riserNipple, false));
+
+        // Brass 4-way manifold block
+        const manifold = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), MAT.brass);
+        switchGroup.add(registerMesh('pswitch', manifold, false));
+
+        // Tall dark-grey rectangular pressure switch box (exact silhouette from photo 3)
+        const swBox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.30, 0.16), MAT.switchPlastic);
+        swBox.position.set(0, 0.24, 0);
+        switchGroup.add(registerMesh('pswitch', swBox, true, 0.25));
+
+        // Dual black cable glands underneath switch housing (photo 3 detail)
+        [-0.045, 0.045].forEach(gx => {
+            const gland = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.024, 0.055, 12), MAT.blackPaint);
+            gland.position.set(gx, 0.072, 0.015);
+            switchGroup.add(registerMesh('pswitch', gland, false));
+        });
+
+        // Black insulated power cord routed cleanly along rear of tank from switch to motor terminal box
+        const cordPts = [
+            new THREE.Vector3(0.045, 0.05, 0.01),
+            new THREE.Vector3(0.28, -0.08, -0.34),
+            new THREE.Vector3(1.10, -0.16, -0.50),
+            new THREE.Vector3(2.15, -0.12, -0.44),
+            new THREE.Vector3(2.38, 0.24, -0.26)
+        ];
+        const powerCord = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cordPts), 40, 0.012, 8, false),
+            MAT.blackPaint
+        );
+        switchGroup.add(registerMesh('pswitch', powerCord, false));
+
+        // Interactive Red Auto/Off Mushroom Knob on top of switch (photo 3 detail)
+        const knobStem = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.058, 12), MAT.redKnob);
+        knobStem.position.set(0, 0.41, 0);
+        switchGroup.add(registerMesh('pswitch', knobStem, false));
+
+        const knobCap = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.040, 0.034, 20), MAT.redKnob);
+        knobCap.position.set(0, 0.445, 0);
+        switchGroup.add(registerMesh('pswitch', knobCap, false));
+        MECH.redKnob = knobCap;
+
+        // Analog PSI Pressure Gauge facing forward (+Z)
+        const gaugeCase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.052, 28), MAT.blackPaint);
+        gaugeCase.rotation.x = Math.PI / 2;
+        gaugeCase.position.set(0, 0.0, 0.105);
+        switchGroup.add(registerMesh('pswitch', gaugeCase, false));
+
+        const gaugeBezel = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.011, 10, 32), MAT.aluminum);
+        gaugeBezel.position.set(0, 0.0, 0.132);
+        switchGroup.add(registerMesh('pswitch', gaugeBezel, false));
+
+        const gaugeFace = new THREE.Mesh(new THREE.CircleGeometry(0.10, 28), MAT.gaugeDial);
+        gaugeFace.position.set(0, 0.0, 0.135);
+        switchGroup.add(registerMesh('pswitch', gaugeFace, false));
+
+        // Live rotating red needle
+        const needlePivot = new THREE.Group();
+        needlePivot.position.set(0, 0.0, 0.140);
+        const needleBar = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.082, 0.005), MAT.redKnob);
+        needleBar.position.y = 0.030;
+        needlePivot.add(needleBar);
+        const needlePin = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.01, 12), MAT.darkIron);
+        needlePin.rotation.x = Math.PI / 2;
+        needlePivot.add(needlePin);
+        switchGroup.add(needlePivot);
+        MECH.gaugeNeedle = needlePivot;
+
+        // Brass Safety Pop-Off Relief Valve with pull ring on right side of manifold
+        const reliefBody = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.024, 0.10, 14), MAT.brass);
+        reliefBody.rotation.z = -0.7;
+        reliefBody.position.set(0.09, 0.03, -0.02);
+        switchGroup.add(registerMesh('pswitch', reliefBody, false));
+
+        const reliefRing = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.005, 8, 16), MAT.machinedSteel);
+        reliefRing.position.set(0.142, 0.068, -0.02);
+        switchGroup.add(registerMesh('pswitch', reliefRing, false));
+
+        // Brass quick-coupler outlet on left side of manifold (extends to world X = -1.58)
+        const coupler = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.14, 16), MAT.brass);
+        coupler.rotation.z = Math.PI / 2;
+        coupler.position.set(-0.13, 0.0, 0.0);
+        switchGroup.add(registerMesh('pswitch', coupler, false));
+
+        // ---------------------------------------------------------------------
+        // 4.16 COILED BLUE PNEUMATIC AIR HOSE (CLEARS ORANGE TANK END CAP!)
+        // ---------------------------------------------------------------------
+        const hoseGroup = createPartGroup('hose', new THREE.Vector3(0, 0, 0), new THREE.Vector3(-1.28, -0.15, 0.32));
+
+        const hosePts = [
+            new THREE.Vector3(-1.58, 0.84, 0.02),
+            new THREE.Vector3(-1.82, 0.82, 0.06),
+            new THREE.Vector3(-2.02, 0.64, 0.10),
+            new THREE.Vector3(-2.14, 0.36, 0.04)
+        ];
+        // Spiral downward coils positioned at X = -2.14 (tank dome ends at X = -1.91 -> +0.10 clearance)
+        const coilTurns = 4.2;
+        const coilSteps = 64;
+        for (let i = 1; i <= coilSteps; i++) {
+            const f = i / coilSteps;
+            const ang = f * Math.PI * 2 * coilTurns;
+            const rad = 0.095 + Math.sin(f * Math.PI) * 0.025;
+            const hx = -2.14 + Math.cos(ang) * rad;
+            const hy = 0.36 - f * 1.08;
+            const hz = 0.04 + Math.sin(ang) * rad;
+            hosePts.push(new THREE.Vector3(hx, hy, hz));
+        }
+
+        MECH.hoseCurve = new THREE.CatmullRomCurve3(hosePts);
+        const hoseMesh = new THREE.Mesh(new THREE.TubeGeometry(MECH.hoseCurve, 130, 0.019, 10, false), MAT.blueHose);
+        hoseGroup.add(registerMesh('hose', hoseMesh, true, 0.35));
+
+        // Brass nozzle tip at end of coiled blue hose
+        const endPt = MECH.hoseCurve.getPointAt(1.0);
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.021, 0.095, 14), MAT.brass);
+        nozzle.position.copy(endPt);
+        hoseGroup.add(registerMesh('hose', nozzle, false));
+
+        // ---------------------------------------------------------------------
+        // 4.17 BUILD DYNAMIC THERMODYNAMIC AIRFLOW PARTICLE POOLS
+        // ---------------------------------------------------------------------
+        buildAirflowParticles(filterGroup, aftercoolerGroup, tankGroup, hoseGroup, switchGroup);
+    }
+
+    function buildAirflowParticles(filterGroup, aftercoolerGroup, tankGroup, hoseGroup, switchGroup) {
+        // 1. Cool Blue Intake Air drawn into both air filters
+        for (let i = 0; i < 16; i++) {
+            const side = i % 2 === 0 ? -1 : 1;
+            const pMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.82 });
+            const pMesh = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), pMat);
+            filterGroup.add(pMesh);
+            MECH.intakeParticles.push({ mesh: pMesh, side, phase: Math.random() });
+        }
+
+        // 2. Hot Compressed Air flowing through Copper Aftercooler (orange-red -> warm amber)
+        for (let i = 0; i < 18; i++) {
+            const pMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.9 });
+            const pMesh = new THREE.Mesh(new THREE.SphereGeometry(0.029, 8, 8), pMat);
+            aftercoolerGroup.add(pMesh);
+            MECH.aftercoolerParticles.push({ mesh: pMesh, t: i / 18 });
+        }
+
+        // 3. Pressurized Air Molecules circulating inside the Orange Tank (visible in X-Ray!)
+        for (let i = 0; i < 36; i++) {
+            const pMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 });
+            const pMesh = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), pMat);
+            tankGroup.add(pMesh);
+            MECH.tankParticles.push({
+                mesh: pMesh,
+                pos: new THREE.Vector3((Math.random() - 0.5) * 2.4, (Math.random() - 0.5) * 0.72, (Math.random() - 0.5) * 0.72),
+                vel: new THREE.Vector3((Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 1.4)
+            });
+        }
+
+        // 4. Coiled Blue Air Hose Discharge Stream (active when "Use Air Hose" is open)
+        for (let i = 0; i < 20; i++) {
+            const pMat = new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.0 });
+            const pMesh = new THREE.Mesh(new THREE.SphereGeometry(0.030, 8, 8), pMat);
+            hoseGroup.add(pMesh);
+            MECH.hoseParticles.push({ mesh: pMesh, t: i / 20 });
+        }
+
+        // 5. Pressure Switch Unloader Vent Puff (fires at 120 PSI cut-out!)
+        for (let i = 0; i < 16; i++) {
+            const uMat = new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.0 });
+            const uMesh = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 8), uMat);
+            switchGroup.add(uMesh);
+            MECH.unloaderParticles.push({
+                mesh: uMesh,
+                vel: new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.85,
+                    -0.35 - Math.random() * 0.55,
+                    0.45 + Math.random() * 0.75
+                ),
+                age: 1.0
+            });
+        }
+    }
+
+    // =========================================================================
+    // 5. 3D-TRACKED COMPONENT LABELS WITH LEADER LINES & ANTI-OVERLAP
+    // =========================================================================
+    const LABEL_META = {
+        tank:        { text: 'Receiver Tank',           anchor: [0.15, -0.35, 0.55],  dir: [0, 56] },
+        motor:       { text: 'Electric Motor',          anchor: [0.22, 0.22, -0.05],  dir: [92, -32] },
+        pulley:      { text: 'Drive Pulley',            anchor: [0.14, -0.03, 0.06],  dir: [92, 18] },
+        flywheel:    { text: 'Cooling Flywheel',        anchor: [-0.28, 0.10, 0.05],  dir: [-84, -8] },
+        belt:        { text: 'V-Belt Drive',            anchor: [0.34, 1.32, 0.34],   dir: [26, -54] },
+        guard:       { text: 'Wire-Mesh Belt Guard',    anchor: [0.32, 0.72, 0.48],   dir: [78, 42] },
+        crankcase:   { text: 'Crankcase & Oil Sight',   anchor: [-0.22, -0.18, 0.04], dir: [-92, 22] },
+        internals:   { text: 'Pistons & Crankshaft',    anchor: [0.0, 0.24, 0.0],     dir: [-16, -42] },
+        cylinders:   { text: 'Finned Cylinders',        anchor: [0.24, 0.32, 0.03],   dir: [68, -42] },
+        heads:       { text: 'Heads & Reed Valves',     anchor: [-0.36, 0.48, -0.03], dir: [-74, -56] },
+        filters:     { text: 'Air Intake Filters',      anchor: [0.54, 0.34, 0.03],   dir: [74, -64] },
+        aftercooler: { text: 'Copper Aftercooler',      anchor: [0.48, 1.16, -0.02],  dir: [64, -18] },
+        checkvalve:  { text: 'Brass Check Valve',       anchor: [0.0, 0.06, 0.02],    dir: [68, 36] },
+        unloader:    { text: 'Copper Unloader Tube',    anchor: [-0.72, 0.71, 0.14],  dir: [-36, 46] },
+        pswitch:     { text: 'Pressure Switch & Gauge', anchor: [0.0, 0.28, 0.05],    dir: [-88, -44] },
+        hose:        { text: 'Coiled Blue Air Hose',    anchor: [-2.14, -0.18, 0.04], dir: [-86, 20] }
+    };
+
+    function initPartLabels() {
+        const layer = document.getElementById('labels-layer');
+        const svg = document.getElementById('labels-svg');
+        const svgNS = 'http://www.w3.org/2000/svg';
+
+        Object.keys(LABEL_META).forEach(partId => {
+            const part = PARTS[partId];
+            if (!part) return;
+            const meta = LABEL_META[partId];
+
+            // Floating clickable label pill (div avoids Tailwind Preflight's [type="button"] reset)
+            const el = document.createElement('div');
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+            el.className = 'part-label';
+            el.innerHTML = `<span class="part-label-dot"></span><span>${meta.text}</span>`;
+            const onSelect = (e) => {
+                e.stopPropagation();
+                if (APP.selectedPartId === partId) {
+                    clearHighlights();
+                    APP.selectedPartId = null;
+                } else {
+                    APP.selectedPartId = partId;
+                    highlightPart(partId);
+                }
+                updateSingleStatusLine();
+            };
+            el.addEventListener('click', onSelect);
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelect(e);
+                }
+            });
+            layer.appendChild(el);
+
+            // Crisp SVG leader line + 3D anchor pin dot
+            const line = document.createElementNS(svgNS, 'line');
+            line.setAttribute('stroke', 'rgba(15, 23, 42, 0.55)');
+            line.setAttribute('stroke-width', '1.6');
+            line.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(line);
+
+            const dot = document.createElementNS(svgNS, 'circle');
+            dot.setAttribute('r', '3.8');
+            dot.setAttribute('fill', '#f59e0b');
+            dot.setAttribute('stroke', '#ffffff');
+            dot.setAttribute('stroke-width', '1.8');
+            svg.appendChild(dot);
+
+            LABEL_ITEMS.push({
+                partId,
+                part,
+                el,
+                line,
+                dot,
+                localAnchor: new THREE.Vector3(meta.anchor[0], meta.anchor[1], meta.anchor[2]),
+                offsetDir: meta.dir,
+                curX: null,
+                curY: null
+            });
+        });
+    }
+
+    const _labelWorldPos = new THREE.Vector3();
+    let _svgLastW = 0;
+    let _svgLastH = 0;
+
+    function updatePartLabels() {
+        const layer = document.getElementById('labels-layer');
+        const svg = document.getElementById('labels-svg');
+        if (!layer || !svg) return;
+
+        if (!APP.showLabels) {
+            if (layer.style.display !== 'none') {
+                layer.style.display = 'none';
+                svg.style.display = 'none';
+            }
+            return;
+        }
+        if (layer.style.display === 'none') {
+            layer.style.display = 'block';
+            svg.style.display = 'block';
+        }
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (w <= 0 || h <= 0) return;
+
+        // Keep SVG coordinate space strictly matched 1:1 to viewport pixels
+        if (w !== _svgLastW || h !== _svgLastH) {
+            _svgLastW = w;
+            _svgLastH = h;
+            svg.setAttribute('width', String(w));
+            svg.setAttribute('height', String(h));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        }
+
+        const headerEl = document.querySelector('header');
+        const footerEl = document.querySelector('footer');
+        const minY = headerEl ? Math.ceil(headerEl.getBoundingClientRect().bottom) + 12 : 68;
+        const rawMaxY = footerEl ? Math.floor(footerEl.getBoundingClientRect().top) - 12 : h - 96;
+        const maxY = Math.max(minY + 48, rawMaxY);
+        const activeNodes = [];
+
+        compressorRoot.updateMatrixWorld(true);
+        camera.updateMatrixWorld(true);
+
+        // 1. Project each 3D part anchor into 2D viewport space
+        LABEL_ITEMS.forEach(item => {
+            const isInternalOnly = item.partId === 'internals';
+            const shouldShow = !isInternalOnly || APP.xrayMode || APP.explodeCurrent > 0.18 || APP.selectedPartId === 'internals';
+
+            _labelWorldPos.copy(item.localAnchor);
+            item.part.group.localToWorld(_labelWorldPos);
+            _labelWorldPos.project(camera);
+
+            const inFront = Number.isFinite(_labelWorldPos.x) && Number.isFinite(_labelWorldPos.y) && _labelWorldPos.z >= -1 && _labelWorldPos.z <= 1;
+            const ax = (_labelWorldPos.x * 0.5 + 0.5) * w;
+            const ay = (-_labelWorldPos.y * 0.5 + 0.5) * h;
+
+            if (!shouldShow || !inFront || ax < -40 || ax > w + 40 || ay < -40 || ay > h + 40) {
+                item.el.style.display = 'none';
+                item.line.style.display = 'none';
+                item.dot.style.display = 'none';
+                return;
+            }
+
+            item.el.style.display = 'inline-flex';
+            item.line.style.display = 'inline';
+            item.dot.style.display = 'inline';
+
+            const hw = (item.el.offsetWidth || 112) * 0.5 + 7;
+            const hh = (item.el.offsetHeight || 24) * 0.5 + 5;
+            const scaleDir = w < 640 ? 0.65 : 1.0;
+            const tx = THREE.MathUtils.clamp(ax + item.offsetDir[0] * scaleDir, hw + 8, Math.max(hw + 8, w - hw - 8));
+            const ty = THREE.MathUtils.clamp(ay + item.offsetDir[1] * scaleDir, minY + hh, Math.max(minY + hh, maxY - hh));
+
+            activeNodes.push({ item, ax, ay, x: tx, y: ty, hw, hh });
+        });
+
+        // 2. 24-pass AABB separation solver so no two labels ever overlap each other or HUD bars
+        for (let iter = 0; iter < 24; iter++) {
+            let moved = false;
+            for (let i = 0; i < activeNodes.length; i++) {
+                for (let j = i + 1; j < activeNodes.length; j++) {
+                    const a = activeNodes[i];
+                    const b = activeNodes[j];
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const overlapX = (a.hw + b.hw) - Math.abs(dx);
+                    const overlapY = (a.hh + b.hh) - Math.abs(dy);
+                    if (overlapX > 0 && overlapY > 0) {
+                        moved = true;
+                        if (overlapY <= overlapX * 1.15) {
+                            const push = overlapY * 0.55 + 0.5;
+                            const dir = (dy === 0 ? (i < j ? -1 : 1) : (dy < 0 ? -1 : 1));
+                            a.y += dir * push;
+                            b.y -= dir * push;
+                        } else {
+                            const push = overlapX * 0.52 + 0.5;
+                            const dir = (dx === 0 ? (i < j ? -1 : 1) : (dx < 0 ? -1 : 1));
+                            a.x += dir * push;
+                            b.x -= dir * push;
+                        }
+                        a.x = THREE.MathUtils.clamp(a.x, a.hw + 8, Math.max(a.hw + 8, w - a.hw - 8));
+                        b.x = THREE.MathUtils.clamp(b.x, b.hw + 8, Math.max(b.hw + 8, w - b.hw - 8));
+                        a.y = THREE.MathUtils.clamp(a.y, minY + a.hh, Math.max(minY + a.hh, maxY - a.hh));
+                        b.y = THREE.MathUtils.clamp(b.y, minY + b.hh, Math.max(minY + b.hh, maxY - b.hh));
+                    }
+                }
+            }
+            if (!moved) break;
+        }
+
+        // 3. Apply smoothed screen positions to DOM pills & SVG leader lines
+        activeNodes.forEach(n => {
+            const it = n.item;
+            if (it.curX === null || !Number.isFinite(it.curX) || !Number.isFinite(it.curY)) {
+                it.curX = n.x;
+                it.curY = n.y;
+            } else {
+                it.curX += (n.x - it.curX) * 0.28;
+                it.curY += (n.y - it.curY) * 0.28;
+            }
+
+            const isSelected = APP.selectedPartId === it.partId;
+            it.el.classList.toggle('active', isSelected);
+            it.el.style.left = `${it.curX.toFixed(1)}px`;
+            it.el.style.top = `${it.curY.toFixed(1)}px`;
+
+            it.line.setAttribute('x1', n.ax.toFixed(1));
+            it.line.setAttribute('y1', n.ay.toFixed(1));
+            it.line.setAttribute('x2', it.curX.toFixed(1));
+            it.line.setAttribute('y2', it.curY.toFixed(1));
+            it.line.setAttribute('stroke', isSelected ? '#f59e0b' : 'rgba(15, 23, 42, 0.55)');
+            it.line.setAttribute('stroke-width', isSelected ? '2.4' : '1.5');
+
+            it.dot.setAttribute('cx', n.ax.toFixed(1));
+            it.dot.setAttribute('cy', n.ay.toFixed(1));
+            it.dot.setAttribute('r', isSelected ? '4.8' : '3.6');
+        });
+    }
+
+    // =========================================================================
+    // 6. SCENE, PURE STUDIO-WHITE ENVIRONMENT & LIGHTING
+    // =========================================================================
+    function initScene() {
+        const container = document.getElementById('canvas-container');
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xffffff);
+
+        camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 80);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+        renderer.setClearColor(0xffffff, 1);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+
+        container.appendChild(renderer.domElement);
+        raycaster = new THREE.Raycaster();
+
+        // Crisp bright studio 3-point + hemisphere lighting
+        const hemi = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.95);
+        hemi.position.set(0, 10, 0);
+        scene.add(hemi);
+
+        const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.35);
+        keyLight.position.set(4.5, 7.5, 6.0);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1.0;
+        keyLight.shadow.camera.far = 22.0;
+        const d = 4.2;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.65);
+        fillLight.position.set(-6.0, 3.5, 4.0);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.DirectionalLight(0xffffff, 0.55);
+        rimLight.position.set(0.5, 5.0, -6.5);
+        scene.add(rimLight);
+
+        // Soft invisible shadow-catching studio floor under tank feet (y = -0.795)
+        const shadowFloor = new THREE.Mesh(
+            new THREE.PlaneGeometry(24, 24),
+            new THREE.ShadowMaterial({ opacity: 0.14 })
+        );
+        shadowFloor.rotation.x = -Math.PI / 2;
+        shadowFloor.position.y = -0.795;
+        shadowFloor.receiveShadow = true;
+        scene.add(shadowFloor);
+
+        updateCameraFromSpherical(true);
+    }
+
+    // =========================================================================
+    // 7. LIVE MECHANICAL, KINEMATIC & THERMODYNAMIC SIMULATION
+    // =========================================================================
+    function triggerUnloaderPuff() {
+        APP.unloaderPuffTimer = 1.0;
+        MECH.unloaderParticles.forEach(p => {
+            p.age = 0.0;
+            p.mesh.position.set(0, 0.05, 0.04);
+            p.mesh.scale.setScalar(0.6);
+            p.mesh.material.opacity = 0.72;
+        });
+    }
+
+    function updateSimulation(dt) {
+        const clampedDt = Math.min(dt, 0.05);
+
+        // 1. Smoothly interpolate Assembled <-> Exploded view
+        APP.explodeCurrent += (APP.explodeTarget - APP.explodeCurrent) * Math.min(1, clampedDt * 6.5);
+        const eVal = APP.explodeCurrent;
+        Object.values(PARTS).forEach(part => {
+            part.group.position.copy(part.basePos).addScaledVector(part.explodeOffset, eVal);
+        });
+
+        // 2. Pressure Switch Automatic Cut-Out (120 PSI) & Cut-In (85 PSI) Hysteresis
+        if (!APP.powerSwitchOn) {
+            APP.motorRunning = false;
+        } else {
+            if (APP.motorRunning && APP.tankPSI >= APP.cutOutPSI) {
+                APP.motorRunning = false;
+                APP.tankPSI = APP.cutOutPSI;
+                triggerUnloaderPuff();
+            } else if (!APP.motorRunning && APP.tankPSI <= APP.cutInPSI) {
+                APP.motorRunning = true;
+            }
+        }
+
+        // Red knob physical vertical position (UP = ON, DOWN = OFF)
+        if (MECH.redKnob) {
+            const targetKnobY = APP.powerSwitchOn ? 0.445 : 0.422;
+            MECH.redKnob.position.y += (targetKnobY - MECH.redKnob.position.y) * 0.25;
+        }
+
+        // 3. Motor & Flywheel Angular Velocity (with realistic spin-up/coast-down inertia)
+        const targetVel = APP.motorRunning ? (10.5 * APP.speedFactor) : 0.0;
+        APP.angularVel += (targetVel - APP.angularVel) * Math.min(1, clampedDt * 4.2);
+        APP.crankAngle += APP.angularVel * clampedDt;
+
+        // Rotate flywheel, crankshaft, motor rotor & drive pulley (pulley spins faster by 2.48:1 ratio)
+        const pulleyRatio = 0.36 / 0.145;
+        if (MECH.flywheel) MECH.flywheel.rotation.z = -APP.crankAngle;
+        if (MECH.crankshaft) MECH.crankshaft.rotation.z = -APP.crankAngle;
+        if (MECH.drivePulley) MECH.drivePulley.rotation.z = -APP.crankAngle * pulleyRatio;
+        if (MECH.motorRotor) MECH.motorRotor.rotation.z = -APP.crankAngle * pulleyRatio;
+
+        // Animate V-belt markers clockwise in exact sync with spinning flywheel & drive pulley
+        if (MECH.beltCurve) {
+            const beltSpeed = APP.angularVel * 0.14 * clampedDt;
+            MECH.beltBeads.forEach(b => {
+                b.t = (b.t - beltSpeed + 1.0) % 1.0;
+                const pt = MECH.beltCurve.getPointAt(b.t);
+                b.mesh.position.copy(pt);
+            });
+        }
+
+        // 4. Exact V-Twin Slider-Crank Kinematics for Pistons, Rods & Flapping Reed Valves
+        const crankAngle = APP.crankAngle;
+        const pinX = Math.sin(crankAngle) * 0.082;
+        const pinY = Math.cos(crankAngle) * 0.082;
+
+        MECH.pistons.forEach((p, idx) => {
+            const ux = Math.sin(p.bankAng);
+            const uy = Math.cos(p.bankAng);
+            const vx = Math.cos(p.bankAng);
+            const vy = -Math.sin(p.bankAng);
+
+            const projPar = pinX * ux + pinY * uy;
+            const projPerp = pinX * vx + pinY * vy;
+            const s = projPar + Math.sqrt(Math.max(0.001, p.L * p.L - projPerp * projPerp));
+
+            const wristX = s * ux;
+            const wristY = p.crankCenterY + s * uy;
+            p.group.position.set(wristX, wristY, p.zOff);
+
+            // Connecting rod connects crankpin -> wrist pin cleanly
+            const rod = MECH.conRods[idx];
+            if (rod) {
+                const startX = pinX;
+                const startY = p.crankCenterY + pinY;
+                rod.group.position.set(startX, startY, p.zOff);
+                const rdx = wristX - startX;
+                const rdy = wristY - startY;
+                rod.group.rotation.z = Math.atan2(rdy, rdx) - Math.PI / 2;
+            }
+
+            // Reed valves flex open based on piston velocity direction
+            const phase = crankAngle - p.bankAng;
+            const pistonVel = -Math.sin(phase); // < 0 downstroke (intake), > 0 upstroke (compression)
+            const activeScale = Math.min(1, APP.angularVel / 2.5);
+
+            const inReed = MECH.intakeReeds[idx];
+            const exReed = MECH.exhaustReeds[idx];
+            if (inReed) {
+                const openIn = pistonVel < -0.08 ? (-pistonVel) * 0.55 * activeScale : 0;
+                inReed.rotation.z = -openIn; // Flexes downward into cylinder during intake
+            }
+            if (exReed) {
+                const openEx = pistonVel > 0.25 ? (pistonVel - 0.25) * 0.65 * activeScale : 0;
+                exReed.rotation.z = -openEx; // Flexes upward into exhaust chamber during compression
+            }
+        });
+
+        // 5. Tank Pressure Physics (builds up while pumping, drains when blue hose is open)
+        if (APP.motorRunning) {
+            APP.tankPSI = Math.min(APP.cutOutPSI, APP.tankPSI + 6.5 * APP.speedFactor * clampedDt);
+        }
+        if (APP.bleedValveOpen) {
+            APP.tankPSI = Math.max(0, APP.tankPSI - 14.0 * APP.speedFactor * clampedDt);
+        }
+
+        // Update Analog PSI Gauge Needle (0 PSI = +135° left-bottom, 160 PSI = -135° right-bottom)
+        if (MECH.gaugeNeedle) {
+            const frac = THREE.MathUtils.clamp(APP.tankPSI / 160.0, 0, 1);
+            MECH.gaugeNeedle.rotation.z = (Math.PI * 0.75) - frac * (Math.PI * 1.5);
+        }
+
+        // Check Valve Plunger bounces slightly upward when compressed air is flowing into tank
+        if (MECH.checkPlunger) {
+            MECH.checkPlunger.position.y = APP.motorRunning
+                ? -0.015 + Math.abs(Math.sin(crankAngle * 2)) * 0.012
+                : 0.018;
+        }
+
+        // 6. Animate Airflow Particles
+        const pumpingAlpha = Math.min(1, APP.angularVel / 3.0);
+
+        // Cool intake air particles sucked directly into both angled air filter canisters
+        MECH.intakeParticles.forEach(p => {
+            if (pumpingAlpha < 0.05) {
+                p.mesh.visible = false;
+                return;
+            }
+            p.mesh.visible = true;
+            p.phase = (p.phase + clampedDt * 1.3 * APP.speedFactor) % 1.0;
+            const xStart = p.side * 0.94;
+            const xEnd = p.side * 0.56;
+            const yStart = 0.22;
+            const yEnd = 0.34;
+            const xCur = THREE.MathUtils.lerp(xStart, xEnd, p.phase);
+            const yCur = THREE.MathUtils.lerp(yStart, yEnd, p.phase) + Math.sin(p.phase * Math.PI) * 0.05;
+            p.mesh.position.set(xCur, yCur, p.side * 0.032);
+            p.mesh.material.opacity = Math.sin(p.phase * Math.PI) * 0.85 * pumpingAlpha;
+        });
+
+        // Hot compressed air moving along copper aftercooler
+        if (MECH.aftercoolerCurve) {
+            MECH.aftercoolerParticles.forEach(p => {
+                if (pumpingAlpha < 0.05) {
+                    p.mesh.visible = false;
+                    return;
+                }
+                p.mesh.visible = true;
+                p.t = (p.t + clampedDt * 0.85 * APP.speedFactor) % 1.0;
+                p.mesh.position.copy(MECH.aftercoolerCurve.getPointAt(p.t));
+                // Color cools smoothly from hot orange-red (0.0) to warm amber (1.0)
+                p.mesh.material.color.setHSL(0.03 + p.t * 0.08, 0.95, 0.52);
+                p.mesh.material.opacity = 0.85 * pumpingAlpha;
+            });
+        }
+
+        // Internal tank molecules (visible in X-Ray mode, speed scales with PSI)
+        const tankVis = APP.xrayMode && APP.tankPSI > 2;
+        const psiSpeed = 0.4 + (APP.tankPSI / 120) * 2.4;
+        MECH.tankParticles.forEach(p => {
+            p.mesh.visible = tankVis;
+            if (!tankVis) return;
+            p.pos.addScaledVector(p.vel, clampedDt * psiSpeed * APP.speedFactor);
+            if (Math.abs(p.pos.x) > 1.25) p.vel.x *= -1;
+            if (Math.abs(p.pos.y) > 0.44) p.vel.y *= -1;
+            if (Math.abs(p.pos.z) > 0.44) p.vel.z *= -1;
+            p.mesh.position.copy(p.pos);
+            p.mesh.material.opacity = 0.35 + (APP.tankPSI / 120) * 0.5;
+            p.mesh.material.color.setHSL(0.56 - (APP.tankPSI / 120) * 0.46, 0.9, 0.52);
+        });
+
+        // Coiled Blue Air Hose discharge stream
+        const hoseFlowing = APP.bleedValveOpen && APP.tankPSI > 1.0;
+        if (MECH.hoseCurve) {
+            MECH.hoseParticles.forEach(p => {
+                p.mesh.visible = hoseFlowing;
+                if (!hoseFlowing) return;
+                p.t = (p.t + clampedDt * 1.15 * APP.speedFactor) % 1.0;
+                p.mesh.position.copy(MECH.hoseCurve.getPointAt(p.t));
+                p.mesh.material.opacity = 0.88;
+            });
+        }
+
+        // Unloader Cut-Out Vent Puff at Pressure Switch
+        if (APP.unloaderPuffTimer > 0) {
+            APP.unloaderPuffTimer = Math.max(0, APP.unloaderPuffTimer - clampedDt * 0.75);
+            MECH.unloaderParticles.forEach(p => {
+                p.age += clampedDt * 1.2;
+                p.mesh.position.addScaledVector(p.vel, clampedDt);
+                p.mesh.scale.setScalar(0.6 + p.age * 1.8);
+                p.mesh.material.opacity = Math.max(0, (1.0 - p.age) * 0.72);
+            });
+        }
+
+        // Refresh the single status explanation line periodically
+        updateSingleStatusLine();
+    }
+
+    // =========================================================================
+    // 8. SINGLE LIVE STATUS LINE & VISUAL STATE HELPERS
+    // =========================================================================
+    let _lastStatusMsg = '';
+    function updateSingleStatusLine() {
+        const textEl = document.getElementById('live-status-text');
+        const dotEl = document.getElementById('live-status-dot');
+        if (!textEl || !dotEl) return;
+
+        const psi = Math.round(APP.tankPSI);
+        let msg = '';
+        let dotClass = 'w-2.5 h-2.5 rounded-full shrink-0 mt-[3px] sm:mt-[5px] ';
+
+        if (APP.selectedPartId && PART_INFO[APP.selectedPartId]) {
+            msg = PART_INFO[APP.selectedPartId];
+            dotClass += 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.55)]';
+        } else if (APP.unloaderPuffTimer > 0.15) {
+            msg = `120 PSI cut-out reached — pressure switch stops the motor and vents head pressure via the copper unloader tube.`;
+            dotClass += 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.55)]';
+        } else if (APP.bleedValveOpen && APP.tankPSI > 1) {
+            msg = APP.motorRunning
+                ? `Pressurized air (${psi} PSI) is discharging through the blue hose while the V-twin pump refills the orange tank.`
+                : `Blue air hose is discharging stored tank air (${psi} PSI) — motor will automatically restart at 85 PSI.`;
+            dotClass += 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.55)]';
+        } else if (APP.explodeCurrent > 0.35) {
+            msg = `Exploded view (${Math.round(APP.explodeCurrent * 100)}%) — tap any component or label to inspect how the compressor works (${psi} PSI).`;
+            dotClass += 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.55)]';
+        } else if (APP.xrayMode) {
+            msg = `X-Ray cutaway — watch the copper motor coils, V-twin pistons, flapping reed valves, and pressurized air inside the tank (${psi} PSI).`;
+            dotClass += 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.55)]';
+        } else if (!APP.powerSwitchOn) {
+            msg = `Pressure switch red knob is OFF — motor is stopped with ${psi} PSI stored safely behind the brass check valve.`;
+            dotClass += 'bg-slate-400';
+        } else if (!APP.motorRunning) {
+            msg = `Tank full at ${psi} PSI (Auto Cut-Out) — click "Use Air Hose" to release air and watch it auto-restart at 85 PSI.`;
+            dotClass += 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.55)]';
+        } else {
+            msg = `Motor drives the V-belt & V-twin pistons to compress filtered air through the copper aftercooler into the tank (${psi} PSI).`;
+            dotClass += 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.55)]';
+        }
+
+        if (msg !== _lastStatusMsg) {
+            _lastStatusMsg = msg;
+            textEl.textContent = msg;
+            dotEl.className = dotClass;
+        }
+    }
+
+    function clearHighlights() {
+        while (HIGHLIGHTED_MATS.length) {
+            const rec = HIGHLIGHTED_MATS.pop();
+            if (rec.mat && rec.mat.emissive) {
+                rec.mat.emissive.copy(rec.origEmissive);
+            }
+        }
+    }
+
+    function highlightPart(partId) {
+        clearHighlights();
+        const part = PARTS[partId];
+        if (!part) return;
+        const visited = new Set();
+        part.meshes.forEach(mesh => {
+            if (!mesh.material || Array.isArray(mesh.material)) return;
+            // Ensure unique material before emissive tint so shared materials don't light up other parts
+            if (!mesh.userData._clonedForHighlight) {
+                mesh.material = mesh.material.clone();
+                mesh.userData._clonedForHighlight = true;
+            }
+            if (mesh.material.emissive && !visited.has(mesh.material)) {
+                visited.add(mesh.material);
+                HIGHLIGHTED_MATS.push({
+                    mat: mesh.material,
+                    origEmissive: mesh.material.emissive.clone()
+                });
+                mesh.material.emissive.setHex(0xb45309);
+            }
+        });
+    }
+
+    function setExplodeValue(val) {
+        APP.explodeTarget = THREE.MathUtils.clamp(val, 0, 1);
+        const pct = Math.round(APP.explodeTarget * 100);
+        document.getElementById('slider-explode').value = pct;
+        document.getElementById('label-explode').textContent = `${pct}%`;
+
+        const btnA = document.getElementById('btn-assembled');
+        const btnE = document.getElementById('btn-exploded');
+        const activeCls = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-white shadow-sm transition';
+        const idleCls = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        btnA.className = pct < 50 ? activeCls : idleCls;
+        btnE.className = pct >= 50 ? activeCls : idleCls;
+    }
+
+    function applyXrayMode(enabled) {
+        APP.xrayMode = enabled;
+        XRAY_TARGETS.forEach(t => {
+            t.mesh.material.transparent = enabled ? true : t.origTransparent;
+            t.mesh.material.opacity = enabled ? t.xrayOpacity : t.origOpacity;
+            t.mesh.material.depthWrite = enabled ? false : t.origDepthWrite;
+            t.mesh.material.needsUpdate = true;
+        });
+
+        const btn = document.getElementById('btn-xray');
+        btn.className = enabled
+            ? 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm border border-sky-600 transition'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+        updateSingleStatusLine();
+    }
+
+    function setPanMode(enabled) {
+        CAM.panMode = enabled;
+        const container = document.getElementById('canvas-container');
+        container.classList.toggle('pan-cursor', enabled);
+        const btn = document.getElementById('btn-pan');
+        btn.className = enabled
+            ? 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white shadow-sm border border-amber-500 transition'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+    }
+
+    function togglePowerSwitch() {
+        APP.powerSwitchOn = !APP.powerSwitchOn;
+        if (APP.powerSwitchOn && APP.tankPSI < APP.cutOutPSI) {
+            APP.motorRunning = true;
+        } else if (!APP.powerSwitchOn) {
+            APP.motorRunning = false;
+        }
+        const btn = document.getElementById('btn-power');
+        const txt = document.getElementById('power-btn-text');
+        txt.textContent = APP.powerSwitchOn ? 'Motor: ON' : 'Motor: OFF';
+        btn.className = APP.powerSwitchOn
+            ? 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-sm transition'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 transition';
+        updateSingleStatusLine();
+    }
+
+    // =========================================================================
+    // 9. CAMERA ORBIT, SCREEN-SPACE PAN, PINCH-ZOOM & RAYCAST INTERACTIONS
+    // =========================================================================
+    const _panRight = new THREE.Vector3();
+    const _panUp = new THREE.Vector3();
+
+    function panCameraByPixels(dx, dy) {
+        const panScale = CAM.radius * 0.00175;
+        camera.updateMatrixWorld();
+        _panRight.setFromMatrixColumn(camera.matrixWorld, 0);
+        _panUp.setFromMatrixColumn(camera.matrixWorld, 1);
+
+        CAM.goalTarget.addScaledVector(_panRight, -dx * panScale);
+        CAM.goalTarget.addScaledVector(_panUp, dy * panScale);
+
+        // Keep pan target within reasonable studio bounds
+        CAM.goalTarget.x = THREE.MathUtils.clamp(CAM.goalTarget.x, -4.5, 4.5);
+        CAM.goalTarget.y = THREE.MathUtils.clamp(CAM.goalTarget.y, -2.0, 3.8);
+        CAM.goalTarget.z = THREE.MathUtils.clamp(CAM.goalTarget.z, -4.0, 4.0);
+    }
+
+    function updateCameraFromSpherical(snap = false) {
+        const lerpAmt = snap ? 1.0 : 0.14;
+        CAM.theta += (CAM.goalTheta - CAM.theta) * lerpAmt;
+        CAM.phi += (CAM.goalPhi - CAM.phi) * lerpAmt;
+        CAM.radius += (CAM.goalRadius - CAM.radius) * lerpAmt;
+        CAM.target.lerp(CAM.goalTarget, lerpAmt);
+
+        const sinPhi = Math.sin(CAM.phi);
+        camera.position.set(
+            CAM.target.x + CAM.radius * sinPhi * Math.sin(CAM.theta),
+            CAM.target.y + CAM.radius * Math.cos(CAM.phi),
+            CAM.target.z + CAM.radius * sinPhi * Math.cos(CAM.theta)
+        );
+        camera.lookAt(CAM.target);
+    }
+
+    function pickPartAtClientCoords(clientX, clientY) {
+        const mouse = new THREE.Vector2(
+            (clientX / window.innerWidth) * 2 - 1,
+            -(clientY / window.innerHeight) * 2 + 1
+        );
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(PICKABLE_MESHES, false);
+        if (hits.length > 0) {
+            const hitMesh = hits[0].object;
+            const partId = hitMesh.userData.partId;
+            if (hitMesh === MECH.redKnob) {
+                togglePowerSwitch();
+                return;
+            }
+            if (partId) {
+                if (APP.selectedPartId === partId) {
+                    clearHighlights();
+                    APP.selectedPartId = null;
+                } else {
+                    APP.selectedPartId = partId;
+                    highlightPart(partId);
+                }
+                updateSingleStatusLine();
+            }
+        } else {
+            clearHighlights();
+            APP.selectedPartId = null;
+            updateSingleStatusLine();
+        }
+    }
+
+    function bindInteractions() {
+        const container = document.getElementById('canvas-container');
+
+        // Disable context menu on canvas so right-click drag pans smoothly
+        container.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Mouse Down: Left orbits (or pans if Pan Mode / Shift), Right or Middle always pans
+        container.addEventListener('mousedown', (e) => {
+            CAM.isDragging = true;
+            CAM.dragMoved = false;
+            CAM.lastX = e.clientX;
+            CAM.lastY = e.clientY;
+            const wantsPan = CAM.panMode || e.button === 1 || e.button === 2 || e.shiftKey;
+            CAM.dragMode = wantsPan ? 'pan' : 'orbit';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!CAM.isDragging) return;
+            const dx = e.clientX - CAM.lastX;
+            const dy = e.clientY - CAM.lastY;
+            if (Math.abs(dx) > 2 || Math.abs(dy) > 2) CAM.dragMoved = true;
+            CAM.lastX = e.clientX;
+            CAM.lastY = e.clientY;
+
+            if (CAM.dragMode === 'pan') {
+                panCameraByPixels(dx, dy);
+            } else {
+                CAM.goalTheta -= dx * 0.0075;
+                CAM.goalPhi = THREE.MathUtils.clamp(CAM.goalPhi - dy * 0.0075, 0.16, Math.PI * 0.495);
+            }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (CAM.isDragging && !CAM.dragMoved && e.button === 0) {
+                pickPartAtClientCoords(e.clientX, e.clientY);
+            }
+            CAM.isDragging = false;
+        });
+
+        // Wheel Zoom
+        container.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            CAM.goalRadius = THREE.MathUtils.clamp(CAM.goalRadius + e.deltaY * 0.0045, 2.0, 12.5);
+        }, { passive: false });
+
+        // Touch Events: 1-finger orbits (or pans in Pan Mode), 2-finger pinch-zooms AND pans simultaneously!
+        container.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                CAM.isDragging = true;
+                CAM.dragMoved = false;
+                CAM.dragMode = CAM.panMode ? 'pan' : 'orbit';
+                CAM.lastX = e.touches[0].clientX;
+                CAM.lastY = e.touches[0].clientY;
+            } else if (e.touches.length === 2) {
+                CAM.isDragging = false;
+                const t0 = e.touches[0], t1 = e.touches[1];
+                CAM.lastPinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+                CAM.lastTouchMidX = (t0.clientX + t1.clientX) * 0.5;
+                CAM.lastTouchMidY = (t0.clientY + t1.clientY) * 0.5;
+            }
+        }, { passive: false });
+
+        container.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches.length === 1 && CAM.isDragging) {
+                const dx = e.touches[0].clientX - CAM.lastX;
+                const dy = e.touches[0].clientY - CAM.lastY;
+                if (Math.abs(dx) > 3 || Math.abs(dy) > 3) CAM.dragMoved = true;
+                CAM.lastX = e.touches[0].clientX;
+                CAM.lastY = e.touches[0].clientY;
+
+                if (CAM.dragMode === 'pan') {
+                    panCameraByPixels(dx, dy);
+                } else {
+                    CAM.goalTheta -= dx * 0.0085;
+                    CAM.goalPhi = THREE.MathUtils.clamp(CAM.goalPhi - dy * 0.0085, 0.16, Math.PI * 0.495);
+                }
+            } else if (e.touches.length === 2) {
+                const t0 = e.touches[0], t1 = e.touches[1];
+                const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+                const midX = (t0.clientX + t1.clientX) * 0.5;
+                const midY = (t0.clientY + t1.clientY) * 0.5;
+
+                // Pinch zoom
+                const deltaDist = CAM.lastPinchDist - dist;
+                CAM.goalRadius = THREE.MathUtils.clamp(CAM.goalRadius + deltaDist * 0.015, 2.0, 12.5);
+                CAM.lastPinchDist = dist;
+
+                // Two-finger pan
+                panCameraByPixels(midX - CAM.lastTouchMidX, midY - CAM.lastTouchMidY);
+                CAM.lastTouchMidX = midX;
+                CAM.lastTouchMidY = midY;
+            }
+        }, { passive: false });
+
+        container.addEventListener('touchend', (e) => {
+            if (CAM.isDragging && !CAM.dragMoved && e.changedTouches.length === 1) {
+                pickPartAtClientCoords(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            }
+            CAM.isDragging = false;
+        });
+
+        container.addEventListener('touchcancel', () => {
+            CAM.isDragging = false;
+        });
+
+        // Keyboard Arrow Keys pan smoothly (skipped when adjusting the explode slider)
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            const step = 34;
+            if (e.key === 'ArrowLeft') panCameraByPixels(step, 0);
+            else if (e.key === 'ArrowRight') panCameraByPixels(-step, 0);
+            else if (e.key === 'ArrowUp') panCameraByPixels(0, step);
+            else if (e.key === 'ArrowDown') panCameraByPixels(0, -step);
+        });
+
+        // Bottom Bar UI Bindings
+        document.getElementById('btn-assembled').onclick = () => setExplodeValue(0);
+        document.getElementById('btn-exploded').onclick = () => setExplodeValue(1);
+        document.getElementById('slider-explode').oninput = (e) => setExplodeValue(Number(e.target.value) / 100);
+
+        document.getElementById('btn-labels').onclick = () => {
+            APP.showLabels = !APP.showLabels;
+            const btn = document.getElementById('btn-labels');
+            btn.textContent = APP.showLabels ? 'Labels: ON' : 'Labels: OFF';
+            btn.className = APP.showLabels
+                ? 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white shadow-sm border border-amber-500 transition'
+                : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+            updatePartLabels();
+        };
+
+        document.getElementById('btn-pan').onclick = () => setPanMode(!CAM.panMode);
+        document.getElementById('btn-xray').onclick = () => applyXrayMode(!APP.xrayMode);
+        document.getElementById('btn-power').onclick = () => togglePowerSwitch();
+
+        document.getElementById('btn-bleed').onclick = () => {
+            APP.bleedValveOpen = !APP.bleedValveOpen;
+            const btn = document.getElementById('btn-bleed');
+            const txt = document.getElementById('bleed-btn-text');
+            txt.textContent = APP.bleedValveOpen ? 'Hose: OPEN' : 'Use Air Hose';
+            btn.className = APP.bleedValveOpen
+                ? 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-sm border border-blue-600 transition'
+                : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition';
+            updateSingleStatusLine();
+        };
+
+        document.getElementById('btn-slowmo').onclick = () => {
+            APP.speedFactor = APP.speedFactor === 1.0 ? 0.25 : 1.0;
+            const btn = document.getElementById('btn-slowmo');
+            btn.textContent = APP.speedFactor === 1.0 ? '1.0x' : '0.25x';
+            btn.className = APP.speedFactor < 1.0
+                ? 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-white shadow-sm border border-amber-500 transition'
+                : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+        };
+
+        document.getElementById('btn-reset').onclick = () => {
+            CAM.goalTheta = 0.34;
+            CAM.goalPhi = 1.30;
+            CAM.goalRadius = 5.5;
+            CAM.goalTarget.set(-0.08, 0.38, 0.0);
+            setPanMode(false);
+            clearHighlights();
+            APP.selectedPartId = null;
+            updateSingleStatusLine();
+        };
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 0 && window.innerHeight > 0) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+    }
+
+    // =========================================================================
+    // 10. RENDER LOOP & BOOTSTRAP
+    // =========================================================================
+    function animate() {
+        requestAnimationFrame(animate);
+        try {
+            const dt = clock.getDelta();
+            updateSimulation(dt);
+            updateCameraFromSpherical(false);
+            renderer.render(scene, camera);
+            updatePartLabels();
+        } catch (err) {
+            console.error('3D Render Loop Error:', err);
+            const txt = document.getElementById('live-status-text');
+            if (txt) txt.textContent = '3D render error: ' + err.message;
+        }
+    }
+
+    window.onload = function () {
+        try {
+            if (typeof THREE === 'undefined') {
+                throw new Error('Three.js library failed to load.');
+            }
+            initMaterials();
+            initScene();
+            buildCompressorModel();
+            initPartLabels();
+            bindInteractions();
+            updateSingleStatusLine();
+            animate();
+        } catch (err) {
+            console.error('3D Compressor Initialization Error:', err);
+            const txt = document.getElementById('live-status-text');
+            if (txt) txt.textContent = '3D viewport error: ' + err.message;
+        }
+    };
+    </script>
+</body>
+</html>

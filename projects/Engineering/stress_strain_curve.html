@@ -1,0 +1,3247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stress–Strain &amp; 2D FEA Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #ffffff;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    input[type="range"].mech-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].mech-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+    }
+    input[type="range"].mech-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    sub {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: -0.22em;
+    }
+
+    /* Full-viewport adaptive shell so all 3 panels stay visible at once on every device */
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .app-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .right-pane {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Portrait mobile & tablet: FEA and Lattice sit side-by-side below the Curve */
+    .viz-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Compact mobile landscape: Curve on left, FEA & Lattice stacked on right */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app-main {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .viz-pair {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Laptop & desktop (1024px+): 12-column split filling the full screen */
+    @media (min-width: 1024px) {
+      .app-main {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .curve-pane {
+        grid-column: span 7 / span 7;
+      }
+      .right-pane {
+        grid-column: span 5 / span 5;
+      }
+      .viz-pair {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Safety fallback for ultra-short panes (e.g., on-screen keyboard open) */
+    @media (max-height: 360px) {
+      .app-shell {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .app-main {
+        min-height: 320px;
+      }
+    }
+
+    /* Clamp lattice caption cleanly to 2 lines on compact phone cards */
+    @media (max-width: 639px), (max-height: 540px) {
+      .micro-explain {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    }
+
+    @media (pointer: coarse) {
+      input[type="range"].mech-slider::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+      }
+      input[type="range"].mech-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    #curveCanvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="app-shell bg-white flex flex-col">
+  <!-- Minimal Single-Row Top Bar -->
+  <header class="w-full shrink-0 border-b border-slate-200 bg-white px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <select
+        id="materialSelect"
+        aria-label="Material"
+        class="rounded-md sm:rounded-lg bg-white border border-slate-300 text-slate-900 text-[11px] sm:text-sm font-medium px-1.5 sm:px-2.5 py-1 sm:py-1.5 focus:outline-none focus:border-sky-600 max-w-[92px] sm:max-w-none"
+      >
+        <option value="steel">Steel</option>
+        <option value="aluminum">Aluminum</option>
+        <option value="titanium">Titanium</option>
+        <option value="copper">Copper</option>
+        <option value="polymer">HDPE</option>
+        <option value="rubber">Rubber</option>
+      </select>
+
+      <div class="inline-flex rounded-md sm:rounded-lg bg-slate-100 p-0.5 text-[10px] sm:text-xs shrink-0">
+        <button id="btnEng" type="button" class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded font-medium bg-white text-slate-900 shadow-sm transition">
+          Eng
+        </button>
+        <button id="btnTrue" type="button" class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded font-medium text-slate-500 hover:text-slate-900 transition">
+          True
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <button id="btnMeshToggle" type="button" class="text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+        Mesh
+      </button>
+      <button id="btnNotchToggle" type="button" class="text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+        Notch
+      </button>
+      <button
+        id="btnPlay"
+        type="button"
+        aria-label="Play or Pause"
+        class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] sm:text-xs font-medium transition"
+      >
+        <span id="playIcon">▶</span>
+        <span id="playLabel" class="sr-only">Animate</span>
+      </button>
+      <button
+        id="btnReset"
+        type="button"
+        aria-label="Reset"
+        class="px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-[10px] sm:text-xs font-medium transition"
+      >
+        <span class="sm:hidden" aria-hidden="true">↺</span>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+      <!-- Back link redirecting to site root -->
+      <a
+        href="/"
+        aria-label="Back to home"
+        title="Back"
+        class="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-[10px] sm:text-xs font-medium transition whitespace-nowrap"
+      >
+        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        <span>Back</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main 3-Panel Single-Screen Adaptive Layout -->
+  <main class="app-main flex-1 w-full max-w-[1600px] mx-auto p-1.5 sm:p-3 gap-1.5 sm:gap-3 min-h-0">
+    <!-- Stress-Strain Curve -->
+    <section class="curve-pane flex flex-col rounded-lg sm:rounded-xl border border-slate-200 bg-white overflow-hidden min-h-0 min-w-0">
+      <div class="px-2 sm:px-3.5 py-1 sm:py-2 border-b border-slate-100 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs shrink-0 flex-nowrap">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span id="curveTitle" class="font-medium text-slate-700 whitespace-nowrap truncate">σ–ε (Eng)</span>
+          <div class="inline-flex rounded-md bg-slate-100 p-0.5 text-[9.5px] sm:text-[11px] shrink-0" role="group" aria-label="Curve view">
+            <button id="btnViewFull" type="button" class="px-1.5 sm:px-2 py-0.5 rounded font-medium bg-white text-slate-900 shadow-sm transition">
+              Full
+            </button>
+            <button id="btnViewElastic" type="button" class="px-1.5 sm:px-2 py-0.5 rounded font-medium text-slate-500 hover:text-slate-900 transition whitespace-nowrap">
+              <span class="sm:hidden">Elastic</span>
+              <span class="hidden sm:inline">Elastic Zoom</span>
+            </button>
+          </div>
+        </div>
+        <span id="regimeBadge" class="font-mono text-[9px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 truncate max-w-[106px] sm:max-w-none shrink-0">ELASTIC</span>
+      </div>
+
+      <div class="relative flex-1 w-full min-h-0">
+        <canvas id="curveCanvas" class="cursor-ew-resize"></canvas>
+      </div>
+
+      <!-- Interactive Region Legend / Quick-Jump (single scrollable row on mobile) -->
+      <div id="regionLegend" class="px-2 sm:px-3.5 py-1 sm:py-1.5 border-t border-slate-100 bg-white flex flex-nowrap sm:flex-wrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar text-[9.5px] sm:text-[11px] shrink-0" aria-label="Curve regions"></div>
+
+      <div class="px-2 sm:px-3.5 py-1 sm:py-2 border-t border-slate-100 bg-slate-50/70 grid grid-cols-4 gap-1 sm:gap-2 text-[9.5px] sm:text-[11px] shrink-0">
+        <div class="min-w-0">
+          <span class="text-slate-500 block truncate"><span class="hidden sm:inline">Strain </span>ε</span>
+          <div id="metricStrain" class="font-mono font-medium text-slate-900 truncate">0.00%</div>
+        </div>
+        <div class="min-w-0">
+          <span class="text-slate-500 block truncate"><span class="hidden sm:inline">Stress </span>σ</span>
+          <div id="metricStress" class="font-mono font-medium text-slate-900 truncate">0.0 MPa</div>
+        </div>
+        <div class="min-w-0">
+          <span class="text-slate-500 block truncate"><span class="hidden sm:inline">Modulus </span>E</span>
+          <div id="metricE" class="font-mono font-medium text-slate-900 truncate">200.0 GPa</div>
+        </div>
+        <div class="min-w-0">
+          <span class="text-slate-500 block truncate"><span class="hidden sm:inline">Energy </span>∫σdε</span>
+          <div id="metricEnergy" class="font-mono font-medium text-slate-900 truncate">0.00 MJ/m³</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2D FEA + 2D Lattice + Slider -->
+    <section class="right-pane gap-1.5 sm:gap-3 min-h-0 min-w-0">
+      <div class="viz-pair gap-1.5 sm:gap-3 min-h-0 min-w-0">
+        <!-- 2D FEA -->
+        <div class="flex flex-col rounded-lg sm:rounded-xl border border-slate-200 bg-white overflow-hidden min-h-0 min-w-0">
+          <div class="px-2 sm:px-3.5 py-1 sm:py-2 border-b border-slate-100 flex items-center justify-between gap-1 text-[10px] sm:text-xs shrink-0">
+            <span id="simTitle" class="font-medium text-slate-700 whitespace-nowrap">2D FEA</span>
+            <span id="matNeck" class="font-mono text-[9px] sm:text-[11px] text-slate-500 truncate">Intact</span>
+          </div>
+
+          <div class="relative flex-1 w-full min-h-0">
+            <canvas id="feaCanvas"></canvas>
+
+            <!-- Compact 2D FEA Legend -->
+            <div id="feaLegend" class="absolute bottom-1 left-1.5 right-1.5 sm:bottom-2.5 sm:left-3 sm:right-3 pointer-events-none flex items-center gap-1.5 sm:gap-2 bg-white/90 border border-slate-200 rounded px-1.5 sm:px-2.5 py-0.5 sm:py-1">
+              <span class="text-[8.5px] sm:text-[10px] font-mono text-slate-500">0</span>
+              <div class="flex-1 h-1 sm:h-1.5 rounded-full" style="background: linear-gradient(90deg, #2563eb, #06b6d4, #22c55e, #eab308, #ef4444);"></div>
+              <span id="legendMax" class="text-[8.5px] sm:text-[10px] font-mono text-slate-700 whitespace-nowrap">400 MPa</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2D Crystal Lattice & Defects -->
+        <div class="flex flex-col rounded-lg sm:rounded-xl border border-slate-200 bg-white overflow-hidden min-h-0 min-w-0">
+          <div class="px-2 sm:px-3.5 py-1 sm:py-2 border-b border-slate-100 flex items-center justify-between gap-1 text-[10px] sm:text-xs shrink-0">
+            <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+              <span class="font-medium text-slate-700 truncate"><span class="hidden sm:inline">2D </span>Lattice<span class="hidden md:inline"> &amp; Defects</span></span>
+              <span id="latticeTypeBadge" class="font-mono text-[8.5px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">BCC</span>
+            </div>
+            <span id="defectBadge" class="font-mono text-[8.5px] sm:text-[11px] text-sky-700 truncate max-w-[72px] sm:max-w-none shrink-0">PINNED ⊥</span>
+          </div>
+
+          <div class="relative flex-1 w-full min-h-0">
+            <canvas id="latticeCanvas"></canvas>
+          </div>
+
+          <div id="microExplain" class="micro-explain px-2 sm:px-3.5 py-1 sm:py-2 border-t border-slate-100 bg-slate-50/80 text-[9px] sm:text-[11px] leading-tight sm:leading-snug text-slate-600 shrink-0">
+            <span class="font-semibold text-slate-900">Linear slope (E):</span>
+            Atoms pull apart slightly against elastic bonds; no plane slips yet.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5 min-w-0 shrink-0">
+        <div class="rounded-lg sm:rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center gap-2 sm:gap-3">
+          <input id="strainSlider" type="range" min="0" max="1" step="0.001" value="0" class="mech-slider flex-1" aria-label="Strain" />
+          <span id="sliderReadout" class="font-mono text-[10px] sm:text-xs text-slate-700 w-11 sm:w-12 text-right shrink-0">0.0%</span>
+        </div>
+
+        <div id="statusMsg" class="hidden text-[11px] sm:text-xs rounded-lg px-2.5 sm:px-3 py-1.5 sm:py-2 border border-rose-300 bg-rose-50 text-rose-700"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. MATERIAL CONSTITUTIVE LIBRARY
+      // =========================================================================
+      const MATERIALS = {
+        steel: {
+          name: 'Structural Steel (A36)',
+          E: 200000,       // MPa (200 GPa)
+          nu: 0.30,
+          yield: 250,      // MPa (Lower yield point σ_yl)
+          upperYield: 285, // MPa (Upper yield point σ_yu)
+          uts: 430,        // MPa
+          fractureStrain: 0.28,
+          hardeningExp: 0.22,
+          type: 'metal_yield_plateau',
+          latticeType: 'BCC',
+          note: 'Clear yield point, mild plateau, strain hardening, and Considère necking past UTS.'
+        },
+        aluminum: {
+          name: 'Aluminum Alloy (6061-T6)',
+          E: 68900,        // MPa
+          nu: 0.33,
+          yield: 276,
+          uts: 310,
+          fractureStrain: 0.17,
+          hardeningExp: 0.12,
+          type: 'metal_smooth',
+          latticeType: 'FCC',
+          note: 'Smooth elastic-plastic transition with moderate hardening and earlier fracture.'
+        },
+        titanium: {
+          name: 'Titanium (Ti-6Al-4V)',
+          E: 113800,       // MPa
+          nu: 0.34,
+          yield: 880,
+          uts: 950,
+          fractureStrain: 0.14,
+          hardeningExp: 0.10,
+          type: 'metal_smooth',
+          latticeType: 'HCP',
+          note: 'High specific strength, narrow plastic window, and crisp elastic recovery.'
+        },
+        copper: {
+          name: 'Annealed Copper (C11000)',
+          E: 117000,       // MPa
+          nu: 0.34,
+          yield: 70,
+          uts: 220,
+          fractureStrain: 0.45,
+          hardeningExp: 0.42,
+          type: 'metal_smooth',
+          latticeType: 'FCC',
+          note: 'Low yield stress with strong work hardening and high uniform elongation.'
+        },
+        polymer: {
+          name: 'Engineering Polymer (HDPE)',
+          E: 1100,         // MPa
+          nu: 0.42,
+          yield: 26,
+          uts: 33,
+          fractureStrain: 0.65,
+          hardeningExp: 0.18,
+          type: 'polymer',
+          latticeType: 'CHAIN',
+          note: 'Viscoelastic-like knee, cold-drawing plateau, and high Poisson contraction.'
+        },
+        rubber: {
+          name: 'Elastomer / Rubber (Entropic)',
+          E: 3.2,          // Effective initial tangent MPa
+          nu: 0.495,
+          yield: 1.8,
+          uts: 14.0,
+          fractureStrain: 1.80,
+          hardeningExp: 0.5,
+          type: 'rubber',
+          latticeType: 'NETWORK',
+          note: 'Nearly incompressible entropic network: σ_true ≈ N·kT·(λ² - 1/λ) with upturn.'
+        }
+      };
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        materialKey: 'steel',
+        mode: 'eng',          // 'eng' | 'true'
+        curveView: 'full',    // 'full' | 'elastic'
+        strain: 0.0,          // normalized [0..1] mapped to [0..fractureStrain]
+        playing: false,
+        showMesh: true,
+        notched: false,
+        hoverPlot: null,      // { xCss, yCss } when hovering curve canvas
+        curveLayout: null,    // exact rendered plot bounds in CSS px
+        lastTime: 0
+      };
+
+      // DOM References
+      const el = {
+        materialSelect: document.getElementById('materialSelect'),
+        btnEng: document.getElementById('btnEng'),
+        btnTrue: document.getElementById('btnTrue'),
+        btnViewFull: document.getElementById('btnViewFull'),
+        btnViewElastic: document.getElementById('btnViewElastic'),
+        simTitle: document.getElementById('simTitle'),
+        feaLegend: document.getElementById('feaLegend'),
+        btnPlay: document.getElementById('btnPlay'),
+        playIcon: document.getElementById('playIcon'),
+        playLabel: document.getElementById('playLabel'),
+        btnReset: document.getElementById('btnReset'),
+        btnMeshToggle: document.getElementById('btnMeshToggle'),
+        btnNotchToggle: document.getElementById('btnNotchToggle'),
+        curveTitle: document.getElementById('curveTitle'),
+        regimeBadge: document.getElementById('regimeBadge'),
+        regionLegend: document.getElementById('regionLegend'),
+        curveCanvas: document.getElementById('curveCanvas'),
+        feaCanvas: document.getElementById('feaCanvas'),
+        latticeCanvas: document.getElementById('latticeCanvas'),
+        latticeTypeBadge: document.getElementById('latticeTypeBadge'),
+        defectBadge: document.getElementById('defectBadge'),
+        microExplain: document.getElementById('microExplain'),
+        metricStrain: document.getElementById('metricStrain'),
+        metricStress: document.getElementById('metricStress'),
+        metricE: document.getElementById('metricE'),
+        metricEnergy: document.getElementById('metricEnergy'),
+        legendMax: document.getElementById('legendMax'),
+        strainSlider: document.getElementById('strainSlider'),
+        sliderReadout: document.getElementById('sliderReadout'),
+        matNeck: document.getElementById('matNeck'),
+        statusMsg: document.getElementById('statusMsg')
+      };
+
+      function showStatus(msg) {
+        el.statusMsg.textContent = msg;
+        el.statusMsg.classList.remove('hidden');
+      }
+
+      function clearStatus() {
+        el.statusMsg.classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 3. CONSTITUTIVE CURVE EVALUATION
+      // =========================================================================
+      function getElasticLimitEps(mat) {
+        if (mat.type === 'rubber') return 0.15;
+        if (mat.type === 'metal_yield_plateau') {
+          return (mat.upperYield || mat.yield * 1.14) / mat.E;
+        }
+        return mat.yield / mat.E;
+      }
+
+      function getViewMaxEps(mat) {
+        if (state.curveView !== 'elastic') return mat.fractureStrain;
+        const epsEl = getElasticLimitEps(mat);
+        if (mat.type === 'rubber') {
+          return Math.min(mat.fractureStrain * 0.35, 0.38);
+        }
+        if (mat.type === 'polymer') {
+          return Math.min(mat.fractureStrain * 0.25, epsEl * 2.4);
+        }
+        if (mat.type === 'metal_yield_plateau') {
+          return Math.min(mat.fractureStrain * 0.25, Math.max(epsEl * 3.6, 0.0052));
+        }
+        const offsetFloor = epsEl + 0.0033;
+        return Math.min(mat.fractureStrain * 0.28, Math.max(epsEl * 2.7, offsetFloor));
+      }
+
+      function sliderToStrain(sliderVal, mat) {
+        const s = Math.max(0, Math.min(1, sliderVal));
+        if (state.curveView === 'elastic') {
+          return (s * getViewMaxEps(mat)) / Math.max(1e-6, mat.fractureStrain);
+        }
+        return s;
+      }
+
+      function strainToSlider(strainVal, mat) {
+        const v = Math.max(0, Math.min(1, strainVal));
+        if (state.curveView === 'elastic') {
+          return Math.max(0, Math.min(1, (v * mat.fractureStrain) / Math.max(1e-6, getViewMaxEps(mat))));
+        }
+        return v;
+      }
+
+      function formatStrainAuto(val, compact = false) {
+        const pct = val * 100;
+        if (pct < 1) return `${pct.toFixed(compact ? 2 : 3)}%`;
+        if (pct < 5) return `${pct.toFixed(compact ? 1 : 2)}%`;
+        return `${pct.toFixed(compact ? 1 : 2)}%`;
+      }
+
+      function getCurveRegions(mat, viewMode, maxEps) {
+        const epsEl = getElasticLimitEps(mat);
+        const epsF = mat.fractureStrain;
+        const pToEps = (p) => epsEl + p * Math.max(1e-6, epsF - epsEl);
+
+        if (viewMode === 'elastic') {
+          if (mat.type === 'rubber') {
+            return [
+              { id: 'entropic', label: 'Entropic (Linear)', shortLabel: 'Entropic', epsStart: 0, epsEnd: epsEl, jumpEps: epsEl * 0.55, color: '#0284c7', bgFill: 'rgba(2, 132, 199, 0.07)', activeFill: 'rgba(2, 132, 199, 0.14)', pillTone: 'sky' },
+              { id: 'uncoil', label: 'Reversible Uncoiling', shortLabel: 'Uncoil', epsStart: epsEl, epsEnd: maxEps, jumpEps: (epsEl + maxEps) * 0.5, color: '#0d9488', bgFill: 'rgba(13, 148, 136, 0.06)', activeFill: 'rgba(13, 148, 136, 0.13)', pillTone: 'teal' }
+            ];
+          }
+          if (mat.type === 'polymer') {
+            return [
+              { id: 'elastic', label: 'Linear Elastic', shortLabel: 'Elastic', epsStart: 0, epsEnd: epsEl, jumpEps: epsEl * 0.6, color: '#0284c7', bgFill: 'rgba(2, 132, 199, 0.07)', activeFill: 'rgba(2, 132, 199, 0.14)', pillTone: 'sky' },
+              { id: 'cold_draw', label: 'Yield & Cold-Draw', shortLabel: 'Yield', epsStart: epsEl, epsEnd: maxEps, jumpEps: (epsEl + maxEps) * 0.5, color: '#0d9488', bgFill: 'rgba(13, 148, 136, 0.06)', activeFill: 'rgba(13, 148, 136, 0.13)', pillTone: 'teal' }
+            ];
+          }
+          if (mat.type === 'metal_yield_plateau') {
+            return [
+              { id: 'elastic', label: 'Linear Elastic (Hooke)', shortLabel: 'Elastic', epsStart: 0, epsEnd: epsEl, jumpEps: epsEl * 0.65, color: '#0284c7', bgFill: 'rgba(2, 132, 199, 0.08)', activeFill: 'rgba(2, 132, 199, 0.15)', pillTone: 'sky' },
+              { id: 'yield_drop', label: 'Yield Drop → Plateau', shortLabel: 'Yield Drop', epsStart: epsEl, epsEnd: maxEps, jumpEps: epsEl + (maxEps - epsEl) * 0.45, color: '#0d9488', bgFill: 'rgba(13, 148, 136, 0.06)', activeFill: 'rgba(13, 148, 136, 0.13)', pillTone: 'teal' }
+            ];
+          }
+          return [
+            { id: 'elastic', label: 'Linear Elastic (Hooke)', shortLabel: 'Elastic', epsStart: 0, epsEnd: epsEl, jumpEps: epsEl * 0.65, color: '#0284c7', bgFill: 'rgba(2, 132, 199, 0.08)', activeFill: 'rgba(2, 132, 199, 0.15)', pillTone: 'sky' },
+            { id: 'early_plastic', label: 'Yield / Early Plastic', shortLabel: 'Early Plastic', epsStart: epsEl, epsEnd: maxEps, jumpEps: epsEl + (maxEps - epsEl) * 0.45, color: '#0d9488', bgFill: 'rgba(13, 148, 136, 0.06)', activeFill: 'rgba(13, 148, 136, 0.13)', pillTone: 'teal' }
+          ];
+        }
+
+        if (mat.type === 'rubber') {
+          const e1 = 0.15;
+          const e2 = epsF * 0.62;
+          const e3 = epsF * 0.90;
+          return [
+            { id: 'entropic', label: 'Entropic', shortLabel: 'Entrop.', epsStart: 0, epsEnd: e1, jumpEps: e1 * 0.55, color: '#0284c7', bgFill: 'rgba(2, 132, 199, 0.07)', activeFill: 'rgba(2, 132, 199, 0.15)', pillTone: 'sky' },
+            { id: 'uncoil', label: 'Chain Uncoiling', shortLabel: 'Uncoil', epsStart: e1, epsEnd: e2, jumpEps: (e1 + e2) * 0.5, color: '#0d9488', bgFill: 'rgba(13, 148, 136, 0.055)', activeFill: 'rgba(13, 148, 136, 0.13)', pillTone: 'teal' },
+            { id: 'stiffening', label: 'Stiffening', shortLabel: 'Stiffen', epsStart: e2, epsEnd: e3, jumpEps: (e2 + e3) * 0.5, color: '#4f46e5', bgFill: 'rgba(79, 70, 229, 0.055)', activeFill: 'rgba(79, 70, 229, 0.13)', pillTone: 'indigo' },
+            { id: 'fracture', label: 'Tear / Fracture', shortLabel: 'Frac', epsStart: e3, epsEnd: epsF, jumpEps: (e3 + epsF) * 0.55, color: '#e11d48', bgFill: 'rgba(225, 29, 72, 0.065)', activeFill: 'rgba(225, 29, 72, 0.15)', pillTone: 'rose' }
+          ];
+        }
+
+        if (mat.type === 'polymer') {
+          const e1 = pToEps(0.62);
+          const e2 = pToEps(0.88);
+          return [
+            { id: 'elastic', label: 'Elastic', shortLabel: 'Elas.', epsStart: 0, epsEnd: epsEl, jumpEps: epsEl * 0.65, color: '#0284c7', bgFill: 'rgba(2, 132, 199, 0.08)', activeFill: 'rgba(2, 132, 199, 0.16)', pillTone: 'sky' },
+            { id: 'cold_draw', label: 'Cold-Draw / Yield', shortLabel: 'Yield', epsStart: epsEl, epsEnd: e1, jumpEps: (epsEl + e1) * 0.45, color: '#0d9488', bgFill: 'rgba(13, 148, 136, 0.055)', activeFill: 'rgba(13, 148, 136, 0.13)', pillTone: 'teal' },
+            { id: 'hardening', label: 'Strain Hardening', shortLabel: 'Harden', epsStart: e1, epsEnd: e2, jumpEps: (e1 + e2) * 0.5, color: '#4f46e5', bgFill: 'rgba(79, 70, 229, 0.055)', activeFill: 'rgba(79, 70, 229, 0.13)', pillTone: 'indigo' },
+            { id: 'fracture', label: 'Tearing / Fracture', shortLabel: 'Frac', epsStart: e2, epsEnd: epsF, jumpEps: (e2 + epsF) * 0.55, color: '#e11d48', bgFill: 'rgba(225, 29, 72, 0.065)', activeFill: 'rgba(225, 29, 72, 0.15)', pillTone: 'rose' }
+          ];
+        }
+
+        if (mat.type === 'metal_yield_plateau') {
+          const e1 = pToEps(0.14);
+          const e2 = pToEps(0.62);
+          const e3 = epsF * 0.965;
+          return [
+            { id: 'elastic', label: 'Elastic', shortLabel: 'Elas.', epsStart: 0, epsEnd: epsEl, jumpEps: epsEl * 0.65, color: '#0284c7', bgFill: 'rgba(2, 132, 199, 0.09)', activeFill: 'rgba(2, 132, 199, 0.2)', pillTone: 'sky' },
+            { id: 'yield_plateau', label: 'Yield Plateau', shortLabel: 'Yield', epsStart: epsEl, epsEnd: e1, jumpEps: pToEps(0.06), color: '#0d9488', bgFill: 'rgba(13, 148, 136, 0.065)', activeFill: 'rgba(13, 148, 136, 0.15)', pillTone: 'teal' },
+            { id: 'hardening', label: 'Strain Hardening', shortLabel: 'Harden', epsStart: e1, epsEnd: e2, jumpEps: pToEps(0.38), color: '#4f46e5', bgFill: 'rgba(79, 70, 229, 0.05)', activeFill: 'rgba(79, 70, 229, 0.12)', pillTone: 'indigo' },
+            { id: 'necking', label: 'Necking', shortLabel: 'Neck', epsStart: e2, epsEnd: e3, jumpEps: pToEps(0.78), color: '#d97706', bgFill: 'rgba(217, 119, 6, 0.06)', activeFill: 'rgba(217, 119, 6, 0.14)', pillTone: 'amber' },
+            { id: 'fracture', label: 'Fracture', shortLabel: 'Frac', epsStart: e3, epsEnd: epsF, jumpEps: epsF * 0.985, color: '#e11d48', bgFill: 'rgba(225, 29, 72, 0.08)', activeFill: 'rgba(225, 29, 72, 0.18)', pillTone: 'rose' }
+          ];
+        }
+
+        const e2 = pToEps(0.62);
+        const e3 = epsF * 0.965;
+        return [
+          { id: 'elastic', label: 'Elastic', shortLabel: 'Elas.', epsStart: 0, epsEnd: epsEl, jumpEps: epsEl * 0.65, color: '#0284c7', bgFill: 'rgba(2, 132, 199, 0.09)', activeFill: 'rgba(2, 132, 199, 0.2)', pillTone: 'sky' },
+          { id: 'hardening', label: 'Strain Hardening', shortLabel: 'Harden', epsStart: epsEl, epsEnd: e2, jumpEps: pToEps(0.32), color: '#4f46e5', bgFill: 'rgba(79, 70, 229, 0.05)', activeFill: 'rgba(79, 70, 229, 0.12)', pillTone: 'indigo' },
+          { id: 'necking', label: 'Necking', shortLabel: 'Neck', epsStart: e2, epsEnd: e3, jumpEps: pToEps(0.78), color: '#d97706', bgFill: 'rgba(217, 119, 6, 0.06)', activeFill: 'rgba(217, 119, 6, 0.14)', pillTone: 'amber' },
+          { id: 'fracture', label: 'Fracture', shortLabel: 'Frac', epsStart: e3, epsEnd: epsF, jumpEps: epsF * 0.985, color: '#e11d48', bgFill: 'rgba(225, 29, 72, 0.08)', activeFill: 'rgba(225, 29, 72, 0.18)', pillTone: 'rose' }
+        ];
+      }
+
+      function evaluateResponse(mat, epsEng) {
+        const eClamp = Math.max(0, Math.min(epsEng, mat.fractureStrain));
+        const epsEl = getElasticLimitEps(mat);
+        const epsTrue = Math.log(1 + eClamp);
+        const lambda = 1 + eClamp;
+
+        let sigmaTrue = 0;
+        let sigmaEng = 0;
+        let regime = 'ELASTIC';
+
+        if (mat.type === 'rubber') {
+          const G = mat.E / 3;
+          const upturn = 1 + 0.35 * Math.pow(eClamp / mat.fractureStrain, 3.2);
+          sigmaTrue = G * (lambda * lambda - 1 / lambda) * upturn;
+          sigmaEng = sigmaTrue / lambda;
+          if (eClamp < 0.15) regime = 'ENTROPIC';
+          else if (eClamp < mat.fractureStrain * 0.62) regime = 'CHAIN UNCOILING';
+          else if (eClamp < mat.fractureStrain * 0.90) regime = 'STIFFENING';
+          else regime = 'FRACTURE ZONE';
+        } else if (eClamp <= epsEl) {
+          sigmaEng = mat.E * eClamp;
+          sigmaTrue = sigmaEng * lambda;
+          regime = 'ELASTIC';
+        } else {
+          const pNorm = (eClamp - epsEl) / Math.max(1e-6, mat.fractureStrain - epsEl);
+          const hardenSpan = Math.max(0, mat.uts - mat.yield);
+          const postUtsDrop = Math.pow(Math.max(0, pNorm - 0.62) / 0.38, 1.85);
+
+          if (mat.type === 'metal_yield_plateau') {
+            const plateauMask = 1 - Math.exp(-Math.pow(pNorm / 0.13, 2.2));
+            const baseHard = mat.yield + hardenSpan * plateauMask * (1 - Math.exp(-pNorm / Math.max(0.08, mat.hardeningExp * 1.4)));
+            const upperRatio = (mat.upperYield || mat.yield * 1.14) / Math.max(1, mat.yield);
+            const upperSpike = (upperRatio - 1) * Math.exp(-Math.pow(pNorm / 0.009, 2));
+            const plateauDip = -0.028 * Math.exp(-Math.pow((pNorm - 0.065) / 0.045, 2)) * Math.min(1, pNorm / 0.015);
+            sigmaEng = baseHard * (1 + upperSpike + plateauDip) * (1 - 0.28 * postUtsDrop);
+          } else {
+            const baseHard = mat.yield + hardenSpan * (1 - Math.exp(-pNorm / Math.max(0.08, mat.hardeningExp * 1.4)));
+            sigmaEng = baseHard * (1 - 0.28 * postUtsDrop);
+          }
+
+          if (mat.type === 'polymer') {
+            sigmaEng = Math.max(sigmaEng, mat.yield * 0.92 + 4 * pNorm);
+          }
+          sigmaTrue = sigmaEng * lambda;
+
+          if (mat.type === 'metal_yield_plateau' && pNorm < 0.14) {
+            regime = 'YIELD PLATEAU';
+          } else if (mat.type === 'polymer' && pNorm < 0.62) {
+            regime = 'COLD-DRAW';
+          } else if (mat.type === 'polymer' && pNorm < 0.88) {
+            regime = 'STRAIN HARDENING';
+          } else if (mat.type === 'polymer') {
+            regime = 'FRACTURE ZONE';
+          } else if (pNorm < 0.62) {
+            regime = 'STRAIN HARDENING';
+          } else if (eClamp < mat.fractureStrain * 0.965) {
+            regime = 'NECKING';
+          } else {
+            regime = 'FRACTURE ZONE';
+          }
+        }
+
+        return {
+          epsEng: eClamp,
+          epsTrue,
+          sigmaEng: Math.max(0, sigmaEng),
+          sigmaTrue: Math.max(0, sigmaTrue),
+          regime
+        };
+      }
+
+      function computeCurveSamples(mat, count = 240, maxEpsOverride = null) {
+        const maxEps = maxEpsOverride !== null ? Math.min(mat.fractureStrain, maxEpsOverride) : mat.fractureStrain;
+        const epsEl = getElasticLimitEps(mat);
+
+        // Build adaptive strain grid with extra density near elastic limit & steel yield spike
+        const epsSet = [];
+        for (let i = 0; i <= count; i++) {
+          epsSet.push((i / count) * maxEps);
+        }
+        if (epsEl > 0 && epsEl < maxEps) {
+          const fineWindow = Math.min(maxEps, epsEl * (mat.type === 'metal_yield_plateau' ? 4.5 : 2.2));
+          for (let i = 1; i <= 56; i++) {
+            epsSet.push((i / 56) * fineWindow);
+          }
+          epsSet.push(epsEl);
+        }
+        epsSet.sort((a, b) => a - b);
+
+        // Deduplicate near-identical strain points
+        const uniqueEps = [];
+        for (const e of epsSet) {
+          if (!uniqueEps.length || e - uniqueEps[uniqueEps.length - 1] > 1e-8) {
+            uniqueEps.push(e);
+          }
+        }
+
+        const samples = [];
+        let maxX = 0;
+        let maxY = 0;
+        let energy = 0;
+        let prev = null;
+
+        for (let i = 0; i < uniqueEps.length; i++) {
+          const epsEng = uniqueEps[i];
+          const pt = evaluateResponse(mat, epsEng);
+
+          if (prev) {
+            energy += 0.5 * (prev.sigmaEng + pt.sigmaEng) * (pt.epsEng - prev.epsEng);
+          }
+          prev = pt;
+
+          const x = state.mode === 'eng' ? pt.epsEng : pt.epsTrue;
+          const y = state.mode === 'eng' ? pt.sigmaEng : pt.sigmaTrue;
+          const compX = state.mode === 'eng' ? pt.epsTrue : pt.epsEng;
+          const compY = state.mode === 'eng' ? pt.sigmaTrue : pt.sigmaEng;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+
+          samples.push({ ...pt, x, y, compX, compY, energy });
+        }
+
+        const padXFactor = state.curveView === 'elastic' && maxEpsOverride !== null ? 1.04 : 1.06;
+        const padYFactor = state.curveView === 'elastic' && maxEpsOverride !== null ? 1.24 : 1.15;
+        return { samples, maxEps, maxX: maxX * padXFactor || 0.01, maxY: maxY * padYFactor || 10 };
+      }
+
+      // Compute clean, textbook-grade round axis ticks
+      function computeNiceAxis(rawMax, minTicks = 4, maxTicks = 6) {
+        const safeMax = Math.max(1e-7, rawMax);
+        const candidates = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+        const exp = Math.floor(Math.log10(safeMax / 5));
+        let best = null;
+
+        for (let e = exp - 1; e <= exp + 1; e++) {
+          const mag = Math.pow(10, e);
+          for (const c of candidates) {
+            const step = c * mag;
+            const count = Math.ceil(safeMax / step - 1e-9);
+            if (count >= minTicks && count <= maxTicks) {
+              const axisMax = count * step;
+              const waste = (axisMax - safeMax) / safeMax;
+              const neatPenalty = (c === 1 || c === 2 || c === 2.5 || c === 5 || c === 10) ? 0 : 0.12;
+              const score = waste + neatPenalty + Math.abs(count - 5) * 0.03;
+              if (!best || score < best.score) {
+                best = { step, count, axisMax, score };
+              }
+            }
+          }
+        }
+        if (!best) {
+          const step = safeMax / 5;
+          return { step, count: 5, axisMax: safeMax };
+        }
+        return best;
+      }
+
+      function formatAxisStrain(val, step) {
+        if (Math.abs(val) < 1e-9) return '0%';
+        const pct = val * 100;
+        const stepPct = step * 100;
+        if (stepPct >= 1 && Math.abs(stepPct - Math.round(stepPct)) < 1e-6) {
+          return `${Math.round(pct)}%`;
+        }
+        if (stepPct >= 0.1 - 1e-6) return `${pct.toFixed(1)}%`;
+        if (stepPct >= 0.01 - 1e-6) return `${pct.toFixed(2)}%`;
+        return `${pct.toFixed(3)}%`;
+      }
+
+      function formatAxisStress(val, step) {
+        if (Math.abs(val) < 1e-9) return '0';
+        if (step >= 1 - 1e-6) return `${Math.round(val)}`;
+        if (step >= 0.1 - 1e-6) return val.toFixed(1);
+        return val.toFixed(2);
+      }
+
+      function findOffsetYieldIntersection(mat, offsetStrain = 0.002, maxEps = 0.02) {
+        const steps = 400;
+        let prevEps = offsetStrain;
+        let prevDiff = evaluateResponse(mat, prevEps).sigmaEng;
+        for (let i = 1; i <= steps; i++) {
+          const eps = offsetStrain + (i / steps) * Math.max(0, maxEps - offsetStrain);
+          const offSig = mat.E * (eps - offsetStrain);
+          const curveSig = evaluateResponse(mat, eps).sigmaEng;
+          const diff = curveSig - offSig;
+          if (diff <= 0 && prevDiff > 0) {
+            const frac = prevDiff / Math.max(1e-9, prevDiff - diff);
+            const epsInt = prevEps + frac * (eps - prevEps);
+            const pt = evaluateResponse(mat, epsInt);
+            return { epsEng: epsInt, epsTrue: pt.epsTrue, sigmaEng: pt.sigmaEng, sigmaTrue: pt.sigmaTrue };
+          }
+          prevEps = eps;
+          prevDiff = diff;
+        }
+        return null;
+      }
+
+      // =========================================================================
+      // 4. RESPONSIVE CANVAS SIZING
+      // =========================================================================
+      function fitCanvasToParent(canvas, minDpr = 1, maxDpr = 2) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(Math.max(window.devicePixelRatio || 1, minDpr), maxDpr);
+        const w = Math.max(1, Math.round(rect.width * dpr));
+        const h = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        return { w, h, dpr, cssW: rect.width, cssH: rect.height };
+      }
+
+      // =========================================================================
+      // 4B. CANVAS SUBSCRIPT TEXT HELPER (Crisp Math Labels, No Raw Markup)
+      // =========================================================================
+      function parseSubText(text) {
+        const parts = [];
+        const regex = /_\{([^}]+)\}/g;
+        let lastIdx = 0;
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+          if (match.index > lastIdx) {
+            parts.push({ text: text.slice(lastIdx, match.index), sub: false });
+          }
+          parts.push({ text: match[1], sub: true });
+          lastIdx = regex.lastIndex;
+        }
+        if (lastIdx < text.length) {
+          parts.push({ text: text.slice(lastIdx), sub: false });
+        }
+        return parts;
+      }
+
+      function measureRichText(ctx, text, fontWeight, fontSizePx, fontFamily) {
+        const parts = parseSubText(text);
+        const subSizePx = fontSizePx * 0.72;
+        let totalW = 0;
+        const measured = parts.map((p) => {
+          ctx.font = `${fontWeight} ${p.sub ? subSizePx : fontSizePx}px ${fontFamily}`;
+          const w = ctx.measureText(p.text).width;
+          totalW += w;
+          return { ...p, w };
+        });
+        ctx.font = `${fontWeight} ${fontSizePx}px ${fontFamily}`;
+        return { width: totalW, parts: measured, subSizePx };
+      }
+
+      function fillRichText(ctx, text, x, y, fontWeight, fontSizePx, fontFamily, align = 'left', baseline = 'middle') {
+        const { width, parts, subSizePx } = measureRichText(ctx, text, fontWeight, fontSizePx, fontFamily);
+        let cursorX = x;
+        if (align === 'center') cursorX = x - width / 2;
+        else if (align === 'right') cursorX = x - width;
+
+        let baseCenterOffset = 0;
+        if (baseline === 'top') baseCenterOffset = fontSizePx * 0.5;
+        else if (baseline === 'bottom') baseCenterOffset = -fontSizePx * 0.5;
+        else if (baseline === 'alphabetic') baseCenterOffset = -fontSizePx * 0.32;
+
+        const mainY = Math.round(y + baseCenterOffset);
+        const subY = Math.round(mainY + fontSizePx * 0.25);
+
+        ctx.save();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        for (const p of parts) {
+          if (p.sub) {
+            ctx.font = `${fontWeight} ${subSizePx}px ${fontFamily}`;
+            ctx.fillText(p.text, Math.round(cursorX), subY);
+          } else {
+            ctx.font = `${fontWeight} ${fontSizePx}px ${fontFamily}`;
+            ctx.fillText(p.text, Math.round(cursorX), mainY);
+          }
+          cursorX += p.w;
+        }
+        ctx.restore();
+        return width;
+      }
+
+      // Rounded rectangle helper compatible with older browsers
+      function roundedRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      // =========================================================================
+      // 5. STRESS-STRAIN CURVE RENDERER (High-DPI Publication Quality)
+      // =========================================================================
+      function drawCurve(mat, epsEng) {
+        // Supersample curve canvas (2x–3x) for razor-sharp typography and smooth vector curves
+        const { w, h, dpr, cssW, cssH } = fitCanvasToParent(el.curveCanvas, 2, 3);
+        const ctx = el.curveCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        if ('textRendering' in ctx) {
+          ctx.textRendering = 'geometricPrecision';
+        }
+
+        const snap = (v) => Math.round(v) + 0.5;
+        const isCompact = cssW < 500 || cssH < 270;
+        const isTiny = cssW < 360 || cssH < 215;
+
+        const padLCss = isTiny ? 44 : (isCompact ? 50 : 68);
+        const padRCss = isCompact ? 12 : 26;
+        const padTCss = isTiny ? 35 : (isCompact ? 41 : 50);
+        const padBCss = isTiny ? 32 : (isCompact ? 36 : 48);
+        const padL = Math.round(padLCss * dpr);
+        const padR = Math.round(padRCss * dpr);
+        const padT = Math.round(padTCss * dpr);
+        const padB = Math.round(padBCss * dpr);
+        const plotW = Math.max(20, w - padL - padR);
+        const plotH = Math.max(20, h - padT - padB);
+
+        const isZoom = state.curveView === 'elastic';
+        const viewMaxEps = getViewMaxEps(mat);
+        const epsEl = getElasticLimitEps(mat);
+        const { samples, maxX: rawMaxX, maxY: rawMaxY } = computeCurveSamples(mat, isZoom ? 260 : 300, isZoom ? viewMaxEps : null);
+        const xAxis = computeNiceAxis(rawMaxX, isCompact ? 3 : 4, isCompact ? 4 : 6);
+        const yAxis = computeNiceAxis(rawMaxY, isCompact ? 3 : 4, isCompact ? 4 : 6);
+        const maxX = xAxis.axisMax;
+        const maxY = yAxis.axisMax;
+
+        // Store exact layout in CSS pixels for pixel-perfect scrubbing & hover inspection
+        state.curveLayout = {
+          padL: padL / dpr,
+          padR: padR / dpr,
+          padT: padT / dpr,
+          padB: padB / dpr,
+          plotW: plotW / dpr,
+          plotH: plotH / dpr,
+          maxX,
+          maxY,
+          viewMaxEps
+        };
+
+        const regions = getCurveRegions(mat, state.curveView, viewMaxEps);
+        const current = evaluateResponse(mat, epsEng);
+
+        const epsToRawX = (e) => (state.mode === 'eng' ? e : Math.log(1 + Math.max(0, e)));
+        const toPlotX = (rawX) => padL + (rawX / maxX) * plotW;
+        const toPlotY = (rawY) => padT + plotH - (rawY / maxY) * plotH;
+
+        let activeRegion = regions[0];
+        for (const r of regions) {
+          if (epsEng >= r.epsStart && epsEng <= r.epsEnd + 1e-9) {
+            activeRegion = r;
+          }
+        }
+        if (epsEng >= viewMaxEps && regions.length) {
+          activeRegion = regions[regions.length - 1];
+        }
+
+        // ---------------------------------------------------------------------
+        // 1. Shaded Region Bands (Soft Vertical Gradients) & Two-Tier Header Pills
+        // ---------------------------------------------------------------------
+        const tierRight = [padL - 4 * dpr, padL - 4 * dpr];
+        const pillH = Math.round((isTiny ? 14 : (isCompact ? 15.5 : 18)) * dpr);
+        const pillFontPx = (isTiny ? 8 : (isCompact ? 8.5 : 10)) * dpr;
+        const tierY = isTiny
+          ? [Math.round(padT - 19 * dpr), Math.round(padT - 34 * dpr)]
+          : (isCompact
+            ? [Math.round(padT - 21 * dpr), Math.round(padT - 38.5 * dpr)]
+            : [Math.round(padT - 25 * dpr), Math.round(padT - 46 * dpr)]);
+
+        regions.forEach((r, idx) => {
+          const x1 = Math.max(padL, Math.min(padL + plotW, toPlotX(epsToRawX(r.epsStart))));
+          const x2 = Math.max(padL, Math.min(padL + plotW, toPlotX(epsToRawX(r.epsEnd))));
+          const bandW = x2 - x1;
+          if (bandW <= 0.5) return;
+          const isActive = activeRegion && activeRegion.id === r.id;
+
+          // Subtle vertical gradient tint for clean visual depth
+          const bandGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+          bandGrad.addColorStop(0, isActive ? r.activeFill : r.bgFill);
+          bandGrad.addColorStop(1, 'rgba(255, 255, 255, 0.01)');
+          ctx.fillStyle = bandGrad;
+          ctx.fillRect(x1, padT, bandW, plotH);
+
+          // Crisp top accent bar
+          ctx.fillStyle = isActive ? r.color : `${r.color}70`;
+          ctx.fillRect(x1, Math.round(padT - 3 * dpr), Math.max(2 * dpr, bandW), Math.round(3 * dpr));
+
+          // Vertical dashed separator between regions
+          if (idx > 0) {
+            ctx.save();
+            ctx.setLineDash([3.5 * dpr, 3.5 * dpr]);
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.34)';
+            ctx.lineWidth = Math.max(1, Math.round(1 * dpr));
+            ctx.beginPath();
+            const sx = snap(x1);
+            ctx.moveTo(sx, padT);
+            ctx.lineTo(sx, padT + plotH);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Two-tier header pill placement so even narrow bands (Elastic / Fracture) stay readable
+          ctx.font = `600 ${pillFontPx}px "Inter", system-ui, sans-serif`;
+          let labelText = isCompact ? r.shortLabel : r.label;
+          let textW = ctx.measureText(labelText).width;
+          if (!isCompact && textW + 14 * dpr > bandW && bandW < 110 * dpr) {
+            labelText = r.shortLabel;
+            textW = ctx.measureText(labelText).width;
+          }
+          const pillPad = (isCompact ? 9 : 14) * dpr;
+          const pillW = Math.round(textW + pillPad);
+          const centerX = (x1 + x2) / 2;
+
+          let chosenTier = -1;
+          let chosenX = 0;
+          for (let t = 0; t < 2; t++) {
+            const candidateX = Math.round(
+              Math.max(padL, Math.min(padL + plotW - pillW, centerX - pillW / 2))
+            );
+            if (candidateX >= tierRight[t] + 3 * dpr) {
+              chosenTier = t;
+              chosenX = candidateX;
+              break;
+            }
+          }
+          // Last-chance nudge right on tier 1 if near right edge
+          if (chosenTier === -1 && tierRight[1] + 3 * dpr + pillW <= padL + plotW + 2 * dpr) {
+            chosenTier = 1;
+            chosenX = Math.round(tierRight[1] + 3 * dpr);
+          }
+
+          if (chosenTier !== -1) {
+            const py = tierY[chosenTier];
+            const stemX = snap(Math.max(x1 + 1, Math.min(x2 - 1, centerX)));
+
+            // Thin connector tick from pill down to region accent bar
+            ctx.save();
+            ctx.strokeStyle = isActive ? r.color : `${r.color}88`;
+            ctx.lineWidth = Math.max(1, 1 * dpr);
+            ctx.beginPath();
+            ctx.moveTo(stemX, py + pillH);
+            ctx.lineTo(stemX, padT - 3 * dpr);
+            ctx.stroke();
+
+            roundedRectPath(ctx, chosenX + 0.5, py + 0.5, pillW, pillH, pillH * 0.5);
+            ctx.fillStyle = isActive ? r.color : '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = isActive ? r.color : `${r.color}66`;
+            ctx.lineWidth = 1.1 * dpr;
+            ctx.stroke();
+
+            ctx.fillStyle = isActive ? '#ffffff' : r.color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(labelText, Math.round(chosenX + pillW / 2), Math.round(py + pillH / 2 + 0.5 * dpr));
+            ctx.restore();
+
+            tierRight[chosenTier] = chosenX + pillW;
+          }
+        });
+
+        // ---------------------------------------------------------------------
+        // 2. Crisp Pixel-Snapped Major & Minor Gridlines + Outward Axis Ticks
+        // ---------------------------------------------------------------------
+        ctx.save();
+        // Subtle minor half-step gridlines
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.lineWidth = Math.max(1, Math.round(0.75 * dpr));
+        for (let i = 0; i < yAxis.count; i++) {
+          const y = snap(toPlotY((i + 0.5) * yAxis.step));
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+        }
+        for (let i = 0; i < xAxis.count; i++) {
+          const x = snap(toPlotX((i + 0.5) * xAxis.step));
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+        }
+
+        // Major gridlines, outward tick marks, and sharp JetBrains Mono tick labels
+        const tickFontPx = (isTiny ? 8.2 : (isCompact ? 9 : 10.5)) * dpr;
+        const tickMarkLen = (isCompact ? 3.5 : 5) * dpr;
+        ctx.font = `500 ${tickFontPx}px "JetBrains Mono", monospace`;
+        for (let i = 0; i <= yAxis.count; i++) {
+          const val = i * yAxis.step;
+          const y = snap(toPlotY(val));
+          if (i > 0) {
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.78)';
+            ctx.lineWidth = Math.max(1, Math.round(0.9 * dpr));
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(padL + plotW, y);
+            ctx.stroke();
+          }
+          // Outward Y tick mark
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = Math.max(1, Math.round(1.1 * dpr));
+          ctx.beginPath();
+          ctx.moveTo(padL - tickMarkLen, y);
+          ctx.lineTo(padL, y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(formatAxisStress(val, yAxis.step), Math.round(padL - (isCompact ? 6 : 9) * dpr), Math.round(y));
+        }
+
+        for (let i = 0; i <= xAxis.count; i++) {
+          const val = i * xAxis.step;
+          const x = snap(toPlotX(val));
+          if (i > 0) {
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)';
+            ctx.lineWidth = Math.max(1, Math.round(0.9 * dpr));
+            ctx.beginPath();
+            ctx.moveTo(x, padT);
+            ctx.lineTo(x, padT + plotH);
+            ctx.stroke();
+          }
+          // Outward X tick mark
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = Math.max(1, Math.round(1.1 * dpr));
+          ctx.beginPath();
+          ctx.moveTo(x, padT + plotH);
+          ctx.lineTo(x, padT + plotH + tickMarkLen);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(formatAxisStrain(val, xAxis.step), Math.round(x), Math.round(padT + plotH + (isCompact ? 5.5 : 8) * dpr));
+        }
+
+        // Crisp subtle top/right plot frame + bold L-axes with directional arrowheads
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)';
+        ctx.lineWidth = Math.max(1, Math.round(1 * dpr));
+        ctx.beginPath();
+        ctx.moveTo(padL, snap(padT));
+        ctx.lineTo(snap(padL + plotW), snap(padT));
+        ctx.lineTo(snap(padL + plotW), snap(padT + plotH));
+        ctx.stroke();
+
+        const axX = snap(padL);
+        const axY = snap(padT + plotH);
+        ctx.strokeStyle = '#334155';
+        ctx.fillStyle = '#334155';
+        ctx.lineWidth = Math.max(1.3, Math.round(1.5 * dpr));
+        ctx.beginPath();
+        ctx.moveTo(axX, padT - 4 * dpr);
+        ctx.lineTo(axX, axY);
+        ctx.lineTo(padL + plotW + 6 * dpr, axY);
+        ctx.stroke();
+
+        // Y-axis arrowhead
+        ctx.beginPath();
+        ctx.moveTo(axX, padT - 8 * dpr);
+        ctx.lineTo(axX - 3.2 * dpr, padT - 2 * dpr);
+        ctx.lineTo(axX + 3.2 * dpr, padT - 2 * dpr);
+        ctx.closePath();
+        ctx.fill();
+
+        // X-axis arrowhead
+        ctx.beginPath();
+        ctx.moveTo(padL + plotW + 9 * dpr, axY);
+        ctx.lineTo(padL + plotW + 2.5 * dpr, axY - 3.2 * dpr);
+        ctx.lineTo(padL + plotW + 2.5 * dpr, axY + 3.2 * dpr);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp Axis Titles with Subscripts
+        const axisTitlePx = (isTiny ? 9 : (isCompact ? 9.8 : 11.5)) * dpr;
+        ctx.save();
+        ctx.fillStyle = '#1e293b';
+        fillRichText(
+          ctx,
+          isCompact
+            ? (state.mode === 'eng' ? 'Strain, ε' : 'True Strain, ε_{t}')
+            : (state.mode === 'eng' ? 'Engineering Strain, ε' : 'True Strain, ε_{t}'),
+          padL + plotW / 2,
+          h - (isTiny ? 3 : (isCompact ? 4 : 7)) * dpr,
+          '600',
+          axisTitlePx,
+          '"Inter", system-ui, sans-serif',
+          'center',
+          'bottom'
+        );
+        ctx.translate(Math.round((isTiny ? 9.5 : (isCompact ? 11.5 : 16)) * dpr), Math.round(padT + plotH / 2));
+        ctx.rotate(-Math.PI / 2);
+        fillRichText(
+          ctx,
+          isCompact
+            ? (state.mode === 'eng' ? 'Stress, σ (MPa)' : 'True σ_{t} (MPa)')
+            : (state.mode === 'eng' ? 'Engineering Stress, σ (MPa)' : 'True Stress, σ_{t} (MPa)'),
+          0,
+          0,
+          '600',
+          axisTitlePx,
+          '"Inter", system-ui, sans-serif',
+          'center',
+          'middle'
+        );
+        ctx.restore();
+
+        // ---------------------------------------------------------------------
+        // 3. Elastic Zoom Guides (Hooke Slope Triangle, 0.2% Offset, Unloading)
+        // ---------------------------------------------------------------------
+        let offsetHit = null;
+        if (isZoom) {
+          const s1Eps = epsEl * 0.22;
+          const s2Eps = epsEl * 0.68;
+          const p1 = evaluateResponse(mat, s1Eps);
+          const p2 = evaluateResponse(mat, s2Eps);
+          const x1 = toPlotX(state.mode === 'eng' ? p1.epsEng : p1.epsTrue);
+          const y1 = toPlotY(state.mode === 'eng' ? p1.sigmaEng : p1.sigmaTrue);
+          const x2 = toPlotX(state.mode === 'eng' ? p2.epsEng : p2.epsTrue);
+          const y2 = toPlotY(state.mode === 'eng' ? p2.sigmaEng : p2.sigmaTrue);
+
+          if (x2 - x1 > 12 * dpr && y1 - y2 > 12 * dpr) {
+            ctx.save();
+            ctx.strokeStyle = '#0284c7';
+            ctx.fillStyle = 'rgba(2, 132, 199, 0.09)';
+            ctx.lineWidth = 1.4 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y1);
+            ctx.lineTo(x2, y2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Crisp right-angle corner square
+            const sq = Math.min(8 * dpr, (x2 - x1) * 0.28, (y1 - y2) * 0.28);
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 1.1 * dpr;
+            ctx.strokeRect(x2 - sq, y1 - sq, sq, sq);
+
+            const slopeText = mat.type === 'rubber'
+              ? `E_{0} = ${mat.E.toFixed(1)} MPa`
+              : `E = ${mat.E >= 1000 ? `${(mat.E / 1000).toFixed(1)} GPa` : `${mat.E.toFixed(0)} MPa`}`;
+            const slopeFontPx = (isCompact ? 8.5 : 10.5) * dpr;
+            const slopeW = measureRichText(ctx, slopeText, '600', slopeFontPx, '"JetBrains Mono", monospace').width;
+            const slopeRightRoom = padL + plotW - (x2 + 6 * dpr);
+            ctx.fillStyle = '#0369a1';
+            if (slopeRightRoom >= slopeW) {
+              fillRichText(ctx, slopeText, x2 + 6 * dpr, (y1 + y2) / 2, '600', slopeFontPx, '"JetBrains Mono", monospace', 'left', 'middle');
+            } else {
+              fillRichText(ctx, slopeText, Math.max(padL + 4 * dpr, x1 - 4 * dpr), y2 + (y1 - y2) * 0.2, '600', slopeFontPx, '"JetBrains Mono", monospace', 'left', 'middle');
+            }
+            ctx.font = `600 ${(isCompact ? 8 : 9.5) * dpr}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Δε', Math.round((x1 + x2) / 2), Math.round(y1 + 4 * dpr));
+            ctx.restore();
+          }
+
+          if (mat.type === 'metal_smooth') {
+            offsetHit = findOffsetYieldIntersection(mat, 0.002, viewMaxEps * 1.15);
+            if (offsetHit && offsetHit.epsEng <= maxX) {
+              const ox0 = toPlotX(epsToRawX(0.002));
+              const oy0 = toPlotY(0);
+              const ox1 = toPlotX(state.mode === 'eng' ? offsetHit.epsEng : offsetHit.epsTrue);
+              const oy1 = toPlotY(state.mode === 'eng' ? offsetHit.sigmaEng : offsetHit.sigmaTrue);
+              ctx.save();
+              ctx.setLineDash([5 * dpr, 3.5 * dpr]);
+              ctx.strokeStyle = '#0f766e';
+              ctx.lineWidth = 1.5 * dpr;
+              ctx.beginPath();
+              ctx.moveTo(ox0, oy0);
+              ctx.lineTo(ox1, oy1);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = '#0f766e';
+              ctx.font = `600 ${(isCompact ? 8 : 9.5) * dpr}px "JetBrains Mono", monospace`;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText('0.2% off.', Math.round(ox0 + 4 * dpr), Math.round(oy0 - 5 * dpr));
+              ctx.restore();
+            }
+          }
+
+          if (epsEng > epsEl * 1.05 && mat.type !== 'rubber' && current.sigmaEng > 0) {
+            const unloadEpsEnd = Math.max(0, current.epsEng - current.sigmaEng / mat.E);
+            const ux1 = toPlotX(state.mode === 'eng' ? current.epsEng : current.epsTrue);
+            const uy1 = toPlotY(state.mode === 'eng' ? current.sigmaEng : current.sigmaTrue);
+            const ux0 = toPlotX(epsToRawX(unloadEpsEnd));
+            const uy0 = toPlotY(0);
+            if (ux0 > padL && ux0 < padL + plotW) {
+              ctx.save();
+              ctx.setLineDash([4 * dpr, 3 * dpr]);
+              ctx.strokeStyle = '#e11d48';
+              ctx.lineWidth = 1.6 * dpr;
+              ctx.beginPath();
+              ctx.moveTo(ux1, uy1);
+              ctx.lineTo(ux0, uy0);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Permanent set (ε_p) bracket along baseline
+              const brY = uy0 - 8 * dpr;
+              ctx.strokeStyle = '#be123c';
+              ctx.lineWidth = 1.2 * dpr;
+              ctx.beginPath();
+              ctx.moveTo(padL + 2 * dpr, brY);
+              ctx.lineTo(ux0, brY);
+              ctx.moveTo(ux0, uy0 - 12 * dpr);
+              ctx.lineTo(ux0, uy0 - 4 * dpr);
+              ctx.stroke();
+
+              ctx.fillStyle = '#be123c';
+              fillRichText(ctx, isCompact ? 'ε_{p}' : 'ε_{p} (perm. set)', (padL + ux0) / 2, brY - 9 * dpr, '600', (isCompact ? 8 : 9.5) * dpr, '"JetBrains Mono", monospace', 'center', 'middle');
+              ctx.restore();
+            }
+          }
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. Strain-Energy Area with Crisp 45° Diagonal Hatching
+        // ---------------------------------------------------------------------
+        const curXRaw = state.mode === 'eng' ? current.epsEng : current.epsTrue;
+        const curYRaw = state.mode === 'eng' ? current.sigmaEng : current.sigmaTrue;
+        const clampedCurXRaw = Math.min(curXRaw, maxX);
+        const curPlotX = toPlotX(clampedCurXRaw);
+        const curPlotY = toPlotY(curYRaw);
+
+        if (epsEng > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(padL, padT + plotH);
+          for (const s of samples) {
+            if (s.epsEng > epsEng) break;
+            ctx.lineTo(toPlotX(s.x), toPlotY(s.y));
+          }
+          if (epsEng <= viewMaxEps + 1e-9) {
+            ctx.lineTo(curPlotX, curPlotY);
+            ctx.lineTo(curPlotX, padT + plotH);
+          } else {
+            const last = samples[samples.length - 1];
+            ctx.lineTo(toPlotX(last.x), toPlotY(last.y));
+            ctx.lineTo(toPlotX(last.x), padT + plotH);
+          }
+          ctx.closePath();
+
+          const areaColor = activeRegion ? activeRegion.color : '#0284c7';
+          const areaGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+          areaGrad.addColorStop(0, `${areaColor}26`);
+          areaGrad.addColorStop(1, `${areaColor}06`);
+          ctx.fillStyle = areaGrad;
+          ctx.fill();
+
+          // Subtle 45-degree technical hatching inside shaded integral
+          ctx.clip();
+          ctx.strokeStyle = `${areaColor}1a`;
+          ctx.lineWidth = Math.max(1, 0.9 * dpr);
+          const hatchStep = Math.round((isCompact ? 8 : 9) * dpr);
+          ctx.beginPath();
+          for (let hx = padL - plotH; hx < padL + plotW + plotH; hx += hatchStep) {
+            ctx.moveTo(hx, padT + plotH);
+            ctx.lineTo(hx + plotH, padT);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. Companion Reference Curve (True vs Eng) + Crisp Main Curve
+        // ---------------------------------------------------------------------
+        const placedBoxes = [];
+        if (!isZoom) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(padL, padT, plotW, plotH);
+          ctx.clip();
+
+          ctx.setLineDash([5 * dpr, 4 * dpr]);
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.48)';
+          ctx.lineWidth = (isCompact ? 1.2 : 1.5) * dpr;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          samples.forEach((s, idx) => {
+            const px = toPlotX(s.compX);
+            const py = toPlotY(s.compY);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+
+          // Compact legend chip in top-right corner of plot when room allows
+          if (plotW >= 180 * dpr && plotH >= 115 * dpr) {
+            ctx.save();
+            const legFontPx = (isCompact ? 8 : 9.5) * dpr;
+            const legText = isCompact
+              ? (state.mode === 'eng' ? 'True σ_{t}' : 'Eng σ')
+              : (state.mode === 'eng' ? 'True σ_{t} (ref)' : 'Eng σ (ref)');
+            const legTW = measureRichText(ctx, legText, '500', legFontPx, '"Inter", system-ui, sans-serif').width;
+            const legLineW = (isCompact ? 12 : 16) * dpr;
+            const legW = Math.round(legTW + legLineW + (isCompact ? 14 : 18) * dpr);
+            const legH = Math.round((isCompact ? 16 : 20) * dpr);
+            const legX = Math.round(padL + plotW - legW - 6 * dpr);
+            const legY = Math.round(padT + 6 * dpr);
+            roundedRectPath(ctx, legX + 0.5, legY + 0.5, legW, legH, 4.5 * dpr);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)';
+            ctx.lineWidth = 1 * dpr;
+            ctx.stroke();
+
+            ctx.setLineDash([3 * dpr, 2.2 * dpr]);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.4 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(legX + 6 * dpr, Math.round(legY + legH / 2) + 0.5);
+            ctx.lineTo(legX + 6 * dpr + legLineW, Math.round(legY + legH / 2) + 0.5);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#475569';
+            fillRichText(ctx, legText, legX + 10 * dpr + legLineW, legY + legH / 2, '500', legFontPx, '"Inter", system-ui, sans-serif', 'left', 'middle');
+            ctx.restore();
+
+            placedBoxes.push({ x: legX - 4 * dpr, y: legY - 4 * dpr, w: legW + 8 * dpr, h: legH + 8 * dpr });
+          }
+        }
+
+        // Full reference curve (crisp muted slate)
+        ctx.save();
+        ctx.beginPath();
+        samples.forEach((s, idx) => {
+          const px = toPlotX(s.x);
+          const py = toPlotY(s.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+        ctx.lineWidth = (isCompact ? 1.8 : 2.1) * dpr;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Active traced curve with subtle white halo + region-colored gradient stroke
+        if (epsEng > 0) {
+          const activePts = [];
+          for (const s of samples) {
+            if (s.epsEng > epsEng) break;
+            activePts.push({ px: toPlotX(s.x), py: toPlotY(s.y) });
+          }
+          if (epsEng <= viewMaxEps + 1e-9) {
+            activePts.push({ px: curPlotX, py: curPlotY });
+          }
+
+          if (activePts.length > 1) {
+            const tracePath = () => {
+              ctx.beginPath();
+              activePts.forEach((p, idx) => {
+                if (idx === 0) ctx.moveTo(p.px, p.py);
+                else ctx.lineTo(p.px, p.py);
+              });
+            };
+
+            // White outer halo so curve stays ultra-crisp over gridlines
+            tracePath();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.lineWidth = (isCompact ? 4.4 : 5.4) * dpr;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Region-colored horizontal gradient along the active curve
+            const curveGrad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
+            regions.forEach((r) => {
+              const s0 = Math.max(0, Math.min(1, epsToRawX(r.epsStart) / maxX));
+              const s1 = Math.max(0, Math.min(1, epsToRawX(r.epsEnd) / maxX));
+              curveGrad.addColorStop(s0, r.color);
+              curveGrad.addColorStop(s1, r.color);
+            });
+
+            tracePath();
+            ctx.strokeStyle = curveGrad;
+            ctx.lineWidth = (isCompact ? 2.4 : 3) * dpr;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // ---------------------------------------------------------------------
+        // 6. Collision- & Curve-Avoiding Publication Callout Cards
+        // ---------------------------------------------------------------------
+        const curveScreenPts = samples.map((s) => ({ x: toPlotX(s.x), y: toPlotY(s.y) }));
+
+        const boxesOverlap = (a, b, gap) => (
+          a.x < b.x + b.w + gap &&
+          a.x + a.w + gap > b.x &&
+          a.y < b.y + b.h + gap &&
+          a.y + a.h + gap > b.y
+        );
+
+        const countCurveHits = (box) => {
+          let hits = 0;
+          const m = 4 * dpr;
+          for (let i = 0; i < curveScreenPts.length; i += 3) {
+            const p = curveScreenPts[i];
+            if (p.x >= box.x - m && p.x <= box.x + box.w + m && p.y >= box.y - m && p.y <= box.y + box.h + m) {
+              hits++;
+            }
+          }
+          return hits;
+        };
+
+        const drawKeyPoint = (title, compactTitle, targetEps, color, offXCss, offYCss, align, optional = false) => {
+          const clampedEps = Math.max(0, Math.min(mat.fractureStrain, targetEps));
+          if (clampedEps > viewMaxEps + 1e-6) return;
+          const pt = evaluateResponse(mat, clampedEps);
+          const rx = state.mode === 'eng' ? pt.epsEng : pt.epsTrue;
+          const ry = state.mode === 'eng' ? pt.sigmaEng : pt.sigmaTrue;
+          const px = toPlotX(rx);
+          const py = toPlotY(ry);
+
+          const stressStr = ry >= 100 ? ry.toFixed(0) : ry.toFixed(1);
+          const detail = `${stressStr} MPa · ${formatStrainAuto(rx, true)}`;
+          const compactLine = `${compactTitle} · ${stressStr}`;
+
+          ctx.save();
+          // Always draw the crisp key point marker on the curve
+          const drawDot = () => {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(px, py, (isCompact ? 3.4 : 4.4) * dpr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(px, py, (isCompact ? 2.2 : 2.8) * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          };
+
+          const titleSize = (isCompact ? 8.2 : 10.5) * dpr;
+          const detailSize = 9.5 * dpr;
+          const accentW = Math.round((isCompact ? 2.5 : 3) * dpr);
+          const padX = Math.round((isCompact ? 5.5 : 8) * dpr);
+          const padY = Math.round((isCompact ? 3.5 : 5) * dpr);
+
+          let boxW;
+          let boxH;
+          if (isCompact) {
+            const lineW = measureRichText(ctx, compactLine, '600', titleSize, '"Inter", system-ui, sans-serif').width;
+            boxW = Math.round(lineW + padX * 2 + accentW);
+            boxH = Math.round(15 * dpr + padY);
+          } else {
+            const titleW = measureRichText(ctx, title, '600', titleSize, '"Inter", system-ui, sans-serif').width;
+            ctx.font = `500 ${detailSize}px "JetBrains Mono", monospace`;
+            const detailW = ctx.measureText(detail).width;
+            boxW = Math.round(Math.max(titleW, detailW) + padX * 2 + accentW);
+            boxH = Math.round(31 * dpr + padY);
+          }
+          const gap = (isCompact ? 4 : 7) * dpr;
+          const distScale = isCompact ? 0.65 : 1;
+
+          const makeCandidate = (dx, dy, al) => {
+            let bx = px + dx * distScale * dpr;
+            if (al === 'center') bx -= boxW / 2;
+            else if (al === 'right') bx -= boxW;
+            const by = py + dy * distScale * dpr - boxH / 2;
+            return {
+              x: Math.round(Math.max(padL + 4 * dpr, Math.min(padL + plotW - boxW - 4 * dpr, bx))),
+              y: Math.round(Math.max(padT + 4 * dpr, Math.min(padT + plotH - boxH - 4 * dpr, by))),
+              w: boxW,
+              h: boxH
+            };
+          };
+
+          const candidates = [
+            [offXCss, offYCss, align],
+            [offXCss, offYCss - 34, align],
+            [offXCss, offYCss + 36, align],
+            [24, -44, 'left'],
+            [24, 48, 'left'],
+            [-24, -44, 'right'],
+            [-24, 48, 'right'],
+            [0, -56, 'center'],
+            [0, 56, 'center']
+          ];
+
+          let bestBox = makeCandidate(offXCss, offYCss, align);
+          let bestScore = Infinity;
+
+          candidates.forEach(([dx, dy, al], idx) => {
+            const box = makeCandidate(dx, dy, al);
+            let overlapCount = 0;
+            for (const pb of placedBoxes) {
+              if (boxesOverlap(box, pb, gap)) overlapCount++;
+            }
+            const curveHits = countCurveHits(box);
+            const score = overlapCount * 1000 + curveHits * 14 + idx * 3;
+            if (score < bestScore) {
+              bestScore = score;
+              bestBox = box;
+            }
+          });
+
+          // On compact mobile screens, skip colliding optional labels to prevent clutter
+          if (isCompact && optional && bestScore >= 1000) {
+            drawDot();
+            ctx.restore();
+            return;
+          }
+
+          placedBoxes.push(bestBox);
+
+          const boxX = bestBox.x;
+          const boxY = bestBox.y;
+          const anchorX = Math.max(boxX + 4 * dpr, Math.min(boxX + boxW - 4 * dpr, px));
+          const anchorY = Math.max(boxY + 4 * dpr, Math.min(boxY + boxH - 4 * dpr, py));
+
+          // Crisp leader line with white halo
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.lineWidth = (isCompact ? 2.4 : 3) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(anchorX, anchorY);
+          ctx.stroke();
+
+          ctx.strokeStyle = `${color}b0`;
+          ctx.lineWidth = (isCompact ? 1.05 : 1.25) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(anchorX, anchorY);
+          ctx.stroke();
+
+          drawDot();
+
+          // Callout card with crisp border, subtle shadow, and colored left accent stripe
+          ctx.save();
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
+          ctx.shadowBlur = 6 * dpr;
+          ctx.shadowOffsetY = 1.5 * dpr;
+          roundedRectPath(ctx, boxX + 0.5, boxY + 0.5, boxW, boxH, (isCompact ? 4.5 : 6) * dpr);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+
+          roundedRectPath(ctx, boxX + 0.5, boxY + 0.5, boxW, boxH, (isCompact ? 4.5 : 6) * dpr);
+          ctx.strokeStyle = `${color}55`;
+          ctx.lineWidth = 1 * dpr;
+          ctx.stroke();
+
+          // Left color stripe clipped cleanly to rounded card
+          ctx.save();
+          roundedRectPath(ctx, boxX + 0.5, boxY + 0.5, boxW, boxH, (isCompact ? 4.5 : 6) * dpr);
+          ctx.clip();
+          ctx.fillStyle = color;
+          ctx.fillRect(boxX, boxY, accentW + 1, boxH + 1);
+          ctx.restore();
+
+          // Card text
+          const textX = boxX + accentW + padX;
+          ctx.fillStyle = '#0f172a';
+          if (isCompact) {
+            fillRichText(ctx, compactLine, textX, boxY + boxH / 2, '600', titleSize, '"Inter", system-ui, sans-serif', 'left', 'middle');
+          } else {
+            fillRichText(ctx, title, textX, boxY + padY + 1 * dpr, '600', titleSize, '"Inter", system-ui, sans-serif', 'left', 'top');
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = '#475569';
+            ctx.font = `500 ${detailSize}px "JetBrains Mono", monospace`;
+            ctx.fillText(detail, Math.round(textX), Math.round(boxY + padY + 15.5 * dpr));
+          }
+          ctx.restore();
+        };
+
+        if (isZoom) {
+          if (mat.type === 'metal_yield_plateau') {
+            drawKeyPoint('Prop. Limit', 'Prop.', (mat.yield / mat.E) * 0.85, '#0284c7', -16, 48, 'right', true);
+            drawKeyPoint('Upper Yield (σ_{yu})', 'σ_{yu}', epsEl, '#0f766e', 24, -26, 'left', false);
+            drawKeyPoint('Yield Drop', 'Drop', Math.min(viewMaxEps * 0.92, epsEl * 3.0), '#0d9488', -16, 48, 'right', true);
+          } else if (mat.type === 'metal_smooth') {
+            drawKeyPoint('Elastic Limit', 'Limit', epsEl, '#0284c7', -14, -44, 'right', false);
+            if (offsetHit) {
+              drawKeyPoint('Yield (0.2% off.)', 'σ_{0.2%}', offsetHit.epsEng, '#0f766e', 22, 48, 'left', false);
+            }
+          } else if (mat.type === 'polymer') {
+            drawKeyPoint('Prop. Limit', 'Prop.', epsEl * 0.8, '#0284c7', -14, 46, 'right', true);
+            drawKeyPoint('Yield (σ_{y})', 'σ_{y}', epsEl, '#0f766e', 18, -38, 'left', false);
+          } else {
+            drawKeyPoint('Entropic End', 'Entrop.', epsEl, '#0f766e', 0, -42, 'center', false);
+          }
+        } else {
+          let peakSample = samples[0];
+          for (const s of samples) {
+            if (s.y > peakSample.y) peakSample = s;
+          }
+
+          if (mat.type !== 'rubber') {
+            if (mat.type === 'metal_yield_plateau') {
+              let minPt = samples.find((s) => s.epsEng > epsEl) || samples[0];
+              for (const s of samples) {
+                if (s.epsEng > epsEl && s.epsEng < epsEl + (mat.fractureStrain - epsEl) * 0.14) {
+                  if (s.y < minPt.y) minPt = s;
+                }
+              }
+              drawKeyPoint('Upper Yield (σ_{yu})', 'σ_{yu}', epsEl, '#0f766e', 18, -56, 'left', false);
+              drawKeyPoint('Lower Yield (σ_{yl})', 'σ_{yl}', minPt.epsEng, '#0d9488', 24, 52, 'left', true);
+            } else {
+              drawKeyPoint('Yield (σ_{y})', 'σ_{y}', epsEl, '#0f766e', 20, -48, 'left', false);
+            }
+            drawKeyPoint('UTS (σ_{u})', 'UTS', peakSample.epsEng, '#4f46e5', 0, -46, 'center', false);
+            const neckEps = epsEl + (mat.fractureStrain - epsEl) * 0.78;
+            drawKeyPoint('Necking', 'Neck', neckEps, '#d97706', -18, 48, 'right', true);
+          } else {
+            drawKeyPoint('Peak', 'Peak', peakSample.epsEng, '#4f46e5', -14, -46, 'center', false);
+          }
+          drawKeyPoint('Fracture (σ_{f})', 'Frac', mat.fractureStrain, '#dc2626', -18, -46, 'right', false);
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. Current Strain Crosshair, Marker & Live Axis Value Badges
+        // ---------------------------------------------------------------------
+        if (epsEng <= viewMaxEps + 1e-6) {
+          const markerColor = activeRegion ? activeRegion.color : '#0284c7';
+          ctx.save();
+          ctx.setLineDash([3.5 * dpr, 3 * dpr]);
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.36)';
+          ctx.lineWidth = Math.max(1, 1.1 * dpr);
+          ctx.beginPath();
+          ctx.moveTo(snap(curPlotX), curPlotY);
+          ctx.lineTo(snap(curPlotX), padT + plotH);
+          ctx.moveTo(padL, snap(curPlotY));
+          ctx.lineTo(curPlotX, snap(curPlotY));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Pulsing halo + crisp target marker
+          ctx.fillStyle = `${markerColor}2c`;
+          ctx.beginPath();
+          ctx.arc(curPlotX, curPlotY, (isCompact ? 8 : 10) * dpr, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(curPlotX, curPlotY, (isCompact ? 5 : 6) * dpr, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = markerColor;
+          ctx.beginPath();
+          ctx.arc(curPlotX, curPlotY, (isCompact ? 3.2 : 3.8) * dpr, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Live Axis Value Badges when strain > 0
+          if (epsEng > 1e-6) {
+            ctx.font = `600 ${(isCompact ? 8 : 9.5) * dpr}px "JetBrains Mono", monospace`;
+            const xBadgeText = formatStrainAuto(curXRaw, true);
+            const xBW = Math.round(ctx.measureText(xBadgeText).width + (isCompact ? 7 : 10) * dpr);
+            const xBH = Math.round((isCompact ? 14 : 17) * dpr);
+            const xBX = Math.round(Math.max(padL, Math.min(padL + plotW - xBW, curPlotX - xBW / 2)));
+            const xBY = Math.round(padT + plotH + (isCompact ? 3.5 : 5) * dpr);
+            roundedRectPath(ctx, xBX, xBY, xBW, xBH, 3.5 * dpr);
+            ctx.fillStyle = markerColor;
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(xBadgeText, Math.round(xBX + xBW / 2), Math.round(xBY + xBH / 2 + 0.5 * dpr));
+
+            const yBadgeText = curYRaw >= 100 ? curYRaw.toFixed(0) : curYRaw.toFixed(1);
+            const yBW = Math.round(ctx.measureText(yBadgeText).width + (isCompact ? 7 : 10) * dpr);
+            const yBH = Math.round((isCompact ? 14 : 17) * dpr);
+            const yBX = Math.round(Math.max(2 * dpr, padL - yBW - (isCompact ? 4 : 6) * dpr));
+            const yBY = Math.round(Math.max(padT, Math.min(padT + plotH - yBH, curPlotY - yBH / 2)));
+            roundedRectPath(ctx, yBX, yBY, yBW, yBH, 3.5 * dpr);
+            ctx.fillStyle = markerColor;
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(yBadgeText, Math.round(yBX + yBW / 2), Math.round(yBY + yBH / 2 + 0.5 * dpr));
+          }
+          ctx.restore();
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. Interactive Hover Inspection Crosshair & Tangent Modulus Tooltip
+        // ---------------------------------------------------------------------
+        if (state.hoverPlot && !scrubbing) {
+          const hxCss = state.hoverPlot.xCss;
+          const hyCss = state.hoverPlot.yCss;
+          const l = state.curveLayout;
+          if (hxCss >= l.padL && hxCss <= l.padL + l.plotW && hyCss >= l.padT && hyCss <= l.padT + l.plotH) {
+            const relX = (hxCss - l.padL) / l.plotW;
+            const rawHoverX = relX * maxX;
+            const hoverEps = Math.max(0, Math.min(viewMaxEps, state.mode === 'eng' ? rawHoverX : Math.exp(rawHoverX) - 1));
+            const hp = evaluateResponse(mat, hoverEps);
+            const hRawX = state.mode === 'eng' ? hp.epsEng : hp.epsTrue;
+            const hRawY = state.mode === 'eng' ? hp.sigmaEng : hp.sigmaTrue;
+            const hpx = toPlotX(hRawX);
+            const hpy = toPlotY(hRawY);
+
+            const dEps = Math.max(1e-5, viewMaxEps * 0.0025);
+            const eMinus = Math.max(0, hoverEps - dEps);
+            const ePlus = Math.min(mat.fractureStrain, hoverEps + dEps);
+            const pM = evaluateResponse(mat, eMinus);
+            const pP = evaluateResponse(mat, ePlus);
+            const dxM = state.mode === 'eng' ? (pP.epsEng - pM.epsEng) : (pP.epsTrue - pM.epsTrue);
+            const dyM = state.mode === 'eng' ? (pP.sigmaEng - pM.sigmaEng) : (pP.sigmaTrue - pM.sigmaTrue);
+            const tangentMPa = dxM > 1e-9 ? dyM / dxM : 0;
+            const tangentStr = Math.abs(tangentMPa) >= 1000
+              ? `${(tangentMPa / 1000).toFixed(1)} GPa`
+              : `${tangentMPa.toFixed(0)} MPa`;
+
+            let hoverReg = regions[0];
+            for (const r of regions) {
+              if (hoverEps >= r.epsStart && hoverEps <= r.epsEnd + 1e-9) hoverReg = r;
+            }
+
+            ctx.save();
+            ctx.setLineDash([2.5 * dpr, 2.5 * dpr]);
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+            ctx.lineWidth = Math.max(1, 1 * dpr);
+            ctx.beginPath();
+            ctx.moveTo(snap(hpx), padT);
+            ctx.lineTo(snap(hpx), padT + plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2 * dpr;
+            ctx.beginPath();
+            ctx.arc(hpx, hpy, (isCompact ? 3.8 : 4.5) * dpr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            const line1 = hoverReg ? hoverReg.label : hp.regime;
+            const line2 = `ε ${formatStrainAuto(hRawX, isCompact)}  ·  σ ${hRawY >= 100 ? hRawY.toFixed(0) : hRawY.toFixed(1)} MPa`;
+            const line3 = `dσ/dε: ${tangentStr}`;
+
+            const tipF1 = (isCompact ? 8.5 : 10) * dpr;
+            const tipF2 = (isCompact ? 8 : 9.5) * dpr;
+            ctx.font = `600 ${tipF1}px "Inter", system-ui, sans-serif`;
+            const w1 = ctx.measureText(line1).width + 12 * dpr;
+            ctx.font = `500 ${tipF2}px "JetBrains Mono", monospace`;
+            const w2 = ctx.measureText(line2).width;
+            const w3 = ctx.measureText(line3).width;
+
+            const tipW = Math.round(Math.max(w1, w2, w3) + (isCompact ? 14 : 18) * dpr);
+            const tipH = Math.round((isCompact ? 44 : 52) * dpr);
+            let tipX = Math.round(hpx + 12 * dpr);
+            if (tipX + tipW > padL + plotW - 2 * dpr) tipX = Math.round(hpx - tipW - 12 * dpr);
+            tipX = Math.max(padL + 2 * dpr, Math.min(padL + plotW - tipW - 2 * dpr, tipX));
+            let tipY = Math.round(hpy - tipH - 10 * dpr);
+            if (tipY < padT + 2 * dpr) tipY = Math.round(hpy + 12 * dpr);
+            tipY = Math.max(padT + 2 * dpr, Math.min(padT + plotH - tipH - 2 * dpr, tipY));
+
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+            ctx.shadowBlur = 10 * dpr;
+            ctx.shadowOffsetY = 3 * dpr;
+            roundedRectPath(ctx, tipX, tipY, tipW, tipH, 6 * dpr);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+            ctx.lineWidth = 1 * dpr;
+            ctx.stroke();
+
+            ctx.fillStyle = hoverReg ? hoverReg.color : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(tipX + (isCompact ? 9 : 11) * dpr, tipY + (isCompact ? 10.5 : 12) * dpr, 2.8 * dpr, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = `600 ${tipF1}px "Inter", system-ui, sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(line1, Math.round(tipX + (isCompact ? 16 : 19) * dpr), Math.round(tipY + (isCompact ? 10.5 : 12) * dpr));
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = `500 ${tipF2}px "JetBrains Mono", monospace`;
+            ctx.fillText(line2, Math.round(tipX + (isCompact ? 7 : 9) * dpr), Math.round(tipY + (isCompact ? 23.5 : 28) * dpr));
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(line3, Math.round(tipX + (isCompact ? 7 : 9) * dpr), Math.round(tipY + (isCompact ? 35 : 42) * dpr));
+            ctx.restore();
+          }
+        }
+
+        return { current, samples, regions, activeRegion };
+      }
+
+      // =========================================================================
+      // 6A. 2D FEA TENSILE SPECIMEN RENDERER
+      // =========================================================================
+      function stressToColor(ratio) {
+        const t = Math.max(0, Math.min(1, ratio));
+        const stops = [
+          [0.0, 37, 99, 235],   // #2563eb
+          [0.25, 6, 182, 212],  // #06b6d4
+          [0.5, 34, 197, 94],   // #22c55e
+          [0.75, 234, 179, 8],  // #eab308
+          [1.0, 239, 68, 68]    // #ef4444
+        ];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const [t0, r0, g0, b0] = stops[i];
+          const [t1, r1, g1, b1] = stops[i + 1];
+          if (t >= t0 && t <= t1) {
+            const u = (t - t0) / (t1 - t0);
+            const r = Math.round(r0 + (r1 - r0) * u);
+            const g = Math.round(g0 + (g1 - g0) * u);
+            const b = Math.round(b0 + (b1 - b0) * u);
+            return `rgb(${r}, ${g}, ${b})`;
+          }
+        }
+        return 'rgb(239, 68, 68)';
+      }
+
+      function drawFEA(mat, epsEng, legendPeak) {
+        const { w, h, dpr, cssW, cssH } = fitCanvasToParent(el.feaCanvas);
+        const ctx = el.feaCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, w, h);
+
+        const compact = cssW < 280 || cssH < 130;
+        const pt = evaluateResponse(mat, epsEng);
+        const curStress = state.mode === 'eng' ? pt.sigmaEng : pt.sigmaTrue;
+        const fracFrac = Math.max(0, Math.min(1, epsEng / Math.max(1e-6, mat.fractureStrain)));
+        const isFractured = fracFrac >= 0.965;
+        const isCracking = fracFrac >= 0.88 && !isFractured;
+        const stressUnloaded = isFractured ? 0.10 : 1;
+        const baseStressRatio = Math.min(1.15, (curStress / Math.max(1e-6, legendPeak)) * stressUnloaded);
+
+        // Proportional sizing so dog-bone + grips + arrows never clip on narrow or short phones
+        const legendReserve = compact ? 22 * dpr : 28 * dpr;
+        const centerY = (h - legendReserve) * 0.52;
+        const centerX = w * 0.5;
+        const edgeMargin = (compact ? 6 : 12) * dpr;
+        const gripW = Math.max(9 * dpr, Math.min(24 * dpr, w * 0.065));
+        const arrowGap = (compact ? 3 : 5) * dpr;
+        const arrowLen = Math.max(9 * dpr, Math.min(28 * dpr, w * 0.06));
+        const maxGapHalf = Math.min(24 * dpr, w * 0.075);
+
+        const visualStretch = mat.type === 'rubber'
+          ? Math.min(0.42, fracFrac * 0.42)
+          : Math.min(0.32, fracFrac * 0.32);
+
+        const maxAllowedHalfBar = Math.max(
+          18 * dpr,
+          w * 0.5 - edgeMargin - gripW - arrowGap - arrowLen - maxGapHalf - 2 * dpr
+        );
+        const unstretchedHalfLen = Math.min(maxAllowedHalfBar / 1.32, 175 * dpr);
+        const baseHalfLen = unstretchedHalfLen * (1 + visualStretch * 0.72);
+
+        const availH = Math.max(24 * dpr, h - legendReserve - (compact ? 16 : 24) * dpr);
+        const gaugeHalfH = Math.max(10 * dpr, Math.min(availH * 0.28, 30 * dpr));
+        const gripExtraH = gaugeHalfH * 0.42;
+
+        // Poisson thinning & localized necking strength
+        const uniformThin = mat.type === 'rubber'
+          ? Math.min(0.38, mat.nu * fracFrac * 0.52)
+          : Math.min(0.16, mat.nu * Math.min(epsEng, 0.35) * 0.9);
+        const neckStart = mat.type === 'rubber' ? 0.92 : (mat.type === 'polymer' ? 0.65 : 0.55);
+        const neckProg = mat.type === 'rubber'
+          ? 0
+          : Math.max(0, Math.min(1, (fracFrac - neckStart) / Math.max(0.01, 0.965 - neckStart)));
+        const neckDepth = neckProg * (state.notched ? 0.38 : 0.44);
+        const notchBase = state.notched ? 0.22 : 0.0;
+
+        // Post-fracture separation gap & slight elastic recoil
+        const gapHalf = isFractured
+          ? maxGapHalf * (0.35 + 0.65 * ((fracFrac - 0.965) / 0.035))
+          : 0;
+        const recoilFrac = isFractured ? 0.03 : 0;
+
+        const halfWidthAt = (uAbs) => {
+          const shoulder = uAbs > 0.74 ? Math.pow((uAbs - 0.74) / 0.26, 1.8) * gripExtraH : 0;
+          const notchCut = state.notched ? notchBase * Math.exp(-Math.pow(uAbs / 0.14, 2)) : 0;
+          const neckCut = neckDepth * Math.exp(-Math.pow(uAbs / 0.30, 2));
+          const mult = Math.max(0.32, 1 - uniformThin - notchCut - neckCut);
+          return gaugeHalfH * mult + shoulder;
+        };
+
+        const fractureOffsetAt = (vNorm, isLeftSide) => {
+          const av = Math.abs(vNorm);
+          const scale = Math.min(1, gaugeHalfH / (24 * dpr));
+          if (state.notched) {
+            return (isLeftSide ? -1 : 1) * 1.5 * scale * dpr * Math.sin(vNorm * 3.1);
+          }
+          if (mat.type === 'polymer' || mat.type === 'rubber') {
+            return Math.sin(vNorm * 5.2 + 0.4) * 3.5 * scale * dpr;
+          }
+          const cup = av < 0.55 ? 0 : (av - 0.55) / 0.45;
+          return (isLeftSide ? -1 : 1) * cup * 8 * scale * dpr;
+        };
+
+        const nxHalf = compact ? 8 : 10;
+        const ny = compact ? 4 : 6;
+
+        const drawHalf = (side) => {
+          const isLeft = side < 0;
+          const nodes = [];
+          for (let i = 0; i <= nxHalf; i++) {
+            const col = [];
+            const t = i / nxHalf;
+            const localXAbs = t * baseHalfLen * (1 - recoilFrac);
+            const hw = halfWidthAt(t);
+
+            for (let j = 0; j <= ny; j++) {
+              const vNorm = (j / ny) * 2 - 1;
+              const edgeShift = isFractured ? fractureOffsetAt(vNorm, isLeft) * (1 - t) : 0;
+              const x = centerX + side * (gapHalf + localXAbs) + edgeShift;
+              const y = centerY + vNorm * hw;
+              const stressFactor = (1 / Math.max(0.36, hw / gaugeHalfH)) *
+                (state.notched ? 1 + 0.55 * Math.exp(-Math.pow(t / 0.16, 2)) * (0.45 + 0.55 * Math.abs(vNorm)) : 1) *
+                (t > 0.78 ? 0.65 : 1);
+              col.push({ x, y, stressFactor, t, vNorm });
+            }
+            nodes.push(col);
+          }
+
+          for (let i = 0; i < nxHalf; i++) {
+            for (let j = 0; j < ny; j++) {
+              const a = nodes[i][j];
+              const b = nodes[i + 1][j];
+              const c = nodes[i + 1][j + 1];
+              const d = nodes[i][j + 1];
+
+              const drawTri = (p1, p2, p3) => {
+                const avgF = (p1.stressFactor + p2.stressFactor + p3.stressFactor) / 3;
+                const localRatio = isFractured
+                  ? Math.min(0.45, baseStressRatio * avgF + (p1.t < 0.12 ? 0.25 : 0))
+                  : Math.min(1, baseStressRatio * avgF * 0.92);
+                ctx.fillStyle = stressToColor(localRatio);
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.lineTo(p3.x, p3.y);
+                ctx.closePath();
+                ctx.fill();
+                if (state.showMesh) {
+                  ctx.strokeStyle = 'rgba(15, 23, 42, 0.24)';
+                  ctx.lineWidth = 0.7 * dpr;
+                  ctx.stroke();
+                } else {
+                  ctx.strokeStyle = ctx.fillStyle;
+                  ctx.lineWidth = 0.4 * dpr;
+                  ctx.stroke();
+                }
+              };
+
+              drawTri(a, b, c);
+              drawTri(a, c, d);
+            }
+          }
+
+          // Outer outline
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = (compact ? 1.1 : 1.4) * dpr;
+          ctx.beginPath();
+          for (let i = 0; i <= nxHalf; i++) {
+            const p = nodes[i][0];
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          for (let i = nxHalf; i >= 0; i--) {
+            const p = nodes[i][ny];
+            ctx.lineTo(p.x, p.y);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          if (isFractured) {
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = (compact ? 1.8 : 2.4) * dpr;
+            ctx.beginPath();
+            for (let j = 0; j <= ny; j++) {
+              const p = nodes[0][j];
+              if (j === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+
+          // Grip jaw clamp
+          const endTop = nodes[nxHalf][0];
+          const endBot = nodes[nxHalf][ny];
+          const jawPad = (compact ? 3.5 : 6) * dpr;
+          const jawX = isLeft ? endTop.x - gripW : endTop.x;
+          const jawY = endTop.y - jawPad;
+          const jawH = (endBot.y - endTop.y) + jawPad * 2;
+
+          ctx.fillStyle = '#334155';
+          roundedRectPath(ctx, jawX, jawY, gripW, jawH, (compact ? 2.5 : 4) * dpr);
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1 * dpr;
+          ctx.stroke();
+
+          const teeth = compact ? 3 : 4;
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+          ctx.lineWidth = 0.9 * dpr;
+          for (let k = 1; k <= teeth; k++) {
+            const hy = jawY + (k / (teeth + 1)) * jawH;
+            ctx.beginPath();
+            ctx.moveTo(jawX + 2 * dpr, hy);
+            ctx.lineTo(jawX + gripW - 2 * dpr, hy);
+            ctx.stroke();
+          }
+
+          // Load arrow (F ↔), dimmed post-fracture
+          const arrowStartX = isLeft ? jawX - arrowGap : jawX + gripW + arrowGap;
+          const arrowEndX = arrowStartX + side * arrowLen;
+          const headW = (compact ? 4 : 6) * dpr;
+          const headH = (compact ? 2.8 : 4) * dpr;
+          ctx.save();
+          ctx.globalAlpha = isFractured ? 0.25 : (epsEng > 0 ? 0.95 : 0.45);
+          ctx.strokeStyle = '#0f172a';
+          ctx.fillStyle = '#0f172a';
+          ctx.lineWidth = (compact ? 1.5 : 2) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(arrowStartX, centerY);
+          ctx.lineTo(arrowEndX, centerY);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(arrowEndX, centerY);
+          ctx.lineTo(arrowEndX - side * headW, centerY - headH);
+          ctx.lineTo(arrowEndX - side * headW, centerY + headH);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.font = `600 ${(compact ? 7.5 : 9.5) * dpr}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('F', (arrowStartX + arrowEndX) / 2, centerY - (compact ? 4 : 6) * dpr);
+          ctx.restore();
+        };
+
+        drawHalf(-1);
+        drawHalf(1);
+
+        // Pre-fracture cracking overlay (88%–96.5%)
+        if (isCracking) {
+          const crackProg = (fracFrac - 0.88) / (0.965 - 0.88);
+          const neckHw = halfWidthAt(0);
+          ctx.save();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = (1.5 + crackProg * 1.2) * dpr;
+          if (state.notched) {
+            const len = neckHw * 0.72 * crackProg;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - neckHw);
+            ctx.lineTo(centerX + 2 * dpr, centerY - neckHw + len * 0.55);
+            ctx.lineTo(centerX - 1 * dpr, centerY - neckHw + len);
+            ctx.moveTo(centerX, centerY + neckHw);
+            ctx.lineTo(centerX - 2 * dpr, centerY + neckHw - len * 0.55);
+            ctx.lineTo(centerX + 1 * dpr, centerY + neckHw - len);
+            ctx.stroke();
+          } else {
+            const len = neckHw * 0.82 * crackProg;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - len);
+            ctx.lineTo(centerX - 1.5 * dpr, centerY - len * 0.3);
+            ctx.lineTo(centerX + 1.5 * dpr, centerY + len * 0.3);
+            ctx.lineTo(centerX, centerY + len);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Subtle fracture debris particles in the gap
+        if (isFractured) {
+          ctx.save();
+          ctx.fillStyle = '#475569';
+          const specks = [
+            { dx: -0.25, dy: -0.45, r: compact ? 1.1 : 1.5 },
+            { dx: 0.22, dy: 0.15, r: compact ? 1.0 : 1.3 },
+            { dx: -0.1, dy: 0.52, r: compact ? 0.9 : 1.1 },
+            { dx: 0.3, dy: -0.22, r: compact ? 1.0 : 1.2 }
+          ];
+          specks.forEach((s) => {
+            ctx.beginPath();
+            ctx.arc(centerX + s.dx * gapHalf, centerY + s.dy * gaugeHalfH * 0.9, s.r * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        // Compact status badge inside top-left corner of FEA canvas
+        ctx.save();
+        ctx.font = `500 ${(compact ? 7.5 : 9) * dpr}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const label = compact
+          ? (state.notched ? 'Notched Bar' : 'Dog-Bone Bar')
+          : (state.notched ? 'Notched Tensile Bar' : 'Dog-Bone Tensile Bar');
+        ctx.fillText(label, (compact ? 7 : 12) * dpr, (compact ? 5 : 8) * dpr);
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 6B. MICROSCOPIC MECHANISM EXPLANATIONS
+      // =========================================================================
+      function describeMicroMechanism(mat, epsEng, fracFrac) {
+        const epsEl = getElasticLimitEps(mat);
+        const isFractured = fracFrac >= 0.965;
+        const isCracking = fracFrac >= 0.88 && !isFractured;
+
+        if (mat.type === 'rubber') {
+          if (isFractured) {
+            return {
+              badge: 'CHAIN SCISSION',
+              tone: 'text-rose-700',
+              macro: 'Snap / Fracture',
+              micro: 'Overstretched covalent strands rupture between cross-links; intact coils snap back.'
+            };
+          }
+          if (fracFrac >= 0.90) {
+            return {
+              badge: 'TEARING',
+              tone: 'text-orange-700',
+              macro: 'Tear onset',
+              micro: 'Local flaw breaks a few taut strands, overloading neighboring cross-links.'
+            };
+          }
+          if (epsEng < 0.15) {
+            return {
+              badge: 'ENTROPIC COIL',
+              tone: 'text-sky-700',
+              macro: 'Low initial slope (E₀)',
+              micro: 'Thermal coils gently uncurl; entropy resists straightening like soft springs.'
+            };
+          }
+          if (fracFrac < 0.62) {
+            return {
+              badge: 'UNCOILING',
+              tone: 'text-teal-700',
+              macro: 'Large reversible stretch',
+              micro: 'Cross-links stop chains from sliding permanently while coils straighten freely.'
+            };
+          }
+          return {
+            badge: 'LOCK-UP',
+            tone: 'text-indigo-700',
+            macro: 'Sharp upturn',
+            micro: 'Chains approach full length; stress jumps sharply as covalent backbones resist.'
+          };
+        }
+
+        if (mat.type === 'polymer') {
+          if (isFractured) {
+            return {
+              badge: 'TORN CHAINS',
+              tone: 'text-rose-700',
+              macro: 'Fracture',
+              micro: 'Covalent backbones snap across the drawn neck and spring apart.'
+            };
+          }
+          if (epsEng <= epsEl) {
+            return {
+              badge: 'VdW STRETCH',
+              tone: 'text-sky-700',
+              macro: 'Elastic slope',
+              micro: 'Weak secondary van der Waals bonds stretch reversibly between tangled chains.'
+            };
+          }
+          if (fracFrac < 0.62) {
+            return {
+              badge: 'CHAIN UNCOIL',
+              tone: 'text-teal-700',
+              macro: 'Cold-draw plateau',
+              micro: 'Entangled chains slip past each other and align parallel to the tensile axis.'
+            };
+          }
+          return {
+            badge: 'ALIGNED LOAD',
+            tone: 'text-indigo-700',
+            macro: 'Strain hardening',
+            micro: 'Highly aligned chains bear load directly along strong covalent backbones.'
+          };
+        }
+
+        // Crystalline Metals
+        if (isFractured) {
+          return {
+            badge: 'BROKEN BONDS',
+            tone: 'text-rose-700',
+            macro: state.notched ? 'Cleavage fracture' : 'Cup-and-cone fracture',
+            micro: 'Coalesced voids sever the remaining crystal plane; elastic energy recoils intact rows.'
+          };
+        }
+        if (isCracking) {
+          return {
+            badge: 'VOID LINKING',
+            tone: 'text-orange-700',
+            macro: 'Crack propagation',
+            micro: state.notched
+              ? 'Notch tip concentrates tension, unzipping atomic bonds inward.'
+              : 'Internal micro-voids link into a central crack before final shear lip tearing.'
+          };
+        }
+        if (epsEng <= epsEl) {
+          return {
+            badge: mat.type === 'metal_yield_plateau' ? 'PINNED ⊥' : 'ELASTIC BONDS',
+            tone: 'text-sky-700',
+            macro: 'Linear slope (E)',
+            micro: mat.type === 'metal_yield_plateau'
+              ? 'Atoms stretch elastically; interstitial Carbon atoms pin dislocations (⊥) in place.'
+              : 'Atoms pull apart slightly against elastic metallic bonds; no plane slips yet.'
+          };
+        }
+        if (mat.type === 'metal_yield_plateau' && fracFrac < 0.14) {
+          return {
+            badge: 'UNPINNING σ<sub>yu</sub>→σ<sub>yl</sub>',
+            tone: 'text-teal-700',
+            macro: 'Upper→Lower yield drop',
+            micro: 'Carbon atoms pin ⊥ up to σ<sub>yu</sub>, then break free—letting glide continue at lower σ<sub>yl</sub>.'
+          };
+        }
+        if (fracFrac < 0.62) {
+          return {
+            badge: 'PILE-UP ⊥⊥',
+            tone: 'text-indigo-700',
+            macro: 'Strain hardening',
+            micro: 'New dislocations multiply and tangle at grain obstacles, requiring higher stress to glide.'
+          };
+        }
+        return {
+          badge: 'MICRO-VOIDS',
+          tone: 'text-amber-700',
+          macro: 'Necking localization',
+          micro: 'Severe slip stretches center bonds red and opens micro-voids, dropping engineering stress.'
+        };
+      }
+
+      // =========================================================================
+      // 6C. 2D CRYSTAL LATTICE & DEFECTS RENDERER
+      // =========================================================================
+      function drawLattice(mat, epsEng) {
+        const { w, h, dpr, cssW, cssH } = fitCanvasToParent(el.latticeCanvas);
+        const ctx = el.latticeCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const compactLat = cssW < 280 || cssH < 130;
+        const epsEl = getElasticLimitEps(mat);
+        const fracFrac = Math.max(0, Math.min(1, epsEng / Math.max(1e-6, mat.fractureStrain)));
+        const isFractured = fracFrac >= 0.965;
+        const isCracking = fracFrac >= 0.88 && !isFractured;
+
+        const info = describeMicroMechanism(mat, epsEng, fracFrac);
+        el.latticeTypeBadge.textContent = mat.latticeType;
+        el.defectBadge.innerHTML = info.badge;
+        el.defectBadge.className = `font-mono text-[8.5px] sm:text-[11px] truncate max-w-[72px] sm:max-w-none shrink-0 ${info.tone}`;
+        el.microExplain.innerHTML = `<span class="font-semibold text-slate-900">${info.macro}:</span> ${info.micro}`;
+
+        // Pull arrows on far left/right edges
+        const drawPullIndicators = (dimmed) => {
+          ctx.save();
+          ctx.globalAlpha = dimmed ? 0.2 : (epsEng > 0 ? 0.65 : 0.3);
+          ctx.strokeStyle = '#0f172a';
+          ctx.fillStyle = '#0f172a';
+          ctx.lineWidth = (compactLat ? 1.2 : 1.6) * dpr;
+          const cy = h * 0.5;
+          const lx1 = (compactLat ? 12 : 18) * dpr;
+          const lx2 = (compactLat ? 3.5 : 6) * dpr;
+          const hw = (compactLat ? 3.5 : 5) * dpr;
+          const hh = (compactLat ? 2.5 : 3.5) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(lx1, cy);
+          ctx.lineTo(lx2, cy);
+          ctx.moveTo(w - lx1, cy);
+          ctx.lineTo(w - lx2, cy);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(lx2, cy);
+          ctx.lineTo(lx2 + hw, cy - hh);
+          ctx.lineTo(lx2 + hw, cy + hh);
+          ctx.closePath();
+          ctx.moveTo(w - lx2, cy);
+          ctx.lineTo(w - lx2 - hw, cy - hh);
+          ctx.lineTo(w - lx2 - hw, cy + hh);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // ---------------------------------------------------------------------
+        // CASE A: POLYMER (HDPE) — Entangled Chains & Cold-Draw Alignment
+        // ---------------------------------------------------------------------
+        if (mat.type === 'polymer') {
+          drawPullIndicators(isFractured);
+          const rows = cssH < 130 ? 4 : 5;
+          const padX = (compactLat ? 18 : 28) * dpr;
+          const usableW = Math.max(20 * dpr, w - padX * 2);
+          const rowGap = h / (rows + 1);
+          const alignProg = Math.min(1, fracFrac * 1.45);
+          const stretch = 1 + fracFrac * 0.22;
+          const gap = isFractured ? Math.min(18 * dpr, w * 0.085) : 0;
+
+          ctx.save();
+          ctx.setLineDash([2.5 * dpr, 3 * dpr]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+          ctx.lineWidth = 1 * dpr;
+          for (let r = 0; r < rows - 1; r++) {
+            const y1 = rowGap * (r + 1);
+            const y2 = rowGap * (r + 2);
+            for (let k = 1; k <= 5; k++) {
+              const x = padX + (k / 6) * usableW;
+              if (isFractured && Math.abs(x - w * 0.5) < gap) continue;
+              ctx.beginPath();
+              ctx.moveTo(x, y1 + 4 * dpr);
+              ctx.lineTo(x, y2 - 4 * dpr);
+              ctx.stroke();
+            }
+          }
+          ctx.setLineDash([]);
+
+          for (let r = 0; r < rows; r++) {
+            const baseY = rowGap * (r + 1);
+            const amp = (1 - alignProg) * ((compactLat ? 5.5 : 10) * dpr) + 1.1 * dpr;
+            const segs = 28;
+            ctx.lineWidth = (compactLat ? 2 : 2.6) * dpr;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            const strokeChainHalf = (side) => {
+              ctx.strokeStyle = isFractured ? '#0284c7' : (fracFrac > 0.65 ? '#4f46e5' : '#0d9488');
+              ctx.beginPath();
+              for (let s = 0; s <= segs; s++) {
+                const u = s / segs;
+                if (!isFractured && side < 0 && s === 0) continue;
+                const x = w * 0.5 + side * (gap + u * (usableW * 0.5) * (isFractured ? 0.92 : stretch));
+                if (x < padX * 0.5 || x > w - padX * 0.5) continue;
+                const wave = Math.sin(u * 11 + r * 1.9 + side * 0.5) * amp;
+                const y = baseY + wave;
+                if (s === 0 || (side < 0 && !isFractured && s === 1)) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+
+              ctx.fillStyle = isFractured ? '#e11d48' : '#0f172a';
+              if (isFractured) {
+                ctx.beginPath();
+                ctx.arc(w * 0.5 + side * gap, baseY + Math.sin(r * 1.9 + side * 0.5) * amp, (compactLat ? 2.2 : 3) * dpr, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            };
+            strokeChainHalf(-1);
+            strokeChainHalf(1);
+          }
+          ctx.restore();
+          return;
+        }
+
+        // ---------------------------------------------------------------------
+        // CASE B: ELASTOMER (RUBBER) — Cross-linked Entropic Network
+        // ---------------------------------------------------------------------
+        if (mat.type === 'rubber') {
+          drawPullIndicators(isFractured);
+          const cols = cssW < 250 ? 4 : 6;
+          const rows = cssH < 130 ? 3 : 4;
+          const midCol = Math.floor(cols / 2) - 1;
+          const padX = (compactLat ? 20 : 28) * dpr;
+          const padY = (compactLat ? 16 : 26) * dpr;
+          const stepX = Math.max(8 * dpr, (w - padX * 2) / (cols - 1));
+          const stepY = Math.max(8 * dpr, (h - padY * 2) / (rows - 1));
+          const uncoil = Math.min(1, fracFrac * 1.05);
+          const thinY = 1 - Math.min(0.28, fracFrac * 0.25);
+
+          const nodes = [];
+          for (let r = 0; r < rows; r++) {
+            const row = [];
+            for (let c = 0; c < cols; c++) {
+              const cx = padX + c * stepX;
+              const cy = h * 0.5 + (padY + r * stepY - h * 0.5) * thinY;
+              const shiftMag = Math.min(12 * dpr, w * 0.05);
+              const shift = isFractured ? (c <= midCol ? -shiftMag : shiftMag) : 0;
+              row.push({ x: cx + shift, y: cy });
+            }
+            nodes.push(row);
+          }
+
+          const drawWavyStrand = (p1, p2, snapped) => {
+            ctx.save();
+            const amp = (1 - uncoil) * (compactLat ? 5 : 8) * dpr + 0.8 * dpr;
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+            ctx.lineWidth = (compactLat ? 1.6 : 2) * dpr;
+            ctx.strokeStyle = snapped ? '#e11d48' : (fracFrac > 0.62 ? '#4f46e5' : '#0284c7');
+
+            if (snapped) {
+              [0.0, 0.64].forEach((startT) => {
+                ctx.beginPath();
+                for (let s = 0; s <= 6; s++) {
+                  const t = startT + (s / 6) * 0.34;
+                  const wob = Math.sin(t * 14) * amp * 1.2;
+                  const x = p1.x + dx * t + nx * wob;
+                  const y = p1.y + dy * t + ny * wob;
+                  if (s === 0) ctx.moveTo(x, y);
+                  else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              });
+            } else {
+              ctx.beginPath();
+              for (let s = 0; s <= 14; s++) {
+                const t = s / 14;
+                const wob = Math.sin(t * Math.PI * 3) * amp;
+                const x = p1.x + dx * t + nx * wob;
+                const y = p1.y + dy * t + ny * wob;
+                if (s === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+            }
+            ctx.restore();
+          };
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols - 1; c++) {
+              const isMid = c === midCol;
+              drawWavyStrand(nodes[r][c], nodes[r][c + 1], isFractured && isMid);
+              if (r < rows - 1 && (r + c) % 2 === 0) {
+                drawWavyStrand(nodes[r][c], nodes[r + 1][c + 1], isFractured && isMid && r === 1);
+              }
+            }
+          }
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const p = nodes[r][c];
+              ctx.fillStyle = '#d97706';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, (compactLat ? 3 : 4) * dpr, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.1 * dpr;
+              ctx.stroke();
+            }
+          }
+          return;
+        }
+
+        // ---------------------------------------------------------------------
+        // CASE C: CRYSTALLINE METALS (BCC, FCC, HCP)
+        // ---------------------------------------------------------------------
+        drawPullIndicators(isFractured);
+        const cols = cssW < 260 ? 6 : 9;
+        const rows = cssH < 135 ? 4 : 5;
+        const splitCol = cols === 6 ? 2 : 4;
+        const voidRow = Math.floor(rows / 2);
+
+        const padX = Math.max((compactLat ? 20 : 30) * dpr, w * 0.10);
+        const padY = Math.max((compactLat ? 18 : 24) * dpr, h * 0.16);
+        const availW = Math.max(24 * dpr, w - padX * 2);
+        const availH = Math.max(24 * dpr, h - padY * 2);
+        const dxBase = availW / (cols - 1);
+        const dyBase = availH / (rows - 1);
+        const radius = Math.max(3.6 * dpr, Math.min(7.5 * dpr, Math.min(dxBase, dyBase) * 0.24));
+
+        // Elastic bond stretch and fracture recoil (clamped to canvas width)
+        const bondStretch = isFractured
+          ? 0.02
+          : (epsEng <= epsEl ? (epsEng / Math.max(1e-6, epsEl)) * 0.10 : 0.10 + Math.min(0.14, fracFrac * 0.14));
+        const maxSepHalf = Math.min(24 * dpr, w * 0.085);
+        const sepHalf = isFractured ? maxSepHalf * (0.45 + 0.55 * ((fracFrac - 0.965) / 0.035)) : 0;
+
+        const isYielding = epsEng > epsEl;
+        const isPlateau = mat.type === 'metal_yield_plateau' && isYielding && fracFrac < 0.14;
+        const isHardening = isYielding && !isPlateau && fracFrac < 0.62;
+        const isNecking = fracFrac >= 0.62 && !isFractured;
+
+        const slipProgress = isYielding ? Math.min(1, (epsEng - epsEl) / Math.max(1e-6, mat.fractureStrain * 0.6 - epsEl)) : 0;
+        const dislCol = (cols === 6 ? 1.15 : 2.2) + slipProgress * (cols === 6 ? 2.65 : 3.8);
+        const obstacleCol = cols === 6 ? 4.35 : 6.5;
+        const colToX = (cVal) => w * 0.5 + (cVal - (cols - 1) / 2) * dxBase * (1 + bondStretch * 0.55);
+        const obstacleX = colToX(obstacleCol);
+
+        const atoms = [];
+        for (let r = 0; r < rows; r++) {
+          const rowArr = [];
+          const hcpShift = mat.latticeType === 'HCP' && r % 2 === 1 ? dxBase * 0.22 : 0;
+          for (let c = 0; c < cols; c++) {
+            const relC = c - (cols - 1) / 2;
+            const relR = r - (rows - 1) / 2;
+
+            let x = colToX(c) + hcpShift;
+            if (isFractured) {
+              x += c <= splitCol ? -sepHalf : sepHalf;
+            }
+
+            const neckPinch = isNecking ? 0.16 * Math.exp(-Math.pow(relC / 2.0, 2)) * ((fracFrac - 0.62) / 0.35) : 0;
+            let y = h * 0.5 + relR * dyBase * (1 - bondStretch * 0.22 - neckPinch);
+
+            if (r < 2 && c >= (cols === 6 ? 1 : 2)) {
+              const glideOffset = isYielding ? Math.min(dxBase * 0.32, slipProgress * dxBase * 0.34) : 0;
+              x += glideOffset;
+            }
+            if (r === 1 || r === 2) {
+              const dDist = c - dislCol;
+              if (Math.abs(dDist) < 1.6) {
+                y += (r === 1 ? -1 : 1) * (1.8 * dpr) * (1 - Math.abs(dDist) / 1.6);
+              }
+            }
+
+            const isVoid = isNecking && !isFractured && (
+              (r === voidRow && c === splitCol && fracFrac > 0.66) ||
+              (state.notched && (r === 0 || r === rows - 1) && c === splitCol && fracFrac > 0.64)
+            );
+            rowArr.push({ x, y, r, c, isVoid });
+          }
+          atoms.push(rowArr);
+        }
+
+        // Grain-boundary obstacle line during strain hardening
+        if (isHardening) {
+          ctx.save();
+          ctx.setLineDash([4 * dpr, 3 * dpr]);
+          ctx.strokeStyle = 'rgba(79, 70, 229, 0.45)';
+          ctx.lineWidth = (compactLat ? 1.5 : 2) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(obstacleX, padY * 0.55);
+          ctx.lineTo(obstacleX, h - padY * 0.55);
+          ctx.stroke();
+          ctx.font = `600 ${(compactLat ? 7 : 8.5) * dpr}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = '#4f46e5';
+          ctx.textAlign = 'center';
+          ctx.fillText('Obstacle', obstacleX, Math.max(9 * dpr, padY * 0.46));
+          ctx.restore();
+        }
+
+        // Slip plane guide line between row 1 and row 2
+        const slipY = (atoms[1][0].y + atoms[2][0].y) * 0.5;
+        ctx.save();
+        ctx.setLineDash([3 * dpr, 3 * dpr]);
+        ctx.strokeStyle = isYielding ? 'rgba(13, 148, 136, 0.45)' : 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.1 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(padX * 0.7, slipY);
+        ctx.lineTo(w - padX * 0.7, slipY);
+        ctx.stroke();
+        ctx.restore();
+
+        const drawBond = (a, b) => {
+          if (a.isVoid || b.isVoid) return;
+          const isAcrossFracture = isFractured && ((a.c <= splitCol && b.c >= splitCol + 1) || (b.c <= splitCol && a.c >= splitCol + 1));
+          if (isAcrossFracture) return;
+
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          const isHoriz = a.r === b.r;
+          const refLen = isHoriz ? dxBase : dyBase;
+          const stretchRatio = Math.max(0, (dist - refLen) / Math.max(1, refLen));
+          const isCrackBond = isCracking && isHoriz && a.c === splitCol && b.c === splitCol + 1 && (
+            state.notched ? (a.r === 0 || a.r === rows - 1) : (a.r >= 1 && a.r <= rows - 2)
+          );
+
+          ctx.save();
+          if (isCrackBond) {
+            ctx.setLineDash([2 * dpr, 2 * dpr]);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.3 * dpr;
+          } else if (stretchRatio > 0.14 || (isNecking && isHoriz && (a.c === splitCol - 1 || a.c === splitCol))) {
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.4 * dpr;
+          } else if (stretchRatio > 0.06 || epsEng > epsEl * 0.6) {
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 1.2 * dpr;
+          } else {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.1 * dpr;
+          }
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (c + 1 < cols) drawBond(atoms[r][c], atoms[r][c + 1]);
+            if (r + 1 < rows) drawBond(atoms[r][c], atoms[r + 1][c]);
+          }
+        }
+
+        if (isFractured) {
+          ctx.save();
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = (compactLat ? 1.4 : 1.8) * dpr;
+          const stubLen = (compactLat ? 3.5 : 5) * dpr;
+          for (let r = 0; r < rows; r++) {
+            const leftA = atoms[r][splitCol];
+            const rightA = atoms[r][splitCol + 1];
+            ctx.beginPath();
+            ctx.moveTo(leftA.x + radius, leftA.y);
+            ctx.lineTo(leftA.x + radius + stubLen, leftA.y);
+            ctx.moveTo(rightA.x - radius, rightA.y);
+            ctx.lineTo(rightA.x - radius - stubLen, rightA.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const u0 = atoms[0][0];
+        const u1 = atoms[1][1];
+        ctx.save();
+        ctx.setLineDash([2 * dpr, 2 * dpr]);
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.5)';
+        ctx.lineWidth = 1 * dpr;
+        ctx.strokeRect(u0.x, u0.y, u1.x - u0.x, u1.y - u0.y);
+        ctx.restore();
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const a = atoms[r][c];
+            if (a.isVoid) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+              ctx.strokeStyle = '#dc2626';
+              ctx.setLineDash([2 * dpr, 2 * dpr]);
+              ctx.lineWidth = 1.3 * dpr;
+              ctx.beginPath();
+              ctx.arc(a.x, a.y, radius * 1.65, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+              continue;
+            }
+
+            const isEdgeBroken = isFractured && (c === splitCol || c === splitCol + 1);
+            const isOverStretched = isNecking && (c === splitCol || c === splitCol - 1);
+            ctx.fillStyle = isEdgeBroken ? '#e11d48' : (isOverStretched ? '#f59e0b' : '#334155');
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.beginPath();
+            ctx.arc(a.x - radius * 0.3, a.y - radius * 0.3, radius * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Edge dislocation symbol (⊥) and interstitial Carbon pinners (steel)
+        if (!isFractured) {
+          const coreX = colToX(dislCol);
+          const coreY = slipY;
+          const symScale = compactLat ? 0.78 : 1;
+          ctx.save();
+          ctx.strokeStyle = isPlateau ? '#0d9488' : (isHardening ? '#4f46e5' : '#0284c7');
+          ctx.lineWidth = (compactLat ? 1.8 : 2.2) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(coreX - 6 * symScale * dpr, coreY + 4 * symScale * dpr);
+          ctx.lineTo(coreX + 6 * symScale * dpr, coreY + 4 * symScale * dpr);
+          ctx.moveTo(coreX, coreY + 4 * symScale * dpr);
+          ctx.lineTo(coreX, coreY - 6 * symScale * dpr);
+          ctx.stroke();
+
+          if (isHardening) {
+            const p2X = Math.min(obstacleX - 8 * dpr, coreX + dxBase * 0.9);
+            ctx.strokeStyle = '#4f46e5';
+            ctx.beginPath();
+            ctx.moveTo(p2X - 5 * symScale * dpr, coreY + 4 * symScale * dpr);
+            ctx.lineTo(p2X + 5 * symScale * dpr, coreY + 4 * symScale * dpr);
+            ctx.moveTo(p2X, coreY + 4 * symScale * dpr);
+            ctx.lineTo(p2X, coreY - 5 * symScale * dpr);
+            ctx.stroke();
+          }
+
+          if (mat.type === 'metal_yield_plateau' && fracFrac < 0.16) {
+            const drift = isPlateau ? ((fracFrac - epsEl / mat.fractureStrain) / 0.14) * 16 * symScale * dpr : 0;
+            const cAtoms = [
+              { ox: -5 * symScale * dpr - drift, oy: 9 * symScale * dpr + drift * 0.35 },
+              { ox: 6 * symScale * dpr + drift, oy: 8 * symScale * dpr + drift * 0.2 }
+            ];
+            cAtoms.forEach((ca) => {
+              ctx.fillStyle = '#0f172a';
+              ctx.beginPath();
+              ctx.arc(coreX + ca.ox, coreY + ca.oy, (compactLat ? 2.2 : 2.8) * dpr, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = '#22c55e';
+              ctx.lineWidth = 1 * dpr;
+              ctx.stroke();
+            });
+            if (!isYielding) {
+              ctx.font = `600 ${(compactLat ? 6.8 : 8) * dpr}px "JetBrains Mono", monospace`;
+              ctx.fillStyle = '#0f766e';
+              ctx.textAlign = 'center';
+              ctx.fillText('C pin', coreX, coreY + 19 * symScale * dpr);
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // 7. SYNC UI & RENDER LOOP
+      // =========================================================================
+      let lastLegendKey = '';
+      const PILL_STYLES = {
+        sky:    { idle: 'border-sky-200 text-sky-700 bg-white hover:bg-sky-50', active: 'border-sky-600 text-white bg-sky-600' },
+        teal:   { idle: 'border-teal-200 text-teal-700 bg-white hover:bg-teal-50', active: 'border-teal-600 text-white bg-teal-600' },
+        indigo: { idle: 'border-indigo-200 text-indigo-700 bg-white hover:bg-indigo-50', active: 'border-indigo-600 text-white bg-indigo-600' },
+        amber:  { idle: 'border-amber-200 text-amber-700 bg-white hover:bg-amber-50', active: 'border-amber-600 text-white bg-amber-600' },
+        rose:   { idle: 'border-rose-200 text-rose-700 bg-white hover:bg-rose-50', active: 'border-rose-600 text-white bg-rose-600' }
+      };
+
+      function syncRegionLegend(regions, activeRegion) {
+        if (!el.regionLegend) return;
+        const legendKey = `${state.materialKey}|${state.curveView}|${state.mode}`;
+        if (legendKey !== lastLegendKey) {
+          lastLegendKey = legendKey;
+          el.regionLegend.innerHTML = regions.map((r) => `
+            <button
+              type="button"
+              data-region-id="${r.id}"
+              data-jump-eps="${r.jumpEps}"
+              data-tone="${r.pillTone}"
+              title="Jump to ${r.label}"
+              class="inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-full border font-medium whitespace-nowrap shrink-0 transition cursor-pointer"
+            >
+              <span class="w-1.5 h-1.5 rounded-full" style="background:${r.color}" data-dot></span>
+              <span>${r.label}</span>
+            </button>
+          `).join('');
+        }
+
+        const buttons = el.regionLegend.querySelectorAll('button[data-region-id]');
+        buttons.forEach((btn) => {
+          const isActive = activeRegion && btn.dataset.regionId === activeRegion.id;
+          const tone = PILL_STYLES[btn.dataset.tone] || PILL_STYLES.sky;
+          btn.className = `inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-full border font-medium whitespace-nowrap shrink-0 transition cursor-pointer ${isActive ? tone.active : tone.idle}`;
+          const dot = btn.querySelector('[data-dot]');
+          if (dot) {
+            const match = regions.find((r) => r.id === btn.dataset.regionId);
+            dot.style.background = isActive ? '#ffffff' : (match ? match.color : '#0284c7');
+          }
+        });
+      }
+
+      function render() {
+        try {
+          clearStatus();
+          const mat = MATERIALS[state.materialKey];
+          const epsEng = state.strain * mat.fractureStrain;
+
+          const modeTag = state.mode === 'eng' ? 'Eng' : 'True';
+          el.curveTitle.textContent = state.curveView === 'elastic' ? `σ–ε (${modeTag}, Elastic)` : `σ–ε (${modeTag})`;
+
+          const { current, samples, regions, activeRegion } = drawCurve(mat, epsEng);
+          syncRegionLegend(regions, activeRegion);
+
+          // Keep FEA legend anchored to full ultimate strength so elastic stresses read cool blue/cyan
+          const legendPeak = mat.uts * (state.mode === 'true' ? 1.25 : 1.05);
+          el.legendMax.textContent = `${legendPeak >= 100 ? legendPeak.toFixed(0) : legendPeak.toFixed(1)} MPa`;
+
+          drawFEA(mat, epsEng, legendPeak);
+          drawLattice(mat, epsEng);
+
+          // Integrate toughness / strain energy density up to current strain
+          let strainEnergy = 0;
+          if (samples && samples.length > 1) {
+            let prev = samples[0];
+            for (let i = 1; i < samples.length; i++) {
+              const s = samples[i];
+              if (s.epsEng >= epsEng) {
+                const span = Math.max(1e-9, s.epsEng - prev.epsEng);
+                const frac = Math.max(0, Math.min(1, (epsEng - prev.epsEng) / span));
+                const sigAtEps = prev.sigmaEng + (s.sigmaEng - prev.sigmaEng) * frac;
+                strainEnergy += 0.5 * (prev.sigmaEng + sigAtEps) * (epsEng - prev.epsEng);
+                break;
+              }
+              strainEnergy = s.energy;
+              prev = s;
+            }
+          }
+
+          // Update readouts and badges
+          const curStress = state.mode === 'eng' ? current.sigmaEng : current.sigmaTrue;
+          const curStrainVal = state.mode === 'eng' ? current.epsEng : current.epsTrue;
+
+          if (el.metricStrain) {
+            el.metricStrain.textContent = formatStrainAuto(curStrainVal, false);
+          }
+          if (el.metricStress) {
+            el.metricStress.textContent = curStress >= 100 ? `${curStress.toFixed(0)} MPa` : `${curStress.toFixed(1)} MPa`;
+          }
+          if (el.metricE) {
+            el.metricE.textContent = mat.E >= 1000 ? `${(mat.E / 1000).toFixed(1)} GPa` : `${mat.E.toFixed(1)} MPa`;
+          }
+          if (el.metricEnergy) {
+            el.metricEnergy.textContent = `${strainEnergy < 1 ? strainEnergy.toFixed(3) : strainEnergy.toFixed(2)} MJ/m³`;
+          }
+          if (el.sliderReadout) {
+            el.sliderReadout.textContent = formatStrainAuto(epsEng, true);
+          }
+          if (el.strainSlider) {
+            el.strainSlider.value = String(strainToSlider(state.strain, mat));
+          }
+
+          if (el.regimeBadge) {
+            el.regimeBadge.textContent = current.regime;
+            let badgeClass = 'font-mono text-[9px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded border truncate max-w-[106px] sm:max-w-none shrink-0 ';
+            if (current.regime === 'ELASTIC' || current.regime === 'ENTROPIC') {
+              badgeClass += 'bg-sky-50 text-sky-700 border-sky-200';
+            } else if (
+              current.regime === 'YIELD PLATEAU' ||
+              current.regime === 'COLD-DRAW' ||
+              current.regime === 'CHAIN UNCOILING'
+            ) {
+              badgeClass += 'bg-teal-50 text-teal-700 border-teal-200';
+            } else if (
+              current.regime === 'STRAIN HARDENING' ||
+              current.regime === 'PLASTIC HARDENING' ||
+              current.regime === 'STIFFENING'
+            ) {
+              badgeClass += 'bg-indigo-50 text-indigo-700 border-indigo-200';
+            } else if (current.regime === 'NECKING') {
+              badgeClass += 'bg-amber-50 text-amber-700 border-amber-200';
+            } else {
+              badgeClass += 'bg-rose-50 text-rose-700 border-rose-200';
+            }
+            el.regimeBadge.className = badgeClass;
+          }
+
+          if (el.matNeck) {
+            const pNorm = epsEng / Math.max(1e-6, mat.fractureStrain);
+            if (pNorm >= 0.965) {
+              el.matNeck.textContent = 'Fracture';
+              el.matNeck.className = 'font-mono text-[9px] sm:text-[11px] text-rose-600 font-medium truncate';
+            } else if (mat.type === 'rubber') {
+              if (pNorm >= 0.90) {
+                el.matNeck.textContent = 'Tearing';
+                el.matNeck.className = 'font-mono text-[9px] sm:text-[11px] text-orange-600 font-medium truncate';
+              } else {
+                el.matNeck.textContent = pNorm > 0.15 ? 'Stretching' : 'Intact';
+                el.matNeck.className = 'font-mono text-[9px] sm:text-[11px] text-slate-500 truncate';
+              }
+            } else if (pNorm >= 0.88) {
+              el.matNeck.textContent = 'Cracking';
+              el.matNeck.className = 'font-mono text-[9px] sm:text-[11px] text-orange-600 font-medium truncate';
+            } else if (pNorm >= 0.55) {
+              el.matNeck.textContent = 'Necking';
+              el.matNeck.className = 'font-mono text-[9px] sm:text-[11px] text-amber-600 font-medium truncate';
+            } else {
+              el.matNeck.textContent = state.notched ? 'Notched' : 'Intact';
+              el.matNeck.className = 'font-mono text-[9px] sm:text-[11px] text-slate-500 truncate';
+            }
+          }
+        } catch (err) {
+          console.error('Render error:', err);
+          showStatus(`Render error: ${err.message}`);
+        }
+      }
+
+      // Sync active styling for mode and toggle buttons
+      function updateControls() {
+        const activeMode = 'px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded font-medium bg-white text-slate-900 shadow-sm transition';
+        const inactiveMode = 'px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded font-medium text-slate-500 hover:text-slate-900 transition';
+        el.btnEng.className = state.mode === 'eng' ? activeMode : inactiveMode;
+        el.btnTrue.className = state.mode === 'true' ? activeMode : inactiveMode;
+
+        const activeView = 'px-1.5 sm:px-2 py-0.5 rounded font-medium bg-white text-slate-900 shadow-sm transition whitespace-nowrap';
+        const inactiveView = 'px-1.5 sm:px-2 py-0.5 rounded font-medium text-slate-500 hover:text-slate-900 transition whitespace-nowrap';
+        el.btnViewFull.className = state.curveView === 'full' ? activeView : inactiveView;
+        el.btnViewElastic.className = state.curveView === 'elastic' ? activeView : inactiveView;
+
+        const activeToggle = 'text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg border border-sky-300 bg-sky-50 text-sky-700 font-medium transition';
+        const inactiveToggle = 'text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition';
+        el.btnMeshToggle.className = state.showMesh ? activeToggle : inactiveToggle;
+        el.btnNotchToggle.className = state.notched ? activeToggle : inactiveToggle;
+
+        el.playIcon.textContent = state.playing ? '❚❚' : '▶';
+        el.playLabel.textContent = state.playing ? 'Pause' : 'Animate';
+      }
+
+      // =========================================================================
+      // 8. PLAYBACK LOOP & INTERACTION HANDLERS
+      // =========================================================================
+      let rafId = null;
+      let resizeRafId = null;
+
+      function stopPlayback() {
+        state.playing = false;
+        state.lastTime = 0;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        updateControls();
+      }
+
+      function tick(now) {
+        if (!state.playing) return;
+        if (!state.lastTime) state.lastTime = now;
+        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        state.lastTime = now;
+
+        const mat = MATERIALS[state.materialKey];
+        if (state.curveView === 'elastic') {
+          const nextSlider = Math.min(1, strainToSlider(state.strain, mat) + dt * 0.125);
+          state.strain = sliderToStrain(nextSlider, mat);
+          render();
+          if (nextSlider >= 1) {
+            stopPlayback();
+            return;
+          }
+        } else {
+          state.strain = Math.min(1, state.strain + dt * 0.09);
+          render();
+          if (state.strain >= 1) {
+            stopPlayback();
+            return;
+          }
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function startPlayback() {
+        const mat = MATERIALS[state.materialKey];
+        if (strainToSlider(state.strain, mat) >= 0.999) state.strain = 0;
+        state.playing = true;
+        state.lastTime = 0;
+        updateControls();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // Allow clicking/dragging directly on the curve canvas to scrub strain
+      let scrubbing = false;
+      function scrubCurveFromEvent(e) {
+        const mat = MATERIALS[state.materialKey];
+        const rect = el.curveCanvas.getBoundingClientRect();
+        const layout = state.curveLayout;
+        const padL = layout ? layout.padL : 68;
+        const plotW = layout ? Math.max(10, layout.plotW) : Math.max(10, rect.width - 94);
+        const relX = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / plotW));
+
+        const viewMaxEps = layout ? layout.viewMaxEps : getViewMaxEps(mat);
+        const maxX = layout
+          ? layout.maxX
+          : (state.mode === 'eng' ? viewMaxEps : Math.log(1 + viewMaxEps)) * (state.curveView === 'elastic' ? 1.04 : 1.06);
+        const targetX = relX * maxX;
+        const epsEng = state.mode === 'eng' ? targetX : Math.exp(targetX) - 1;
+        state.strain = Math.max(0, Math.min(viewMaxEps / Math.max(1e-6, mat.fractureStrain), epsEng / Math.max(1e-6, mat.fractureStrain)));
+        render();
+      }
+
+      el.materialSelect.addEventListener('change', (e) => {
+        state.materialKey = e.target.value;
+        const mat = MATERIALS[state.materialKey];
+        if (state.curveView === 'elastic') {
+          const maxZoom = getViewMaxEps(mat);
+          if (state.strain * mat.fractureStrain > maxZoom) {
+            state.strain = (getElasticLimitEps(mat) * 0.65) / Math.max(1e-6, mat.fractureStrain);
+          }
+        }
+        render();
+      });
+
+      el.btnEng.addEventListener('click', () => {
+        state.mode = 'eng';
+        updateControls();
+        render();
+      });
+
+      el.btnTrue.addEventListener('click', () => {
+        state.mode = 'true';
+        updateControls();
+        render();
+      });
+
+      el.btnViewFull.addEventListener('click', () => {
+        if (state.playing) stopPlayback();
+        state.curveView = 'full';
+        updateControls();
+        render();
+      });
+
+      el.btnViewElastic.addEventListener('click', () => {
+        if (state.playing) stopPlayback();
+        state.curveView = 'elastic';
+        const mat = MATERIALS[state.materialKey];
+        const maxZoom = getViewMaxEps(mat);
+        if (state.strain * mat.fractureStrain > maxZoom || state.strain === 0) {
+          state.strain = (getElasticLimitEps(mat) * 0.65) / Math.max(1e-6, mat.fractureStrain);
+        }
+        updateControls();
+        render();
+      });
+
+      el.regionLegend.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-jump-eps]');
+        if (!btn) return;
+        if (state.playing) stopPlayback();
+        const mat = MATERIALS[state.materialKey];
+        const jumpEps = parseFloat(btn.dataset.jumpEps);
+        if (!Number.isFinite(jumpEps)) return;
+        if (state.curveView === 'elastic' && jumpEps > getViewMaxEps(mat)) {
+          state.curveView = 'full';
+          updateControls();
+        }
+        state.strain = Math.max(0, Math.min(1, jumpEps / Math.max(1e-6, mat.fractureStrain)));
+        render();
+      });
+
+      el.btnMeshToggle.addEventListener('click', () => {
+        state.showMesh = !state.showMesh;
+        updateControls();
+        render();
+      });
+
+      el.btnNotchToggle.addEventListener('click', () => {
+        state.notched = !state.notched;
+        updateControls();
+        render();
+      });
+
+      el.btnPlay.addEventListener('click', () => {
+        if (state.playing) stopPlayback();
+        else startPlayback();
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        stopPlayback();
+        state.strain = 0;
+        render();
+      });
+
+      el.strainSlider.addEventListener('input', (e) => {
+        if (state.playing) stopPlayback();
+        const mat = MATERIALS[state.materialKey];
+        state.strain = sliderToStrain(parseFloat(e.target.value) || 0, mat);
+        render();
+      });
+
+      el.curveCanvas.addEventListener('pointerdown', (e) => {
+        scrubbing = true;
+        state.hoverPlot = null;
+        if (state.playing) stopPlayback();
+        try {
+          el.curveCanvas.setPointerCapture(e.pointerId);
+        } catch (_) {
+          // Ignore pointer capture restrictions inside sandboxed iframes
+        }
+        scrubCurveFromEvent(e);
+      });
+
+      el.curveCanvas.addEventListener('pointermove', (e) => {
+        if (scrubbing) {
+          scrubCurveFromEvent(e);
+          return;
+        }
+        const rect = el.curveCanvas.getBoundingClientRect();
+        state.hoverPlot = {
+          xCss: e.clientX - rect.left,
+          yCss: e.clientY - rect.top
+        };
+        scheduleRender();
+      });
+
+      el.curveCanvas.addEventListener('pointerleave', () => {
+        if (state.hoverPlot) {
+          state.hoverPlot = null;
+          scheduleRender();
+        }
+      });
+
+      const endScrub = (e) => {
+        if (!scrubbing) return;
+        scrubbing = false;
+        try {
+          el.curveCanvas.releasePointerCapture(e.pointerId);
+        } catch (_) {
+          // Ignore pointer capture restrictions
+        }
+      };
+      el.curveCanvas.addEventListener('pointerup', endScrub);
+      el.curveCanvas.addEventListener('pointercancel', endScrub);
+
+      // Keep all three canvases crisp on viewport/container resizes
+      const scheduleRender = () => {
+        if (resizeRafId !== null) return;
+        resizeRafId = requestAnimationFrame(() => {
+          resizeRafId = null;
+          render();
+        });
+      };
+
+      window.addEventListener('resize', scheduleRender);
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(scheduleRender);
+        [el.curveCanvas, el.feaCanvas, el.latticeCanvas].forEach((canvas) => {
+          if (canvas && canvas.parentElement) ro.observe(canvas.parentElement);
+        });
+      }
+
+      // Repaint once Inter & JetBrains Mono webfonts finish loading for crisp text
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleRender);
+      }
+
+      // Initial draw
+      updateControls();
+      render();
+    })();
+  </script>
+</body>
+</html>

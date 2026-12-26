@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soap Bubble Wave Equation — Complete Derivation</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Newsreader (for crisp mathematical textbook feel) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- MathJax Configuration for Clean LaTeX Rendering -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        tags: 'ams'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'svg']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <!-- Three.js for the Interactive 3D Soap Bubble Mode Visualizer -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #ffffff;
+      color: #18181b;
+    }
+    .font-serif-math {
+      font-family: 'Newsreader', serif;
+    }
+    /* Smooth scrolling for anchor links */
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    body {
+      overflow-x: hidden;
+    }
+    /* Prevent horizontal overflow on long equations on mobile */
+    mjx-container {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      padding: 0.25rem 0;
+    }
+  </style>
+</head>
+<body class="bg-white text-zinc-900 antialiased selection:bg-zinc-200">
+
+  <!-- Minimal Top Header -->
+  <header class="border-b border-zinc-200 bg-white/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
+      <a href="#top" class="font-semibold text-sm tracking-tight text-zinc-900">
+        Soap Bubble Wave Equation
+      </a>
+      <div class="flex items-center gap-4">
+        <nav class="hidden sm:flex items-center gap-4 text-xs font-medium text-zinc-500">
+          <a href="#pde-derivation" class="hover:text-zinc-900 transition">0. PDE</a>
+          <a href="#setup" class="hover:text-zinc-900 transition">1. Setup</a>
+          <a href="#time" class="hover:text-zinc-900 transition">2. Time</a>
+          <a href="#azimuth" class="hover:text-zinc-900 transition">3. Azimuth ($\phi$)</a>
+          <a href="#polar" class="hover:text-zinc-900 transition">4. Polar ($\theta$)</a>
+          <a href="#solution" class="hover:text-zinc-900 transition">5. Solution</a>
+        </nav>
+        <a
+          href="/"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-medium text-zinc-700 hover:text-zinc-900 transition shrink-0"
+        >
+          &larr; Back
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="top" class="max-w-3xl mx-auto px-5 py-12 sm:py-16">
+
+    <!-- Title Block -->
+    <div class="mb-12 pb-8 border-b border-zinc-200">
+      <p class="text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-3">
+        Analytical Derivation • Separation of Variables
+      </p>
+      <h1 class="font-serif-math text-3xl sm:text-5xl font-semibold tracking-tight text-zinc-900 leading-tight mb-4">
+        The 2D Wave Equation on a Soap Bubble
+      </h1>
+      <p class="text-base sm:text-lg text-zinc-600 leading-relaxed">
+        A complete, step-by-step derivation from scratch—starting from Newton's second law on a tiny curved patch of the soap film to derive the 2D spherical wave equation, then solving it via separation of variables to obtain spherical harmonics $Y_l^m(\theta, \phi)$.
+      </p>
+    </div>
+
+    <!-- Step 0: Deriving the 2D Wave Equation on a Sphere from First Principles -->
+    <section id="pde-derivation" class="mb-14 scroll-mt-20">
+      <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 mb-4 flex items-baseline gap-3">
+        <span class="text-zinc-400 font-mono text-base">00</span>
+        Deriving the 2D Wave Equation on a Sphere
+      </h2>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Before solving the wave equation, let's derive it from first principles using <strong>Newton's second law</strong> ($\sum F_r = m a_r$) on a tiny rectangular patch of the soap film spanning angles $[\theta, \theta + d\theta]$ and $[\phi, \phi + d\phi]$ on the sphere of equilibrium radius $R$.
+      </p>
+
+      <!-- Figure 0: Infinitesimal Patch Free-Body Diagram -->
+      <figure class="my-8 border border-zinc-200 rounded-2xl p-5 bg-white shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-900">Figure 0: Interactive 3D Patch Free-Body Diagram</h3>
+            <p class="text-xs text-zinc-500">Drag to orbit, or switch camera presets to see the meridional and top-down slices directly on the sphere.</p>
+          </div>
+          <!-- Camera View Presets -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" data-fig0-view="iso" class="fig0-view-btn px-2.5 py-1 rounded-lg bg-zinc-900 text-white font-medium transition">3D</button>
+            <button type="button" data-fig0-view="side" class="fig0-view-btn px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-200 font-medium transition">Meridional</button>
+            <button type="button" data-fig0-view="top" class="fig0-view-btn px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-200 font-medium transition">Top-Down</button>
+          </div>
+        </div>
+
+        <!-- Single Interactive Responsive Three.js Container -->
+        <div id="fig0-canvas-container" class="w-full h-80 sm:h-96 rounded-xl bg-gradient-to-b from-zinc-50 to-white border border-zinc-100 overflow-hidden relative cursor-grab active:cursor-grabbing touch-none">
+          <div class="absolute top-3 left-3 z-10 flex flex-wrap gap-2 text-[10px] font-medium pointer-events-none">
+            <span class="px-2 py-0.5 rounded-full bg-white/90 border border-rose-200 text-rose-600 shadow-sm">F<sub>θ</sub> / R (Meridional)</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/90 border border-sky-200 text-sky-600 shadow-sm">F<sub>φ</sub> / r = R sinθ (Latitude)</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/90 border border-zinc-200 text-zinc-800 shadow-sm">u(θ,φ,t) (Displacement)</span>
+          </div>
+          <div class="absolute bottom-2.5 right-3 z-10 text-[10px] font-medium text-zinc-400 pointer-events-none">
+            Drag to rotate • Shift+Drag / Right-drag to pan • Scroll to zoom
+          </div>
+        </div>
+
+        <!-- Interactive Controls for Figure 0 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-zinc-100 text-xs">
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between">
+              <span class="text-zinc-600 font-medium">Polar angle $\theta$</span>
+              <span id="fig0-val-theta" class="font-mono font-semibold text-rose-600">52°</span>
+            </div>
+            <input id="fig0-slider-theta" type="range" min="18" max="162" step="1" value="52" class="w-full accent-rose-600" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between">
+              <span class="text-zinc-600 font-medium">Azimuthal angle $\phi$</span>
+              <span id="fig0-val-phi" class="font-mono font-semibold text-sky-600">41°</span>
+            </div>
+            <input id="fig0-slider-phi" type="range" min="0" max="360" step="1" value="41" class="w-full accent-sky-600" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between">
+              <span class="text-zinc-600 font-medium">Radial displacement $u$</span>
+              <span id="fig0-val-u" class="font-mono font-semibold text-zinc-800">0.34</span>
+            </div>
+            <input id="fig0-slider-u" type="range" min="0" max="0.65" step="0.01" value="0.34" class="w-full accent-zinc-900" />
+          </label>
+        </div>
+      </figure>
+
+      <!-- Step-by-Step Derivation of the 2D Spherical Wave Equation -->
+      <div class="space-y-8 mt-8 text-zinc-700 leading-relaxed">
+
+        <!-- Step 0.1 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 1: Patch Geometry &amp; Mass</h3>
+          <p class="mb-3">
+            On a sphere of equilibrium radius $R$, the infinitesimal patch has side lengths along the meridian ($\theta$) and along the circle of latitude ($\phi$, which has radius $r = R\sin\theta$):
+          </p>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-3 my-4">
+            $$ds_\theta = R\,d\theta, \qquad ds_\phi = R\sin\theta\,d\phi$$
+          </div>
+          <p class="mb-3">
+            The surface area of the patch is therefore $dA = ds_\theta\,ds_\phi = R^2\sin\theta\,d\theta\,d\phi$. If the soap film has uniform surface mass density $\mu$, the mass of the patch is:
+          </p>
+          <div class="my-3">
+            $$dm = \mu\,dA = \mu R^2 \sin\theta\,d\theta\,d\phi$$
+          </div>
+
+          <!-- Figure 0a: Infinitesimal Curved Patch Geometry (2D SVG) -->
+          <figure class="my-6 border border-zinc-200 rounded-xl p-4 bg-zinc-50/40">
+            <svg viewBox="0 0 460 190" class="w-full max-w-md mx-auto h-auto" aria-label="Infinitesimal patch geometry on a sphere">
+              <defs>
+                <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#52525b"/>
+                </marker>
+              </defs>
+              <!-- Sphere arc hints -->
+              <path d="M 60 155 Q 230 18 400 155" fill="none" stroke="#e4e4e7" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M 110 42 Q 230 92 350 42" fill="none" stroke="#e4e4e7" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <!-- Curved patch -->
+              <path d="M 165 62 Q 230 82 295 62 L 315 130 Q 230 158 145 130 Z" fill="#dbeafe" fill-opacity="0.7" stroke="#2563eb" stroke-width="2"/>
+              <!-- Center label -->
+              <text x="230" y="110" text-anchor="middle" font-size="13" font-weight="600" fill="#1e3a8a" font-family="Newsreader, Georgia, serif" font-style="italic">dA = ds<tspan dy="3" font-size="9">θ</tspan><tspan dy="-3"> ds</tspan><tspan dy="3" font-size="9">ϕ</tspan></text>
+              <!-- Top edge label (ds_phi) -->
+              <line x1="168" y1="48" x2="292" y2="48" stroke="#0284c7" stroke-width="1.5" marker-start="url(#arr-k)" marker-end="url(#arr-k)"/>
+              <text x="230" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="#0284c7">ds<tspan dy="3" font-size="9">ϕ</tspan><tspan dy="-3"> = R sinθ dϕ</tspan></text>
+              <!-- Left edge label (ds_theta) -->
+              <line x1="145" y1="64" x2="128" y2="128" stroke="#e11d48" stroke-width="1.5" marker-start="url(#arr-k)" marker-end="url(#arr-k)"/>
+              <text x="118" y="98" text-anchor="end" font-size="12" font-weight="600" fill="#e11d48">ds<tspan dy="3" font-size="9">θ</tspan><tspan dy="-3"> = R dθ</tspan></text>
+              <!-- Corner angle labels -->
+              <text x="155" y="57" font-size="10.5" fill="#52525b">θ</text>
+              <text x="132" y="142" font-size="10.5" fill="#52525b">θ + dθ</text>
+              <text x="303" y="57" font-size="10.5" fill="#52525b">ϕ + dϕ</text>
+              <text x="155" y="150" font-size="10.5" fill="#52525b">ϕ</text>
+            </svg>
+            <figcaption class="text-center text-xs text-zinc-500 mt-2">
+              <strong>Figure 0a:</strong> Infinitesimal patch on the equilibrium sphere with side lengths $ds_\theta = R\,d\theta$ and $ds_\phi = R\sin\theta\,d\phi$.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Step 0.2 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 2: Effective Surface Tension</h3>
+          <p class="mb-3">
+            A soap film has <strong>two</strong> liquid-air interfaces (an inner surface and an outer surface). If $\sigma$ is the surface tension of a single interface, the total tension per unit length pulling on each edge of the patch is:
+          </p>
+          <div class="my-3">
+            $$T = 2\sigma$$
+          </div>
+        </div>
+
+        <!-- Step 0.3 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 3: Net Radial Force Along the Meridian ($\theta$-Edges)</h3>
+          <p class="mb-3">
+            Consider the north edge (at $\theta$) and the south edge (at $\theta + d\theta$). Each edge has arc length $ds_\phi(\theta) = R\sin\theta\,d\phi$, so the magnitude of the tension pulling along the meridian is $F_\theta = T\,R\sin\theta\,d\phi$.
+          </p>
+          <p class="mb-3">
+            For small radial displacements $u(\theta, \phi, t)$, the local radial slope of the film along the meridian is:
+          </p>
+          <div class="my-3">
+            $$\alpha_\theta = \frac{\partial u}{\partial s_\theta} = \frac{1}{R}\frac{\partial u}{\partial \theta}$$
+          </div>
+          <div class="bg-rose-50/40 border-l-2 border-rose-400 px-4 py-2.5 my-3 text-sm text-zinc-600 rounded-r-lg">
+            <strong>What does $\alpha_\theta$ mean?</strong> It is simply the <em>tilt angle</em> (slope) of the soap film relative to the smooth, undisturbed sphere when sliced north-to-south—literally "rise over run": the change in radial height $du$ divided by the step length along the meridian $ds_\theta = R\,d\theta$.
+          </div>
+          <p class="mb-3">
+            Using the small-angle approximation ($\sin\alpha \approx \alpha$), the outward radial component of tension on the south edge minus the inward pull on the north edge gives:
+          </p>
+          <div class="my-4">
+            $$F_{r,\theta} = \left. F_\theta\,\alpha_\theta \right|_{\theta + d\theta} - \left. F_\theta\,\alpha_\theta \right|_{\theta} = \frac{\partial}{\partial \theta}\!\left(T\,R\sin\theta\,d\phi \cdot \frac{1}{R}\frac{\partial u}{\partial \theta}\right) d\theta$$
+          </div>
+          <p class="mb-3">
+            Notice that the factors of $R$ cancel cleanly, leaving:
+          </p>
+          <div class="bg-rose-50/60 border border-rose-200 rounded-xl px-5 py-3 my-4">
+            $$F_{r,\theta} = T \frac{\partial}{\partial \theta}\!\left(\sin\theta\,\frac{\partial u}{\partial \theta}\right) d\theta\,d\phi$$
+          </div>
+
+          <!-- Figure 0b: Meridional (theta) Cross-Section Force Balance (2D SVG) -->
+          <figure class="my-6 border border-rose-200/80 rounded-xl p-4 bg-rose-50/20">
+            <svg viewBox="0 0 460 195" class="w-full max-w-md mx-auto h-auto" aria-label="Meridional cross-section showing alpha theta and tension forces">
+              <defs>
+                <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+                </marker>
+                <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#18181b"/>
+                </marker>
+              </defs>
+              <!-- Undisturbed sphere arc -->
+              <path d="M 70 155 Q 230 108 390 155" fill="none" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="392" y="162" font-size="10.5" fill="#71717a">r = R</text>
+              <!-- Displaced soap film -->
+              <path d="M 105 135 Q 230 42 355 135" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+              <!-- Radial displacement u arrow -->
+              <line x1="230" y1="131" x2="230" y2="91" stroke="#18181b" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+              <text x="238" y="114" font-size="11.5" font-weight="600" fill="#18181b">u(θ, ϕ, t)</text>
+              <!-- Left tangent reference & tension F_theta,1 -->
+              <line x1="120" y1="126" x2="62" y2="126" stroke="#71717a" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="120" y1="126" x2="68" y2="160" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-rose)"/>
+              <text x="58" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#e11d48">F<tspan dy="3" font-size="8">θ,1</tspan></text>
+              <path d="M 92 126 A 28 28 0 0 0 96 141" fill="none" stroke="#e11d48" stroke-width="1.3"/>
+              <text x="72" y="138" font-size="10.5" fill="#e11d48" font-family="Newsreader, Georgia, serif" font-style="italic">α<tspan dy="3" font-size="8">θ</tspan></text>
+              <!-- Right tangent reference & tension F_theta,2 -->
+              <line x1="340" y1="126" x2="398" y2="126" stroke="#71717a" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="340" y1="126" x2="392" y2="160" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-rose)"/>
+              <text x="402" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#e11d48">F<tspan dy="3" font-size="8">θ,2</tspan></text>
+              <path d="M 368 126 A 28 28 0 0 1 364 141" fill="none" stroke="#e11d48" stroke-width="1.3"/>
+              <text x="373" y="138" font-size="10.5" fill="#e11d48" font-family="Newsreader, Georgia, serif" font-style="italic">α<tspan dy="3" font-size="8">θ</tspan></text>
+              <!-- Center label -->
+              <text x="230" y="74" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d4ed8">Soap film (meridional slice)</text>
+              <text x="120" y="114" text-anchor="middle" font-size="10" fill="#52525b">θ</text>
+              <text x="340" y="114" text-anchor="middle" font-size="10" fill="#52525b">θ + dθ</text>
+            </svg>
+            <figcaption class="text-center text-xs text-zinc-500 mt-2">
+              <strong>Figure 0b:</strong> Meridional ($\theta$) cross-section showing the tilt angle $\alpha_\theta$ and the tension forces $F_{\theta,1}, F_{\theta,2}$ pulling radially inward.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Step 0.4 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 4: Net Radial Force Along the Latitude ($\phi$-Edges)</h3>
+          <p class="mb-3">
+            Now consider the west edge (at $\phi$) and the east edge (at $\phi + d\phi$). Both edges have length $ds_\theta = R\,d\theta$, so the tension magnitude on each is $F_\phi = T\,R\,d\theta$.
+          </p>
+          <p class="mb-3">
+            The local radial slope of the film along the latitude circle is:
+          </p>
+          <div class="my-3">
+            $$\alpha_\phi = \frac{\partial u}{\partial s_\phi} = \frac{1}{R\sin\theta}\frac{\partial u}{\partial \phi}$$
+          </div>
+          <div class="bg-sky-50/40 border-l-2 border-sky-400 px-4 py-2.5 my-3 text-sm text-zinc-600 rounded-r-lg">
+            <strong>What does $\alpha_\phi$ mean?</strong> It is the exact same "rise over run" tilt angle of the soap film, but measured east-to-west along a circle of latitude (where the step length is shorter by $\sin\theta$, giving $ds_\phi = R\sin\theta\,d\phi$).
+          </div>
+          <p class="mb-3">
+            Taking the difference in the radial component between $\phi + d\phi$ and $\phi$:
+          </p>
+          <div class="my-4">
+            $$F_{r,\phi} = \left. F_\phi\,\alpha_\phi \right|_{\phi + d\phi} - \left. F_\phi\,\alpha_\phi \right|_{\phi} = \frac{\partial}{\partial \phi}\!\left(T\,R\,d\theta \cdot \frac{1}{R\sin\theta}\frac{\partial u}{\partial \phi}\right) d\phi$$
+          </div>
+          <p class="mb-3">
+            Since $\sin\theta$ does not depend on $\phi$ and the factors of $R$ cancel again:
+          </p>
+          <div class="bg-sky-50/60 border border-sky-200 rounded-xl px-5 py-3 my-4">
+            $$F_{r,\phi} = \frac{T}{\sin\theta}\frac{\partial^2 u}{\partial \phi^2}\,d\theta\,d\phi$$
+          </div>
+
+          <!-- Figure 0c: Latitude (phi) Cross-Section Force Balance (2D SVG) -->
+          <figure class="my-6 border border-sky-200/80 rounded-xl p-4 bg-sky-50/20">
+            <svg viewBox="0 0 460 195" class="w-full max-w-md mx-auto h-auto" aria-label="Latitude cross-section showing alpha phi and east-west tension forces">
+              <defs>
+                <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+                </marker>
+              </defs>
+              <!-- Undisturbed latitude circle arc -->
+              <path d="M 70 155 Q 230 100 390 155" fill="none" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="392" y="162" font-size="10.5" fill="#71717a">r = R sinθ</text>
+              <!-- Displaced soap film -->
+              <path d="M 105 135 Q 230 42 355 135" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+              <!-- Radial displacement u arrow -->
+              <line x1="230" y1="127" x2="230" y2="91" stroke="#18181b" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+              <text x="238" y="114" font-size="11.5" font-weight="600" fill="#18181b">u(θ, ϕ, t)</text>
+              <!-- West tangent reference & tension F_phi,1 -->
+              <line x1="120" y1="126" x2="62" y2="126" stroke="#71717a" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="120" y1="126" x2="68" y2="160" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sky)"/>
+              <text x="58" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#0284c7">F<tspan dy="3" font-size="8">ϕ,1</tspan></text>
+              <path d="M 92 126 A 28 28 0 0 0 96 141" fill="none" stroke="#0284c7" stroke-width="1.3"/>
+              <text x="72" y="138" font-size="10.5" fill="#0284c7" font-family="Newsreader, Georgia, serif" font-style="italic">α<tspan dy="3" font-size="8">ϕ</tspan></text>
+              <!-- East tangent reference & tension F_phi,2 -->
+              <line x1="340" y1="126" x2="398" y2="126" stroke="#71717a" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="340" y1="126" x2="392" y2="160" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sky)"/>
+              <text x="402" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#0284c7">F<tspan dy="3" font-size="8">ϕ,2</tspan></text>
+              <path d="M 368 126 A 28 28 0 0 1 364 141" fill="none" stroke="#0284c7" stroke-width="1.3"/>
+              <text x="373" y="138" font-size="10.5" fill="#0284c7" font-family="Newsreader, Georgia, serif" font-style="italic">α<tspan dy="3" font-size="8">ϕ</tspan></text>
+              <!-- Center label -->
+              <text x="230" y="74" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d4ed8">Soap film (latitude slice)</text>
+              <text x="120" y="114" text-anchor="middle" font-size="10" fill="#52525b">ϕ</text>
+              <text x="340" y="114" text-anchor="middle" font-size="10" fill="#52525b">ϕ + dϕ</text>
+            </svg>
+            <figcaption class="text-center text-xs text-zinc-500 mt-2">
+              <strong>Figure 0c:</strong> Latitude ($\phi$) cross-section along radius $r = R\sin\theta$, showing $\alpha_\phi$ and the east-west tension balance $F_{\phi,1}, F_{\phi,2}$.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Step 0.5 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 5: Apply Newton's Second Law</h3>
+          <p class="mb-3">
+            Setting the total radial restoring force $F_{\text{net}} = F_{r,\theta} + F_{r,\phi}$ equal to $dm\,\dfrac{\partial^2 u}{\partial t^2}$:
+          </p>
+          <div class="my-4">
+            $$\mu R^2 \sin\theta\,d\theta\,d\phi\,\frac{\partial^2 u}{\partial t^2} = T \left[\frac{\partial}{\partial \theta}\!\left(\sin\theta\,\frac{\partial u}{\partial \theta}\right) + \frac{1}{\sin\theta}\frac{\partial^2 u}{\partial \phi^2}\right] d\theta\,d\phi$$
+          </div>
+          <p class="mb-3">
+            Canceling the common factor $d\theta\,d\phi$ and dividing both sides by $\mu R^2 \sin\theta$ gives the <strong>2D wave equation on a sphere</strong>:
+          </p>
+          <div class="bg-zinc-900 text-white rounded-xl px-5 py-5 my-5 shadow-sm">
+            $$\frac{\partial^2 u}{\partial t^2} = c^2\,\nabla^2_{S^2} u = \frac{c^2}{R^2}\left[\frac{1}{\sin\theta}\frac{\partial}{\partial \theta}\!\left(\sin\theta\,\frac{\partial u}{\partial \theta}\right) + \frac{1}{\sin^2\theta}\frac{\partial^2 u}{\partial \phi^2}\right]$$
+          </div>
+          <p class="text-sm text-zinc-600">
+            where the transverse wave speed on the soap film is $c = \sqrt{\dfrac{T}{\mu}} = \sqrt{\dfrac{2\sigma}{\mu}}$.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Step 1: Setup & Separation of Variables -->
+    <section id="setup" class="mb-14 scroll-mt-20">
+      <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 mb-4 flex items-baseline gap-3">
+        <span class="text-zinc-400 font-mono text-base">01</span>
+        Setup: Separation of Variables
+      </h2>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Now that we have the 2D spherical wave equation, we look for standing-wave solutions where the spatial shape and the time oscillation factor cleanly into a product of three single-variable functions:
+      </p>
+      <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-4 my-5">
+        $$u(\theta, \phi, t) = Y(\theta, \phi)\,T(t) = \Theta(\theta)\,\Phi(\phi)\,T(t)$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Substituting $u(\theta, \phi, t) = Y(\theta, \phi)\,T(t)$ into the wave equation $\dfrac{\partial^2 u}{\partial t^2} = c^2 \nabla^2_{S^2} u$ gives:
+      </p>
+      <div class="my-4">
+        $$Y(\theta, \phi)\,T''(t) = c^2\,T(t)\,\nabla^2_{S^2} Y(\theta, \phi)$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Dividing both sides by $c^2\,Y(\theta, \phi)\,T(t)$ separates the time variable from the angular variables:
+      </p>
+      <div class="my-4">
+        $$\frac{1}{c^2}\frac{T''(t)}{T(t)} = \frac{\nabla^2_{S^2} Y(\theta, \phi)}{Y(\theta, \phi)} = -k^2$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Because the left-hand side depends only on $t$ and the right-hand side depends only on $(\theta, \phi)$, both sides must equal the same separation constant, which we write as $-k^2$ (so the wave oscillates in time rather than growing exponentially).
+      </p>
+    </section>
+
+    <!-- Step 2: The Time Equation -->
+    <section id="time" class="mb-14 scroll-mt-20">
+      <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 mb-4 flex items-baseline gap-3">
+        <span class="text-zinc-400 font-mono text-base">02</span>
+        The Time Equation (Simple Harmonic Motion)
+      </h2>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Setting the time side equal to $-k^2$ gives the classic simple harmonic oscillator ODE:
+      </p>
+      <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-4 my-5">
+        $$T''(t) + \omega^2 T(t) = 0, \qquad \text{where } \omega = c k$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Its general real solution is a superposition of cosine and sine oscillations at angular frequency $\omega$:
+      </p>
+      <div class="my-4">
+        $$T(t) = A\cos(\omega t) + B\sin(\omega t)$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Meanwhile, the spatial side gives the <strong>Helmholtz equation on the sphere</strong>. Starting directly from the separation equation in Section 01:
+      </p>
+      <div class="my-4">
+        $$\frac{\nabla^2_{S^2} Y(\theta, \phi)}{Y(\theta, \phi)} = -k^2 \implies \nabla^2_{S^2} Y + k^2 Y = 0$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Now substitute the explicit spherical Laplacian derived in Section 00,
+        $\nabla^2_{S^2} Y = \dfrac{1}{R^2}\left[\dfrac{1}{\sin\theta}\dfrac{\partial}{\partial \theta}\!\left(\sin\theta\,\dfrac{\partial Y}{\partial \theta}\right) + \dfrac{1}{\sin^2\theta}\dfrac{\partial^2 Y}{\partial \phi^2}\right]$, into $\nabla^2_{S^2} Y = -k^2 Y$:
+      </p>
+      <div class="my-4">
+        $$\frac{1}{R^2}\left[\frac{1}{\sin\theta}\frac{\partial}{\partial \theta}\!\left(\sin\theta\,\frac{\partial Y}{\partial \theta}\right) + \frac{1}{\sin^2\theta}\frac{\partial^2 Y}{\partial \phi^2}\right] = -k^2 Y$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Multiply both sides by $R^2$ to isolate the purely angular operator on the left, and group the constants on the right into a single dimensionless eigenvalue $\lambda$:
+      </p>
+      <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-4 my-5">
+        $$\frac{1}{\sin\theta}\frac{\partial}{\partial \theta}\!\left(\sin\theta\,\frac{\partial Y}{\partial \theta}\right) + \frac{1}{\sin^2\theta}\frac{\partial^2 Y}{\partial \phi^2} = -\lambda\,Y, \qquad \lambda = k^2 R^2 = \left(\frac{\omega R}{c}\right)^2$$
+      </div>
+      <div class="bg-zinc-50 border-l-2 border-zinc-400 px-4 py-3 my-4 text-sm text-zinc-600 rounded-r-lg">
+        <strong>Why is this called the Helmholtz equation?</strong> Physically, it is an <em>eigenvalue problem</em> for the surface Laplacian: it asks for the special standing-wave shapes $Y(\theta,\phi)$ on the sphere that, when curved and stretched, produce a restoring force proportional to their own displacement $Y$ at every point—with proportionality constant $-\lambda$. Because we used $k = \omega / c$ from the time equation, each allowed eigenvalue $\lambda$ directly determines a natural vibration frequency $\omega = \frac{c}{R}\sqrt{\lambda}$.
+      </div>
+
+      <!-- Figure 1: Interactive Time Equation (Simple Harmonic Motion) -->
+      <figure class="my-8 border border-zinc-200 rounded-2xl p-5 bg-white shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-900">Figure 1: Time Oscillation $T(t) = A\cos(\omega t) + B\sin(\omega t)$</h3>
+            <p class="text-xs text-zinc-500">Adjust the initial displacement ($A$), initial velocity ($B$), and frequency ($\omega = ck$).</p>
+          </div>
+          <span id="time-period-badge" class="text-xs font-mono bg-zinc-100 text-zinc-700 px-2.5 py-1 rounded-full self-start sm:self-auto">
+            Period = 2.09 s
+          </span>
+        </div>
+        <svg id="time-svg" viewBox="0 0 560 175" class="w-full h-auto" aria-label="Interactive plot of simple harmonic time equation"></svg>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-zinc-100 text-xs">
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between">
+              <span class="text-zinc-600 font-medium">Amplitude $A$</span>
+              <span id="val-time-a" class="font-mono font-semibold text-zinc-900">1.0</span>
+            </div>
+            <input id="slider-time-a" type="range" min="-1.5" max="1.5" step="0.1" value="1.0" class="w-full accent-zinc-900" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between">
+              <span class="text-zinc-600 font-medium">Amplitude $B$</span>
+              <span id="val-time-b" class="font-mono font-semibold text-zinc-900">0.0</span>
+            </div>
+            <input id="slider-time-b" type="range" min="-1.5" max="1.5" step="0.1" value="0.0" class="w-full accent-zinc-900" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <div class="flex justify-between">
+              <span class="text-zinc-600 font-medium">Frequency $\omega$</span>
+              <span id="val-time-w" class="font-mono font-semibold text-emerald-600">3.0</span>
+            </div>
+            <input id="slider-time-w" type="range" min="1.0" max="8.0" step="0.5" value="3.0" class="w-full accent-emerald-600" />
+          </label>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Step 3: The Azimuthal Equation -->
+    <section id="azimuth" class="mb-14 scroll-mt-20">
+      <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 mb-4 flex items-baseline gap-3">
+        <span class="text-zinc-400 font-mono text-base">03</span>
+        The Azimuthal Equation ($\phi$-Periodicity)
+      </h2>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Now substitute $Y(\theta, \phi) = \Theta(\theta)\,\Phi(\phi)$ into the spatial equation and multiply through by $\dfrac{\sin^2\theta}{\Theta(\theta)\,\Phi(\phi)}$:
+      </p>
+      <div class="my-4">
+        $$\frac{\sin\theta}{\Theta}\frac{d}{d\theta}\!\left(\sin\theta\,\frac{d\Theta}{d\theta}\right) + \lambda\sin^2\theta = -\frac{\Phi''(\phi)}{\Phi(\phi)} = m^2$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Again, one side depends only on $\theta$ and the other only on $\phi$, so both must equal a second separation constant $m^2$. The azimuthal ($\phi$) equation is therefore:
+      </p>
+      <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-4 my-5">
+        $$\Phi''(\phi) + m^2 \Phi(\phi) = 0 \implies \Phi(\phi) = C e^{im\phi} + D e^{-im\phi}$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Because a soap bubble is closed around the equator, rotating by a full circle ($2\pi$ radians) brings us back to the exact same physical point. We must enforce <strong>single-valuedness (periodicity)</strong>:
+      </p>
+      <div class="my-4">
+        $$\Phi(\phi + 2\pi) = \Phi(\phi) \implies e^{i m (2\pi)} = 1 \implies m \in \mathbb{Z} = \{0, \pm 1, \pm 2, \dots\}$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Only integer values of $m$ connect smoothly back onto themselves around each circle of latitude—which is why the azimuthal number $m$ is quantized.
+      </p>
+
+      <!-- Figure 2: Interactive Azimuthal Periodicity Demo -->
+      <figure class="my-8 border border-zinc-200 rounded-2xl p-5 bg-white shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-900">Figure 2: Azimuthal Periodicity $\Phi(\phi + 2\pi) = \Phi(\phi)$</h3>
+            <p class="text-xs text-zinc-500">Slide $m$ to see why only integers connect smoothly after going $2\pi$ around the equator.</p>
+          </div>
+          <span id="val-m-demo" class="text-xs font-mono font-semibold text-sky-600">3.0 (Periodic ✓)</span>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <svg viewBox="0 0 260 220" class="w-full max-w-[260px] h-auto shrink-0" aria-label="Equatorial ring showing azimuthal wave periodicity">
+            <!-- Undisturbed equator circle -->
+            <circle cx="130" cy="110" r="70" fill="none" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="4 4" />
+            <!-- Wave path -->
+            <path id="phi-wave-path" d="" fill="rgba(14,165,233,0.1)" stroke="#0ea5e9" stroke-width="2.5" stroke-linejoin="round" />
+            <!-- Start (phi=0) & End (phi=2pi) dots -->
+            <circle id="phi-start-dot" cx="200" cy="110" r="5" fill="#18181b" />
+            <circle id="phi-end-dot" cx="200" cy="110" r="5" fill="#e11d48" />
+            <text x="130" y="114" text-anchor="middle" font-size="11" fill="#71717a">equator</text>
+          </svg>
+          <div class="w-full text-xs space-y-3">
+            <label class="flex flex-col gap-1.5">
+              <div class="flex justify-between">
+                <span class="text-zinc-600 font-medium">Azimuthal number $m$</span>
+                <span class="text-zinc-400">Try 2.5 vs 3.0</span>
+              </div>
+              <input id="slider-m-demo" type="range" min="0" max="5" step="0.5" value="3.0" class="w-full accent-sky-600" />
+            </label>
+            <p class="text-zinc-500 leading-relaxed">
+              The <span class="font-semibold text-zinc-900">black dot</span> is $\phi = 0$ and the <span class="font-semibold text-rose-600">red dot</span> is $\phi = 2\pi$. When $m$ is an integer, the two dots overlap perfectly.
+            </p>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Step 4: Polar Equation & Legendre Polynomials -->
+    <section id="polar" class="mb-14 scroll-mt-20">
+      <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 mb-4 flex items-baseline gap-3">
+        <span class="text-zinc-400 font-mono text-base">04</span>
+        The Polar Equation (Associated Legendre Equation)
+      </h2>
+
+      <div class="space-y-7 text-zinc-700 leading-relaxed">
+
+        <!-- Step 4.1 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 4.1: Isolate the $\theta$ ODE</h3>
+          <p class="mb-3">
+            From the separation in Section 03, set the $\theta$-dependent side equal to $m^2$:
+          </p>
+          <div class="my-3">
+            $$\frac{\sin\theta}{\Theta}\frac{d}{d\theta}\!\left(\sin\theta\,\frac{d\Theta}{d\theta}\right) + \lambda\sin^2\theta = m^2$$
+          </div>
+          <p class="mb-3">
+            Subtract $m^2$ from both sides, then multiply through by $\dfrac{\Theta}{\sin^2\theta}$:
+          </p>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-4 my-4">
+            $$\frac{1}{\sin\theta}\frac{d}{d\theta}\!\left(\sin\theta\,\frac{d\Theta}{d\theta}\right) + \left(\lambda - \frac{m^2}{\sin^2\theta}\right)\Theta(\theta) = 0$$
+          </div>
+        </div>
+
+        <!-- Step 4.2 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 4.2: Change of Variable $x = \cos\theta$</h3>
+          <p class="mb-3">
+            Sines and cosines inside derivatives are cumbersome, so introduce the standard substitution $x = \cos\theta$. As $\theta$ sweeps from the North pole ($0$) to the South pole ($\pi$), $x$ sweeps from $+1$ down to $-1$. Let $P(x) = \Theta(\theta)$ and compute the transformed pieces:
+          </p>
+          <div class="my-3">
+            $$\sin^2\theta = 1 - \cos^2\theta = 1 - x^2$$
+          </div>
+          <p class="mb-3">
+            By the chain rule, since $\dfrac{dx}{d\theta} = -\sin\theta$:
+          </p>
+          <div class="my-3">
+            $$\frac{d}{d\theta} = \frac{dx}{d\theta}\frac{d}{dx} = -\sin\theta\,\frac{d}{dx}$$
+          </div>
+          <p class="mb-3">
+            Now substitute $\dfrac{d}{d\theta} = -\sin\theta\,\dfrac{d}{dx}$ twice into the first term of the $\theta$ ODE:
+          </p>
+          <div class="my-4">
+            \begin{align*}
+            \frac{1}{\sin\theta}\frac{d}{d\theta}\!\left(\sin\theta\,\frac{d\Theta}{d\theta}\right)
+            &= \frac{1}{\sin\theta}\!\left(-\sin\theta\,\frac{d}{dx}\right)\!\left[\sin\theta\left(-\sin\theta\,\frac{dP}{dx}\right)\right] \\
+            &= \left(-\frac{d}{dx}\right)\!\left(-\sin^2\theta\,\frac{dP}{dx}\right) \\
+            &= \frac{d}{dx}\!\left[(1 - x^2)\frac{dP}{dx}\right]
+            \end{align*}
+          </div>
+          <p class="mb-3">
+            The two minus signs cancel cleanly, and the $\sin\theta$ in front cancels $\frac{1}{\sin\theta}$. Putting this together with $\sin^2\theta = 1 - x^2$ gives the <strong>Associated Legendre Differential Equation</strong>:
+          </p>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-4 my-5">
+            $$\frac{d}{dx}\!\left[(1 - x^2)\frac{dP}{dx}\right] + \left(\lambda - \frac{m^2}{1 - x^2}\right)P(x) = 0, \qquad x \in [-1, 1]$$
+          </div>
+        </div>
+
+        <!-- Step 4.3 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 4.3: Why $\lambda = l(l+1)$ Is Quantized (Power Series for $m = 0$)</h3>
+          <p class="mb-3">
+            To see the quantization clearly, first consider axially symmetric waves ($m = 0$). Expanding the derivative gives <strong>Legendre's equation</strong>:
+          </p>
+          <div class="my-3">
+            $$(1 - x^2)P''(x) - 2x P'(x) + \lambda P(x) = 0$$
+          </div>
+          <p class="mb-3">
+            Try a power-series solution around the equator $x = 0$:
+          </p>
+          <div class="my-3">
+            $$P(x) = \sum_{n=0}^{\infty} a_n x^n, \qquad P'(x) = \sum_{n=1}^{\infty} n a_n x^{n-1}, \qquad P''(x) = \sum_{n=2}^{\infty} n(n-1) a_n x^{n-2}$$
+          </div>
+          <p class="mb-3">
+            Substitute these into $(1 - x^2)P'' - 2x P' + \lambda P = 0$, shift the index in $P''$ so every term multiplies $x^n$, and combine like powers:
+          </p>
+          <div class="my-4">
+            $$\sum_{n=0}^{\infty} \Big[(n+2)(n+1)a_{n+2} - \big(n(n-1) + 2n - \lambda\big)a_n\Big] x^n = 0$$
+          </div>
+          <p class="mb-3">
+            Simplifying $n(n-1) + 2n = n(n+1)$ and setting every coefficient to zero yields the <strong>Legendre recurrence relation</strong>:
+          </p>
+          <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-4 my-4">
+            $$a_{n+2} = \frac{n(n+1) - \lambda}{(n+2)(n+1)}\,a_n$$
+          </div>
+          <p class="mb-3">
+            Look at what happens as $n \to \infty$: the ratio $\dfrac{a_{n+2}}{a_n} \to 1$, which matches the harmonic/logarithmic series $\ln(1 - x^2)$ and <strong>blows up to $\pm\infty$ at the poles $x = \pm 1$</strong>! Because a real soap bubble must have a finite displacement at the North and South poles, the infinite series <em>must terminate</em> into a finite polynomial at some non-negative integer $n = l$. That happens if and only if the numerator vanishes:
+          </p>
+          <div class="bg-zinc-900 text-white rounded-xl px-5 py-4 my-5 shadow-sm">
+            $$l(l + 1) - \lambda = 0 \implies \lambda = l(l + 1), \qquad l = 0, 1, 2, \dots$$
+          </div>
+          <p class="text-sm text-zinc-600">
+            For each $l$, the terminating polynomials are the <strong>Legendre polynomials</strong> $P_l(x)$—for example, $P_0(x) = 1$, $P_1(x) = x$, and $P_2(x) = \frac{1}{2}(3x^2 - 1)$—which can be written compactly via Rodrigues' formula:
+            $$P_l(x) = \frac{1}{2^l l!}\frac{d^l}{dx^l}(x^2 - 1)^l$$
+          </p>
+        </div>
+
+        <!-- Step 4.4 -->
+        <div>
+          <h3 class="text-base font-semibold text-zinc-900 mb-2">Step 4.4: Generalizing to $m \neq 0$ (Associated Legendre Polynomials)</h3>
+          <p class="mb-3">
+            When $m \neq 0$, the equation has an extra $\dfrac{m^2}{1 - x^2}$ term that becomes singular at the poles $x = \pm 1$. Assume $m > 0$ (since the equation only depends on $m^2$, the same solution covers $-m$). Let's derive $P_l^m(x)$ step by step:
+          </p>
+
+          <ol class="list-decimal list-inside space-y-4 mt-3">
+            <li>
+              <strong>Start with the ordinary Legendre equation ($\lambda = l(l+1)$):</strong>
+              <div class="my-2">
+                $$(1 - x^2)P_l''(x) - 2x P_l'(x) + l(l+1)P_l(x) = 0$$
+              </div>
+            </li>
+            <li>
+              <strong>Differentiate $m$ times with respect to $x$ (Leibniz's rule):</strong>
+              <p class="mt-1 mb-2 text-sm text-zinc-600">
+                Let $v(x) = \dfrac{d^m P_l}{dx^m}$. Applying the product rule for the $m$-th derivative to each term:
+              </p>
+              <div class="my-2">
+                \begin{align*}
+                \frac{d^m}{dx^m}\!\big[(1 - x^2)P_l''\big] &= (1 - x^2)v'' - 2mx\,v' - m(m-1)v \\
+                \frac{d^m}{dx^m}\!\big[-2x P_l'\big] &= -2x\,v' - 2m\,v \\
+                \frac{d^m}{dx^m}\!\big[l(l+1)P_l\big] &= l(l+1)v
+                \end{align*}
+              </div>
+              <p class="mt-2 mb-2 text-sm text-zinc-600">
+                Adding the three lines and combining $-m(m-1) - 2m = -m(m+1)$ gives:
+              </p>
+              <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-3 my-3">
+                $$(1 - x^2)v'' - 2(m+1)x\,v' + \big[l(l+1) - m(m+1)\big]v = 0$$
+              </div>
+            </li>
+            <li>
+              <strong>Factor out the pole behavior $(1 - x^2)^{m/2}$:</strong>
+              <p class="mt-1 mb-2 text-sm text-zinc-600">
+                Define $P(x) = (1 - x^2)^{m/2} v(x)$ so that $v(x) = (1 - x^2)^{-m/2} P(x)$. Substituting $v$, $v'$, and $v''$ into the equation above cancels the odd $2mx\,v'$ drift term and transforms the equation <em>exactly</em> into the Associated Legendre equation:
+              </p>
+              <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-3 my-3">
+                $$(1 - x^2)P'' - 2x P' + \left[l(l+1) - \frac{m^2}{1 - x^2}\right]P(x) = 0$$
+              </div>
+            </li>
+            <li>
+              <strong>Write out the Associated Legendre polynomials $P_l^m(x)$:</strong>
+              <p class="mt-1 mb-2 text-sm text-zinc-600">
+                Including the conventional Condon–Shortley phase factor $(-1)^m$, the finite solutions are:
+              </p>
+              <div class="bg-zinc-900 text-white rounded-xl px-5 py-4 my-4 shadow-sm">
+                $$P_l^m(x) = (-1)^m (1 - x^2)^{m/2} \frac{d^m}{dx^m} P_l(x) = (-1)^m (1 - x^2)^{m/2} \frac{d^m}{dx^m}\!\left[\frac{1}{2^l l!}\frac{d^l}{dx^l}(x^2 - 1)^l\right]$$
+              </div>
+            </li>
+            <li>
+              <strong>Why $|m| \le l$:</strong>
+              <p class="mt-1 text-sm text-zinc-600">
+                Because $P_l(x)$ is a polynomial of degree $l$, differentiating it more than $l$ times gives identically zero. Therefore, non-trivial solutions exist <strong>only when</strong> $|m| \le l$, i.e. $m = -l, -l+1, \dots, 0, \dots, l-1, l$—yielding $2l+1$ distinct modes for each degree $l$.
+              </p>
+            </li>
+          </ol>
+        </div>
+
+      </div>
+
+      <!-- Figure 3: Interactive Associated Legendre Polynomial Plot -->
+      <figure class="my-8 border border-zinc-200 rounded-2xl p-5 bg-white shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-900">Figure 3: Associated Legendre Functions $P_l^m(\cos\theta)$</h3>
+            <p class="text-xs text-zinc-500">Polar variation from the North pole ($\theta = 0$) to the South pole ($\theta = \pi$).</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <label class="flex items-center gap-1.5">
+              <span class="text-zinc-600 font-medium">$l$:</span>
+              <select id="sel-leg-l" class="border border-zinc-300 rounded-lg px-2 py-1 bg-white text-zinc-800">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1.5">
+              <span class="text-zinc-600 font-medium">$m$:</span>
+              <select id="sel-leg-m" class="border border-zinc-300 rounded-lg px-2 py-1 bg-white text-zinc-800">
+                <option value="0" selected>0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <svg id="legendre-svg" viewBox="0 0 560 190" class="w-full h-auto" aria-label="Plot of associated Legendre polynomial"></svg>
+      </figure>
+    </section>
+
+    <!-- Step 5: Eigenfrequencies & Full General Solution -->
+    <section id="solution" class="mb-14 scroll-mt-20">
+      <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 mb-4 flex items-baseline gap-3">
+        <span class="text-zinc-400 font-mono text-base">05</span>
+        Natural Frequencies &amp; Complete General Solution
+      </h2>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Recall that $\lambda = k^2 R^2 = (\omega_l R / c)^2$. Substituting $\lambda = l(l+1)$ gives the exact natural vibration frequencies of the soap bubble:
+      </p>
+      <div class="bg-zinc-50 border border-zinc-200 rounded-xl px-5 py-4 my-6">
+        $$\omega_l = \frac{c}{R}\sqrt{l(l + 1)} = \frac{1}{R}\sqrt{\frac{2\sigma\,l(l+1)}{\mu}}$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Notice that $\omega_l$ depends only on $l$, not on $m$. That means for each $l$, there are $2l + 1$ distinct mode shapes ($m = -l, \dots, 0, \dots, l$) that share the exact same frequency (a $(2l+1)$-fold degeneracy).
+      </p>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Combining the polar and azimuthal parts into the normalized <strong>spherical harmonics</strong> $Y_l^m(\theta, \phi)$:
+      </p>
+      <div class="my-4">
+        $$Y_l^m(\theta, \phi) = \sqrt{\frac{2l + 1}{4\pi}\frac{(l - m)!}{(l + m)!}}\,P_l^m(\cos\theta)\,e^{im\phi}$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        By superposition over all allowed modes $(l, m)$, the complete real general solution for the vibrating soap bubble is:
+      </p>
+      <div class="bg-zinc-900 text-white rounded-xl px-5 py-5 my-6 shadow-sm">
+        $$u(\theta, \phi, t) = \sum_{l=0}^{\infty}\sum_{m=-l}^{l} \left[A_{lm}\cos(\omega_l t) + B_{lm}\sin(\omega_l t)\right] Y_l^m(\theta, \phi)$$
+      </div>
+      <p class="text-zinc-700 leading-relaxed mb-4">
+        Because the spherical harmonics form an orthonormal basis on the unit sphere, the constants $A_{lm}$ and $B_{lm}$ are uniquely determined by the initial displacement $f(\theta, \phi) = u(\theta, \phi, 0)$ and initial velocity $g(\theta, \phi) = u_t(\theta, \phi, 0)$:
+      </p>
+      <div class="my-4">
+        $$A_{lm} = \int_0^{2\pi}\!\!\int_0^{\pi} f(\theta, \phi)\,Y_l^{m*}(\theta, \phi)\sin\theta\,d\theta\,d\phi, \qquad B_{lm} = \frac{1}{\omega_l}\int_0^{2\pi}\!\!\int_0^{\pi} g(\theta, \phi)\,Y_l^{m*}(\theta, \phi)\sin\theta\,d\theta\,d\phi$$
+      </div>
+
+      <!-- Figure 4: Interactive 3D Soap Bubble Mode Visualizer -->
+      <figure class="my-8 border border-zinc-200 rounded-2xl p-3 sm:p-4 bg-white shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-900">Figure 4: Interactive 3D Soap Bubble Mode Visualizer</h3>
+            <p class="text-[11px] sm:text-xs text-zinc-500">Drag to rotate. Animates $r(\theta,\phi,t) = R + A\,\mathrm{Re}[Y_l^m(\theta,\phi)]\cos(\omega_l t)$.</p>
+          </div>
+          <div id="mode-freq-badge" class="text-xs font-mono bg-zinc-100 text-zinc-700 px-3 py-1 rounded-full self-start sm:self-auto shrink-0">
+            ω₂ = √6 c/R
+          </div>
+        </div>
+
+        <!-- Single-screen responsive layout: Main 3D view biggest + 3 compact 2D panels -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <!-- Main 3D View (Dominant) -->
+          <div id="bubble-canvas-container" class="lg:col-span-8 w-full h-[46vh] min-h-[290px] max-h-[520px] lg:h-[460px] rounded-xl bg-gradient-to-b from-zinc-50 to-white border border-zinc-100 overflow-hidden relative cursor-grab active:cursor-grabbing touch-none"></div>
+
+          <!-- 3 Compact Synchronized 2D Panels -->
+          <div class="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-2 sm:gap-2.5">
+            <!-- 1. Front View (Polar) -->
+            <div class="border border-zinc-200 rounded-xl p-2 bg-zinc-50/60 flex flex-col items-center justify-between min-h-0">
+              <div class="w-full text-[9px] sm:text-[10px] font-semibold text-zinc-600 mb-0.5 flex items-center justify-between gap-1">
+                <span class="truncate">Front View</span>
+                <span class="hidden sm:inline font-mono text-violet-600">θ slice</span>
+              </div>
+              <svg id="vis-plot-theta" viewBox="0 0 180 120" class="w-full max-w-[140px] lg:max-w-[130px] h-auto" aria-label="Front view polar cross-section"></svg>
+            </div>
+
+            <!-- 2. Top View (Azimuthal) -->
+            <div class="border border-zinc-200 rounded-xl p-2 bg-zinc-50/60 flex flex-col items-center justify-between min-h-0">
+              <div class="w-full text-[9px] sm:text-[10px] font-semibold text-zinc-600 mb-0.5 flex items-center justify-between gap-1">
+                <span class="truncate">Top View</span>
+                <span class="hidden sm:inline font-mono text-sky-600">equator</span>
+              </div>
+              <svg id="vis-plot-phi" viewBox="0 0 180 120" class="w-full max-w-[140px] lg:max-w-[130px] h-auto" aria-label="Top view azimuthal cross-section"></svg>
+            </div>
+
+            <!-- 3. Time as Color -->
+            <div class="border border-zinc-200 rounded-xl p-2 bg-zinc-50/60 flex flex-col items-center justify-between min-h-0">
+              <div class="w-full text-[9px] sm:text-[10px] font-semibold text-zinc-600 mb-0.5 flex items-center justify-between gap-1">
+                <span class="truncate">Time Color</span>
+                <span id="vis-time-val" class="font-mono text-emerald-600">+1.00</span>
+              </div>
+              <div id="vis-plot-time" class="w-full flex flex-col items-center justify-center flex-1 gap-1.5 py-1">
+                <div id="vis-color-swatch" class="w-10 h-10 sm:w-12 sm:h-12 lg:w-11 lg:h-11 rounded-full border-2 border-white shadow-md transition-none"></div>
+                <div class="w-full h-2 rounded-full relative overflow-hidden border border-zinc-200" style="background: linear-gradient(90deg, rgb(158, 196, 255) 0%, rgb(199, 217, 245) 50%, rgb(240, 196, 189) 100%);">
+                  <div id="vis-color-marker" class="w-2 h-2 rounded-full bg-zinc-900 border border-white absolute top-0 -translate-x-1/2"></div>
+                </div>
+                <div class="w-full flex justify-between text-[8px] sm:text-[9px] text-zinc-500 font-medium leading-none">
+                  <span>In</span>
+                  <span>0</span>
+                  <span>Out</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Controls Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3 pt-3 border-t border-zinc-100 text-xs">
+          <label class="flex flex-col gap-1">
+            <span class="text-zinc-600 font-medium">Degree $l$</span>
+            <select id="vis-l" class="border border-zinc-300 rounded-lg px-2 py-1.5 bg-white text-zinc-800">
+              <option value="0">l = 0 (Uniform)</option>
+              <option value="1">l = 1 (Dipole)</option>
+              <option value="2" selected>l = 2 (Quadrupole)</option>
+              <option value="3">l = 3 (Octupole)</option>
+              <option value="4">l = 4 (Hexadecapole)</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-zinc-600 font-medium">Order $m$</span>
+            <select id="vis-m" class="border border-zinc-300 rounded-lg px-2 py-1.5 bg-white text-zinc-800">
+              <option value="0" selected>m = 0</option>
+              <option value="1">m = 1</option>
+              <option value="2">m = 2</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-zinc-600 font-medium">Amplitude</span>
+            <input id="vis-amp" type="range" min="0.05" max="0.4" step="0.01" value="0.24" class="mt-2 accent-zinc-900"/>
+          </label>
+          <div class="flex items-end">
+            <button id="vis-toggle" class="w-full py-1.5 px-3 rounded-lg bg-zinc-900 text-white font-medium hover:bg-zinc-700 transition">
+              Pause
+            </button>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Summary Table of First Few Modes -->
+    <section class="mb-10">
+      <h2 class="text-lg font-semibold tracking-tight text-zinc-900 mb-4">
+        Summary of the Lowest Vibration Modes
+      </h2>
+      <div class="overflow-x-auto border border-zinc-200 rounded-xl">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-600">
+            <tr>
+              <th class="px-4 py-3 font-medium">Mode ($l$)</th>
+              <th class="px-4 py-3 font-medium">Angular Freq. ($\omega_l$)</th>
+              <th class="px-4 py-3 font-medium">Degeneracy ($2l+1$)</th>
+              <th class="px-4 py-3 font-medium">Physical Shape</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 text-zinc-700">
+            <tr>
+              <td class="px-4 py-3 font-mono">$l = 0$</td>
+              <td class="px-4 py-3">$0$</td>
+              <td class="px-4 py-3">1</td>
+              <td class="px-4 py-3">Constant uniform radius shift (no restoring wave)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-mono">$l = 1$</td>
+              <td class="px-4 py-3">$\sqrt{2}\,c/R$</td>
+              <td class="px-4 py-3">3</td>
+              <td class="px-4 py-3">Dipole back-and-forth sloshing</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-mono">$l = 2$</td>
+              <td class="px-4 py-3">$\sqrt{6}\,c/R$</td>
+              <td class="px-4 py-3">5</td>
+              <td class="px-4 py-3">Quadrupole wobble (ellipsoidal squish)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-mono">$l = 3$</td>
+              <td class="px-4 py-3">$\sqrt{12}\,c/R$</td>
+              <td class="px-4 py-3">7</td>
+              <td class="px-4 py-3">Octupole (three-lobed ripples)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="pt-8 border-t border-zinc-200 text-xs text-zinc-400 flex flex-col sm:flex-row justify-between gap-2">
+      <span>2D Spherical Wave Equation Derivation</span>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // Figure 0: Unified Interactive 3D Patch Free-Body Diagram (Three.js)
+    // =========================================================================
+    (function initFig0Scene() {
+      const container = document.getElementById('fig0-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const key = new THREE.DirectionalLight(0xe0f2fe, 0.9);
+      key.position.set(4, 5, 4);
+      scene.add(key);
+
+      const R = 1.35;
+      const dTheta = 0.28;
+      const dPhi = 0.42;
+      let phiCenter = (41 * Math.PI) / 180;
+
+      // Translucent equilibrium sphere
+      const sphereGeo = new THREE.SphereGeometry(R, 40, 28);
+      const sphereMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.28,
+        roughness: 0.15,
+        depthWrite: false
+      });
+      scene.add(new THREE.Mesh(sphereGeo, sphereMat));
+
+      const sphereWire = new THREE.Mesh(
+        new THREE.SphereGeometry(R, 20, 14),
+        new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true, transparent: true, opacity: 0.18 })
+      );
+      scene.add(sphereWire);
+
+      // Equator circle
+      const eqPts = [];
+      for (let i = 0; i <= 72; i++) {
+        const a = (i / 72) * Math.PI * 2;
+        eqPts.push(new THREE.Vector3(R * Math.cos(a), 0, R * Math.sin(a)));
+      }
+      scene.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(eqPts),
+        new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.55 })
+      ));
+
+      // z-axis (polar axis, Three.js Y-up)
+      const zAxisPts = [new THREE.Vector3(0, -R * 1.15, 0), new THREE.Vector3(0, R * 1.32, 0)];
+      const zAxisLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(zAxisPts),
+        new THREE.LineDashedMaterial({ color: 0x334155, dashSize: 0.08, gapSize: 0.05 })
+      );
+      zAxisLine.computeLineDistances();
+      scene.add(zAxisLine);
+
+      // Dynamic group for patch, latitude circle, radius lines & arrows
+      const dynGroup = new THREE.Group();
+      scene.add(dynGroup);
+
+      function sphToVec(r, th, ph) {
+        return new THREE.Vector3(
+          r * Math.sin(th) * Math.cos(ph),
+          r * Math.cos(th),
+          r * Math.sin(th) * Math.sin(ph)
+        );
+      }
+
+      function makeTextSprite(text, color, worldHeight = 0.16) {
+        const fontSize = 46;
+        const padX = 28;
+        const padY = 18;
+        const strokePad = 14;
+
+        // Parse optional underscore subscript like "F_net" -> main "F", sub "net"
+        const subMatch = text.match(/^([^_]+)_(.+)$/);
+        const mainText = subMatch ? subMatch[1] : text;
+        const subText = subMatch ? subMatch[2] : '';
+
+        // Measure text first so the canvas aspect ratio matches the pill exactly (zero squeezing)
+        const tmpCanvas = document.createElement('canvas');
+        const tmpCtx = tmpCanvas.getContext('2d');
+        tmpCtx.font = `600 ${fontSize}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+        const mainWidth = Math.ceil(tmpCtx.measureText(mainText).width);
+        let subWidth = 0;
+        if (subText) {
+          tmpCtx.font = `600 ${Math.round(fontSize * 0.65)}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+          subWidth = Math.ceil(tmpCtx.measureText(subText).width) + 2;
+        }
+        const textWidth = mainWidth + subWidth;
+
+        const pillW = textWidth + padX * 2;
+        const pillH = fontSize + padY * 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = pillW + strokePad * 2;
+        canvas.height = pillH + strokePad * 2;
+
+        const ctx = canvas.getContext('2d');
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        const x = strokePad;
+        const y = strokePad;
+
+        // Soft drop shadow for crisp separation from 3D geometry
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.beginPath();
+        ctx.roundRect(x, y, pillW, pillH, pillH / 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle matching border
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.3;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(x, y, pillW, pillH, pillH / 2);
+        ctx.stroke();
+
+        // Crisp foreground label
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = color;
+        const startX = x + padX;
+        const centerY = canvas.height / 2 + 1;
+        const isMathSymbol = /[θϕφ]/.test(mainText);
+        ctx.font = isMathSymbol
+          ? `italic 600 ${Math.round(fontSize * 1.06)}px Newsreader, Georgia, serif`
+          : `600 ${fontSize}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillText(mainText, startX, centerY);
+        if (subText) {
+          ctx.font = `600 ${Math.round(fontSize * 0.65)}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(subText, startX + mainWidth + 2, centerY + fontSize * 0.24);
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        const sprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })
+        );
+        // Preserve exact pixel aspect ratio so labels are never squeezed
+        const aspect = canvas.width / canvas.height;
+        sprite.scale.set(worldHeight * aspect, worldHeight, 1);
+        sprite.renderOrder = 20;
+        return sprite;
+      }
+
+      function buildPatchGeometry(r, thC) {
+        const segU = 10, segV = 10;
+        const verts = [];
+        const indices = [];
+        for (let i = 0; i <= segU; i++) {
+          const th = thC - dTheta / 2 + (dTheta * i) / segU;
+          for (let j = 0; j <= segV; j++) {
+            const ph = phiCenter - dPhi / 2 + (dPhi * j) / segV;
+            const v = sphToVec(r, th, ph);
+            verts.push(v.x, v.y, v.z);
+          }
+        }
+        for (let i = 0; i < segU; i++) {
+          for (let j = 0; j < segV; j++) {
+            const a = i * (segV + 1) + j;
+            const b = a + 1;
+            const c = (i + 1) * (segV + 1) + j;
+            const d = c + 1;
+            indices.push(a, c, b, b, c, d);
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      const sliderTh = document.getElementById('fig0-slider-theta');
+      const sliderPh = document.getElementById('fig0-slider-phi');
+      const sliderU = document.getElementById('fig0-slider-u');
+      const valTh = document.getElementById('fig0-val-theta');
+      const valPh = document.getElementById('fig0-val-phi');
+      const valU = document.getElementById('fig0-val-u');
+
+      function rebuild() {
+        while (dynGroup.children.length) {
+          const c = dynGroup.children.pop();
+          if (c.geometry) c.geometry.dispose();
+        }
+        const thDeg = Number(sliderTh.value);
+        const phDeg = Number(sliderPh.value);
+        const u = Number(sliderU.value);
+        phiCenter = (phDeg * Math.PI) / 180;
+        valTh.textContent = `${thDeg}°`;
+        valPh.textContent = `${phDeg}°`;
+        valU.textContent = u.toFixed(2);
+        const thC = (thDeg * Math.PI) / 180;
+        const rPatch = R + u;
+
+        // Latitude circle at thC
+        const rLat = R * Math.sin(thC);
+        const yLat = R * Math.cos(thC);
+        const latPts = [];
+        for (let i = 0; i <= 72; i++) {
+          const a = (i / 72) * Math.PI * 2;
+          latPts.push(new THREE.Vector3(rLat * Math.cos(a), yLat, rLat * Math.sin(a)));
+        }
+        dynGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(latPts),
+          new THREE.LineBasicMaterial({ color: 0x0284c7, linewidth: 2 })
+        ));
+
+        // Horizontal radius r = R sin(theta)
+        const latEnd = sphToVec(R, thC, phiCenter);
+        dynGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, yLat, 0), latEnd]),
+          new THREE.LineBasicMaterial({ color: 0x0284c7 })
+        ));
+        const rLbl = makeTextSprite('r = R sinθ', '#0284c7', 0.15);
+        rLbl.position.set(latEnd.x * 0.5, yLat + 0.18, latEnd.z * 0.5);
+        dynGroup.add(rLbl);
+
+        // Sphere radius R from origin O to patch center
+        dynGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), latEnd]),
+          new THREE.LineBasicMaterial({ color: 0xe11d48 })
+        ));
+        const RLbl = makeTextSprite('R', '#e11d48', 0.14);
+        RLbl.position.copy(latEnd).multiplyScalar(0.52).add(new THREE.Vector3(0.06, -0.16, 0.04));
+        dynGroup.add(RLbl);
+
+        // Angle arc for polar angle θ (from +z axis down to R)
+        const thArcPts = [];
+        for (let i = 0; i <= 24; i++) {
+          const a = (thC * i) / 24;
+          thArcPts.push(sphToVec(0.52, a, phiCenter));
+        }
+        dynGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(thArcPts),
+          new THREE.LineBasicMaterial({ color: 0xe11d48 })
+        ));
+        const thLbl = makeTextSprite('θ', '#e11d48', 0.14);
+        thLbl.position.copy(sphToVec(0.68, thC * 0.48, phiCenter));
+        dynGroup.add(thLbl);
+
+        // Angle arc for dθ (just inside the sphere along the patch meridian)
+        const dthArcPts = [];
+        for (let i = 0; i <= 12; i++) {
+          const a = thC - dTheta / 2 + (dTheta * i) / 12;
+          dthArcPts.push(sphToVec(0.92, a, phiCenter));
+        }
+        dynGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(dthArcPts),
+          new THREE.LineBasicMaterial({ color: 0xbe123c })
+        ));
+        // Side guide lines from sphere center O to the north and south edges of the dθ sector
+        const origin = new THREE.Vector3(0, 0, 0);
+        const pNEdge = sphToVec(R, thC - dTheta / 2, phiCenter);
+        const pSEdge = sphToVec(R, thC + dTheta / 2, phiCenter);
+        const dthLineN = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([origin, pNEdge]),
+          new THREE.LineDashedMaterial({ color: 0xbe123c, dashSize: 0.05, gapSize: 0.04, transparent: true, opacity: 0.65 })
+        );
+        dthLineN.computeLineDistances();
+        dynGroup.add(dthLineN);
+        const dthLineS = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([origin, pSEdge]),
+          new THREE.LineDashedMaterial({ color: 0xbe123c, dashSize: 0.05, gapSize: 0.04, transparent: true, opacity: 0.65 })
+        );
+        dthLineS.computeLineDistances();
+        dynGroup.add(dthLineS);
+        const dthLbl = makeTextSprite('dθ', '#be123c', 0.13);
+        dthLbl.position.copy(sphToVec(1.12, thC, phiCenter));
+        dynGroup.add(dthLbl);
+
+        // Angle arc for dφ on the latitude circle
+        const dphArcPts = [];
+        const dphRad = Math.max(0.32, rLat * 0.46);
+        for (let i = 0; i <= 14; i++) {
+          const a = phiCenter - dPhi / 2 + (dPhi * i) / 14;
+          dphArcPts.push(new THREE.Vector3(dphRad * Math.cos(a), yLat, dphRad * Math.sin(a)));
+        }
+        dynGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(dphArcPts),
+          new THREE.LineBasicMaterial({ color: 0x0369a1 })
+        ));
+        // Side guide lines for the dφ sector on the latitude plane
+        const pWLat = new THREE.Vector3(rLat * Math.cos(phiCenter - dPhi / 2), yLat, rLat * Math.sin(phiCenter - dPhi / 2));
+        const pELat = new THREE.Vector3(rLat * Math.cos(phiCenter + dPhi / 2), yLat, rLat * Math.sin(phiCenter + dPhi / 2));
+        const latCenter = new THREE.Vector3(0, yLat, 0);
+        const dphLineW = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([latCenter, pWLat]),
+          new THREE.LineDashedMaterial({ color: 0x0369a1, dashSize: 0.05, gapSize: 0.04, transparent: true, opacity: 0.65 })
+        );
+        dphLineW.computeLineDistances();
+        dynGroup.add(dphLineW);
+        const dphLineE = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([latCenter, pELat]),
+          new THREE.LineDashedMaterial({ color: 0x0369a1, dashSize: 0.05, gapSize: 0.04, transparent: true, opacity: 0.65 })
+        );
+        dphLineE.computeLineDistances();
+        dynGroup.add(dphLineE);
+        const dphLbl = makeTextSprite('dϕ', '#0369a1', 0.14);
+        dphLbl.position.set(
+          (dphRad + 0.16) * Math.cos(phiCenter),
+          yLat + 0.14,
+          (dphRad + 0.16) * Math.sin(phiCenter)
+        );
+        dynGroup.add(dphLbl);
+
+        // Base footprint on sphere
+        const baseMesh = new THREE.Mesh(
+          buildPatchGeometry(R + 0.005, thC),
+          new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+        );
+        dynGroup.add(baseMesh);
+
+        // Elevated curved soap-film patch (vibrant sapphire/royal blue)
+        const patchGeo = buildPatchGeometry(rPatch, thC);
+        const patchMesh = new THREE.Mesh(
+          patchGeo,
+          new THREE.MeshPhysicalMaterial({
+            color: 0x2563eb,
+            emissive: 0x1d4ed8,
+            emissiveIntensity: 0.22,
+            transparent: true,
+            opacity: 0.88,
+            roughness: 0.14,
+            metalness: 0.12,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.1,
+            side: THREE.DoubleSide
+          })
+        );
+        dynGroup.add(patchMesh);
+
+        // Crisp border edge on the elevated patch
+        const patchEdges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(patchGeo, 25),
+          new THREE.LineBasicMaterial({ color: 0x1e40af, transparent: true, opacity: 0.9 })
+        );
+        dynGroup.add(patchEdges);
+
+        // Radial displacement vector u & net restoring force F_net
+        const pBase = sphToVec(R, thC, phiCenter);
+        const pTop = sphToVec(rPatch, thC, phiCenter);
+        const uDir = pBase.clone().normalize();
+        if (u > 0.02) {
+          dynGroup.add(new THREE.ArrowHelper(uDir, pBase, u, 0x18181b, 0.12, 0.07));
+          const uLbl = makeTextSprite('u', '#18181b', 0.14);
+          uLbl.position.copy(pBase).addScaledVector(uDir, u * 0.55).add(new THREE.Vector3(0.16, 0.12, 0));
+          dynGroup.add(uLbl);
+
+          // Inward net restoring force F_net (placed clearly along the normal with high-contrast label)
+          const fNetOrigin = pTop.clone().addScaledVector(uDir, 0.42);
+          dynGroup.add(new THREE.ArrowHelper(uDir.clone().negate(), fNetOrigin, 0.4, 0x16a34a, 0.11, 0.07));
+          const fnLbl = makeTextSprite('F_net', '#15803d', 0.16);
+          fnLbl.position.copy(fNetOrigin).addScaledVector(uDir, 0.18);
+          dynGroup.add(fnLbl);
+        }
+
+        // Tension arrows F_theta (rose) with labels
+        const pNorth = sphToVec(rPatch, thC - dTheta / 2, phiCenter);
+        const dNorth = new THREE.Vector3(
+          -Math.cos(thC - dTheta / 2) * Math.cos(phiCenter),
+          Math.sin(thC - dTheta / 2),
+          -Math.cos(thC - dTheta / 2) * Math.sin(phiCenter)
+        ).normalize();
+        dynGroup.add(new THREE.ArrowHelper(dNorth, pNorth, 0.42, 0xe11d48, 0.11, 0.06));
+        const fN = makeTextSprite('Fθ,1', '#e11d48', 0.14);
+        fN.position.copy(pNorth).addScaledVector(dNorth, 0.62);
+        dynGroup.add(fN);
+
+        const pSouth = sphToVec(rPatch, thC + dTheta / 2, phiCenter);
+        const dSouth = new THREE.Vector3(
+          Math.cos(thC + dTheta / 2) * Math.cos(phiCenter),
+          -Math.sin(thC + dTheta / 2),
+          Math.cos(thC + dTheta / 2) * Math.sin(phiCenter)
+        ).normalize();
+        dynGroup.add(new THREE.ArrowHelper(dSouth, pSouth, 0.42, 0xe11d48, 0.11, 0.06));
+        const fS = makeTextSprite('Fθ,2', '#e11d48', 0.14);
+        fS.position.copy(pSouth).addScaledVector(dSouth, 0.62);
+        dynGroup.add(fS);
+
+        // Tension arrows F_phi (sky blue) with labels
+        const pWest = sphToVec(rPatch, thC, phiCenter - dPhi / 2);
+        const dWest = new THREE.Vector3(Math.sin(phiCenter - dPhi / 2), 0, -Math.cos(phiCenter - dPhi / 2)).normalize();
+        dynGroup.add(new THREE.ArrowHelper(dWest, pWest, 0.42, 0x0284c7, 0.11, 0.06));
+        const fW = makeTextSprite('Fϕ,1', '#0284c7', 0.14);
+        fW.position.copy(pWest).addScaledVector(dWest, 0.64);
+        dynGroup.add(fW);
+
+        const pEast = sphToVec(rPatch, thC, phiCenter + dPhi / 2);
+        const dEast = new THREE.Vector3(-Math.sin(phiCenter + dPhi / 2), 0, Math.cos(phiCenter + dPhi / 2)).normalize();
+        dynGroup.add(new THREE.ArrowHelper(dEast, pEast, 0.42, 0x0284c7, 0.11, 0.06));
+        const fE = makeTextSprite('Fϕ,2', '#0284c7', 0.14);
+        fE.position.copy(pEast).addScaledVector(dEast, 0.64);
+        dynGroup.add(fE);
+      }
+
+      sliderTh.addEventListener('input', rebuild);
+      sliderPh.addEventListener('input', rebuild);
+      sliderU.addEventListener('input', rebuild);
+      rebuild();
+
+      // Orbit camera state & smooth preset transitions
+      let yaw = 0.85, pitch = 0.48, dist = 4.2, targetDist = 4.2;
+      let targetYaw = yaw, targetPitch = pitch;
+      const panOffset = new THREE.Vector3(0, 0.1, 0);
+      const targetPanOffset = new THREE.Vector3(0, 0.1, 0);
+      let isDragging = false, isPanning = false, lastX = 0, lastY = 0;
+      let lastPinchDist = null;
+      let lastTouchCenterX = null, lastTouchCenterY = null;
+
+      // Camera view preset buttons
+      document.querySelectorAll('.fig0-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.fig0-view-btn').forEach(b => {
+            b.classList.remove('bg-zinc-900', 'text-white');
+            b.classList.add('bg-zinc-100', 'text-zinc-700');
+          });
+          btn.classList.remove('bg-zinc-100', 'text-zinc-700');
+          btn.classList.add('bg-zinc-900', 'text-white');
+          const view = btn.dataset.fig0View;
+          if (view === 'iso') {
+            targetYaw = 0.85; targetPitch = 0.48; targetDist = 4.2;
+          } else if (view === 'side') {
+            targetYaw = phiCenter + Math.PI / 2; targetPitch = 0.08; targetDist = 4.1;
+          } else if (view === 'top') {
+            targetYaw = phiCenter; targetPitch = 1.48; targetDist = 4.2;
+          }
+          targetPanOffset.set(0, 0.1, 0);
+        });
+      });
+
+      const startDrag = (x, y, pan = false) => {
+        isDragging = !pan;
+        isPanning = pan;
+        lastX = x; lastY = y;
+      };
+      const moveDrag = (x, y) => {
+        if (!isDragging && !isPanning) return;
+        const dx = x - lastX;
+        const dy = y - lastY;
+        lastX = x; lastY = y;
+
+        if (isPanning) {
+          // Pan along camera's local right and up vectors
+          const panSpeed = dist * 0.0018;
+          const right = new THREE.Vector3();
+          const up = new THREE.Vector3();
+          camera.matrix.extractBasis(right, up, new THREE.Vector3());
+          targetPanOffset.addScaledVector(right, -dx * panSpeed);
+          targetPanOffset.addScaledVector(up, dy * panSpeed);
+        } else {
+          targetYaw += dx * 0.008;
+          targetPitch = Math.max(-1.4, Math.min(1.52, targetPitch + dy * 0.008));
+        }
+      };
+      const endDrag = () => { isDragging = false; isPanning = false; };
+
+      container.addEventListener('contextmenu', e => e.preventDefault());
+      container.addEventListener('mousedown', e => {
+        const shouldPan = e.button === 2 || e.button === 1 || e.shiftKey;
+        startDrag(e.clientX, e.clientY, shouldPan);
+      });
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      // Mouse wheel / trackpad scroll zoom
+      container.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(2.1, Math.min(8.5, targetDist + e.deltaY * 0.004));
+      }, { passive: false });
+
+      // Touch drag (1 finger orbit) & two-finger pan + pinch zoom
+      container.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          isDragging = false;
+          isPanning = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          lastPinchDist = Math.hypot(dx, dy);
+          lastTouchCenterX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          lastTouchCenterY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        } else if (e.touches[0]) {
+          startDrag(e.touches[0].clientX, e.touches[0].clientY, false);
+        }
+      }, { passive: true });
+      container.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && lastPinchDist !== null) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const pinchDist = Math.hypot(dx, dy);
+          targetDist = Math.max(2.1, Math.min(8.5, targetDist - (pinchDist - lastPinchDist) * 0.015));
+          lastPinchDist = pinchDist;
+
+          // Two-finger pan along camera right/up vectors
+          const centerX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          const centerY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+          if (lastTouchCenterX !== null && lastTouchCenterY !== null) {
+            const panSpeed = dist * 0.0022;
+            const right = new THREE.Vector3();
+            const up = new THREE.Vector3();
+            camera.matrix.extractBasis(right, up, new THREE.Vector3());
+            targetPanOffset.addScaledVector(right, -(centerX - lastTouchCenterX) * panSpeed);
+            targetPanOffset.addScaledVector(up, (centerY - lastTouchCenterY) * panSpeed);
+          }
+          lastTouchCenterX = centerX;
+          lastTouchCenterY = centerY;
+        } else if (e.touches[0]) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      window.addEventListener('touchend', () => {
+        endDrag();
+        lastPinchDist = null;
+        lastTouchCenterX = null;
+        lastTouchCenterY = null;
+      });
+
+      function animateFig0() {
+        requestAnimationFrame(animateFig0);
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0 && (renderer.domElement.width !== w * renderer.getPixelRatio() || renderer.domElement.height !== h * renderer.getPixelRatio())) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        yaw += (targetYaw - yaw) * 0.1;
+        pitch += (targetPitch - pitch) * 0.1;
+        dist += (targetDist - dist) * 0.12;
+        panOffset.lerp(targetPanOffset, 0.12);
+        camera.position.set(
+          panOffset.x + dist * Math.cos(pitch) * Math.cos(yaw),
+          panOffset.y + dist * Math.sin(pitch),
+          panOffset.z + dist * Math.cos(pitch) * Math.sin(yaw)
+        );
+        camera.lookAt(panOffset);
+        renderer.render(scene, camera);
+      }
+      animateFig0();
+    })();
+
+    // =========================================================================
+    // Figure 1: Interactive Spherical Coordinates SVG
+    // =========================================================================
+    // =========================================================================
+    // Figure 1 (Time Equation): Simple Harmonic Motion Interactive Plot
+    // =========================================================================
+    const sliderTimeA = document.getElementById('slider-time-a');
+    const sliderTimeB = document.getElementById('slider-time-b');
+    const sliderTimeW = document.getElementById('slider-time-w');
+
+    if (sliderTimeA && sliderTimeB && sliderTimeW) {
+      function drawTimePlot() {
+        const A = Number(sliderTimeA.value);
+        const B = Number(sliderTimeB.value);
+        const w = Number(sliderTimeW.value);
+        document.getElementById('val-time-a').textContent = A.toFixed(1);
+        document.getElementById('val-time-b').textContent = B.toFixed(1);
+        document.getElementById('val-time-w').textContent = w.toFixed(1);
+        const period = (2 * Math.PI) / w;
+        document.getElementById('time-period-badge').textContent = `Period = ${period.toFixed(2)} s`;
+
+        const svg = document.getElementById('time-svg');
+        const W = 560, H = 175, padL = 40, padR = 20, padT = 16, padB = 28;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const tMax = 4.0;
+        const ampMax = Math.max(1.5, Math.hypot(A, B) * 1.15);
+
+        const xMap = t => padL + (t / tMax) * plotW;
+        const yMap = v => padT + plotH / 2 - (v / ampMax) * (plotH / 2);
+
+        let dTotal = '', dCos = '';
+        const steps = 160;
+        for (let i = 0; i <= steps; i++) {
+          const t = (tMax * i) / steps;
+          const v = A * Math.cos(w * t) + B * Math.sin(w * t);
+          const vCos = A * Math.cos(w * t);
+          dTotal += (i === 0 ? 'M ' : ' L ') + `${xMap(t).toFixed(1)} ${yMap(v).toFixed(1)}`;
+          dCos += (i === 0 ? 'M ' : ' L ') + `${xMap(t).toFixed(1)} ${yMap(vCos).toFixed(1)}`;
+        }
+
+        svg.innerHTML = `
+          <line x1="${padL}" y1="${yMap(0)}" x2="${W - padR}" y2="${yMap(0)}" stroke="#d4d4d8" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#d4d4d8" stroke-width="1"/>
+          <path d="${dCos}" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <path d="${dTotal}" fill="none" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+          <text x="${padL}" y="${H - 8}" font-size="11" fill="#71717a">0</text>
+          <text x="${xMap(tMax / 2)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#71717a">t = ${(tMax / 2).toFixed(1)}s</text>
+          <text x="${W - padR}" y="${H - 8}" text-anchor="end" font-size="11" fill="#71717a">t = ${tMax.toFixed(1)}s</text>
+          <text x="${padL - 8}" y="${yMap(0) + 4}" text-anchor="end" font-size="10" fill="#71717a">0</text>
+          <text x="${padL + 10}" y="${padT + 14}" font-size="11" font-weight="600" fill="#059669">T(t)</text>
+        `;
+      }
+      sliderTimeA.addEventListener('input', drawTimePlot);
+      sliderTimeB.addEventListener('input', drawTimePlot);
+      sliderTimeW.addEventListener('input', drawTimePlot);
+      drawTimePlot();
+    }
+
+    const sliderTheta = document.getElementById('slider-theta');
+    const sliderPhi = document.getElementById('slider-phi');
+
+    if (sliderTheta && sliderPhi) {
+      function updateCoordDiagram() {
+        const thDeg = Number(sliderTheta.value);
+        const phDeg = Number(sliderPhi.value);
+        document.getElementById('val-theta').textContent = thDeg + '°';
+        document.getElementById('val-phi').textContent = phDeg + '°';
+
+        const th = thDeg * Math.PI / 180;
+        const ph = phDeg * Math.PI / 180;
+        const cx = 160, cy = 140, R = 95;
+
+        // Isometric-like projection
+        const x = R * Math.sin(th) * Math.cos(ph);
+        const y = R * Math.sin(th) * Math.sin(ph);
+        const z = R * Math.cos(th);
+
+        const proj = (px, py, pz) => ({
+          sx: cx + py * 0.92 - px * 0.42,
+          sy: cy - pz + px * 0.28 + py * 0.08
+        });
+
+        const p = proj(x, y, z);
+        const pXY = proj(x, y, 0);
+        const pU = proj(x * 1.24, y * 1.24, z * 1.24);
+
+        document.getElementById('vec-r').setAttribute('x2', p.sx);
+        document.getElementById('vec-r').setAttribute('y2', p.sy);
+        document.getElementById('pt-p').setAttribute('cx', p.sx);
+        document.getElementById('pt-p').setAttribute('cy', p.sy);
+
+        document.getElementById('proj-xy').setAttribute('x2', pXY.sx);
+        document.getElementById('proj-xy').setAttribute('y2', pXY.sy);
+        document.getElementById('proj-drop').setAttribute('x1', p.sx);
+        document.getElementById('proj-drop').setAttribute('y1', p.sy);
+        document.getElementById('proj-drop').setAttribute('x2', pXY.sx);
+        document.getElementById('proj-drop').setAttribute('y2', pXY.sy);
+
+        document.getElementById('vec-u').setAttribute('x1', p.sx);
+        document.getElementById('vec-u').setAttribute('y1', p.sy);
+        document.getElementById('vec-u').setAttribute('x2', pU.sx);
+        document.getElementById('vec-u').setAttribute('y2', pU.sy);
+
+        document.getElementById('lbl-r').setAttribute('x', (cx + p.sx) / 2 - 12);
+        document.getElementById('lbl-r').setAttribute('y', (cy + p.sy) / 2 - 6);
+        document.getElementById('lbl-u').setAttribute('x', pU.sx + 5);
+        document.getElementById('lbl-u').setAttribute('y', pU.sy + 4);
+
+        // Arc for theta
+        let dTheta = `M ${cx} ${cy - 34}`;
+        for (let i = 1; i <= 16; i++) {
+          const a = (th * i) / 16;
+          const ap = proj(34 * Math.sin(a) * Math.cos(ph), 34 * Math.sin(a) * Math.sin(ph), 34 * Math.cos(a));
+          dTheta += ` L ${ap.sx.toFixed(1)} ${ap.sy.toFixed(1)}`;
+        }
+        document.getElementById('arc-theta').setAttribute('d', dTheta);
+        const tLbl = proj(44 * Math.sin(th / 2) * Math.cos(ph), 44 * Math.sin(th / 2) * Math.sin(ph), 44 * Math.cos(th / 2));
+        document.getElementById('lbl-theta').setAttribute('x', tLbl.sx - 3);
+        document.getElementById('lbl-theta').setAttribute('y', tLbl.sy + 4);
+
+        // Arc for phi
+        let dPhi = '';
+        for (let i = 0; i <= 20; i++) {
+          const a = (ph * i) / 20;
+          const ap = proj(30 * Math.cos(a), 30 * Math.sin(a), 0);
+          dPhi += (i === 0 ? 'M ' : ' L ') + `${ap.sx.toFixed(1)} ${ap.sy.toFixed(1)}`;
+        }
+        document.getElementById('arc-phi').setAttribute('d', dPhi);
+        const phLbl = proj(42 * Math.cos(ph / 2), 42 * Math.sin(ph / 2), 0);
+        document.getElementById('lbl-phi').setAttribute('x', phLbl.sx - 4);
+        document.getElementById('lbl-phi').setAttribute('y', phLbl.sy + 4);
+      }
+      sliderTheta.addEventListener('input', updateCoordDiagram);
+      sliderPhi.addEventListener('input', updateCoordDiagram);
+      updateCoordDiagram();
+    }
+
+    // =========================================================================
+    // Figure 2: Azimuthal Periodicity Demo
+    // =========================================================================
+    const sliderM = document.getElementById('slider-m-demo');
+    if (sliderM) {
+      function updatePhiDemo() {
+        const m = Number(sliderM.value);
+        const isInt = Math.abs(m - Math.round(m)) < 1e-6;
+        const lbl = document.getElementById('val-m-demo');
+        lbl.textContent = isInt ? `${m.toFixed(1)} (Periodic ✓)` : `${m.toFixed(1)} (Discontinuous ✗)`;
+        lbl.className = isInt
+          ? 'font-mono font-semibold text-sky-600'
+          : 'font-mono font-semibold text-rose-600';
+
+        const cx = 130, cy = 110, R = 70, A = 16;
+        const steps = 160;
+        let d = '';
+        let sx = 0, sy = 0, ex = 0, ey = 0;
+        for (let i = 0; i <= steps; i++) {
+          const phi = (2 * Math.PI * i) / steps;
+          const r = R + A * Math.cos(m * phi);
+          const x = cx + r * Math.cos(phi);
+          const y = cy - r * Math.sin(phi);
+          if (i === 0) { sx = x; sy = y; }
+          if (i === steps) { ex = x; ey = y; }
+          d += (i === 0 ? 'M ' : ' L ') + `${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        const pathEl = document.getElementById('phi-wave-path');
+        pathEl.setAttribute('d', d);
+        pathEl.setAttribute('stroke', isInt ? '#0ea5e9' : '#e11d48');
+        pathEl.setAttribute('fill', isInt ? 'rgba(14,165,233,0.1)' : 'rgba(225,29,72,0.08)');
+        document.getElementById('phi-start-dot').setAttribute('cx', sx);
+        document.getElementById('phi-start-dot').setAttribute('cy', sy);
+        document.getElementById('phi-end-dot').setAttribute('cx', ex);
+        document.getElementById('phi-end-dot').setAttribute('cy', ey);
+      }
+      sliderM.addEventListener('input', updatePhiDemo);
+      updatePhiDemo();
+    }
+
+    // =========================================================================
+    // Math Helpers: Factorial, Associated Legendre & Real Spherical Harmonics
+    // =========================================================================
+    function factorial(n) {
+      let res = 1;
+      for (let i = 2; i <= n; i++) res *= i;
+      return res;
+    }
+
+    function assocLegendre(l, m, x) {
+      m = Math.abs(m);
+      if (m > l) return 0;
+      let pmm = 1.0;
+      if (m > 0) {
+        const somx2 = Math.sqrt(Math.max(0, (1 - x) * (1 + x)));
+        let fact = 1.0;
+        for (let i = 1; i <= m; i++) {
+          pmm *= -fact * somx2;
+          fact += 2.0;
+        }
+      }
+      if (l === m) return pmm;
+      let pmmp1 = x * (2 * m + 1) * pmm;
+      if (l === m + 1) return pmmp1;
+      let pll = 0;
+      for (let ll = m + 2; ll <= l; ll++) {
+        pll = ((2 * ll - 1) * x * pmmp1 - (ll + m - 1) * pmm) / (ll - m);
+        pmm = pmmp1;
+        pmmp1 = pll;
+      }
+      return pll;
+    }
+
+    function realSphericalHarmonic(l, m, theta, phi) {
+      const am = Math.abs(m);
+      const norm = Math.sqrt(
+        ((2 * l + 1) / (4 * Math.PI)) * (factorial(l - am) / factorial(l + am))
+      );
+      const plm = assocLegendre(l, am, Math.cos(theta));
+      if (m === 0) return norm * plm;
+      return Math.SQRT2 * norm * plm * (m > 0 ? Math.cos(am * phi) : Math.sin(am * phi));
+    }
+
+    // =========================================================================
+    // Figure 3: Associated Legendre Polynomial Plot
+    // =========================================================================
+    const selLegL = document.getElementById('sel-leg-l');
+    const selLegM = document.getElementById('sel-leg-m');
+
+    function syncLegendreM() {
+      const l = Number(selLegL.value);
+      const curM = Math.min(Number(selLegM.value), l);
+      selLegM.innerHTML = '';
+      for (let m = 0; m <= l; m++) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        if (m === curM) opt.selected = true;
+        selLegM.appendChild(opt);
+      }
+      drawLegendrePlot();
+    }
+
+    function drawLegendrePlot() {
+      const l = Number(selLegL.value);
+      const m = Number(selLegM.value);
+      const svg = document.getElementById('legendre-svg');
+      const W = 560, H = 190, padL = 44, padR = 20, padT = 16, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      const pts = [];
+      let maxAbs = 0.5;
+      for (let i = 0; i <= 120; i++) {
+        const th = (Math.PI * i) / 120;
+        const val = assocLegendre(l, m, Math.cos(th));
+        pts.push({ th, val });
+        if (Math.abs(val) > maxAbs) maxAbs = Math.abs(val);
+      }
+
+      const xMap = th => padL + (th / Math.PI) * plotW;
+      const yMap = v => padT + plotH / 2 - (v / (maxAbs * 1.15)) * (plotH / 2);
+
+      let pathD = '';
+      pts.forEach((p, idx) => {
+        pathD += (idx === 0 ? 'M ' : ' L ') + `${xMap(p.th).toFixed(1)} ${yMap(p.val).toFixed(1)}`;
+      });
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${yMap(0)}" x2="${W - padR}" y2="${yMap(0)}" stroke="#d4d4d8" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#d4d4d8" stroke-width="1"/>
+        <path d="${pathD}" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round"/>
+        <text x="${padL}" y="${H - 8}" font-size="11" fill="#71717a">0</text>
+        <text x="${xMap(Math.PI / 2)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#71717a">π/2</text>
+        <text x="${W - padR}" y="${H - 8}" text-anchor="end" font-size="11" fill="#71717a">π</text>
+        <text x="${padL - 8}" y="${yMap(0) + 4}" text-anchor="end" font-size="10" fill="#71717a">0</text>
+        <text x="${padL + 10}" y="${padT + 14}" font-size="11" font-weight="600" fill="#52525b">P<tspan dy="3" font-size="8.5">${l}</tspan><tspan dy="-7" font-size="8.5">${m}</tspan><tspan dy="4">(cos θ)</tspan></text>
+      `;
+    }
+    selLegL.addEventListener('change', syncLegendreM);
+    selLegM.addEventListener('change', drawLegendrePlot);
+    syncLegendreM();
+
+    // =========================================================================
+    // Figure 4: Interactive 3D Soap Bubble Mode Visualizer (Three.js)
+    // =========================================================================
+    (function initBubbleVisualizer() {
+      const container = document.getElementById('bubble-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.z = 3.7;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Soft studio lighting for soap bubble look
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const keyLight = new THREE.DirectionalLight(0xe0f2fe, 0.9);
+      keyLight.position.set(3, 4, 5);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0xfce7f3, 0.65);
+      rimLight.position.set(-4, -2, -3);
+      scene.add(rimLight);
+
+      const geometry = new THREE.SphereGeometry(1, 64, 48);
+      const posAttr = geometry.attributes.position;
+      const baseDirs = [];
+      const colors = new Float32Array(posAttr.count * 3);
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+        const r = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+        baseDirs.push({
+          x: vx / r, y: vy / r, z: vz / r,
+          theta: Math.acos(Math.max(-1, Math.min(1, vy / r))),
+          phi: Math.atan2(vz, vx)
+        });
+      }
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const material = new THREE.MeshPhysicalMaterial({
+        vertexColors: true,
+        roughness: 0.18,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.88,
+        wireframe: false
+      });
+      const bubble = new THREE.Mesh(geometry, material);
+      scene.add(bubble);
+
+      // Subtle wireframe overlay to make deformation easy to read
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x3f3f46,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.08
+      });
+      const wireMesh = new THREE.Mesh(geometry, wireMat);
+      scene.add(wireMesh);
+
+      const visL = document.getElementById('vis-l');
+      const visM = document.getElementById('vis-m');
+      const visAmp = document.getElementById('vis-amp');
+      const visToggle = document.getElementById('vis-toggle');
+      const freqBadge = document.getElementById('mode-freq-badge');
+      const plotTheta = document.getElementById('vis-plot-theta');
+      const plotPhi = document.getElementById('vis-plot-phi');
+      const colorSwatch = document.getElementById('vis-color-swatch');
+      const colorMarker = document.getElementById('vis-color-marker');
+      const timeValEl = document.getElementById('vis-time-val');
+
+      let playing = true;
+      let t = 0;
+      let rotX = 0.25, rotY = 0.4;
+      let isDragging = false, lastX = 0, lastY = 0;
+
+      function update2DComponentPlots(osc = 1) {
+        const l = Number(visL.value);
+        const m = Number(visM.value);
+        const amp = Number(visAmp.value);
+        const cx = 90, cy = 60, R0 = 38;
+        const scaleAmp = amp * 68;
+
+        // 1. Front View (Polar meridian cross-section, phi = 0 and pi)
+        if (plotTheta) {
+          let maxAbs = 0.5;
+          for (let i = 0; i <= 40; i++) {
+            const v = Math.abs(assocLegendre(l, m, Math.cos((Math.PI * i) / 40)));
+            if (v > maxAbs) maxAbs = v;
+          }
+          let d = '';
+          const steps = 120;
+          for (let i = 0; i <= steps; i++) {
+            const a = (2 * Math.PI * i) / steps;
+            const th = a <= Math.PI ? a : 2 * Math.PI - a;
+            const sideSign = a <= Math.PI ? 1 : Math.pow(-1, m);
+            const normPlm = (assocLegendre(l, m, Math.cos(th)) / maxAbs) * sideSign;
+            const r = Math.max(8, R0 + scaleAmp * normPlm * osc);
+            const x = cx + r * Math.sin(a);
+            const y = cy - r * Math.cos(a);
+            d += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)} `;
+          }
+          plotTheta.innerHTML = `
+            <line x1="${cx}" y1="10" x2="${cx}" y2="110" stroke="#e4e4e7" stroke-width="1" stroke-dasharray="2 2"/>
+            <circle cx="${cx}" cy="${cy}" r="${R0}" fill="none" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <path d="${d} Z" fill="rgba(124,58,237,0.14)" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="${cx}" cy="${cy - R0}" r="2.2" fill="#7c3aed"/>
+          `;
+        }
+
+        // 2. Top View (Azimuthal equatorial cross-section, theta = pi/2)
+        if (plotPhi) {
+          let d = '';
+          const steps = 120;
+          for (let i = 0; i <= steps; i++) {
+            const ph = (2 * Math.PI * i) / steps;
+            const r = Math.max(8, R0 + scaleAmp * Math.cos(m * ph) * osc);
+            const x = cx + r * Math.cos(ph);
+            const y = cy - r * Math.sin(ph);
+            d += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)} `;
+          }
+          plotPhi.innerHTML = `
+            <circle cx="${cx}" cy="${cy}" r="${R0}" fill="none" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <path d="${d} Z" fill="rgba(2,132,199,0.14)" stroke="#0284c7" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="${cx}" cy="${cy}" r="2" fill="#71717a"/>
+          `;
+        }
+      }
+
+      function updateLiveTimeColor(osc) {
+        if (!colorSwatch || !colorMarker) return;
+        const cVal = Math.max(-1, Math.min(1, osc));
+        const r = Math.round((0.78 + 0.16 * cVal) * 255);
+        const g = Math.round((0.85 - 0.08 * Math.abs(cVal)) * 255);
+        const b = Math.round((0.96 - 0.22 * cVal) * 255);
+        colorSwatch.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+        colorMarker.style.left = `${((cVal + 1) * 0.5) * 100}%`;
+        if (timeValEl) {
+          timeValEl.textContent = `${cVal >= 0 ? '+' : ''}${cVal.toFixed(2)}`;
+        }
+      }
+
+      function updateLiveTimePlot(omega, l) {
+        if (!plotTime) return;
+        const W = 220, H = 90, pX = 10, pY = 12;
+        const pW = W - pX * 2, pH = H - pY * 2;
+        const midY = pY + pH / 2;
+        const tWin = 6.0;
+        const effOmega = l === 0 ? 2.0 : omega;
+        const scale = l === 0 ? 0.45 : 1.0;
+
+        let d = '';
+        for (let i = 0; i <= 80; i++) {
+          const ti = (tWin * i) / 80;
+          const v = Math.cos(effOmega * ti) * scale;
+          const x = pX + (i / 80) * pW;
+          const y = midY - v * (pH * 0.42);
+          d += `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)} `;
+        }
+        const tMod = t % tWin;
+        const curX = pX + (tMod / tWin) * pW;
+        const curY = midY - Math.cos(effOmega * t) * scale * (pH * 0.42);
+        plotTime.innerHTML = `
+          <line x1="${pX}" y1="${midY}" x2="${W - pX}" y2="${midY}" stroke="#d4d4d8" stroke-width="1"/>
+          <path d="${d}" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="${curX.toFixed(1)}" y1="${pY}" x2="${curX.toFixed(1)}" y2="${H - pY}" stroke="#059669" stroke-width="1" stroke-dasharray="2 2" opacity="0.5"/>
+          <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="3.5" fill="#059669"/>
+        `;
+      }
+
+      function syncVisM() {
+        const l = Number(visL.value);
+        const curM = Math.min(Number(visM.value), l);
+        visM.innerHTML = '';
+        for (let m = 0; m <= l; m++) {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = `m = ${m}`;
+          if (m === curM) opt.selected = true;
+          visM.appendChild(opt);
+        }
+        const lam = l * (l + 1);
+        const subDigits = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+        freqBadge.textContent = lam === 0 ? 'ω₀ = 0 (static)' : `ω${subDigits[l] || l} = √${lam} c/R`;
+        update2DComponentPlots();
+      }
+      visL.addEventListener('change', syncVisM);
+      visM.addEventListener('change', update2DComponentPlots);
+      syncVisM();
+
+      visToggle.addEventListener('click', () => {
+        playing = !playing;
+        visToggle.textContent = playing ? 'Pause' : 'Play';
+      });
+
+      // Mouse & Touch drag rotation
+      const startDrag = (x, y) => { isDragging = true; lastX = x; lastY = y; };
+      const moveDrag = (x, y) => {
+        if (!isDragging) return;
+        rotY += (x - lastX) * 0.008;
+        rotX += (y - lastY) * 0.008;
+        lastX = x; lastY = y;
+      };
+      const endDrag = () => { isDragging = false; };
+
+      container.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+      container.addEventListener('touchstart', e => {
+        if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      container.addEventListener('touchmove', e => {
+        if (e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', endDrag);
+
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0 && (renderer.domElement.width !== w * renderer.getPixelRatio() || renderer.domElement.height !== h * renderer.getPixelRatio())) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        const l = Number(visL.value);
+        const m = Number(visM.value);
+        const amp = Number(visAmp.value);
+        const omega = Math.max(0.6, Math.sqrt(l * (l + 1)) * 0.7);
+
+        if (playing) {
+          t += 0.025;
+          if (!isDragging) rotY += 0.004;
+        }
+
+        const osc = l === 0 ? Math.cos(t * 2) * 0.45 : Math.cos(omega * t);
+        const colAttr = geometry.attributes.color;
+        update2DComponentPlots(osc);
+        updateLiveTimeColor(osc);
+
+        for (let i = 0; i < baseDirs.length; i++) {
+          const d = baseDirs[i];
+          const ylm = realSphericalHarmonic(l, m, d.theta, d.phi);
+          const disp = amp * 1.45 * ylm * osc;
+          const r = 1 + disp;
+          posAttr.setXYZ(i, d.x * r, d.y * r, d.z * r);
+
+          // Soft iridescent coloring based on displacement sign
+          const cVal = Math.max(-1, Math.min(1, ylm * 1.9 * osc));
+          colAttr.setXYZ(
+            i,
+            0.78 + 0.16 * cVal,
+            0.85 - 0.08 * Math.abs(cVal),
+            0.96 - 0.22 * cVal
+          );
+        }
+        posAttr.needsUpdate = true;
+        colAttr.needsUpdate = true;
+        geometry.computeVertexNormals();
+
+        bubble.rotation.set(rotX, rotY, 0);
+        wireMesh.rotation.set(rotX, rotY, 0);
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>

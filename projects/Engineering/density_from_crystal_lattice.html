@@ -1,0 +1,2660 @@
+
+  <!-- Keep native browser UI (scrollbars, inputs) in light mode -->
+  <meta name="color-scheme" content="light" />
+  <!-- Load Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind with Inter font family and lock the site to light mode
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="font-sans antialiased bg-white text-stone-800 selection:bg-stone-200">
+  <!-- Top-right Back navigation bar redirecting to / -->
+  <nav aria-label="Back navigation" class="w-full px-4 sm:px-8 pt-4 sm:pt-5 flex justify-end">
+    <a
+      href="/"
+      class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white border border-stone-200 text-sm font-medium text-stone-700 hover:bg-stone-50 hover:text-stone-900 hover:border-stone-300 shadow-sm transition"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Back</span>
+    </a>
+  </nav>
+
+  <!-- Main centered single-column editorial container -->
+  <main class="w-full max-w-4xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-8 sm:pb-14 space-y-12 sm:space-y-16">
+
+    <!-- Minimal Title Header -->
+    <header class="text-center space-y-4 max-w-2xl mx-auto">
+      <p class="text-xs font-medium uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+        A Simple Visual Guide
+      </p>
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-stone-900 dark:text-stone-50">
+        How to find how heavy a material is from just one tiny box
+      </h1>
+      <p class="text-base sm:text-lg leading-relaxed text-stone-600 dark:text-stone-300">
+        Every pure solid is built like a giant wall made of identical invisible boxes of atoms.
+        Weigh one box, measure its space, divide — and you have the density of the whole thing.
+      </p>
+    </header>
+
+    <!-- Minimal Element Picker Card -->
+    <section aria-label="Choose an element" class="space-y-3">
+      <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-3 sm:p-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <!-- Selected Element Badge + Prev/Next Buttons -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="btn-prev"
+              type="button"
+              aria-label="Previous element"
+              class="w-10 h-10 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center justify-center text-lg font-medium"
+            >
+              ‹
+            </button>
+            <div class="flex items-center gap-3 px-2">
+              <div
+                id="selected-swatch"
+                class="w-12 h-12 rounded-xl flex flex-col items-center justify-center border border-black/10 dark:border-white/15 shrink-0 shadow-inner transition-colors duration-300"
+              >
+                <span id="selected-num" class="text-[10px] font-medium leading-none opacity-75">29</span>
+                <span id="selected-sym" class="text-lg font-semibold leading-tight">Cu</span>
+              </div>
+              <div class="min-w-0">
+                <div id="selected-name" class="text-base font-semibold tracking-tight text-stone-900 dark:text-stone-50 truncate">
+                  Copper
+                </div>
+                <div id="selected-sub" class="text-xs text-stone-500 dark:text-stone-400 truncate tabular-nums">
+                  63.55 g per bundle
+                </div>
+              </div>
+            </div>
+            <button
+              id="btn-next"
+              type="button"
+              aria-label="Next element"
+              class="w-10 h-10 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition flex items-center justify-center text-lg font-medium"
+            >
+              ›
+            </button>
+          </div>
+
+          <!-- Search Input with Live Dropdown -->
+          <div class="relative flex-1">
+            <label for="element-search" class="sr-only">Search any of the 118 elements</label>
+            <input
+              id="element-search"
+              type="text"
+              autocomplete="off"
+              placeholder="Search any element (e.g. Gold, 79, Fe)..."
+              class="w-full h-11 pl-10 pr-4 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm text-stone-800 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400/50 transition"
+            />
+            <!-- Clean magnifying glass inline SVG -->
+            <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+            <!-- Search results list -->
+            <div
+              id="search-results"
+              class="hidden absolute z-30 left-0 right-0 mt-2 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl shadow-lg max-h-64 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800"
+            ></div>
+          </div>
+
+          <!-- Toggle Full Periodic Table Button -->
+          <button
+            id="btn-toggle-ptable"
+            type="button"
+            aria-expanded="false"
+            aria-controls="ptable-panel"
+            class="h-11 px-4 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-medium hover:bg-stone-700 dark:hover:bg-stone-200 transition whitespace-nowrap flex items-center justify-center gap-2 shrink-0"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+              <rect x="15" y="3" width="6" height="6" rx="1"></rect>
+              <rect x="3" y="15" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+              <rect x="15" y="15" width="6" height="6" rx="1"></rect>
+            </svg>
+            <span id="ptable-btn-label">All 118 Elements</span>
+          </button>
+        </div>
+
+        <!-- Quick-Pick Examples Row -->
+        <div class="mt-3 pt-3 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center gap-2">
+          <span class="text-xs text-stone-400 dark:text-stone-500 mr-1">Try:</span>
+          <div id="quick-picks" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Plain-Language State Notice (Shown for gases, liquids, lab-made, or special shapes) -->
+      <div
+        id="element-note-banner"
+        class="hidden rounded-2xl border px-4 py-3 text-sm leading-relaxed flex items-start gap-2.5"
+      ></div>
+
+      <!-- Expandable Full 18-Column Periodic Table Panel -->
+      <div
+        id="ptable-panel"
+        class="hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-50">
+              Pick any of the 118 pure elements
+            </h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400">
+              Tap a tile to calculate its density step by step. Swipe sideways on small screens.
+            </p>
+          </div>
+          <!-- Simple Plain-English Color Key -->
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-stone-600 dark:text-stone-400">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-200 dark:bg-amber-800/70"></span>Soft shiny</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-200 dark:bg-sky-800/70"></span>Everyday metals</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-200 dark:bg-emerald-800/70"></span>Light &amp; air elements</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-violet-200 dark:bg-violet-800/70"></span>Rare earth</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-200 dark:bg-rose-800/70"></span>Heavy &amp; lab-made</span>
+          </div>
+        </div>
+        <!-- Horizontally scrollable wrapper for narrow mobile screens -->
+        <div class="w-full overflow-x-auto pb-2">
+          <div
+            id="ptable-grid"
+            class="min-w-[780px] grid gap-1"
+            style="grid-template-columns: repeat(18, minmax(0, 1fr));"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Figure 0: Big Idea Zoom Visual -->
+    <section aria-label="The big idea" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 sm:p-8 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-5">
+        <h2 class="text-lg font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+          The big idea: zoom into one tiny box
+        </h2>
+        <span id="hero-shape-label" class="text-xs font-medium text-stone-500 dark:text-stone-400"></span>
+      </div>
+      <div id="fig-zoom" class="w-full"></div>
+      <p class="mt-4 text-sm text-stone-600 dark:text-stone-300 leading-relaxed text-center max-w-xl mx-auto">
+        Because every box in this wall is identical and packed edge to edge,
+        <strong>one tiny box has the exact same density as a giant block</strong> of
+        <span id="hero-el-name" class="font-medium text-stone-900 dark:text-stone-100">Copper</span>.
+      </p>
+    </section>
+
+    <!-- STEP 1: Count Whole Atoms Inside One Box -->
+    <article id="step-1" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+          <span class="w-6 h-6 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 inline-flex items-center justify-center text-[11px] font-bold">1</span>
+          Step one
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+          Count the whole atoms inside one box
+        </h2>
+        <p id="step1-desc" class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl"></p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- Interactive 3D-Projected Crystal Box SVG -->
+        <div class="md:col-span-7 flex flex-col items-center space-y-3">
+          <div class="w-full bg-stone-50 dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-2 sm:p-4 relative overflow-hidden">
+            <svg
+              id="crystal-svg"
+              viewBox="0 0 420 340"
+              class="w-full h-auto max-h-[340px] select-none cursor-grab active:cursor-grabbing touch-none"
+              role="img"
+              aria-label="Interactive 3D view of the tiny repeating box of atoms"
+            ></svg>
+            <div class="absolute bottom-3 left-3 text-[11px] text-stone-400 dark:text-stone-500 pointer-events-none">
+              Drag to turn
+            </div>
+            <button
+              id="btn-reset-view"
+              type="button"
+              class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-stone-800/90 border border-stone-200 dark:border-stone-700 text-[11px] font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition"
+            >
+              Reset angle
+            </button>
+          </div>
+          <!-- Simple View Mode Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700">
+            <button
+              id="btn-mode-whole"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition"
+            >
+              Whole atoms
+            </button>
+            <button
+              id="btn-mode-slice"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition"
+            >
+              Shared pieces only
+            </button>
+          </div>
+        </div>
+
+        <!-- Piece-by-Piece Visual Fraction Breakdown -->
+        <div class="md:col-span-5 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
+            How the pieces add up
+          </h3>
+          <div id="step1-breakdown" class="space-y-2.5"></div>
+          <div class="pt-3 border-t border-stone-200 dark:border-stone-800 flex items-baseline justify-between">
+            <span class="text-sm font-medium text-stone-600 dark:text-stone-300">Total inside 1 box</span>
+            <span id="step1-total" class="text-xl font-semibold text-stone-900 dark:text-stone-50 tabular-nums"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- STEP 2: Measure the Size of the Box & Convert to cm -->
+    <article id="step-2" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+          <span class="w-6 h-6 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 inline-flex items-center justify-center text-[11px] font-bold">2</span>
+          Step two
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+          Measure the box edges in centimeters
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl">
+          These boxes are far too tiny for a regular ruler, so scientists write their size using ultra-tiny ticks called
+          <strong>Å</strong> (one hundred-millionth of a centimeter). We convert those ticks into
+          <strong>centimeters (cm)</strong> so our final answer matches everyday weights and cubes.
+        </p>
+      </div>
+
+      <!-- Visual Ruler Zoom SVG -->
+      <div id="fig-ruler" class="w-full bg-stone-50 dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-6"></div>
+
+      <!-- Exact Unit Conversion Steps -->
+      <div class="bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700/80 rounded-2xl p-4 sm:p-6 space-y-3">
+        <div class="text-xs font-medium text-stone-500 dark:text-stone-400 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>Conversion rule:</span>
+          <span class="font-semibold text-stone-800 dark:text-stone-100 tabular-nums">1 Å = 0.00000001 cm = 10<sup>−8</sup> cm</span>
+        </div>
+        <div id="step2-math" class="space-y-2.5 text-sm sm:text-base tabular-nums"></div>
+      </div>
+    </article>
+
+    <!-- STEP 3: Find the Space Inside the Box (Volume) -->
+    <article id="step-3" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+          <span class="w-6 h-6 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 inline-flex items-center justify-center text-[11px] font-bold">3</span>
+          Step three
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+          Find how much space fits inside
+        </h2>
+        <p id="step3-desc" class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl"></p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- Shaded Volume Geometry Figure -->
+        <div class="md:col-span-5 bg-stone-50 dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 flex items-center justify-center">
+          <div id="fig-volume" class="w-full max-w-[300px]"></div>
+        </div>
+
+        <!-- Step-by-step Volume Arithmetic -->
+        <div class="md:col-span-7 bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700/80 rounded-2xl p-4 sm:p-6 space-y-3">
+          <div id="step3-math" class="space-y-2.5 text-sm sm:text-base tabular-nums"></div>
+          <div class="pt-3 border-t border-stone-200 dark:border-stone-700 flex flex-wrap items-baseline justify-between gap-2">
+            <span class="text-sm font-medium text-stone-600 dark:text-stone-300">Space inside 1 box</span>
+            <span id="step3-total" class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 tabular-nums"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- STEP 4: Weight of One Single Atom -->
+    <article id="step-4" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+          <span class="w-6 h-6 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 inline-flex items-center justify-center text-[11px] font-bold">4</span>
+          Step four
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+          Find the weight of one single atom
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl">
+          One atom is far too light for any scale to feel. So people agreed on one giant standard bundle containing
+          <strong class="tabular-nums">602,214,076,000,000,000,000,000</strong> atoms (written shortly as
+          <strong class="tabular-nums">6.022 × 10<sup>23</sup></strong>). The weight printed under each element's name
+          is the weight of that whole bundle in grams. Split it equally to weigh just one atom.
+        </p>
+      </div>
+
+      <!-- Balance Scale SVG -->
+      <div id="fig-balance" class="w-full bg-stone-50 dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-6"></div>
+
+      <!-- Step-by-step Division -->
+      <div class="bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700/80 rounded-2xl p-4 sm:p-6 space-y-3">
+        <div id="step4-math" class="space-y-2.5 text-sm sm:text-base tabular-nums"></div>
+        <div class="pt-3 border-t border-stone-200 dark:border-stone-700 flex flex-wrap items-baseline justify-between gap-2">
+          <span class="text-sm font-medium text-stone-600 dark:text-stone-300">Weight of 1 single atom</span>
+          <span id="step4-total" class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 tabular-nums"></span>
+        </div>
+      </div>
+    </article>
+
+    <!-- STEP 5: Total Weight Inside Our One Tiny Box -->
+    <article id="step-5" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+          <span class="w-6 h-6 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 inline-flex items-center justify-center text-[11px] font-bold">5</span>
+          Step five
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+          Weigh all the atoms inside one box
+        </h2>
+        <p id="step5-desc" class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl"></p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- Digital Kitchen Scale SVG -->
+        <div class="md:col-span-5 bg-stone-50 dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 flex items-center justify-center">
+          <div id="fig-scale" class="w-full max-w-[300px]"></div>
+        </div>
+
+        <!-- Step-by-step Multiplication -->
+        <div class="md:col-span-7 bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700/80 rounded-2xl p-4 sm:p-6 space-y-3">
+          <div id="step5-math" class="space-y-2.5 text-sm sm:text-base tabular-nums"></div>
+          <div class="pt-3 border-t border-stone-200 dark:border-stone-700 flex flex-wrap items-baseline justify-between gap-2">
+            <span class="text-sm font-medium text-stone-600 dark:text-stone-300">Weight of 1 tiny box</span>
+            <span id="step5-total" class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 tabular-nums"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- STEP 6: Divide Weight by Space -> Density! -->
+    <article id="step-6" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+          <span class="w-6 h-6 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 inline-flex items-center justify-center text-[11px] font-bold">6</span>
+          Final step
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+          Divide weight by space to get density
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl">
+          Now we stack trillions of our tiny boxes until they fill a sugar-cube-sized block
+          (<strong>1 cm × 1 cm × 1 cm</strong>). Dividing the box's weight by the box's space cancels out the tiny zeros
+          and tells us exactly how many grams that 1 cm cube weighs.
+        </p>
+      </div>
+
+      <!-- Division Steps -->
+      <div class="bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700/80 rounded-2xl p-4 sm:p-6 space-y-3">
+        <div id="step6-math" class="space-y-2.5 text-sm sm:text-base tabular-nums"></div>
+        <div class="pt-4 border-t border-stone-200 dark:border-stone-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              Final answer
+            </div>
+            <div id="step6-final" class="text-3xl sm:text-4xl font-semibold tracking-tight text-stone-900 dark:text-stone-50 tabular-nums mt-0.5"></div>
+          </div>
+          <!-- Reality Check Pill -->
+          <div id="step6-check" class="rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 px-4 py-3 text-sm tabular-nums space-y-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Beaker Float/Sink Illustration + Real-World Density Ladder -->
+      <div id="fig-density" class="w-full bg-stone-50 dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 sm:p-6 space-y-6"></div>
+    </article>
+
+    <!-- One-Card Summary Recipe -->
+    <section aria-label="Whole recipe on one card" class="bg-stone-50 text-stone-900 border border-stone-200 rounded-3xl p-6 sm:p-10 text-center space-y-6 shadow-sm">
+      <div class="space-y-1.5">
+        <p class="text-xs font-medium uppercase tracking-[0.16em] text-stone-500">The whole recipe on one card</p>
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">Everything we just did, side by side</h2>
+      </div>
+
+      <div id="summary-formula" class="flex flex-wrap items-center justify-center gap-y-4 gap-x-3 sm:gap-x-5 text-sm sm:text-base tabular-nums text-stone-800"></div>
+
+      <p id="summary-plain" class="text-xs sm:text-sm text-stone-600 max-w-xl mx-auto leading-relaxed"></p>
+    </section>
+
+    <!-- Huge Reference List: Everyday Elements & Metal Mixes (Alloys) -->
+    <section
+      id="daily-densities"
+      aria-label="Densities of everyday elements and alloys"
+      class="bg-white border border-stone-200 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6"
+    >
+      <div class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
+          Complete everyday chart
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">
+          Densities of daily life elements &amp; alloys
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl">
+          Here are <strong>140+ pure elements and everyday metal mixes (alloys)</strong> you run into at home, school,
+          and work. Each number shows how many grams fit inside one sugar-cube-sized block (<strong>1 cm × 1 cm × 1 cm</strong>).
+          Tap any pure element row to jump back up and walk through its math step by step.
+        </p>
+      </div>
+
+      <!-- Search + Sort Controls -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <label for="daily-search" class="sr-only">Search everyday elements and alloys</label>
+          <input
+            id="daily-search"
+            type="text"
+            autocomplete="off"
+            placeholder="Search brass, 14K gold, steel, foil, solder..."
+            class="w-full h-11 pl-10 pr-4 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-300 transition"
+          />
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+
+        <div class="shrink-0">
+          <label for="daily-sort" class="sr-only">Sort materials</label>
+          <select
+            id="daily-sort"
+            class="w-full sm:w-auto h-11 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300 transition"
+          >
+            <option value="asc">Lightest to heaviest</option>
+            <option value="desc">Heaviest to lightest</option>
+            <option value="name">Name (A to Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="daily-filters" class="flex flex-wrap gap-2" role="group" aria-label="Filter by group"></div>
+
+      <!-- Live Count + Water Anchor Note -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 border-b border-stone-100 pb-3">
+        <span id="daily-count" class="tabular-nums font-medium text-stone-600"></span>
+        <span>Water = <strong class="text-stone-800 tabular-nums">1.00 g/cm³</strong> (under 1.00 floats · over 1.00 sinks)</span>
+      </div>
+
+      <!-- Clean Full-Width List Rows -->
+      <div id="daily-list" class="divide-y divide-stone-100"></div>
+
+      <p class="text-[11px] text-stone-400 leading-relaxed pt-2 border-t border-stone-100">
+        All values are typical room-temperature numbers (about 20 °C / 68 °F). Metal mixes vary slightly depending on the exact recipe each factory uses.
+      </p>
+    </section>
+
+    <!-- Quiet Minimal Footer -->
+    <footer class="text-center text-xs text-stone-400 dark:text-stone-500 pb-6 space-y-1">
+      <p>Calculated directly from each element's repeating box size, shape, atom count, and bundle weight.</p>
+      <p>Tiny differences from measured blocks happen because real atoms gently shake when warm, or come in slightly mixed weights.</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Exact standard atom bundle size (atoms in one standard gram-weight bundle)
+      const BUNDLE_COUNT = 6.02214076e23;
+
+      // Plain-English category color palettes for Periodic Table tiles
+      const CAT_STYLES = {
+        soft: 'bg-amber-100/90 hover:bg-amber-200/90 text-amber-950 border-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 dark:text-amber-100 dark:border-amber-800/70',
+        metal: 'bg-sky-100/80 hover:bg-sky-200/90 text-sky-950 border-sky-200 dark:bg-sky-950/55 dark:hover:bg-sky-900/70 dark:text-sky-100 dark:border-sky-800/70',
+        light: 'bg-emerald-100/85 hover:bg-emerald-200/90 text-emerald-950 border-emerald-200 dark:bg-emerald-950/55 dark:hover:bg-emerald-900/70 dark:text-emerald-100 dark:border-emerald-800/70',
+        rare: 'bg-violet-100/80 hover:bg-violet-200/90 text-violet-950 border-violet-200 dark:bg-violet-950/55 dark:hover:bg-violet-900/70 dark:text-violet-100 dark:border-violet-800/70',
+        heavy: 'bg-rose-100/80 hover:bg-rose-200/90 text-rose-950 border-rose-200 dark:bg-rose-950/55 dark:hover:bg-rose-900/70 dark:text-rose-100 dark:border-rose-800/70',
+      };
+
+      // Quick-pick elements showcasing a wide variety of crystal box shapes
+      const QUICK_PICKS = [29, 79, 26, 13, 6, 8, 84, 14];
+
+      /**
+       * Complete dataset for all 118 pure elements.
+       * Fields:
+       *  n: atomic number (1-118)
+       *  s: chemical symbol
+       *  name: plain name
+       *  m: standard weight of 1 bundle (g)
+       *  type: box shape key ('sc'|'bcc'|'fcc'|'diamond'|'hcp'|'dhcp'|'hex_small'|'tet'|'ortho'|'complex_cube'|'rhomb'|'mono')
+       *  z: exact whole-atom count inside the drawn box
+       *  a, b, c: box side lengths in Å (10^-8 cm)
+       *  ang: tilt angle in degrees (for 'rhomb' α or 'mono' β)
+       *  rhoReal: real-world solid density (or predicted solid density for lab-made elements) in g/cm³
+       *  cat: plain category ('soft'|'metal'|'light'|'rare'|'heavy')
+       *  col: natural visual sphere tint hex
+       *  phase: 'solid' | 'gas' | 'liquid' | 'pred'
+       *  row, colPos: position on the 18-column Periodic Table (rows 1-7 main, 9 lanthanides, 10 actinides)
+       *  note: optional friendly plain-English context note
+       */
+      const ELEMENTS = [
+        { n:1, s:'H', name:'Hydrogen', m:1.008, type:'hex_small', z:4, a:3.79, c:6.183, rhoReal:0.088, cat:'light', col:'#78B7E5', phase:'gas', row:1, colPos:1, note:'Normally an invisible gas at room temperature. Shown here frozen super cold into tiny stacked pairs so it forms neat repeating boxes.' },
+        { n:2, s:'He', name:'Helium', m:4.0026, type:'hcp', z:6, a:3.57, c:5.83, rhoReal:0.20, cat:'light', col:'#A8D5E5', phase:'gas', row:1, colPos:18, note:'Normally a floating gas at room temperature. It only freezes into this six-sided box under very cold temperature and high squeezing pressure.' },
+
+        { n:3, s:'Li', name:'Lithium', m:6.94, type:'bcc', z:2, a:3.51, rhoReal:0.534, cat:'soft', col:'#A9B2C3', phase:'solid', row:2, colPos:1, note:'So light and airy inside its box that a solid block of lithium actually floats on water!' },
+        { n:4, s:'Be', name:'Beryllium', m:9.0122, type:'hcp', z:6, a:2.2858, c:3.5843, rhoReal:1.85, cat:'soft', col:'#98A8B3', phase:'solid', row:2, colPos:2 },
+        { n:5, s:'B', name:'Boron', m:10.81, type:'rhomb', z:12, a:5.057, ang:58.06, rhoReal:2.46, cat:'light', col:'#7F7B78', phase:'solid', row:2, colPos:13, note:'Twelve boron atoms lock together into a hollow soccer-ball-like cage inside each slanted box.' },
+        { n:6, s:'C', name:'Carbon', m:12.011, type:'hex_small', z:4, a:2.464, c:6.711, rhoReal:2.267, cat:'light', col:'#4E4D4A', phase:'solid', row:2, colPos:14, note:'Shown as soft pencil graphite (flat layers). Carbon can also squeeze into diamond, where 8 atoms fit in a tighter cube giving 3.51 g/cm³.' },
+        { n:7, s:'N', name:'Nitrogen', m:14.007, type:'hex_small', z:4, a:4.04, c:6.60, rhoReal:1.026, cat:'light', col:'#6FA1DA', phase:'gas', row:2, colPos:15, note:'Normally makes up most of the air we breathe. Shown here frozen super cold as neat stacked pairs.' },
+        { n:8, s:'O', name:'Oxygen', m:15.999, type:'complex_cube', z:16, a:6.783, rhoReal:1.35, cat:'light', col:'#5DA9E9', phase:'gas', row:2, colPos:16, note:'Normally a gas in air. When frozen below −219 °C, eight pairs of oxygen atoms (16 atoms total) pack into a cube.' },
+        { n:9, s:'F', name:'Fluorine', m:18.998, type:'mono', z:8, a:5.50, b:3.28, c:7.28, ang:99.8, rhoReal:1.97, cat:'light', col:'#99C265', phase:'gas', row:2, colPos:17, note:'Normally a pale yellow gas. Shown here frozen cold as four tilted pairs (8 atoms total) inside a slanted brick box.' },
+        { n:10, s:'Ne', name:'Neon', m:20.18, type:'fcc', z:4, a:4.429, rhoReal:1.51, cat:'light', col:'#EE9377', phase:'gas', row:2, colPos:18, note:'Normally a gas used in glowing signs. Shown here frozen super cold into neat corner-and-face cubes.' },
+
+        { n:11, s:'Na', name:'Sodium', m:22.99, type:'bcc', z:2, a:4.2906, rhoReal:0.968, cat:'soft', col:'#9EA8B8', phase:'solid', row:3, colPos:1, note:'Just slightly lighter than water — it barely floats!' },
+        { n:12, s:'Mg', name:'Magnesium', m:24.305, type:'hcp', z:6, a:3.2094, c:5.2108, rhoReal:1.738, cat:'soft', col:'#A3B0BA', phase:'solid', row:3, colPos:2 },
+        { n:13, s:'Al', name:'Aluminum', m:26.982, type:'fcc', z:4, a:4.0495, rhoReal:2.70, cat:'metal', col:'#AEB6BF', phase:'solid', row:3, colPos:13 },
+        { n:14, s:'Si', name:'Silicon', m:28.085, type:'diamond', z:8, a:5.4309, rhoReal:2.329, cat:'light', col:'#6A7385', phase:'solid', row:3, colPos:14 },
+        { n:15, s:'P', name:'Phosphorus', m:30.974, type:'ortho', z:8, a:3.314, b:10.478, c:4.376, rhoReal:2.69, cat:'light', col:'#C96F53', phase:'solid', row:3, colPos:15, note:'Shown as dark layered phosphorus (its tightest common solid shape). Soft waxy white phosphorus packs looser at 1.82 g/cm³.' },
+        { n:16, s:'S', name:'Sulfur', m:32.06, type:'ortho', z:128, a:10.465, b:12.866, c:24.486, rhoReal:2.07, cat:'light', col:'#D4B84A', phase:'solid', row:3, colPos:16, note:'Sulfur loves making little 8-atom rings. One giant brick box holds 16 of those rings — 128 atoms in total!' },
+        { n:17, s:'Cl', name:'Chlorine', m:35.45, type:'ortho', z:8, a:6.308, b:4.558, c:8.155, rhoReal:2.03, cat:'light', col:'#80B866', phase:'gas', row:3, colPos:17, note:'Normally a greenish gas. Shown here frozen cold as four neat pairs (8 atoms total) inside a brick box.' },
+        { n:18, s:'Ar', name:'Argon', m:39.948, type:'fcc', z:4, a:5.256, rhoReal:1.77, cat:'light', col:'#9A8FC7', phase:'gas', row:3, colPos:18, note:'Normally an invisible gas in air. Shown here frozen cold into neat corner-and-face cubes.' },
+
+        { n:19, s:'K', name:'Potassium', m:39.098, type:'bcc', z:2, a:5.328, rhoReal:0.862, cat:'soft', col:'#9BA3B5', phase:'solid', row:4, colPos:1, note:'Lighter than water because its big atoms leave plenty of roomy space inside each cube.' },
+        { n:20, s:'Ca', name:'Calcium', m:40.078, type:'fcc', z:4, a:5.5884, rhoReal:1.55, cat:'soft', col:'#ABA99F', phase:'solid', row:4, colPos:2 },
+        { n:21, s:'Sc', name:'Scandium', m:44.956, type:'hcp', z:6, a:3.309, c:5.2733, rhoReal:2.985, cat:'metal', col:'#9EB0BE', phase:'solid', row:4, colPos:3 },
+        { n:22, s:'Ti', name:'Titanium', m:47.867, type:'hcp', z:6, a:2.9508, c:4.6855, rhoReal:4.506, cat:'metal', col:'#93A1AE', phase:'solid', row:4, colPos:4 },
+        { n:23, s:'V', name:'Vanadium', m:50.942, type:'bcc', z:2, a:3.03, rhoReal:6.11, cat:'metal', col:'#7D8899', phase:'solid', row:4, colPos:5 },
+        { n:24, s:'Cr', name:'Chromium', m:51.996, type:'bcc', z:2, a:2.884, rhoReal:7.19, cat:'metal', col:'#8E9CA8', phase:'solid', row:4, colPos:6 },
+        { n:25, s:'Mn', name:'Manganese', m:54.938, type:'complex_cube', z:58, a:8.9125, rhoReal:7.47, cat:'metal', col:'#8F849A', phase:'solid', row:4, colPos:7, note:'Manganese packs an unusual 58 atoms tightly inside one extra-large repeating cube!' },
+        { n:26, s:'Fe', name:'Iron', m:55.845, type:'bcc', z:2, a:2.8665, rhoReal:7.874, cat:'metal', col:'#7D8590', phase:'solid', row:4, colPos:8 },
+        { n:27, s:'Co', name:'Cobalt', m:58.933, type:'hcp', z:6, a:2.5071, c:4.0695, rhoReal:8.90, cat:'metal', col:'#6A82AE', phase:'solid', row:4, colPos:9 },
+        { n:28, s:'Ni', name:'Nickel', m:58.693, type:'fcc', z:4, a:3.524, rhoReal:8.908, cat:'metal', col:'#A0A59B', phase:'solid', row:4, colPos:10 },
+        { n:29, s:'Cu', name:'Copper', m:63.546, type:'fcc', z:4, a:3.6149, rhoReal:8.96, cat:'metal', col:'#C97A4B', phase:'solid', row:4, colPos:11 },
+        { n:30, s:'Zn', name:'Zinc', m:65.38, type:'hcp', z:6, a:2.6649, c:4.9468, rhoReal:7.14, cat:'metal', col:'#8C9FB0', phase:'solid', row:4, colPos:12 },
+        { n:31, s:'Ga', name:'Gallium', m:69.723, type:'ortho', z:8, a:4.52, b:7.663, c:4.526, rhoReal:5.91, cat:'metal', col:'#99AAB8', phase:'solid', row:4, colPos:13, note:'Solid at cool room temperature, though it melts right in the warmth of your hand (30 °C)!' },
+        { n:32, s:'Ge', name:'Germanium', m:72.63, type:'diamond', z:8, a:5.6575, rhoReal:5.323, cat:'light', col:'#78808C', phase:'solid', row:4, colPos:14 },
+        { n:33, s:'As', name:'Arsenic', m:74.922, type:'rhomb', z:2, a:4.131, ang:54.13, rhoReal:5.73, cat:'light', col:'#7D8287', phase:'solid', row:4, colPos:15 },
+        { n:34, s:'Se', name:'Selenium', m:78.971, type:'hex_small', z:3, a:4.365, c:4.958, rhoReal:4.81, cat:'light', col:'#8D6C6E', phase:'solid', row:4, colPos:16, note:'Selenium atoms twist upward like tiny spiral coils, putting 3 whole atoms in each slanted-floor box.' },
+        { n:35, s:'Br', name:'Bromine', m:79.904, type:'ortho', z:8, a:6.727, b:4.645, c:8.702, rhoReal:3.90, cat:'light', col:'#9F4D3F', phase:'liquid', row:4, colPos:17, note:'Normally a reddish-brown liquid at room temperature. Shown here when frozen solid below −7 °C as four neat pairs.' },
+        { n:36, s:'Kr', name:'Krypton', m:83.798, type:'fcc', z:4, a:5.706, rhoReal:3.09, cat:'light', col:'#89A5C7', phase:'gas', row:4, colPos:18, note:'Normally an invisible gas. Shown here frozen super cold into neat corner-and-face cubes.' },
+
+        { n:37, s:'Rb', name:'Rubidium', m:85.468, type:'bcc', z:2, a:5.705, rhoReal:1.532, cat:'soft', col:'#AA8F9E', phase:'solid', row:5, colPos:1 },
+        { n:38, s:'Sr', name:'Strontium', m:87.62, type:'fcc', z:4, a:6.0849, rhoReal:2.64, cat:'soft', col:'#B4AA8D', phase:'solid', row:5, colPos:2 },
+        { n:39, s:'Y', name:'Yttrium', m:88.906, type:'hcp', z:6, a:3.6474, c:5.7306, rhoReal:4.472, cat:'metal', col:'#97A8B0', phase:'solid', row:5, colPos:3 },
+        { n:40, s:'Zr', name:'Zirconium', m:91.224, type:'hcp', z:6, a:3.232, c:5.147, rhoReal:6.52, cat:'metal', col:'#8C9EA8', phase:'solid', row:5, colPos:4 },
+        { n:41, s:'Nb', name:'Niobium', m:92.906, type:'bcc', z:2, a:3.3004, rhoReal:8.57, cat:'metal', col:'#8197A8', phase:'solid', row:5, colPos:5 },
+        { n:42, s:'Mo', name:'Molybdenum', m:95.95, type:'bcc', z:2, a:3.147, rhoReal:10.28, cat:'metal', col:'#7D8F9E', phase:'solid', row:5, colPos:6 },
+        { n:43, s:'Tc', name:'Technetium', m:98, type:'hcp', z:6, a:2.735, c:4.388, rhoReal:11.5, cat:'metal', col:'#8F9DA6', phase:'solid', row:5, colPos:7 },
+        { n:44, s:'Ru', name:'Ruthenium', m:101.07, type:'hcp', z:6, a:2.7059, c:4.2815, rhoReal:12.45, cat:'metal', col:'#7D8C96', phase:'solid', row:5, colPos:8 },
+        { n:45, s:'Rh', name:'Rhodium', m:102.905, type:'fcc', z:4, a:3.8034, rhoReal:12.41, cat:'metal', col:'#A4B0BA', phase:'solid', row:5, colPos:9 },
+        { n:46, s:'Pd', name:'Palladium', m:106.42, type:'fcc', z:4, a:3.8907, rhoReal:12.02, cat:'metal', col:'#A6ACA8', phase:'solid', row:5, colPos:10 },
+        { n:47, s:'Ag', name:'Silver', m:107.868, type:'fcc', z:4, a:4.0853, rhoReal:10.49, cat:'metal', col:'#BDC4CC', phase:'solid', row:5, colPos:11 },
+        { n:48, s:'Cd', name:'Cadmium', m:112.414, type:'hcp', z:6, a:2.9794, c:5.6186, rhoReal:8.65, cat:'metal', col:'#9AA7B2', phase:'solid', row:5, colPos:12 },
+        { n:49, s:'In', name:'Indium', m:114.818, type:'tet', z:2, a:3.252, c:4.946, rhoReal:7.31, cat:'metal', col:'#9EA9B8', phase:'solid', row:5, colPos:13 },
+        { n:50, s:'Sn', name:'Tin', m:118.71, type:'tet', z:4, a:5.831, c:3.181, rhoReal:7.29, cat:'metal', col:'#9DA39E', phase:'solid', row:5, colPos:14, note:'Shown as ordinary silvery tin (flat square box with 4 atoms). In deep cold it slowly crumbles into looser gray tin.' },
+        { n:51, s:'Sb', name:'Antimony', m:121.76, type:'rhomb', z:2, a:4.507, ang:57.11, rhoReal:6.70, cat:'light', col:'#8A92A0', phase:'solid', row:5, colPos:15 },
+        { n:52, s:'Te', name:'Tellurium', m:127.6, type:'hex_small', z:3, a:4.456, c:5.928, rhoReal:6.24, cat:'light', col:'#878A8F', phase:'solid', row:5, colPos:16, note:'Tellurium atoms spiral upward in repeating coils of 3 inside each slanted-floor box.' },
+        { n:53, s:'I', name:'Iodine', m:126.904, type:'ortho', z:8, a:7.258, b:4.783, c:9.824, rhoReal:4.93, cat:'light', col:'#6A558A', phase:'solid', row:5, colPos:17, note:'Four pairs of dark violet iodine atoms (8 atoms total) stack neatly inside each brick box.' },
+        { n:54, s:'Xe', name:'Xenon', m:131.293, type:'fcc', z:4, a:6.202, rhoReal:3.64, cat:'light', col:'#7890BA', phase:'gas', row:5, colPos:18, note:'Normally an invisible gas. Shown here frozen super cold into neat corner-and-face cubes.' },
+
+        { n:55, s:'Cs', name:'Cesium', m:132.905, type:'bcc', z:2, a:6.141, rhoReal:1.93, cat:'soft', col:'#C4B178', phase:'solid', row:6, colPos:1, note:'A soft pale-gold metal that melts just above room temperature (28.5 °C).' },
+        { n:56, s:'Ba', name:'Barium', m:137.327, type:'bcc', z:2, a:5.028, rhoReal:3.51, cat:'soft', col:'#A8A496', phase:'solid', row:6, colPos:2 },
+        // Lanthanides (row 9 visual)
+        { n:57, s:'La', name:'Lanthanum', m:138.905, type:'dhcp', z:12, a:3.772, c:12.144, rhoReal:6.162, cat:'rare', col:'#8FA6B5', phase:'solid', row:9, colPos:3 },
+        { n:58, s:'Ce', name:'Cerium', m:140.116, type:'fcc', z:4, a:5.161, rhoReal:6.77, cat:'rare', col:'#A5ABB0', phase:'solid', row:9, colPos:4 },
+        { n:59, s:'Pr', name:'Praseodymium', m:140.908, type:'dhcp', z:12, a:3.6725, c:11.8354, rhoReal:6.77, cat:'rare', col:'#8DA89C', phase:'solid', row:9, colPos:5 },
+        { n:60, s:'Nd', name:'Neodymium', m:144.242, type:'dhcp', z:12, a:3.658, c:11.799, rhoReal:7.01, cat:'rare', col:'#8F9CB5', phase:'solid', row:9, colPos:6 },
+        { n:61, s:'Pm', name:'Promethium', m:145, type:'dhcp', z:12, a:3.6393, c:11.739, rhoReal:7.26, cat:'rare', col:'#9F8EA6', phase:'solid', row:9, colPos:7 },
+        { n:62, s:'Sm', name:'Samarium', m:150.36, type:'hex_small', z:9, a:3.621, c:26.25, rhoReal:7.52, cat:'rare', col:'#9F968A', phase:'solid', row:9, colPos:8, note:'Samarium stacks into a very tall, skinny 9-layer repeating column!' },
+        { n:63, s:'Eu', name:'Europium', m:151.964, type:'bcc', z:2, a:4.581, rhoReal:5.24, cat:'rare', col:'#ABA196', phase:'solid', row:9, colPos:9 },
+        { n:64, s:'Gd', name:'Gadolinium', m:157.25, type:'hcp', z:6, a:3.636, c:5.7826, rhoReal:7.90, cat:'rare', col:'#95A1A8', phase:'solid', row:9, colPos:10 },
+        { n:65, s:'Tb', name:'Terbium', m:158.925, type:'hcp', z:6, a:3.601, c:5.6936, rhoReal:8.23, cat:'rare', col:'#90A39D', phase:'solid', row:9, colPos:11 },
+        { n:66, s:'Dy', name:'Dysprosium', m:162.5, type:'hcp', z:6, a:3.593, c:5.6537, rhoReal:8.54, cat:'rare', col:'#8A9BA8', phase:'solid', row:9, colPos:12 },
+        { n:67, s:'Ho', name:'Holmium', m:164.93, type:'hcp', z:6, a:3.5773, c:5.6158, rhoReal:8.80, cat:'rare', col:'#93A19F', phase:'solid', row:9, colPos:13 },
+        { n:68, s:'Er', name:'Erbium', m:167.259, type:'hcp', z:6, a:3.5588, c:5.5874, rhoReal:9.07, cat:'rare', col:'#A3969F', phase:'solid', row:9, colPos:14 },
+        { n:69, s:'Tm', name:'Thulium', m:168.934, type:'hcp', z:6, a:3.5375, c:5.5546, rhoReal:9.32, cat:'rare', col:'#8FA0A8', phase:'solid', row:9, colPos:15 },
+        { n:70, s:'Yb', name:'Ytterbium', m:173.045, type:'fcc', z:4, a:5.4847, rhoReal:6.90, cat:'rare', col:'#A3A695', phase:'solid', row:9, colPos:16 },
+        { n:71, s:'Lu', name:'Lutetium', m:174.967, type:'hcp', z:6, a:3.5031, c:5.5509, rhoReal:9.84, cat:'rare', col:'#8C9DA8', phase:'solid', row:9, colPos:17 },
+
+        // Back to Row 6
+        { n:72, s:'Hf', name:'Hafnium', m:178.49, type:'hcp', z:6, a:3.1964, c:5.0511, rhoReal:13.31, cat:'metal', col:'#8293A3', phase:'solid', row:6, colPos:4 },
+        { n:73, s:'Ta', name:'Tantalum', m:180.948, type:'bcc', z:2, a:3.3013, rhoReal:16.69, cat:'metal', col:'#6D798A', phase:'solid', row:6, colPos:5 },
+        { n:74, s:'W', name:'Tungsten', m:183.84, type:'bcc', z:2, a:3.1652, rhoReal:19.25, cat:'metal', col:'#616973', phase:'solid', row:6, colPos:6 },
+        { n:75, s:'Re', name:'Rhenium', m:186.207, type:'hcp', z:6, a:2.761, c:4.456, rhoReal:21.02, cat:'metal', col:'#7B858F', phase:'solid', row:6, colPos:7 },
+        { n:76, s:'Os', name:'Osmium', m:190.23, type:'hcp', z:6, a:2.7344, c:4.3173, rhoReal:22.59, cat:'metal', col:'#5A6F8C', phase:'solid', row:6, colPos:8, note:'The densest measured natural material on Earth! Super heavy atoms squeezed into a super tiny box.' },
+        { n:77, s:'Ir', name:'Iridium', m:192.217, type:'fcc', z:4, a:3.839, rhoReal:22.56, cat:'metal', col:'#8F9AA6', phase:'solid', row:6, colPos:9, note:'Almost tied with Osmium as the densest measured natural material on Earth.' },
+        { n:78, s:'Pt', name:'Platinum', m:195.084, type:'fcc', z:4, a:3.9242, rhoReal:21.45, cat:'metal', col:'#B5BCC2', phase:'solid', row:6, colPos:10 },
+        { n:79, s:'Au', name:'Gold', m:196.967, type:'fcc', z:4, a:4.0782, rhoReal:19.30, cat:'metal', col:'#D4A63B', phase:'solid', row:6, colPos:11 },
+        { n:80, s:'Hg', name:'Mercury', m:200.592, type:'rhomb', z:1, a:3.0106, ang:70.529, rhoReal:14.18, cat:'metal', col:'#9AA3AB', phase:'liquid', row:6, colPos:12, note:'Normally a shiny silver liquid at room temperature. When frozen below −39 °C, it packs into a slanted single-atom box.' },
+        { n:81, s:'Tl', name:'Thallium', m:204.38, type:'hcp', z:6, a:3.4566, c:5.5248, rhoReal:11.85, cat:'metal', col:'#8E949E', phase:'solid', row:6, colPos:13 },
+        { n:82, s:'Pb', name:'Lead', m:207.2, type:'fcc', z:4, a:4.9508, rhoReal:11.34, cat:'metal', col:'#6A7078', phase:'solid', row:6, colPos:14 },
+        { n:83, s:'Bi', name:'Bismuth', m:208.98, type:'rhomb', z:2, a:4.746, ang:57.23, rhoReal:9.78, cat:'metal', col:'#A898AA', phase:'solid', row:6, colPos:15 },
+        { n:84, s:'Po', name:'Polonium', m:209, type:'sc', z:1, a:3.352, rhoReal:9.20, cat:'heavy', col:'#878A78', phase:'solid', row:6, colPos:16, note:'Polonium is the only pure element that builds the simplest box of all: just 8 corner pieces making 1 whole atom!' },
+        { n:85, s:'At', name:'Astatine', m:210, type:'fcc', z:4, a:6.04, rhoReal:6.35, cat:'heavy', col:'#7D6E7A', phase:'pred', row:6, colPos:17, note:'Extremely rare and quickly breaks apart, so scientists estimate its box shape and size from neighboring elements.' },
+        { n:86, s:'Rn', name:'Radon', m:222, type:'fcc', z:4, a:6.45, rhoReal:5.5, cat:'light', col:'#7E96A8', phase:'gas', row:6, colPos:18, note:'Normally a heavy invisible gas. Shown here with an estimated frozen-solid cube.' },
+
+        { n:87, s:'Fr', name:'Francium', m:223, type:'bcc', z:2, a:6.68, rhoReal:2.48, cat:'soft', col:'#9A8C7D', phase:'pred', row:7, colPos:1, note:'Disappears in minutes, so nobody has ever held a solid lump. Shown using scientists’ best estimate.' },
+        { n:88, s:'Ra', name:'Radium', m:226, type:'bcc', z:2, a:5.148, rhoReal:5.5, cat:'soft', col:'#91A88D', phase:'solid', row:7, colPos:2 },
+        // Actinides (row 10 visual)
+        { n:89, s:'Ac', name:'Actinium', m:227, type:'fcc', z:4, a:5.311, rhoReal:10.07, cat:'heavy', col:'#889FB0', phase:'solid', row:10, colPos:3 },
+        { n:90, s:'Th', name:'Thorium', m:232.038, type:'fcc', z:4, a:5.0842, rhoReal:11.72, cat:'heavy', col:'#7A8691', phase:'solid', row:10, colPos:4 },
+        { n:91, s:'Pa', name:'Protactinium', m:231.036, type:'tet', z:2, a:3.921, c:3.235, rhoReal:15.43, cat:'heavy', col:'#7D8A94', phase:'solid', row:10, colPos:5 },
+        { n:92, s:'U', name:'Uranium', m:238.029, type:'ortho', z:4, a:2.854, b:5.87, c:4.955, rhoReal:19.05, cat:'heavy', col:'#6B7A6B', phase:'solid', row:10, colPos:6 },
+        { n:93, s:'Np', name:'Neptunium', m:237.048, type:'ortho', z:8, a:4.723, b:4.887, c:6.663, rhoReal:20.45, cat:'heavy', col:'#6D7F8C', phase:'solid', row:10, colPos:7 },
+        { n:94, s:'Pu', name:'Plutonium', m:239.052, type:'mono', z:16, a:6.183, b:4.822, c:10.963, ang:101.79, rhoReal:19.86, cat:'heavy', col:'#857E78', phase:'solid', row:10, colPos:8, note:'Using the common Pu-239 weight (239.05 g per bundle). Its slanted brick box holds 16 tightly packed atoms!' },
+        { n:95, s:'Am', name:'Americium', m:243, type:'dhcp', z:12, a:3.4681, c:11.241, rhoReal:13.67, cat:'heavy', col:'#988FA0', phase:'solid', row:10, colPos:9 },
+        { n:96, s:'Cm', name:'Curium', m:247, type:'dhcp', z:12, a:3.496, c:11.331, rhoReal:13.51, cat:'heavy', col:'#9B96A8', phase:'solid', row:10, colPos:10 },
+        { n:97, s:'Bk', name:'Berkelium', m:247, type:'dhcp', z:12, a:3.416, c:11.069, rhoReal:14.78, cat:'heavy', col:'#8F8C99', phase:'solid', row:10, colPos:11 },
+        { n:98, s:'Cf', name:'Californium', m:251, type:'dhcp', z:12, a:3.38, c:11.025, rhoReal:15.1, cat:'heavy', col:'#998C88', phase:'solid', row:10, colPos:12 },
+        { n:99, s:'Es', name:'Einsteinium', m:252, type:'fcc', z:4, a:5.75, rhoReal:8.84, cat:'heavy', col:'#A38C8F', phase:'solid', row:10, colPos:13 },
+        { n:100, s:'Fm', name:'Fermium', m:257, type:'fcc', z:4, a:5.60, rhoReal:9.7, cat:'heavy', col:'#9C8794', phase:'pred', row:10, colPos:14, note:'Made only in tiny specks inside labs. Box shape and size are scientists’ best predictions.' },
+        { n:101, s:'Md', name:'Mendelevium', m:258, type:'fcc', z:4, a:5.50, rhoReal:10.3, cat:'heavy', col:'#98849B', phase:'pred', row:10, colPos:15, note:'Made only a few atoms at a time. Box shape and size are scientists’ best predictions.' },
+        { n:102, s:'No', name:'Nobelium', m:259, type:'fcc', z:4, a:5.58, rhoReal:9.9, cat:'heavy', col:'#92849B', phase:'pred', row:10, colPos:16, note:'Made only briefly in labs. Box shape and size are scientists’ best predictions.' },
+        { n:103, s:'Lr', name:'Lawrencium', m:266, type:'hcp', z:6, a:3.55, c:5.62, rhoReal:14.4, cat:'heavy', col:'#8A7F99', phase:'pred', row:10, colPos:17, note:'Made only briefly in labs. Box shape and size are scientists’ best predictions.' },
+
+        // Superheavy Row 7 (predicted)
+        { n:104, s:'Rf', name:'Rutherfordium', m:267, type:'hcp', z:6, a:3.03, c:4.82, rhoReal:23.2, cat:'heavy', col:'#807B8F', phase:'pred', row:7, colPos:4, note:'Exists only briefly in labs, so scientists predict its repeating box from lighter neighbors above it.' },
+        { n:105, s:'Db', name:'Dubnium', m:268, type:'bcc', z:2, a:3.12, rhoReal:29.3, cat:'heavy', col:'#7A758A', phase:'pred', row:7, colPos:5, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:106, s:'Sg', name:'Seaborgium', m:269, type:'bcc', z:2, a:2.944, rhoReal:35.0, cat:'heavy', col:'#737288', phase:'pred', row:7, colPos:6, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:107, s:'Bh', name:'Bohrium', m:270, type:'hcp', z:6, a:2.61, c:4.10, rhoReal:37.1, cat:'heavy', col:'#6D7188', phase:'pred', row:7, colPos:7, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:108, s:'Hs', name:'Hassium', m:277, type:'hcp', z:6, a:2.55, c:4.01, rhoReal:40.7, cat:'heavy', col:'#636D82', phase:'pred', row:7, colPos:8, note:'Predicted to be one of the densest possible elements! Exists only briefly in labs.' },
+        { n:109, s:'Mt', name:'Meitnerium', m:278, type:'fcc', z:4, a:3.67, rhoReal:37.4, cat:'heavy', col:'#6C6F80', phase:'pred', row:7, colPos:9, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:110, s:'Ds', name:'Darmstadtium', m:281, type:'bcc', z:2, a:2.993, rhoReal:34.8, cat:'heavy', col:'#747482', phase:'pred', row:7, colPos:10, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:111, s:'Rg', name:'Roentgenium', m:282, type:'bcc', z:2, a:3.196, rhoReal:28.7, cat:'heavy', col:'#8A7875', phase:'pred', row:7, colPos:11, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:112, s:'Cn', name:'Copernicium', m:285, type:'hcp', z:6, a:3.62, c:5.95, rhoReal:14.0, cat:'heavy', col:'#8A8685', phase:'pred', row:7, colPos:12, note:'Predicted to be liquid or even gas-like at room temperature; shown as a predicted frozen box.' },
+        { n:113, s:'Nh', name:'Nihonium', m:286, type:'hcp', z:6, a:3.49, c:5.65, rhoReal:16.0, cat:'pred', row:7, colPos:13, col:'#8A8187', note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:114, s:'Fl', name:'Flerovium', m:289, type:'fcc', z:4, a:5.157, rhoReal:14.0, cat:'heavy', col:'#89858C', phase:'pred', row:7, colPos:14, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:115, s:'Mc', name:'Moscovium', m:290, type:'hcp', z:6, a:3.70, c:6.00, rhoReal:13.5, cat:'heavy', col:'#8A838A', phase:'pred', row:7, colPos:15, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:116, s:'Lv', name:'Livermorium', m:293, type:'hcp', z:6, a:3.78, c:6.09, rhoReal:12.9, cat:'heavy', col:'#8E8085', phase:'pred', row:7, colPos:16, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:117, s:'Ts', name:'Tennessine', m:294, type:'fcc', z:4, a:6.47, rhoReal:7.2, cat:'heavy', col:'#867B8A', phase:'pred', row:7, colPos:17, note:'Exists only briefly in labs — box shape and density shown are scientists’ predictions.' },
+        { n:118, s:'Og', name:'Oganesson', m:294, type:'fcc', z:4, a:6.48, rhoReal:7.2, cat:'pred', row:7, colPos:18, col:'#7D7E94', note:'The heaviest known element — scientists predict it may even be a solid at room temperature.' },
+      ];
+
+      // Friendly plain-English shape metadata (ZERO jargon!)
+      const SHAPE_INFO = {
+        sc: {
+          title: 'Simple Corner Cube',
+          shortDesc: 'Each corner holds an atom sliced into 8 equal parts across 8 touching cubes. One cube keeps just ⅛ of each corner.',
+        },
+        bcc: {
+          title: 'Corner & Center Cube',
+          shortDesc: 'Eight cubes share each corner atom (⅛ each), plus one whole atom sits untouched right in the middle.',
+        },
+        fcc: {
+          title: 'Corner & Face Cube',
+          shortDesc: 'Each corner is shared by 8 cubes (⅛ each), and each flat wall center is split cleanly between 2 neighboring cubes (½ each).',
+        },
+        diamond: {
+          title: 'Double-Layered Cube',
+          shortDesc: 'Just like the corner-and-face cube, plus 4 extra whole atoms tucked neatly inside the cube’s hollow pockets.',
+        },
+        hcp: {
+          title: 'Six-Sided Honeycomb Box',
+          shortDesc: 'Think of a honeycomb slice: 6 boxes meet at every corner (⅙ each), 2 boxes share the top & bottom centers (½ each), and 3 whole atoms sit inside.',
+        },
+        dhcp: {
+          title: 'Tall Six-Sided Layered Box',
+          shortDesc: 'A double-tall honeycomb box with four neat layers stacked inside. Corners count as ⅙, top/bottom centers as ½, middle edge atoms as ⅓, and inner atoms as 1 whole.',
+        },
+        hex_small: {
+          title: 'Diamond-Floor Layered Box',
+          shortDesc: 'A four-sided box with a 120° diamond-shaped floor, stacked in neat flat or spiral layers. Together, the shared slices add up neatly to whole atoms.',
+        },
+        tet: {
+          title: 'Square-Floor Tall/Flat Box',
+          shortDesc: 'A box with a square floor stretched taller or squished flatter than a cube.',
+        },
+        ortho: {
+          title: 'Rectangular Brick Box',
+          shortDesc: 'A simple brick shape where length, width, and height are all different measurements.',
+        },
+        complex_cube: {
+          title: 'Extra-Large Packed Cube',
+          shortDesc: 'All sides are equal like a regular cube, just extra big so many atoms (or pairs) pack neatly inside.',
+        },
+        rhomb: {
+          title: 'Slanted Equal-Sided Box',
+          shortDesc: 'All three edges are the exact same length, just gently nudged sideways like a squished cardboard box.',
+        },
+        mono: {
+          title: 'Tilted Brick Box',
+          shortDesc: 'A brick-shaped box leaning gently to one side at a tilt angle.',
+        },
+      };
+
+      // Global interactive state
+      let currentEl = ELEMENTS.find((e) => e.n === 29); // Default: Copper
+      let viewMode = 'whole'; // 'whole' | 'slice'
+      let rotYaw = -0.62;
+      let rotPitch = 0.42;
+      let isDragging = false;
+      let lastPtr = { x: 0, y: 0 };
+
+      // ---------- Utility helpers for color shading & clean math formatting ----------
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function adjustHex(hex, amount) {
+        const { r, g, b } = hexToRgb(hex);
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        if (amount >= 0) {
+          return `rgb(${clamp(r + (255 - r) * amount)}, ${clamp(g + (255 - g) * amount)}, ${clamp(b + (255 - b) * amount)})`;
+        }
+        const f = 1 + amount;
+        return `rgb(${clamp(r * f)}, ${clamp(g * f)}, ${clamp(b * f)})`;
+      }
+
+      function getContrastText(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum > 0.62 ? '#1c1917' : '#fafaf9';
+      }
+
+      function splitSci(val) {
+        if (!isFinite(val) || val === 0) return { mant: 0, exp: 0 };
+        const exp = Math.floor(Math.log10(Math.abs(val)));
+        const mant = val / Math.pow(10, exp);
+        return { mant, exp };
+      }
+
+      function fmtSciHtml(val, decimals = 3) {
+        const { mant, exp } = splitSci(val);
+        if (exp === 0) return mant.toFixed(decimals);
+        const expStr = String(exp).replace('-', '−');
+        return `${mant.toFixed(decimals)} × 10<sup>${expStr}</sup>`;
+      }
+
+      function fmtSmart(val) {
+        if (val >= 10) return val.toFixed(2);
+        if (val >= 1) return val.toFixed(2);
+        return val.toFixed(3);
+      }
+
+      function degToRad(d) {
+        return (d * Math.PI) / 180;
+      }
+
+      /**
+       * Computes exact geometry volume (in Å³ and cm³), single-atom mass,
+       * one-box mass, and resulting density for any element.
+       */
+      function calculateElement(el) {
+        const { a, b, c, ang, z, m, type } = el;
+        let volA3 = 0;
+        let floorAreaA2 = 0;
+        let heightA = c || a;
+
+        if (type === 'sc' || type === 'bcc' || type === 'fcc' || type === 'diamond' || type === 'complex_cube') {
+          volA3 = a * a * a;
+          floorAreaA2 = a * a;
+          heightA = a;
+        } else if (type === 'tet') {
+          volA3 = a * a * c;
+          floorAreaA2 = a * a;
+          heightA = c;
+        } else if (type === 'ortho') {
+          volA3 = a * b * c;
+          floorAreaA2 = a * b;
+          heightA = c;
+        } else if (type === 'hcp' || type === 'dhcp') {
+          floorAreaA2 = 3 * (Math.sqrt(3) / 2) * a * a;
+          volA3 = floorAreaA2 * c;
+          heightA = c;
+        } else if (type === 'hex_small') {
+          floorAreaA2 = (Math.sqrt(3) / 2) * a * a;
+          volA3 = floorAreaA2 * c;
+          heightA = c;
+        } else if (type === 'rhomb') {
+          const ca = Math.cos(degToRad(ang));
+          const tiltFactor = Math.sqrt(Math.max(0.01, 1 - 3 * ca * ca + 2 * ca * ca * ca));
+          volA3 = a * a * a * tiltFactor;
+          floorAreaA2 = a * a * Math.sin(degToRad(ang));
+          heightA = volA3 / floorAreaA2;
+        } else if (type === 'mono') {
+          const sb = Math.sin(degToRad(ang));
+          floorAreaA2 = a * b;
+          heightA = c * sb;
+          volA3 = a * b * c * sb;
+        }
+
+        const volCm3 = volA3 * 1e-24;
+        const oneAtomG = m / BUNDLE_COUNT;
+        const boxMassG = oneAtomG * z;
+        const rhoCalc = boxMassG / volCm3;
+
+        return { volA3, volCm3, floorAreaA2, heightA, oneAtomG, boxMassG, rhoCalc };
+      }
+
+      // ---------- 3D Vector Math & Crystal Geometry Generator ----------
+
+      function add3(p, q) { return [p[0] + q[0], p[1] + q[1], p[2] + q[2]]; }
+      function mul3(p, s) { return [p[0] * s, p[1] * s, p[2] * s]; }
+      function sub3(p, q) { return [p[0] - q[0], p[1] - q[1], p[2] - q[2]]; }
+
+      /**
+       * Builds true 3D wireframe box edges, semi-transparent glass faces,
+       * spheres, and optional connecting rods for the selected element.
+       */
+      function buildCrystalModel(el) {
+        const type = el.type;
+        const atoms = []; // { pos: [x,y,z], frac: string, role: 'corner'|'face'|'inner'|'edge', rScale: number }
+        const edges = []; // [[p1, p2]]
+        const faces = []; // [[p1, p2, p3, p4, ...]]
+        const bonds = []; // [[p1, p2]]
+
+        const makeBox = (v1, v2, v3) => {
+          const center = mul3(add3(add3(v1, v2), v3), 0.5);
+          const pt = (u, v, w) => sub3(add3(add3(mul3(v1, u), mul3(v2, v)), mul3(v3, w)), center);
+          const corners = [
+            [0,0,0], [1,0,0], [1,1,0], [0,1,0],
+            [0,0,1], [1,0,1], [1,1,1], [0,1,1],
+          ].map((c) => pt(c[0], c[1], c[2]));
+          const idxEdges = [
+            [0,1],[1,2],[2,3],[3,0],
+            [4,5],[5,6],[6,7],[7,4],
+            [0,4],[1,5],[2,6],[3,7],
+          ];
+          idxEdges.forEach(([i, j]) => edges.push([corners[i], corners[j]]));
+          const idxFaces = [
+            [0,1,2,3], [4,5,6,7], [0,1,5,4],
+            [2,3,7,6], [1,2,6,5], [0,3,7,4],
+          ];
+          idxFaces.forEach((f) => faces.push(f.map((i) => corners[i])));
+          return { pt, corners };
+        };
+
+        // Normalize visual scale so every box fits harmoniously inside the SVG viewport
+        let maxSide = Math.max(el.a, el.b || el.a, el.c || el.a);
+        const s = 1.65 / maxSide;
+
+        if (type === 'sc' || type === 'bcc' || type === 'fcc' || type === 'diamond' || type === 'complex_cube') {
+          const L = 1.55;
+          const { pt } = makeBox([L, 0, 0], [0, L, 0], [0, 0, L]);
+
+          if (type === 'sc') {
+            for (let i of [0,1]) for (let j of [0,1]) for (let k of [0,1]) {
+              atoms.push({ pos: pt(i,j,k), frac: '⅛', role: 'corner', rScale: 1.0 });
+            }
+          } else if (type === 'bcc') {
+            for (let i of [0,1]) for (let j of [0,1]) for (let k of [0,1]) {
+              atoms.push({ pos: pt(i,j,k), frac: '⅛', role: 'corner', rScale: 0.92 });
+            }
+            atoms.push({ pos: pt(0.5, 0.5, 0.5), frac: '1', role: 'inner', rScale: 0.96 });
+          } else if (type === 'fcc') {
+            for (let i of [0,1]) for (let j of [0,1]) for (let k of [0,1]) {
+              atoms.push({ pos: pt(i,j,k), frac: '⅛', role: 'corner', rScale: 0.85 });
+            }
+            [[0.5,0.5,0],[0.5,0.5,1],[0.5,0,0.5],[0.5,1,0.5],[0,0.5,0.5],[1,0.5,0.5]].forEach((f) => {
+              atoms.push({ pos: pt(f[0], f[1], f[2]), frac: '½', role: 'face', rScale: 0.85 });
+            });
+          } else if (type === 'diamond') {
+            for (let i of [0,1]) for (let j of [0,1]) for (let k of [0,1]) {
+              atoms.push({ pos: pt(i,j,k), frac: '⅛', role: 'corner', rScale: 0.52 });
+            }
+            [[0.5,0.5,0],[0.5,0.5,1],[0.5,0,0.5],[0.5,1,0.5],[0,0.5,0.5],[1,0.5,0.5]].forEach((f) => {
+              atoms.push({ pos: pt(f[0], f[1], f[2]), frac: '½', role: 'face', rScale: 0.52 });
+            });
+            const tetPts = [
+              { p:[0.25,0.25,0.25], nbrs:[[0,0,0],[0.5,0.5,0],[0.5,0,0.5],[0,0.5,0.5]] },
+              { p:[0.75,0.75,0.25], nbrs:[[1,1,0],[0.5,0.5,0],[1,0.5,0.5],[0.5,1,0.5]] },
+              { p:[0.75,0.25,0.75], nbrs:[[1,0,1],[0.5,0,0.5],[1,0.5,0.5],[0.5,0.5,1]] },
+              { p:[0.25,0.75,0.75], nbrs:[[0,1,1],[0,0.5,0.5],[0.5,1,0.5],[0.5,0.5,1]] },
+            ];
+            tetPts.forEach((t) => {
+              const pA = pt(t.p[0], t.p[1], t.p[2]);
+              atoms.push({ pos: pA, frac: '1', role: 'inner', rScale: 0.56 });
+              t.nbrs.forEach((n) => bonds.push([pA, pt(n[0], n[1], n[2])]));
+            });
+          } else if (type === 'complex_cube' && el.n === 8) {
+            // Solid Oxygen (8 O2 pairs inside cube)
+            const centers = [
+              [0.24,0.24,0.24],[0.76,0.24,0.24],[0.24,0.76,0.24],[0.76,0.76,0.24],
+              [0.24,0.24,0.76],[0.76,0.24,0.76],[0.24,0.76,0.76],[0.76,0.76,0.76],
+            ];
+            centers.forEach((c, idx) => {
+              const d = idx % 2 === 0 ? 0.085 : -0.085;
+              const p1 = pt(c[0] + d, c[1], c[2] - d * 0.4);
+              const p2 = pt(c[0] - d, c[1], c[2] + d * 0.4);
+              atoms.push({ pos: p1, frac: '1', role: 'inner', rScale: 0.46 });
+              atoms.push({ pos: p2, frac: '1', role: 'inner', rScale: 0.46 });
+              bonds.push([p1, p2]);
+            });
+          } else {
+            // Alpha-Manganese (58 tightly packed spheres)
+            const coords = [];
+            for (let i of [0,1]) for (let j of [0,1]) for (let k of [0,1]) coords.push({ p:[i,j,k], f:'⅛', r:'corner' });
+            coords.push({ p:[0.5,0.5,0.5], f:'1', r:'inner' });
+            // Representative inner shells matching dense alpha-Mn visually
+            const shellOffsets = [0.22, 0.78];
+            for (let x of shellOffsets) for (let y of shellOffsets) for (let z of shellOffsets) coords.push({ p:[x,y,z], f:'1', r:'inner' });
+            const faceRing = [0.34, 0.66];
+            for (let x of faceRing) for (let y of faceRing) {
+              coords.push({ p:[x,y,0.16], f:'1', r:'inner' });
+              coords.push({ p:[x,y,0.84], f:'1', r:'inner' });
+              coords.push({ p:[x,0.16,y], f:'1', r:'inner' });
+              coords.push({ p:[x,0.84,y], f:'1', r:'inner' });
+            }
+            coords.forEach((c) => atoms.push({ pos: pt(c.p[0], c.p[1], c.p[2]), frac: c.f, role: c.r, rScale: 0.34 }));
+          }
+        } else if (type === 'hcp' || type === 'dhcp') {
+          // True hexagonal prism centered at origin; visual scale handles tall dhcp gracefully
+          const ra = type === 'dhcp' ? 0.82 : 0.96;
+          const hz = type === 'dhcp' ? 1.15 : 0.78;
+          const bot = [];
+          const top = [];
+          for (let i = 0; i < 6; i++) {
+            const th = degToRad(i * 60);
+            bot.push([ra * Math.cos(th), ra * Math.sin(th), -hz]);
+            top.push([ra * Math.cos(th), ra * Math.sin(th), hz]);
+          }
+          for (let i = 0; i < 6; i++) {
+            const nxt = (i + 1) % 6;
+            edges.push([bot[i], bot[nxt]]);
+            edges.push([top[i], top[nxt]]);
+            edges.push([bot[i], top[i]]);
+            faces.push([bot[i], bot[nxt], top[nxt], top[i]]);
+          }
+          faces.push(bot);
+          faces.push(top);
+
+          bot.forEach((p) => atoms.push({ pos: p, frac: '⅙', role: 'corner', rScale: type === 'dhcp' ? 0.56 : 0.68 }));
+          top.forEach((p) => atoms.push({ pos: p, frac: '⅙', role: 'corner', rScale: type === 'dhcp' ? 0.56 : 0.68 }));
+          atoms.push({ pos: [0, 0, -hz], frac: '½', role: 'face', rScale: type === 'dhcp' ? 0.58 : 0.70 });
+          atoms.push({ pos: [0, 0, hz], frac: '½', role: 'face', rScale: type === 'dhcp' ? 0.58 : 0.70 });
+
+          const innerR = ra / Math.sqrt(3);
+          if (type === 'hcp') {
+            [30, 150, 270].forEach((deg) => {
+              atoms.push({
+                pos: [innerR * Math.cos(degToRad(deg)), innerR * Math.sin(degToRad(deg)), 0],
+                frac: '1', role: 'inner', rScale: 0.70,
+              });
+            });
+          } else {
+            // Double HCP (ABAC layers)
+            [30, 150, 270].forEach((deg) => {
+              atoms.push({
+                pos: [innerR * Math.cos(degToRad(deg)), innerR * Math.sin(degToRad(deg)), -hz * 0.5],
+                frac: '1', role: 'inner', rScale: 0.56,
+              });
+            });
+            // Middle A layer: 1 whole center + 6 edge atoms shared by 3 prisms (1/3 each)
+            atoms.push({ pos: [0, 0, 0], frac: '1', role: 'inner', rScale: 0.56 });
+            for (let i = 0; i < 6; i++) {
+              const th = degToRad(i * 60);
+              atoms.push({ pos: [ra * Math.cos(th), ra * Math.sin(th), 0], frac: '⅓', role: 'edge', rScale: 0.54 });
+            }
+            [90, 210, 330].forEach((deg) => {
+              atoms.push({
+                pos: [innerR * Math.cos(degToRad(deg)), innerR * Math.sin(degToRad(deg)), hz * 0.5],
+                frac: '1', role: 'inner', rScale: 0.56,
+              });
+            });
+          }
+        } else if (type === 'hex_small') {
+          // 120-degree diamond floor prism
+          const aLen = el.n === 62 ? 0.65 : 1.08;
+          const cLen = el.n === 62 ? 2.15 : Math.min(1.9, Math.max(1.15, (el.c / el.a) * 0.65));
+          const v1 = [aLen, 0, 0];
+          const v2 = [-aLen * 0.5, aLen * Math.sqrt(3) / 2, 0];
+          const v3 = [0, 0, cLen];
+          const { pt } = makeBox(v1, v2, v3);
+
+          if (el.n === 6) {
+            // Graphite layered sheets
+            [[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]].forEach((c) => {
+              atoms.push({ pos: pt(c[0], c[1], c[2]), frac: '⅛', role: 'corner', rScale: 0.44 });
+            });
+            [[0,0,0.5],[1,0,0.5],[0,1,0.5],[1,1,0.5]].forEach((c) => {
+              atoms.push({ pos: pt(c[0], c[1], c[2]), frac: '¼', role: 'edge', rScale: 0.44 });
+            });
+            const a1 = pt(0.33, 0.67, 0);
+            const a2 = pt(0.67, 0.33, 0.5);
+            const a3 = pt(0.33, 0.67, 1);
+            const a4 = pt(0.67, 0.33, 0);
+            atoms.push({ pos: a1, frac: '½', role: 'face', rScale: 0.48 });
+            atoms.push({ pos: a3, frac: '½', role: 'face', rScale: 0.48 });
+            atoms.push({ pos: a2, frac: '1', role: 'inner', rScale: 0.48 });
+            bonds.push([a1, pt(0,1,0)], [a1, pt(0,0,0)], [a1, pt(1,1,0)]);
+            bonds.push([a2, pt(1,0,0.5)], [a2, pt(0,1,0.5)], [a2, pt(1,1,0.5)]);
+            bonds.push([a3, pt(0,1,1)], [a3, pt(0,0,1)], [a3, pt(1,1,1)]);
+            void a4;
+          } else if (el.n === 34 || el.n === 52) {
+            // Se / Te helical 3-atom coil
+            const p1 = pt(0.28, 0.08, 0.16);
+            const p2 = pt(0.92, 0.65, 0.50);
+            const p3 = pt(0.35, 0.88, 0.84);
+            atoms.push({ pos: p1, frac: '1', role: 'inner', rScale: 0.62 });
+            atoms.push({ pos: p2, frac: '1', role: 'inner', rScale: 0.62 });
+            atoms.push({ pos: p3, frac: '1', role: 'inner', rScale: 0.62 });
+            bonds.push([p1, p2], [p2, p3]);
+          } else if (el.n === 62) {
+            // Sm tall 9-layer column
+            for (let k = 0; k < 9; k++) {
+              const zFrac = (k + 0.5) / 9;
+              const shift = k % 3 === 0 ? [0.5,0.5] : k % 3 === 1 ? [0.25,0.75] : [0.75,0.25];
+              atoms.push({ pos: pt(shift[0], shift[1], zFrac), frac: '1', role: 'inner', rScale: 0.36 });
+            }
+          } else {
+            // Solid H2 / N2 stacked pairs
+            const b1 = pt(0.2, 0.25, 0.25), b2 = pt(0.35, 0.15, 0.28);
+            const t1 = pt(0.7, 0.65, 0.75), t2 = pt(0.82, 0.55, 0.72);
+            [b1, b2, t1, t2].forEach((p) => atoms.push({ pos: p, frac: '1', role: 'inner', rScale: 0.52 }));
+            bonds.push([b1, b2], [t1, t2]);
+          }
+        } else if (type === 'tet') {
+          const sa = el.a * s;
+          const sc = el.c * s;
+          const { pt } = makeBox([sa, 0, 0], [0, sa, 0], [0, 0, sc]);
+          for (let i of [0,1]) for (let j of [0,1]) for (let k of [0,1]) {
+            atoms.push({ pos: pt(i,j,k), frac: '⅛', role: 'corner', rScale: 0.66 });
+          }
+          if (el.z === 2) {
+            atoms.push({ pos: pt(0.5, 0.5, 0.5), frac: '1', role: 'inner', rScale: 0.72 });
+          } else {
+            // Exact white tin (tI4) coordinates
+            [[0,0.5,0.25],[1,0.5,0.25],[0.5,0,0.75],[0.5,1,0.75]].forEach((f) => {
+              atoms.push({ pos: pt(f[0], f[1], f[2]), frac: '½', role: 'face', rScale: 0.60 });
+            });
+            atoms.push({ pos: pt(0.5, 0.5, 0.5), frac: '1', role: 'inner', rScale: 0.64 });
+          }
+        } else if (type === 'ortho') {
+          const sa = Math.max(0.72, el.a * s);
+          const sb = Math.max(0.72, el.b * s);
+          const sc = Math.max(0.72, el.c * s);
+          const { pt } = makeBox([sa, 0, 0], [0, sb, 0], [0, 0, sc]);
+
+          if (el.n === 16) {
+            // Sulfur: 16 little 8-atom rings inside one big brick!
+            for (let gx = 0; gx < 2; gx++) {
+              for (let gy = 0; gy < 2; gy++) {
+                for (let gz = 0; gz < 4; gz++) {
+                  const cx = 0.27 + gx * 0.46;
+                  const cy = 0.28 + gy * 0.44;
+                  const cz = 0.14 + gz * 0.24;
+                  const rr = 0.085;
+                  for (let k = 0; k < 8; k++) {
+                    const th = degToRad(k * 45);
+                    atoms.push({
+                      pos: pt(cx + rr * Math.cos(th), cy + rr * Math.sin(th), cz + (k % 2 ? 0.025 : -0.025)),
+                      frac: '1', role: 'inner', rScale: 0.16,
+                    });
+                  }
+                }
+              }
+            }
+          } else if (el.n === 17 || el.n === 35 || el.n === 53) {
+            // Halogens: 4 pairs (8 atoms)
+            const pairs = [
+              [[0.18,0.28,0.2],[0.34,0.28,0.34]],
+              [[0.66,0.72,0.2],[0.82,0.72,0.34]],
+              [[0.18,0.72,0.68],[0.34,0.72,0.82]],
+              [[0.66,0.28,0.68],[0.82,0.28,0.82]],
+            ];
+            pairs.forEach(([p1, p2]) => {
+              const a = pt(p1[0], p1[1], p1[2]), b = pt(p2[0], p2[1], p2[2]);
+              atoms.push({ pos: a, frac: '1', role: 'inner', rScale: 0.48 });
+              atoms.push({ pos: b, frac: '1', role: 'inner', rScale: 0.48 });
+              bonds.push([a, b]);
+            });
+          } else if (el.z === 4) {
+            // Uranium oC4
+            for (let i of [0,1]) for (let j of [0,1]) for (let k of [0,1]) {
+              atoms.push({ pos: pt(i,j,k), frac: '⅛', role: 'corner', rScale: 0.56 });
+            }
+            [[0.5,0.5,0],[0.5,0.5,1]].forEach((f) => atoms.push({ pos: pt(f[0], f[1], f[2]), frac: '½', role: 'face', rScale: 0.56 }));
+            atoms.push({ pos: pt(0.5, 0.22, 0.5), frac: '1', role: 'inner', rScale: 0.58 });
+            atoms.push({ pos: pt(0.5, 0.78, 0.5), frac: '1', role: 'inner', rScale: 0.58 });
+          } else {
+            // 8-atom orthorhombic (Ga, Np, P)
+            [[0.22,0.22,0.2],[0.78,0.22,0.2],[0.22,0.78,0.2],[0.78,0.78,0.2],
+             [0.22,0.22,0.8],[0.78,0.22,0.8],[0.22,0.78,0.8],[0.78,0.78,0.8]].forEach((p) => {
+              atoms.push({ pos: pt(p[0], p[1], p[2]), frac: '1', role: 'inner', rScale: 0.46 });
+            });
+          }
+        } else if (type === 'rhomb') {
+          const L = 1.48;
+          const ar = degToRad(el.ang);
+          const ca = Math.cos(ar);
+          const sa = Math.sin(ar);
+          const vy = (ca - ca * ca) / sa;
+          const vz = Math.sqrt(Math.max(0.05, 1 - 3 * ca * ca + 2 * ca * ca * ca)) / sa;
+          const { pt } = makeBox([L, 0, 0], [L * ca, L * sa, 0], [L * ca, L * vy, L * vz]);
+
+          if (el.n === 5) {
+            // Boron: iconic hollow 12-atom cage inside slanted box!
+            const phi = (1 + Math.sqrt(5)) / 2;
+            const ico = [
+              [0,1,phi],[0,-1,phi],[0,1,-phi],[0,-1,-phi],
+              [1,phi,0],[-1,phi,0],[1,-phi,0],[-1,-phi,0],
+              [phi,0,1],[-phi,0,1],[phi,0,-1],[-phi,0,-1],
+            ].map((v) => {
+              const len = Math.hypot(v[0], v[1], v[2]);
+              const sc = 0.46 / len;
+              return pt(0.5 + v[0] * sc, 0.5 + v[1] * sc, 0.5 + v[2] * sc);
+            });
+            ico.forEach((p) => atoms.push({ pos: p, frac: '1', role: 'inner', rScale: 0.36 }));
+            for (let i = 0; i < ico.length; i++) {
+              for (let j = i + 1; j < ico.length; j++) {
+                const d = Math.hypot(ico[i][0] - ico[j][0], ico[i][1] - ico[j][1], ico[i][2] - ico[j][2]);
+                if (d < 0.72) bonds.push([ico[i], ico[j]]);
+              }
+            }
+          } else {
+            for (let i of [0,1]) for (let j of [0,1]) for (let k of [0,1]) {
+              atoms.push({ pos: pt(i,j,k), frac: '⅛', role: 'corner', rScale: 0.72 });
+            }
+            if (el.z === 2) {
+              atoms.push({ pos: pt(0.45, 0.45, 0.45), frac: '1', role: 'inner', rScale: 0.72 });
+            }
+          }
+        } else if (type === 'mono') {
+          const sa = el.a * s * 0.92;
+          const sb = el.b * s * 0.92;
+          const sc = el.c * s * 0.92;
+          const br = degToRad(el.ang);
+          const { pt } = makeBox([sa, 0, 0], [0, sb, 0], [sc * Math.cos(br), 0, sc * Math.sin(br)]);
+
+          if (el.n === 9) {
+            // Solid F2: 4 tilted pairs
+            const pairs = [
+              [[0.22,0.28,0.2],[0.38,0.28,0.34]],
+              [[0.62,0.72,0.2],[0.78,0.72,0.34]],
+              [[0.22,0.72,0.68],[0.38,0.72,0.82]],
+              [[0.62,0.28,0.68],[0.78,0.28,0.82]],
+            ];
+            pairs.forEach(([p1, p2]) => {
+              const a = pt(p1[0], p1[1], p1[2]), b = pt(p2[0], p2[1], p2[2]);
+              atoms.push({ pos: a, frac: '1', role: 'inner', rScale: 0.44 });
+              atoms.push({ pos: b, frac: '1', role: 'inner', rScale: 0.44 });
+              bonds.push([a, b]);
+            });
+          } else {
+            // Plutonium 16-atom layered tilted brick
+            for (let ix = 0; ix < 2; ix++) {
+              for (let iy = 0; iy < 2; iy++) {
+                for (let iz = 0; iz < 4; iz++) {
+                  atoms.push({
+                    pos: pt(0.28 + ix * 0.44, 0.28 + iy * 0.44, 0.14 + iz * 0.24),
+                    frac: '1', role: 'inner', rScale: 0.34,
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        return { atoms, edges, faces, bonds };
+      }
+
+      // Project a 3D point onto 2D SVG coordinates using yaw/pitch rotation
+      function projectPoint(p, yaw, pitch, cx, cy, scale) {
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        // Rotate around Z (vertical axis)
+        const x1 = p[0] * cyw - p[1] * syw;
+        const y1 = p[0] * syw + p[1] * cyw;
+        const z1 = p[2];
+        // Tilt around X
+        const y2 = y1 * cp - z1 * sp;
+        const z2 = y1 * sp + z1 * cp;
+        // Mild perspective
+        const persp = 5.4 / (5.4 - y2 * 0.45);
+        return {
+          x: cx + x1 * scale * persp,
+          y: cy - z2 * scale * persp,
+          depth: y2,
+          persp,
+        };
+      }
+
+      /**
+       * Renders the interactive 3D-projected SVG crystal box for Step 1.
+       */
+      function renderCrystalSVG() {
+        const svg = document.getElementById('crystal-svg');
+        if (!svg) return;
+        const model = buildCrystalModel(currentEl);
+        const cx = 210, cy = 166, scale = 96;
+        const baseColor = currentEl.col;
+        const lightCol = adjustHex(baseColor, 0.62);
+        const darkCol = adjustHex(baseColor, -0.45);
+
+        // Alternate subtle contrast tint for face atoms vs corner atoms so counting is effortless
+        const faceBase = adjustHex(baseColor, 0.22);
+        const innerBase = adjustHex(baseColor, -0.14);
+
+        const defs = `
+          <defs>
+            <radialGradient id="sph-corner" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="${lightCol}" />
+              <stop offset="55%" stop-color="${baseColor}" />
+              <stop offset="100%" stop-color="${darkCol}" />
+            </radialGradient>
+            <radialGradient id="sph-face" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="48%" stop-color="${faceBase}" />
+              <stop offset="100%" stop-color="${adjustHex(baseColor, -0.28)}" />
+            </radialGradient>
+            <radialGradient id="sph-inner" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="${adjustHex(baseColor, 0.72)}" />
+              <stop offset="52%" stop-color="${innerBase}" />
+              <stop offset="100%" stop-color="${adjustHex(baseColor, -0.58)}" />
+            </radialGradient>
+          </defs>
+        `;
+
+        // Soft floor shadow underneath the floating box
+        let out = defs + `<ellipse cx="210" cy="298" rx="108" ry="16" fill="currentColor" class="text-stone-900/10 dark:text-black/40" />`;
+
+        // Glass faces drawn softly behind
+        const faceObjs = model.faces.map((pts) => {
+          const proj = pts.map((p) => projectPoint(p, rotYaw, rotPitch, cx, cy, scale));
+          const avgD = proj.reduce((s, q) => s + q.depth, 0) / proj.length;
+          return { proj, avgD };
+        }).sort((a, b) => a.avgD - b.avgD);
+
+        faceObjs.slice(0, 3).forEach((f) => {
+          const dStr = f.proj.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
+          out += `<polygon points="${dStr}" fill="${baseColor}" fill-opacity="0.06" stroke="none" />`;
+        });
+
+        // Build depth-sorted draw queue (edges, bonds, atoms)
+        const drawList = [];
+
+        model.edges.forEach(([p1, p2]) => {
+          const q1 = projectPoint(p1, rotYaw, rotPitch, cx, cy, scale);
+          const q2 = projectPoint(p2, rotYaw, rotPitch, cx, cy, scale);
+          drawList.push({
+            kind: 'edge',
+            depth: (q1.depth + q2.depth) / 2,
+            q1, q2,
+          });
+        });
+
+        model.bonds.forEach(([p1, p2]) => {
+          const q1 = projectPoint(p1, rotYaw, rotPitch, cx, cy, scale);
+          const q2 = projectPoint(p2, rotYaw, rotPitch, cx, cy, scale);
+          drawList.push({
+            kind: 'bond',
+            depth: (q1.depth + q2.depth) / 2,
+            q1, q2,
+          });
+        });
+
+        model.atoms.forEach((a) => {
+          const q = projectPoint(a.pos, rotYaw, rotPitch, cx, cy, scale);
+          drawList.push({
+            kind: 'atom',
+            depth: q.depth,
+            q,
+            atom: a,
+          });
+        });
+
+        drawList.sort((a, b) => a.depth - b.depth);
+
+        const isSliceMode = viewMode === 'slice';
+
+        drawList.forEach((item) => {
+          if (item.kind === 'edge') {
+            const isBack = item.depth < -0.15;
+            out += `<line x1="${item.q1.x.toFixed(1)}" y1="${item.q1.y.toFixed(1)}" x2="${item.q2.x.toFixed(1)}" y2="${item.q2.y.toFixed(1)}" stroke="currentColor" class="${isBack ? 'text-stone-300 dark:text-stone-700' : 'text-stone-500/80 dark:text-stone-400/80'}" stroke-width="${isBack ? '1.2' : '1.6'}" ${isBack ? 'stroke-dasharray="4 4"' : ''} stroke-linecap="round" />`;
+          } else if (item.kind === 'bond') {
+            out += `<line x1="${item.q1.x.toFixed(1)}" y1="${item.q1.y.toFixed(1)}" x2="${item.q2.x.toFixed(1)}" y2="${item.q2.y.toFixed(1)}" stroke="currentColor" class="text-stone-500/60 dark:text-stone-400/60" stroke-width="3" stroke-linecap="round" />`;
+          } else {
+            const { atom, q } = item;
+            const radius = 21 * atom.rScale * q.persp;
+            const grad = atom.role === 'face' ? 'url(#sph-face)' : atom.role === 'inner' ? 'url(#sph-inner)' : 'url(#sph-corner)';
+
+            if (isSliceMode && atom.frac !== '1') {
+              // Show dashed ghost full sphere + solid inner wedge showing exact kept fraction
+              const sweep = atom.frac === '½' ? 180 : atom.frac === '⅓' ? 120 : atom.frac === '¼' ? 90 : atom.frac === '⅙' ? 60 : 45;
+              const a0 = degToRad(-90);
+              const a1 = degToRad(-90 + sweep);
+              const x1 = q.x + radius * Math.cos(a0);
+              const y1 = q.y + radius * Math.sin(a0);
+              const x2 = q.x + radius * Math.cos(a1);
+              const y2 = q.y + radius * Math.sin(a1);
+              const large = sweep > 180 ? 1 : 0;
+              out += `
+                <circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${radius.toFixed(1)}" fill="${baseColor}" fill-opacity="0.10" stroke="currentColor" class="text-stone-400/70 dark:text-stone-500/70" stroke-width="1" stroke-dasharray="3 2.5" />
+                <path d="M ${q.x.toFixed(1)} ${q.y.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius.toFixed(1)} ${radius.toFixed(1)} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${grad}" stroke="rgba(255,255,255,0.65)" stroke-width="1" />
+                <text x="${q.x.toFixed(1)}" y="${(q.y + radius * 0.65).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" class="text-stone-800 dark:text-stone-100">${atom.frac}</text>
+              `;
+            } else {
+              out += `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${radius.toFixed(1)}" fill="${grad}" stroke="rgba(255,255,255,0.4)" stroke-width="0.9" />`;
+              if (isSliceMode && atom.frac === '1' && radius > 11) {
+                out += `<text x="${q.x.toFixed(1)}" y="${(q.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${getContrastText(baseColor)}">1</text>`;
+              }
+            }
+          }
+        });
+
+        svg.innerHTML = out;
+      }
+
+      // Tiny SVG pie-wedge icon for the Step 1 breakdown rows
+      function makeFractionIconSVG(fracLabel, col) {
+        const sweepMap = { '1': 360, '½': 180, '⅓': 120, '¼': 90, '⅙': 60, '⅛': 45, 'pair': 360 };
+        const sweep = sweepMap[fracLabel] || 360;
+        if (sweep >= 360) {
+          return `<svg class="w-8 h-8 shrink-0" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="13" fill="${col}" stroke="rgba(0,0,0,0.12)" stroke-width="1"/>
+            <circle cx="13.5" cy="13.5" r="3.2" fill="rgba(255,255,255,0.55)"/>
+          </svg>`;
+        }
+        const r = 13;
+        const a0 = degToRad(-90), a1 = degToRad(-90 + sweep);
+        const x1 = 18 + r * Math.cos(a0), y1 = 18 + r * Math.sin(a0);
+        const x2 = 18 + r * Math.cos(a1), y2 = 18 + r * Math.sin(a1);
+        return `<svg class="w-8 h-8 shrink-0" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="${r}" fill="currentColor" class="text-stone-200 dark:text-stone-700" stroke="currentColor" stroke-opacity="0.15" stroke-width="1"/>
+          <path d="M 18 18 L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${col}" />
+        </svg>`;
+      }
+
+      // Build human-friendly atom-count breakdown rows for Step 1
+      function getBreakdownRows(el) {
+        switch (el.type) {
+          case 'sc':
+            return [{ frac: '⅛', text: '8 corner pieces', calc: '8 × ⅛ = 1' }];
+          case 'bcc':
+            return [
+              { frac: '⅛', text: '8 corner pieces', calc: '8 × ⅛ = 1' },
+              { frac: '1', text: '1 whole middle atom', calc: '1 × 1 = 1' },
+            ];
+          case 'fcc':
+            return [
+              { frac: '⅛', text: '8 corner pieces', calc: '8 × ⅛ = 1' },
+              { frac: '½', text: '6 flat side pieces', calc: '6 × ½ = 3' },
+            ];
+          case 'diamond':
+            return [
+              { frac: '⅛', text: '8 corner pieces', calc: '8 × ⅛ = 1' },
+              { frac: '½', text: '6 flat side pieces', calc: '6 × ½ = 3' },
+              { frac: '1', text: '4 whole pocket atoms', calc: '4 × 1 = 4' },
+            ];
+          case 'hcp':
+            return [
+              { frac: '⅙', text: '12 corner pieces', calc: '12 × ⅙ = 2' },
+              { frac: '½', text: '2 top/bottom centers', calc: '2 × ½ = 1' },
+              { frac: '1', text: '3 whole middle atoms', calc: '3 × 1 = 3' },
+            ];
+          case 'dhcp':
+            return [
+              { frac: '⅙', text: '12 corner pieces', calc: '12 × ⅙ = 2' },
+              { frac: '½', text: '2 top/bottom centers', calc: '2 × ½ = 1' },
+              { frac: '⅓', text: '6 middle edge pieces', calc: '6 × ⅓ = 2' },
+              { frac: '1', text: '7 whole inner atoms', calc: '7 × 1 = 7' },
+            ];
+          case 'hex_small':
+            if (el.n === 6) {
+              return [
+                { frac: '⅛', text: '8 corner pieces', calc: '8 × ⅛ = 1' },
+                { frac: '¼', text: '4 side-edge pieces', calc: '4 × ¼ = 1' },
+                { frac: '½', text: '2 top/bottom face atoms', calc: '2 × ½ = 1' },
+                { frac: '1', text: '1 whole middle atom', calc: '1 × 1 = 1' },
+              ];
+            }
+            if (el.n === 34 || el.n === 52) {
+              return [{ frac: '1', text: '3 spiraling whole atoms', calc: '3 × 1 = 3' }];
+            }
+            if (el.n === 62) {
+              return [{ frac: '1', text: '9 stacked layer atoms', calc: '9 × 1 = 9' }];
+            }
+            return [{ frac: '1', text: '2 frozen pairs inside', calc: '2 × 2 = 4' }];
+          case 'tet':
+            if (el.z === 2) {
+              return [
+                { frac: '⅛', text: '8 corner pieces', calc: '8 × ⅛ = 1' },
+                { frac: '1', text: '1 whole middle atom', calc: '1 × 1 = 1' },
+              ];
+            }
+            return [
+              { frac: '⅛', text: '8 corner pieces', calc: '8 × ⅛ = 1' },
+              { frac: '½', text: '4 flat side pieces', calc: '4 × ½ = 2' },
+              { frac: '1', text: '1 whole middle atom', calc: '1 × 1 = 1' },
+            ];
+          case 'ortho':
+            if (el.n === 16) {
+              return [{ frac: '1', text: '16 rings of 8 atoms each', calc: '16 × 8 = 128' }];
+            }
+            if (el.n === 17 || el.n === 35 || el.n === 53) {
+              return [{ frac: '1', text: '4 atom pairs inside brick', calc: '4 × 2 = 8' }];
+            }
+            if (el.z === 4) {
+              return [
+                { frac: '⅛', text: '8 corner pieces', calc: '8 × ⅛ = 1' },
+                { frac: '½', text: '2 top/bottom pieces', calc: '2 × ½ = 1' },
+                { frac: '1', text: '2 whole inside atoms', calc: '2 × 1 = 2' },
+              ];
+            }
+            return [{ frac: '1', text: '8 atoms packed per brick', calc: '8 × 1 = 8' }];
+          case 'complex_cube':
+            if (el.n === 8) {
+              return [{ frac: '1', text: '8 oxygen pairs inside', calc: '8 × 2 = 16' }];
+            }
+            return [{ frac: '1', text: '58 packed atoms inside', calc: '58 × 1 = 58' }];
+          case 'rhomb':
+            if (el.n === 5) {
+              return [{ frac: '1', text: '12 atoms in hollow cage', calc: '12 × 1 = 12' }];
+            }
+            if (el.z === 1) {
+              return [{ frac: '⅛', text: '8 slanted corner pieces', calc: '8 × ⅛ = 1' }];
+            }
+            return [
+              { frac: '⅛', text: '8 slanted corner pieces', calc: '8 × ⅛ = 1' },
+              { frac: '1', text: '1 whole inside atom', calc: '1 × 1 = 1' },
+            ];
+          case 'mono':
+            if (el.n === 9) {
+              return [{ frac: '1', text: '4 tilted fluorine pairs', calc: '4 × 2 = 8' }];
+            }
+            return [{ frac: '1', text: '16 packed atoms inside', calc: '16 × 1 = 16' }];
+          default:
+            return [{ frac: '1', text: 'Whole atoms inside', calc: `${el.z}` }];
+        }
+      }
+
+      // ---------- Supporting Beautiful Editorial Figures ----------
+
+      // Figure 0: Macro Object -> Repeating Wall -> Single Glowing Box
+      function renderZoomFigure(el) {
+        const col = el.col;
+        const light = adjustHex(col, 0.55);
+        const dark = adjustHex(col, -0.4);
+        const wrap = document.getElementById('fig-zoom');
+        if (!wrap) return;
+
+        // Build clean 3x3 isometric wall of tiny cubes
+        let wallCells = '';
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const x = 355 + c * 26 - r * 10;
+            const y = 58 + r * 26 + c * 4;
+            const isHero = r === 1 && c === 1;
+            wallCells += `
+              <rect x="${x}" y="${y}" width="24" height="24" rx="3"
+                fill="${isHero ? col : 'currentColor'}"
+                fill-opacity="${isHero ? '0.95' : '0.07'}"
+                stroke="${isHero ? dark : 'currentColor'}"
+                stroke-opacity="${isHero ? '1' : '0.28'}"
+                stroke-width="${isHero ? '1.8' : '1'}"
+                class="text-stone-600 dark:text-stone-300" />
+            `;
+          }
+        }
+
+        wrap.innerHTML = `
+          <svg viewBox="0 0 760 175" class="w-full h-auto" role="img" aria-label="Zooming from a solid chunk down into a repeating wall of tiny boxes and then one single box">
+            <defs>
+              <radialGradient id="hero-orb" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="${light}" />
+                <stop offset="55%" stop-color="${col}" />
+                <stop offset="100%" stop-color="${dark}" />
+              </radialGradient>
+            </defs>
+
+            <!-- Stage 1: Everyday solid chunk -->
+            <g>
+              <ellipse cx="110" cy="133" rx="46" ry="8" fill="currentColor" class="text-stone-900/10 dark:text-black/40"/>
+              <rect x="66" y="42" width="88" height="88" rx="20" fill="url(#hero-orb)" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+              <text x="110" y="92" text-anchor="middle" font-size="22" font-weight="700" fill="${getContrastText(col)}">${el.s}</text>
+              <text x="110" y="160" text-anchor="middle" font-size="12" font-weight="500" fill="currentColor" class="text-stone-500 dark:text-stone-400">Solid lump of ${el.name}</text>
+            </g>
+
+            <!-- Subtle dashed zoom lines 1 -> 2 -->
+            <line x1="162" y1="68" x2="322" y2="48" stroke="currentColor" class="text-stone-300 dark:text-stone-600" stroke-width="1.3" stroke-dasharray="4 4"/>
+            <line x1="162" y1="106" x2="322" y2="128" stroke="currentColor" class="text-stone-300 dark:text-stone-600" stroke-width="1.3" stroke-dasharray="4 4"/>
+            <text x="242" y="90" text-anchor="middle" font-size="11" font-weight="500" fill="currentColor" class="text-stone-400 dark:text-stone-500">zoom way in →</text>
+
+            <!-- Stage 2: Wall of identical repeating boxes -->
+            <g>
+              ${wallCells}
+              <text x="382" y="160" text-anchor="middle" font-size="12" font-weight="500" fill="currentColor" class="text-stone-500 dark:text-stone-400">Millions of identical boxes</text>
+            </g>
+
+            <!-- Subtle dashed zoom lines 2 -> 3 -->
+            <line x1="422" y1="88" x2="570" y2="44" stroke="currentColor" class="text-stone-300 dark:text-stone-600" stroke-width="1.3" stroke-dasharray="4 4"/>
+            <line x1="422" y1="112" x2="570" y2="128" stroke="currentColor" class="text-stone-300 dark:text-stone-600" stroke-width="1.3" stroke-dasharray="4 4"/>
+            <text x="498" y="90" text-anchor="middle" font-size="11" font-weight="500" fill="currentColor" class="text-stone-400 dark:text-stone-500">pick just 1 →</text>
+
+            <!-- Stage 3: One single highlighted box -->
+            <g transform="translate(592, 34)">
+              <polygon points="18,22 68,6 112,24 62,40" fill="${col}" fill-opacity="0.22" stroke="${dark}" stroke-width="1.5"/>
+              <polygon points="18,22 62,40 62,92 18,74" fill="${col}" fill-opacity="0.14" stroke="${dark}" stroke-width="1.5"/>
+              <polygon points="62,40 112,24 112,76 62,92" fill="${col}" fill-opacity="0.32" stroke="${dark}" stroke-width="1.5"/>
+              <circle cx="65" cy="49" r="10" fill="url(#hero-orb)"/>
+              <circle cx="18" cy="22" r="6" fill="url(#hero-orb)"/>
+              <circle cx="68" cy="6" r="6" fill="url(#hero-orb)"/>
+              <circle cx="112" cy="24" r="6" fill="url(#hero-orb)"/>
+              <circle cx="62" cy="40" r="6" fill="url(#hero-orb)"/>
+              <circle cx="18" cy="74" r="6" fill="url(#hero-orb)"/>
+              <circle cx="62" cy="92" r="6" fill="url(#hero-orb)"/>
+              <circle cx="112" cy="76" r="6" fill="url(#hero-orb)"/>
+            </g>
+            <text x="656" y="160" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor" class="text-stone-800 dark:text-stone-100">One tiny box</text>
+          </svg>
+        `;
+      }
+
+      // Figure 2: Ruler Scale (1 cm vs 100,000,000 Å tiny ticks)
+      function renderRulerFigure(el) {
+        const wrap = document.getElementById('fig-ruler');
+        if (!wrap) return;
+        const col = el.col;
+        let ticks = '';
+        for (let i = 0; i <= 20; i++) {
+          const x = 40 + i * 32;
+          const h = i % 10 === 0 ? 18 : i % 5 === 0 ? 12 : 7;
+          ticks += `<line x1="${x}" y1="42" x2="${x}" y2="${42 + h}" stroke="currentColor" class="text-stone-500 dark:text-stone-400" stroke-width="${i % 10 === 0 ? 2 : 1.2}"/>`;
+        }
+        let miniTicks = '';
+        for (let i = 0; i <= 40; i++) {
+          const x = 40 + i * 16;
+          miniTicks += `<line x1="${x}" y1="120" x2="${x}" y2="132" stroke="${col}" stroke-width="${i % 5 === 0 ? 2 : 1}"/>`;
+        }
+        wrap.innerHTML = `
+          <svg viewBox="0 0 720 175" class="w-full h-auto" role="img" aria-label="Comparing one centimeter to one hundred million tiny box-ruler ticks">
+            <!-- Top bar: 1 cm ruler -->
+            <text x="40" y="24" font-size="12" font-weight="600" fill="currentColor" class="text-stone-800 dark:text-stone-100">Everyday ruler: 1 cm (about the width of your pinky fingernail)</text>
+            <rect x="40" y="34" width="640" height="32" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" class="text-stone-300 dark:text-stone-700" stroke-width="1"/>
+            ${ticks}
+            <text x="40" y="84" font-size="11" fill="currentColor" class="text-stone-500 dark:text-stone-400">0 cm</text>
+            <text x="680" y="84" text-anchor="end" font-size="11" fill="currentColor" class="text-stone-500 dark:text-stone-400">1 cm</text>
+
+            <!-- Tiny zoomed slice -->
+            <text x="40" y="108" font-size="12" font-weight="600" fill="currentColor" class="text-stone-800 dark:text-stone-100">
+              Line up 100,000,000 tiny ticks (Å) inside that same 1 cm:
+            </text>
+            <rect x="40" y="116" width="640" height="22" rx="5" fill="${col}" fill-opacity="0.16" stroke="${col}" stroke-opacity="0.5" stroke-width="1"/>
+            ${miniTicks}
+            <text x="360" y="160" text-anchor="middle" font-size="12" font-weight="500" fill="currentColor" class="text-stone-600 dark:text-stone-300">
+              1 side of ${el.name}’s box = <tspan font-weight="700">${el.a} Å</tspan> = ${(el.a * 1e-8).toFixed(10).replace(/0+$/, '')} cm
+            </text>
+          </svg>
+        `;
+      }
+
+      // Figure 3: Translucent Box Volume Graphic (floor area × height)
+      function renderVolumeFigure(el) {
+        const wrap = document.getElementById('fig-volume');
+        if (!wrap) return;
+        const col = el.col;
+        const dark = adjustHex(col, -0.35);
+
+        let shapeSvg = '';
+        if (el.type === 'hcp' || el.type === 'dhcp') {
+          const taller = el.type === 'dhcp';
+          const topY = taller ? 24 : 46;
+          const botY = 148;
+          shapeSvg = `
+            <!-- Shaded honeycomb floor -->
+            <polygon points="75,${botY} 110,${botY-18} 165,${botY-18} 200,${botY} 165,${botY+18} 110,${botY+18}" fill="${col}" fill-opacity="0.45" stroke="${dark}" stroke-width="1.6"/>
+            <!-- Vertical sides -->
+            <line x1="75" y1="${topY}" x2="75" y2="${botY}" stroke="${dark}" stroke-width="1.4"/>
+            <line x1="110" y1="${topY-18}" x2="110" y2="${botY-18}" stroke="${dark}" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+            <line x1="165" y1="${topY-18}" x2="165" y2="${botY-18}" stroke="${dark}" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+            <line x1="200" y1="${topY}" x2="200" y2="${botY}" stroke="${dark}" stroke-width="1.4"/>
+            <line x1="165" y1="${topY+18}" x2="165" y2="${botY+18}" stroke="${dark}" stroke-width="1.4"/>
+            <line x1="110" y1="${topY+18}" x2="110" y2="${botY+18}" stroke="${dark}" stroke-width="1.4"/>
+            <!-- Top hexagon -->
+            <polygon points="75,${topY} 110,${topY-18} 165,${topY-18} 200,${topY} 165,${topY+18} 110,${topY+18}" fill="${col}" fill-opacity="0.14" stroke="${dark}" stroke-width="1.5"/>
+            <!-- Height arrow -->
+            <line x1="220" y1="${topY}" x2="220" y2="${botY}" stroke="currentColor" class="text-stone-600 dark:text-stone-300" stroke-width="1.6"/>
+            <polygon points="220,${topY} 216,${topY+8} 224,${topY+8}" fill="currentColor" class="text-stone-600 dark:text-stone-300"/>
+            <polygon points="220,${botY} 216,${botY-8} 224,${botY-8}" fill="currentColor" class="text-stone-600 dark:text-stone-300"/>
+            <text x="230" y="${(topY + botY) / 2 + 4}" font-size="11.5" font-weight="600" fill="currentColor" class="text-stone-700 dark:text-stone-200">height</text>
+            <text x="137" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor" class="text-stone-700 dark:text-stone-200">6-sided floor × height</text>
+          `;
+        } else {
+          const isSlant = el.type === 'rhomb' || el.type === 'mono';
+          const skew = isSlant ? 26 : 0;
+          shapeSvg = `
+            <!-- Shaded bottom floor -->
+            <polygon points="62,150 112,126 206,126 156,150" fill="${col}" fill-opacity="0.45" stroke="${dark}" stroke-width="1.6"/>
+            <!-- Volume body -->
+            <polygon points="${62+skew},58 ${112+skew},34 ${206+skew},34 ${156+skew},58" fill="${col}" fill-opacity="0.16" stroke="${dark}" stroke-width="1.5"/>
+            <line x1="62" y1="150" x2="${62+skew}" y2="58" stroke="${dark}" stroke-width="1.5"/>
+            <line x1="156" y1="150" x2="${156+skew}" y2="58" stroke="${dark}" stroke-width="1.5"/>
+            <line x1="206" y1="126" x2="${206+skew}" y2="34" stroke="${dark}" stroke-width="1.5"/>
+            <line x1="112" y1="126" x2="${112+skew}" y2="34" stroke="${dark}" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+            <!-- Dimension labels -->
+            <text x="108" y="170" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor" class="text-stone-700 dark:text-stone-200">side length</text>
+            <text x="200" y="150" font-size="11" font-weight="500" fill="currentColor" class="text-stone-500 dark:text-stone-400">width</text>
+            <line x1="42" y1="58" x2="42" y2="150" stroke="currentColor" class="text-stone-600 dark:text-stone-300" stroke-width="1.5"/>
+            <polygon points="42,58 38,66 46,66" fill="currentColor" class="text-stone-600 dark:text-stone-300"/>
+            <polygon points="42,150 38,142 46,142" fill="currentColor" class="text-stone-600 dark:text-stone-300"/>
+            <text x="24" y="108" text-anchor="middle" font-size="11" font-weight="500" fill="currentColor" class="text-stone-600 dark:text-stone-300" transform="rotate(-90 24 108)">${isSlant ? 'upright height' : 'height'}</text>
+            <text x="137" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor" class="text-stone-700 dark:text-stone-200">${isSlant ? 'floor × upright height' : 'length × width × height'}</text>
+          `;
+        }
+
+        wrap.innerHTML = `<svg viewBox="0 0 280 205" class="w-full h-auto" role="img" aria-label="Diagram showing how floor area times height fills the inside space of the box">${shapeSvg}</svg>`;
+      }
+
+      // Figure 4: Balance Scale (1 standard bundle of atoms = atomic weight grams)
+      function renderBalanceFigure(el) {
+        const wrap = document.getElementById('fig-balance');
+        if (!wrap) return;
+        const col = el.col;
+        const light = adjustHex(col, 0.55);
+        const dark = adjustHex(col, -0.35);
+
+        // Cluster of tiny sparkling spheres representing the giant standard bundle
+        let cluster = '';
+        const pts = [
+          [185,104],[198,104],[211,104],[224,104],[237,104],[250,104],
+          [192,92],[205,92],[218,92],[231,92],[244,92],
+          [199,80],[212,80],[225,80],[238,80],
+          [206,68],[219,68],[232,68],
+          [213,56],[226,56],
+        ];
+        pts.forEach(([x, y]) => {
+          cluster += `<circle cx="${x}" cy="${y}" r="6.5" fill="${col}" stroke="${light}" stroke-width="0.9"/>`;
+        });
+
+        wrap.innerHTML = `
+          <svg viewBox="0 0 720 185" class="w-full h-auto" role="img" aria-label="Balance scale showing one giant bundle of atoms equals the element weight in grams">
+            <!-- Base pillar -->
+            <rect x="330" y="152" width="60" height="10" rx="5" fill="currentColor" class="text-stone-300 dark:text-stone-700"/>
+            <polygon points="360,36 346,152 374,152" fill="currentColor" class="text-stone-200 dark:text-stone-800"/>
+            <!-- Level beam -->
+            <line x1="210" y1="36" x2="510" y2="36" stroke="currentColor" class="text-stone-700 dark:text-stone-200" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="360" cy="36" r="7" fill="currentColor" class="text-stone-800 dark:text-stone-100"/>
+
+            <!-- Left pan strings & dish -->
+            <line x1="218" y1="36" x2="170" y2="112" stroke="currentColor" class="text-stone-400 dark:text-stone-500" stroke-width="1.3"/>
+            <line x1="218" y1="36" x2="266" y2="112" stroke="currentColor" class="text-stone-400 dark:text-stone-500" stroke-width="1.3"/>
+            ${cluster}
+            <path d="M 162 110 Q 218 128 274 110 Z" fill="currentColor" class="text-stone-600 dark:text-stone-300"/>
+            <text x="218" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor" class="text-stone-800 dark:text-stone-100">1 standard bundle</text>
+            <text x="218" y="160" text-anchor="middle" font-size="10.5" fill="currentColor" class="text-stone-500 dark:text-stone-400">(6.022 × 10²³ ${el.name} atoms)</text>
+
+            <!-- Equals indicator -->
+            <text x="360" y="96" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor" class="text-stone-400 dark:text-stone-500">=</text>
+
+            <!-- Right pan strings & gram weight -->
+            <line x1="502" y1="36" x2="454" y2="112" stroke="currentColor" class="text-stone-400 dark:text-stone-500" stroke-width="1.3"/>
+            <line x1="502" y1="36" x2="550" y2="112" stroke="currentColor" class="text-stone-400 dark:text-stone-500" stroke-width="1.3"/>
+            <path d="M 476 62 L 528 62 L 534 110 L 470 110 Z" fill="${dark}" rx="6"/>
+            <circle cx="502" cy="54" r="6" fill="${dark}"/>
+            <text x="502" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">${el.m.toFixed(el.m >= 100 ? 1 : 2)} g</text>
+            <path d="M 446 110 Q 502 128 558 110 Z" fill="currentColor" class="text-stone-600 dark:text-stone-300"/>
+            <text x="502" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor" class="text-stone-800 dark:text-stone-100">Exact weight in grams</text>
+            <text x="502" y="160" text-anchor="middle" font-size="10.5" fill="currentColor" class="text-stone-500 dark:text-stone-400">(printed under ${el.name} on chart)</text>
+          </svg>
+        `;
+      }
+
+      // Figure 5: Minimalist Digital Scale Holding Exactly Z Atoms
+      function renderScaleFigure(el, calc) {
+        const wrap = document.getElementById('fig-scale');
+        if (!wrap) return;
+        const col = el.col;
+        const light = adjustHex(col, 0.55);
+        const dark = adjustHex(col, -0.35);
+
+        // Draw up to 16 crisp spheres cleanly on the weighing tray (with + label if Z > 16 like Mn/S)
+        const shown = Math.min(el.z, 16);
+        let balls = '';
+        const perRow = shown <= 4 ? shown : shown <= 8 ? 4 : 6;
+        const r = shown <= 4 ? 14 : shown <= 8 ? 11 : 8;
+        const gap = r * 2.15;
+
+        for (let i = 0; i < shown; i++) {
+          const row = Math.floor(i / perRow);
+          const colIdx = i % perRow;
+          const itemsInThisRow = Math.min(perRow, shown - row * perRow);
+          const startX = 140 - ((itemsInThisRow - 1) * gap) / 2;
+          const x = startX + colIdx * gap;
+          const y = 86 - row * (r * 1.9);
+          balls += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="url(#scale-ball)" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/>`;
+        }
+        const extraLabel = el.z > 16
+          ? `<text x="140" y="32" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-stone-600 dark:text-stone-300">all ${el.z} whole atoms inside</text>`
+          : `<text x="140" y="${el.z > 8 ? 28 : 42}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" class="text-stone-600 dark:text-stone-300">${el.z} whole ${el.z === 1 ? 'atom' : 'atoms'}</text>`;
+
+        const { mant, exp } = splitSci(calc.boxMassG);
+        const readout = `${mant.toFixed(2)}×10^${exp}`.replace('-', '−');
+
+        wrap.innerHTML = `
+          <svg viewBox="0 0 280 190" class="w-full h-auto" role="img" aria-label="Digital scale weighing all whole atoms inside one tiny box">
+            <defs>
+              <radialGradient id="scale-ball" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="${light}" />
+                <stop offset="55%" stop-color="${col}" />
+                <stop offset="100%" stop-color="${dark}" />
+              </radialGradient>
+            </defs>
+            ${extraLabel}
+            ${balls}
+            <!-- Weighing tray -->
+            <rect x="44" y="102" width="192" height="9" rx="4.5" fill="currentColor" class="text-stone-400 dark:text-stone-500"/>
+            <rect x="128" y="111" width="24" height="12" fill="currentColor" class="text-stone-300 dark:text-stone-700"/>
+            <!-- Scale body -->
+            <rect x="34" y="122" width="212" height="54" rx="14" fill="currentColor" class="text-stone-800 dark:text-stone-200"/>
+            <!-- Screen readout -->
+            <rect x="58" y="135" width="164" height="28" rx="8" fill="#1c1917" class="dark:fill-stone-950"/>
+            <text x="140" y="154" text-anchor="middle" font-size="14" font-weight="600" font-family="ui-monospace, SFMono-Regular, monospace" fill="#fafaf9">${readout} g</text>
+          </svg>
+        `;
+      }
+
+      // Figure 6: Water Beaker Float/Sink Test + Clean Horizontal Density Ladder
+      function renderDensityVisual(el, calc) {
+        const wrap = document.getElementById('fig-density');
+        if (!wrap) return;
+        const rho = calc.rhoCalc;
+        const col = el.col;
+        const light = adjustHex(col, 0.5);
+        const dark = adjustHex(col, -0.35);
+
+        // Compute realistic cube vertical position inside water beaker (water surface y = 66, bottom y = 148)
+        let cubeY;
+        let floatMsg;
+        if (rho < 0.99) {
+          // Fraction submerged equals rho/1.00
+          const sub = Math.max(0.12, rho) * 38;
+          cubeY = 66 - (38 - sub);
+          floatMsg = `${el.name} floats on water! (${fmtSmart(rho)} is lighter than 1.00)`;
+        } else if (rho <= 1.03) {
+          cubeY = 74;
+          floatMsg = `${el.name} hovers right inside water! (${fmtSmart(rho)} ≈ 1.00)`;
+        } else {
+          cubeY = 109;
+          floatMsg = `${el.name} sinks straight to the bottom! (${fmtSmart(rho)} is heavier than 1.00)`;
+        }
+
+        // Dynamic bar scale: default 0..24 g/cm³, expanding automatically for ultra-dense predicted elements
+        const maxScale = Math.max(24, Math.ceil((rho + 2) / 5) * 5);
+        const pct = (v) => Math.max(1.5, Math.min(100, (v / maxScale) * 100));
+
+        // Sorted comparison list: one clean row per material prevents text overlap on every screen width
+        const baseRefs = [
+          { label: 'Cork', v: 0.24 },
+          { label: 'Water', v: 1.0 },
+          { label: 'Aluminum', v: 2.7 },
+          { label: 'Iron', v: 7.87 },
+          { label: 'Gold', v: 19.3 },
+          { label: 'Osmium', v: 22.59 },
+        ];
+        // Avoid listing a reference twice when that same element is currently selected
+        const compareItems = baseRefs
+          .filter((r) => r.label.toLowerCase() !== el.name.toLowerCase())
+          .map((r) => ({ label: r.label, v: r.v, isCurrent: false }));
+        compareItems.push({ label: el.name, v: rho, isCurrent: true, sym: el.s });
+        compareItems.sort((a, b) => a.v - b.v);
+
+        const barsHtml = compareItems.map((item) => {
+          const widthPct = pct(item.v).toFixed(2);
+          const valText = item.isCurrent ? fmtSmart(item.v) : item.v.toFixed(2);
+          if (item.isCurrent) {
+            return `
+              <div class="rounded-xl bg-white border border-stone-200 px-3 py-2 shadow-sm space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="flex items-center gap-2 min-w-0 font-semibold text-stone-900">
+                    <span class="w-5 h-5 rounded-md text-[10px] font-bold inline-flex items-center justify-center shrink-0 border border-black/10" style="background:${col}; color:${getContrastText(col)};">${item.sym}</span>
+                    <span class="truncate">${item.label}</span>
+                  </span>
+                  <span class="font-semibold text-stone-900 tabular-nums shrink-0">${valText} g</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-stone-100 overflow-hidden">
+                  <div class="h-full rounded-full ring-1 ring-inset ring-black/10 transition-all duration-300" style="width: ${widthPct}%; background: ${col};"></div>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="px-3 py-0.5 space-y-1">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium text-stone-600 truncate">${item.label}</span>
+                <span class="text-stone-500 tabular-nums shrink-0">${valText} g</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-stone-200/80 overflow-hidden">
+                <div class="h-full rounded-full bg-stone-400/80" style="width: ${widthPct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        wrap.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+            <!-- Beaker Float/Sink SVG -->
+            <div class="sm:col-span-5 flex flex-col items-center space-y-2">
+              <svg viewBox="0 0 220 175" class="w-full max-w-[220px] h-auto" role="img" aria-label="${floatMsg}">
+                <defs>
+                  <linearGradient id="water-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#0284c7" stop-opacity="0.40"/>
+                  </linearGradient>
+                  <linearGradient id="cube-fill" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="${light}"/>
+                    <stop offset="60%" stop-color="${col}"/>
+                    <stop offset="100%" stop-color="${dark}"/>
+                  </linearGradient>
+                </defs>
+                <!-- Water inside beaker -->
+                <rect x="52" y="66" width="116" height="82" rx="4" fill="url(#water-fill)"/>
+                <!-- Element 1 cm cube -->
+                <g>
+                  <rect x="91" y="${cubeY.toFixed(1)}" width="38" height="38" rx="6" fill="url(#cube-fill)" stroke="${dark}" stroke-width="1.3"/>
+                  <text x="110" y="${(cubeY + 24).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${getContrastText(col)}">${el.s}</text>
+                </g>
+                <!-- Water surface ripple line -->
+                <line x1="52" y1="66" x2="168" y2="66" stroke="#0284c7" stroke-opacity="0.65" stroke-width="1.6"/>
+                <!-- Glass beaker outline -->
+                <path d="M 48 30 L 48 140 Q 48 152 60 152 L 160 152 Q 172 152 172 140 L 172 30" fill="none" stroke="currentColor" class="text-stone-400" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="42" y1="30" x2="54" y2="30" stroke="currentColor" class="text-stone-400" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="166" y1="30" x2="178" y2="30" stroke="currentColor" class="text-stone-400" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="110" y="169" text-anchor="middle" font-size="11" font-weight="500" fill="currentColor" class="text-stone-500">Water = 1.00 g/cm³</text>
+              </svg>
+              <p class="text-xs text-center font-medium text-stone-600 max-w-[230px]">${floatMsg}</p>
+            </div>
+
+            <!-- Sorted comparison bars (no overlapping labels on mobile or desktop) -->
+            <div class="sm:col-span-7 space-y-4">
+              <div class="space-y-1">
+                <h3 class="text-sm font-semibold text-stone-900">How ${el.name} compares to familiar things</h3>
+                <p class="text-xs text-stone-500">Weight of one 1 cm × 1 cm × 1 cm sugar-cube-sized block (in grams).</p>
+              </div>
+              <div class="space-y-2">
+                ${barsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ---------- Build Full 18-Column Periodic Table ----------
+
+      function renderPeriodicTable() {
+        const grid = document.getElementById('ptable-grid');
+        if (!grid) return;
+        let html = '';
+
+        // Populate main grid rows 1..7, blank gap row 8, Lanthanides row 9, Actinides row 10
+        for (let r = 1; r <= 10; r++) {
+          if (r === 8) {
+            html += `<div class="h-3" style="grid-column: 1 / -1;"></div>`;
+            continue;
+          }
+          for (let c = 1; c <= 18; c++) {
+            const el = ELEMENTS.find((x) => x.row === r && x.colPos === c);
+            if (el) {
+              const isActive = el.n === currentEl.n;
+              const styleCls = CAT_STYLES[el.cat];
+              html += `
+                <button
+                  type="button"
+                  data-el="${el.n}"
+                  title="${el.name} (${el.n})"
+                  class="p-1 rounded-lg border text-center transition flex flex-col items-center justify-center min-h-[46px] ${styleCls} ${isActive ? 'ring-2 ring-stone-900 dark:ring-stone-100 scale-[1.06] z-10 shadow-sm' : ''}"
+                  style="grid-column: ${c}; grid-row: ${r};"
+                >
+                  <span class="text-[9px] leading-none opacity-65 tabular-nums">${el.n}</span>
+                  <span class="text-xs font-bold leading-tight">${el.s}</span>
+                </button>
+              `;
+            } else if (r === 6 && c === 3) {
+              html += `<div class="text-[9px] text-stone-400 flex items-center justify-center rounded-lg border border-dashed border-stone-200 dark:border-stone-800" style="grid-column: 3; grid-row: 6;">57–71</div>`;
+            } else if (r === 7 && c === 3) {
+              html += `<div class="text-[9px] text-stone-400 flex items-center justify-center rounded-lg border border-dashed border-stone-200 dark:border-stone-800" style="grid-column: 3; grid-row: 7;">89–103</div>`;
+            }
+          }
+        }
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('button[data-el]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const num = Number(btn.getAttribute('data-el'));
+            selectElement(num);
+            // Smoothly close periodic table after selection to keep screen calm & simple
+            togglePeriodicTable(false);
+          });
+        });
+      }
+
+      // Render quick-pick example buttons
+      function renderQuickPicks() {
+        const container = document.getElementById('quick-picks');
+        if (!container) return;
+        container.innerHTML = QUICK_PICKS.map((num) => {
+          const el = ELEMENTS.find((e) => e.n === num);
+          const active = el.n === currentEl.n;
+          return `
+            <button
+              type="button"
+              data-pick="${el.n}"
+              class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+                active
+                  ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
+                  : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700 dark:hover:bg-stone-700'
+              }"
+            >
+              ${el.name}
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => selectElement(Number(btn.getAttribute('data-pick'))));
+        });
+      }
+
+      // ---------- Full Page Update Pipeline ----------
+
+      function updateUI() {
+        const el = currentEl;
+        const calc = calculateElement(el);
+        const info = SHAPE_INFO[el.type];
+
+        // 1. Update selected element header badge
+        const swatch = document.getElementById('selected-swatch');
+        swatch.style.backgroundColor = el.col;
+        swatch.style.color = getContrastText(el.col);
+        document.getElementById('selected-num').textContent = el.n;
+        document.getElementById('selected-sym').textContent = el.s;
+        document.getElementById('selected-name').textContent = el.name;
+        document.getElementById('selected-sub').textContent = `${el.m} g per standard bundle`;
+
+        // 2. State / Special note banner
+        const banner = document.getElementById('element-note-banner');
+        if (el.note) {
+          banner.classList.remove('hidden');
+          const isCold = el.phase === 'gas' || el.phase === 'liquid';
+          const isPred = el.phase === 'pred';
+          banner.className = `rounded-2xl border px-4 py-3 text-sm leading-relaxed flex items-start gap-2.5 ${
+            isCold
+              ? 'bg-sky-50 border-sky-200 text-sky-900 dark:bg-sky-950/40 dark:border-sky-800/70 dark:text-sky-200'
+              : isPred
+              ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/40 dark:border-amber-800/70 dark:text-amber-200'
+              : 'bg-stone-100 border-stone-200 text-stone-700 dark:bg-stone-900 dark:border-stone-700 dark:text-stone-300'
+          }`;
+          const icon = isCold ? '❄' : isPred ? '✦' : '•';
+          banner.innerHTML = `<span class="mt-0.5 text-base leading-none">${icon}</span><span>${el.note}</span>`;
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        // 3. Hero zoom figure
+        document.getElementById('hero-shape-label').textContent = info.title;
+        document.getElementById('hero-el-name').textContent = el.name;
+        renderZoomFigure(el);
+
+        // 4. Step 1: Atom count & interactive 3D box
+        document.getElementById('step1-desc').textContent = `${el.name} builds a "${info.title}." ${info.shortDesc}`;
+        renderCrystalSVG();
+        const rows = getBreakdownRows(el);
+        document.getElementById('step1-breakdown').innerHTML = rows.map((r) => `
+          <div class="flex items-center justify-between gap-3 bg-stone-50 dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-700/70 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${makeFractionIconSVG(r.frac, el.col)}
+              <span class="text-sm text-stone-700 dark:text-stone-200 truncate">${r.text}</span>
+            </div>
+            <span class="text-xs sm:text-sm font-semibold text-stone-900 dark:text-stone-50 whitespace-nowrap tabular-nums">${r.calc}</span>
+          </div>
+        `).join('');
+        document.getElementById('step1-total').textContent = `${el.z} whole ${el.z === 1 ? 'atom' : 'atoms'}`;
+
+        // Toggle active button style for Whole vs Sliced
+        const btnWhole = document.getElementById('btn-mode-whole');
+        const btnSlice = document.getElementById('btn-mode-slice');
+        const activeBtnCls = 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-50 shadow-sm';
+        const idleBtnCls = 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200';
+        btnWhole.className = `px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${viewMode === 'whole' ? activeBtnCls : idleBtnCls}`;
+        btnSlice.className = `px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${viewMode === 'slice' ? activeBtnCls : idleBtnCls}`;
+
+        // 5. Step 2: Ruler & cm conversion
+        renderRulerFigure(el);
+        const s2Lines = [];
+        s2Lines.push(`<div>Side length <span class="text-stone-500">(a)</span>: <strong>${el.a} Å</strong> × 10<sup>−8</sup> = <strong>${el.a} × 10<sup>−8</sup> cm</strong></div>`);
+        if (el.b) {
+          s2Lines.push(`<div>Width <span class="text-stone-500">(b)</span>: <strong>${el.b} Å</strong> × 10<sup>−8</sup> = <strong>${el.b} × 10<sup>−8</sup> cm</strong></div>`);
+        }
+        if (el.c) {
+          s2Lines.push(`<div>Height <span class="text-stone-500">(c)</span>: <strong>${el.c} Å</strong> × 10<sup>−8</sup> = <strong>${el.c} × 10<sup>−8</sup> cm</strong></div>`);
+        }
+        if (el.ang) {
+          s2Lines.push(`<div>Box lean angle: <strong>${el.ang}°</strong> <span class="text-stone-500">(angles stay the same in cm)</span></div>`);
+        }
+        document.getElementById('step2-math').innerHTML = s2Lines.join('');
+
+        // 6. Step 3: Volume figure & exact arithmetic
+        renderVolumeFigure(el);
+        let s3Desc = '';
+        const s3Lines = [];
+        const rawVolMant = calc.volA3;
+
+        if (el.type === 'sc' || el.type === 'bcc' || el.type === 'fcc' || el.type === 'diamond' || el.type === 'complex_cube') {
+          s3Desc = 'Because all three sides are identical like a fish-tank cube, just multiply side × side × side.';
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Space = a × a × a = (${el.a} × 10<sup>−8</sup> cm)<sup>3</sup></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Number part: ${el.a} × ${el.a} × ${el.a} = <strong>${rawVolMant.toFixed(2)}</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Zero shift: (10<sup>−8</sup>)<sup>3</sup> = <strong>10<sup>−24</sup></strong></div>`);
+        } else if (el.type === 'tet') {
+          s3Desc = 'Multiply the square floor area (side × side) by the box height.';
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Space = (${el.a} × 10<sup>−8</sup>) × (${el.a} × 10<sup>−8</sup>) × (${el.c} × 10<sup>−8</sup>)</div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Number part: ${el.a}² × ${el.c} = <strong>${rawVolMant.toFixed(2)}</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Zero shift: 10<sup>−8</sup> × 10<sup>−8</sup> × 10<sup>−8</sup> = <strong>10<sup>−24</sup></strong></div>`);
+        } else if (el.type === 'ortho') {
+          s3Desc = 'Just like any rectangular brick, multiply length × width × height.';
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Space = (${el.a} × 10<sup>−8</sup>) × (${el.b} × 10<sup>−8</sup>) × (${el.c} × 10<sup>−8</sup>)</div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Number part: ${el.a} × ${el.b} × ${el.c} = <strong>${rawVolMant.toFixed(2)}</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Zero shift: (10<sup>−8</sup>)<sup>3</sup> = <strong>10<sup>−24</sup></strong></div>`);
+        } else if (el.type === 'hcp' || el.type === 'dhcp') {
+          s3Desc = 'A six-sided honeycomb floor is made of 6 equal triangles. Find that floor area, then multiply by the height.';
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Floor area ≈ 2.598 × ${el.a}² = <strong>${calc.floorAreaA2.toFixed(2)} Å²</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Times height ${el.c} Å = <strong>${rawVolMant.toFixed(2)} Å³</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Zero shift: × 10<sup>−24</sup> to switch Å³ → cm³</div>`);
+        } else if (el.type === 'hex_small') {
+          s3Desc = 'Multiply the 120° diamond-shaped floor area (0.866 × side²) by the box height.';
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Floor area ≈ 0.866 × ${el.a}² = <strong>${calc.floorAreaA2.toFixed(2)} Å²</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Times height ${el.c} Å = <strong>${rawVolMant.toFixed(2)} Å³</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Zero shift: × 10<sup>−24</sup> to switch Å³ → cm³</div>`);
+        } else if (el.type === 'rhomb') {
+          const factor = calc.volA3 / (el.a * el.a * el.a);
+          s3Desc = 'Start with a regular cube (side³), then shrink slightly because a leaning box holds less room inside than an upright box.';
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Upright cube would be: ${el.a}³ = <strong>${(el.a ** 3).toFixed(2)} Å³</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Tilt squeeze factor for ${el.ang}°: <strong>× ${factor.toFixed(4)}</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Actual space: <strong>${rawVolMant.toFixed(2)} × 10<sup>−24</sup> cm³</strong></div>`);
+        } else if (el.type === 'mono') {
+          const sb = Math.sin(degToRad(el.ang));
+          s3Desc = 'Find the flat brick volume, then scale slightly by the upright height created by the lean angle.';
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Flat sides: ${el.a} × ${el.b} × ${el.c} = <strong>${(el.a * el.b * el.c).toFixed(2)} Å³</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Tilt squeeze for ${el.ang}° (sin): <strong>× ${sb.toFixed(4)}</strong></div>`);
+          s3Lines.push(`<div class="text-stone-600 dark:text-stone-300">Actual space: <strong>${rawVolMant.toFixed(2)} × 10<sup>−24</sup> cm³</strong></div>`);
+        }
+
+        document.getElementById('step3-desc').textContent = s3Desc;
+        document.getElementById('step3-math').innerHTML = s3Lines.join('');
+        document.getElementById('step3-total').innerHTML = `${fmtSciHtml(calc.volCm3, 3)} cm³`;
+
+        // 7. Step 4: One single atom weight
+        renderBalanceFigure(el);
+        const atomSci = splitSci(calc.oneAtomG);
+        document.getElementById('step4-math').innerHTML = `
+          <div class="text-stone-600 dark:text-stone-300">
+            Weight of 1 atom = ${el.m} g ÷ (6.022 × 10<sup>23</sup> atoms)
+          </div>
+          <div class="text-stone-600 dark:text-stone-300">
+            Number part: ${el.m} ÷ 6.02214 = <strong>${(el.m / 6.02214076).toFixed(3)}</strong>
+          </div>
+          <div class="text-stone-600 dark:text-stone-300">
+            Flip bottom zeros up: 1 ÷ 10<sup>23</sup> = <strong>10<sup>−23</sup></strong>
+            ${atomSci.exp !== -23 ? `<span class="text-stone-400"> → shift decimal to get 10<sup>${String(atomSci.exp).replace('-', '−')}</sup></span>` : ''}
+          </div>
+        `;
+        document.getElementById('step4-total').innerHTML = `${fmtSciHtml(calc.oneAtomG, 3)} g`;
+
+        // 8. Step 5: Total box weight
+        document.getElementById('step5-desc').textContent = `In Step 1 we counted ${el.z} whole ${el.z === 1 ? 'atom' : 'atoms'} inside one box. Multiply that count by the weight of one single atom from Step 4.`;
+        renderScaleFigure(el, calc);
+        const rawProd = el.z * atomSci.mant;
+        document.getElementById('step5-math').innerHTML = `
+          <div class="text-stone-600 dark:text-stone-300">
+            Box weight = ${el.z} × (${fmtSciHtml(calc.oneAtomG, 3)} g)
+          </div>
+          <div class="text-stone-600 dark:text-stone-300">
+            Multiply front numbers: ${el.z} × ${atomSci.mant.toFixed(3)} = <strong>${rawProd.toFixed(3)}</strong>
+          </div>
+          <div class="text-stone-600 dark:text-stone-300">
+            Keep zeros: <strong>${rawProd.toFixed(3)} × 10<sup>${String(atomSci.exp).replace('-', '−')}</sup> g</strong>
+          </div>
+        `;
+        document.getElementById('step5-total').innerHTML = `${fmtSciHtml(calc.boxMassG, 3)} g`;
+
+        // 9. Step 6: Density division + Water beaker + Ladder
+        const mSci = splitSci(calc.boxMassG);
+        const vSci = splitSci(calc.volCm3);
+        const expDiff = mSci.exp - vSci.exp;
+        const mantRatio = mSci.mant / vSci.mant;
+
+        document.getElementById('step6-math').innerHTML = `
+          <div class="text-stone-600 dark:text-stone-300">
+            Density = (box weight) ÷ (box space)
+          </div>
+          <div class="text-stone-600 dark:text-stone-300">
+            = (${fmtSciHtml(calc.boxMassG, 3)} g) ÷ (${fmtSciHtml(calc.volCm3, 3)} cm³)
+          </div>
+          <div class="text-stone-600 dark:text-stone-300">
+            Divide front numbers: ${mSci.mant.toFixed(3)} ÷ ${vSci.mant.toFixed(3)} = <strong>${mantRatio.toFixed(3)}</strong>
+          </div>
+          <div class="text-stone-600 dark:text-stone-300">
+            Cancel the tiny zeros: 10<sup>${String(mSci.exp).replace('-', '−')}</sup> ÷ 10<sup>${String(vSci.exp).replace('-', '−')}</sup> = 10<sup>(${mSci.exp}) − (${vSci.exp})</sup> = <strong>10<sup>${expDiff}</sup></strong>
+          </div>
+        `;
+        document.getElementById('step6-final').innerHTML = `${fmtSmart(calc.rhoCalc)} <span class="text-lg font-medium text-stone-500 dark:text-stone-400">g/cm³</span>`;
+
+        const diffPct = Math.abs((calc.rhoCalc - el.rhoReal) / el.rhoReal) * 100;
+        const checkLabel = el.phase === 'pred' ? 'Predicted reference' : (el.phase === 'gas' || el.phase === 'liquid') ? 'Frozen solid reference' : 'Measured in real life';
+        document.getElementById('step6-check').innerHTML = `
+          <div class="text-[11px] uppercase tracking-wider text-stone-400 dark:text-stone-500">${checkLabel}</div>
+          <div class="font-semibold text-stone-900 dark:text-stone-50">${fmtSmart(el.rhoReal)} g/cm³ <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 ml-1">(${diffPct < 1.5 ? 'spot on!' : `${diffPct.toFixed(1)}% apart`})</span></div>
+        `;
+
+        renderDensityVisual(el, calc);
+
+        // 10. One-Card Summary Formula Ribbon
+        document.getElementById('summary-formula').innerHTML = `
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] uppercase tracking-wider opacity-60 mb-1">Density</span>
+            <span class="text-xl font-semibold">${fmtSmart(calc.rhoCalc)} g/cm³</span>
+          </div>
+          <span class="text-xl opacity-50">=</span>
+          <div class="flex flex-col items-center">
+            <div class="flex items-center gap-2 border-b border-stone-300 pb-1.5 px-2">
+              <div class="flex flex-col items-center">
+                <span class="text-[9px] uppercase tracking-wider opacity-60">Atoms</span>
+                <span class="font-semibold">${el.z}</span>
+              </div>
+              <span class="opacity-60">×</span>
+              <div class="flex flex-col items-center">
+                <span class="text-[9px] uppercase tracking-wider opacity-60">Bundle wt.</span>
+                <span class="font-semibold">${el.m} g</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1.5 px-2">
+              <div class="flex flex-col items-center">
+                <span class="text-[9px] uppercase tracking-wider opacity-60">Box space</span>
+                <span class="font-semibold">${fmtSciHtml(calc.volCm3, 2)} cm³</span>
+              </div>
+              <span class="opacity-60">×</span>
+              <div class="flex flex-col items-center">
+                <span class="text-[9px] uppercase tracking-wider opacity-60">Atoms/bundle</span>
+                <span class="font-semibold">6.022 × 10²³</span>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('summary-plain').textContent = `Top line weighs all the atoms in ${el.name}’s box (times bundle weight). Bottom line divides by the box space and the bundle count. One clean fraction works for every pure element in the universe!`;
+
+        renderQuickPicks();
+        renderPeriodicTable();
+        if (typeof renderDailyList === 'function') renderDailyList();
+      }
+
+      // ---------- Selection, Search, Drag Rotation & Controls ----------
+
+      function selectElement(num) {
+        const found = ELEMENTS.find((e) => e.n === num);
+        if (!found) return;
+        currentEl = found;
+        updateUI();
+      }
+
+      function togglePeriodicTable(forceState) {
+        const panel = document.getElementById('ptable-panel');
+        const btn = document.getElementById('btn-toggle-ptable');
+        const label = document.getElementById('ptable-btn-label');
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !shouldOpen);
+        btn.setAttribute('aria-expanded', String(shouldOpen));
+        label.textContent = shouldOpen ? 'Hide Table' : 'All 118 Elements';
+      }
+
+      function setupSearch() {
+        const input = document.getElementById('element-search');
+        const results = document.getElementById('search-results');
+
+        const close = () => results.classList.add('hidden');
+
+        input.addEventListener('input', () => {
+          const q = input.value.trim().toLowerCase();
+          if (!q) {
+            close();
+            return;
+          }
+          const matches = ELEMENTS.filter((e) =>
+            e.name.toLowerCase().includes(q) ||
+            e.s.toLowerCase() === q ||
+            e.s.toLowerCase().startsWith(q) ||
+            String(e.n) === q
+          ).slice(0, 12);
+
+          if (matches.length === 0) {
+            results.innerHTML = `<div class="px-4 py-3 text-sm text-stone-400">No element matches “${input.value}”</div>`;
+          } else {
+            results.innerHTML = matches.map((e) => `
+              <button
+                type="button"
+                data-res="${e.n}"
+                class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-stone-50 dark:hover:bg-stone-800 transition"
+              >
+                <span class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold border border-black/10" style="background:${e.col}; color:${getContrastText(e.col)};">${e.s}</span>
+                  <span class="text-sm font-medium text-stone-900 dark:text-stone-100">${e.name}</span>
+                </span>
+                <span class="text-xs text-stone-400 tabular-nums">#${e.n} · ${e.m} g</span>
+              </button>
+            `).join('');
+            results.querySelectorAll('button[data-res]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                selectElement(Number(btn.getAttribute('data-res')));
+                input.value = '';
+                close();
+              });
+            });
+          }
+          results.classList.remove('hidden');
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') close();
+          if (e.key === 'Enter') {
+            const first = results.querySelector('button[data-res]');
+            if (first) first.click();
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!input.contains(e.target) && !results.contains(e.target)) close();
+        });
+      }
+
+      function setupCrystalDrag() {
+        const svg = document.getElementById('crystal-svg');
+        if (!svg) return;
+
+        svg.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          lastPtr = { x: e.clientX, y: e.clientY };
+          if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+        });
+
+        svg.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - lastPtr.x;
+          const dy = e.clientY - lastPtr.y;
+          lastPtr = { x: e.clientX, y: e.clientY };
+          rotYaw += dx * 0.011;
+          rotPitch = Math.max(-1.25, Math.min(1.25, rotPitch + dy * 0.011));
+          renderCrystalSVG();
+        });
+
+        const stopDrag = () => { isDragging = false; };
+        svg.addEventListener('pointerup', stopDrag);
+        svg.addEventListener('pointercancel', stopDrag);
+        svg.addEventListener('pointerleave', stopDrag);
+      }
+
+      // ---------- Complete Daily Life Elements & Alloys Reference List ----------
+
+      const DAILY_CATEGORIES = [
+        { key: 'all', label: 'All' },
+        { key: 'el', label: 'Pure Elements' },
+        { key: 'steel', label: 'Steels & Magnets' },
+        { key: 'copper', label: 'Brass & Bronze' },
+        { key: 'light', label: 'Light Metal Mixes' },
+        { key: 'jewelry', label: 'Gold & Silver Mixes' },
+        { key: 'other_alloy', label: 'Solders & More Mixes' },
+      ];
+
+      /**
+       * Curated room-temperature densities (g/cm³) for 141 everyday pure elements and alloys.
+       * Pure element entries include `elNum` so clicking jumps straight to the calculator above.
+       */
+      const DAILY_LIST = [
+        // Pure Elements in Daily Life (53 entries — gases, liquids, light solids, everyday & precious metals)
+        { name: 'Hydrogen (gas)', rho: 0.0000899, cat: 'el', elNum: 1, col: '#78B7E5', state: 'Gas', use: 'Lightest gas in the universe; clean fuel cells' },
+        { name: 'Helium (gas)', rho: 0.000179, cat: 'el', elNum: 2, col: '#A8D5E5', state: 'Gas', use: 'Party balloons that float up to the ceiling' },
+        { name: 'Neon (gas)', rho: 0.00090, cat: 'el', elNum: 10, col: '#EE9377', state: 'Gas', use: 'Bright glowing shop signs' },
+        { name: 'Nitrogen (gas)', rho: 0.00125, cat: 'el', elNum: 7, col: '#6FA1DA', state: 'Gas', use: 'Makes up 78% of the air; keeps chip bags puffy' },
+        { name: 'Oxygen (gas)', rho: 0.00143, cat: 'el', elNum: 8, col: '#5DA9E9', state: 'Gas', use: 'Makes up 21% of the air we breathe' },
+        { name: 'Argon (gas)', rho: 0.00178, cat: 'el', elNum: 18, col: '#9A8FC7', state: 'Gas', use: 'Trapped inside heat-saving double windows' },
+        { name: 'Chlorine (gas)', rho: 0.00321, cat: 'el', elNum: 17, col: '#80B866', state: 'Gas', use: 'Pool-cleaning germ fighter (as a gas)' },
+        { name: 'Lithium', rho: 0.53, cat: 'el', elNum: 3, col: '#A9B2C3', use: 'Phone & laptop batteries — floats on water' },
+        { name: 'Potassium', rho: 0.86, cat: 'el', elNum: 19, col: '#9BA3B5', use: 'Soft metal; vital mineral found in food' },
+        { name: 'Sodium', rho: 0.97, cat: 'el', elNum: 11, col: '#9EA8B8', use: 'Soft metal; one half of ordinary table salt' },
+        { name: 'Calcium', rho: 1.55, cat: 'el', elNum: 20, col: '#ABA99F', use: 'Light metal; builds bones, teeth & chalk' },
+        { name: 'Magnesium', rho: 1.74, cat: 'el', elNum: 12, col: '#A3B0BA', use: 'Light sports gear, bike parts, bright sparklers' },
+        { name: 'Beryllium', rho: 1.85, cat: 'el', elNum: 4, col: '#98A8B3', use: 'Space telescope mirrors & crisp speakers' },
+        { name: 'Sulfur', rho: 2.07, cat: 'el', elNum: 16, col: '#D4B84A', use: 'Yellow crystals; rubber tires & garden dust' },
+        { name: 'Phosphorus (red)', rho: 2.20, cat: 'el', elNum: 15, col: '#C96F53', use: 'Rough red strip on the side of matchboxes' },
+        { name: 'Carbon (graphite)', rho: 2.27, cat: 'el', elNum: 6, col: '#4E4D4A', use: 'Pencil leads & dry squeak-free lock powder' },
+        { name: 'Silicon', rho: 2.33, cat: 'el', elNum: 14, col: '#6A7385', use: 'Phone processors, computer chips & solar panels' },
+        { name: 'Boron', rho: 2.46, cat: 'el', elNum: 5, col: '#7F7B78', use: 'Heat-safe oven glass & laundry booster' },
+        { name: 'Aluminum', rho: 2.70, cat: 'el', elNum: 13, col: '#AEB6BF', use: 'Soda cans, kitchen foil, window frames' },
+        { name: 'Bromine', rho: 3.12, cat: 'el', elNum: 35, col: '#9F4D3F', state: 'Liquid', use: 'Rare dark red liquid; flame-slowing plastics' },
+        { name: 'Carbon (diamond)', rho: 3.51, cat: 'el', elNum: 6, col: '#94A3B8', use: 'Engagement rings & rock-cutting saw tips' },
+        { name: 'Titanium', rho: 4.51, cat: 'el', elNum: 22, col: '#93A1AE', use: 'Strong light eyeglass frames & tooth implants' },
+        { name: 'Selenium', rho: 4.81, cat: 'el', elNum: 34, col: '#8D6C6E', use: 'Copy machines, tinted glass & solar cells' },
+        { name: 'Iodine', rho: 4.93, cat: 'el', elNum: 53, col: '#6A558A', use: 'Dark purple crystals; medical skin cleaners' },
+        { name: 'Germanium', rho: 5.32, cat: 'el', elNum: 32, col: '#78808C', use: 'Night-vision camera lenses & fiber cables' },
+        { name: 'Gallium', rho: 5.91, cat: 'el', elNum: 31, col: '#99AAB8', use: 'Melts right in your hand; tiny LED lights' },
+        { name: 'Vanadium', rho: 6.11, cat: 'el', elNum: 23, col: '#7D8899', use: 'Added to car wrenches & springs for strength' },
+        { name: 'Tellurium', rho: 6.24, cat: 'el', elNum: 52, col: '#878A8F', use: 'Thin-film solar panels & mini coolers' },
+        { name: 'Antimony', rho: 6.70, cat: 'el', elNum: 51, col: '#8A92A0', use: 'Car battery plates & fire-safe fabrics' },
+        { name: 'Zinc', rho: 7.14, cat: 'el', elNum: 30, col: '#8C9FB0', use: 'Rust-proof coat on steel, inside pennies, sunscreen' },
+        { name: 'Chromium', rho: 7.19, cat: 'el', elNum: 24, col: '#8E9CA8', use: 'Mirror-shiny car trim, faucets & handlebars' },
+        { name: 'Tin', rho: 7.29, cat: 'el', elNum: 50, col: '#9DA39E', use: 'Safe lining inside food cans & solder wire' },
+        { name: 'Indium', rho: 7.31, cat: 'el', elNum: 49, col: '#9EA9B8', use: 'See-through touch layer on phone screens' },
+        { name: 'Manganese', rho: 7.47, cat: 'el', elNum: 25, col: '#8F849A', use: 'Hardens steel for train tracks & bank safes' },
+        { name: 'Iron', rho: 7.87, cat: 'el', elNum: 26, col: '#7D8590', use: 'Heavy skillets, nails, bolts & building beams' },
+        { name: 'Cadmium', rho: 8.65, cat: 'el', elNum: 48, col: '#9AA7B2', use: 'Older rechargeable batteries & bright yellow paint' },
+        { name: 'Cobalt', rho: 8.90, cat: 'el', elNum: 27, col: '#6A82AE', use: 'Phone & car battery cores; deep blue glass' },
+        { name: 'Nickel', rho: 8.91, cat: 'el', elNum: 28, col: '#A0A59B', use: 'Silver-colored coins & electric guitar strings' },
+        { name: 'Copper', rho: 8.96, cat: 'el', elNum: 29, col: '#C97A4B', use: 'House electric wires, water pipes & saucepans' },
+        { name: 'Bismuth', rho: 9.78, cat: 'el', elNum: 83, col: '#A898AA', use: 'Rainbow hobby crystals & stomach-ache pills' },
+        { name: 'Molybdenum', rho: 10.28, cat: 'el', elNum: 42, col: '#7D8F9E', use: 'High-heat steel tools & slippery engine grease' },
+        { name: 'Silver', rho: 10.49, cat: 'el', elNum: 47, col: '#BDC4CC', use: 'Mirrors, rings, fine spoons & camera contacts' },
+        { name: 'Lead', rho: 11.34, cat: 'el', elNum: 82, col: '#6A7078', use: 'Fishing weights, car batteries & X-ray aprons' },
+        { name: 'Palladium', rho: 12.02, cat: 'el', elNum: 46, col: '#A6ACA8', use: 'Car exhaust cleaners & bright white gold' },
+        { name: 'Rhodium', rho: 12.41, cat: 'el', elNum: 45, col: '#A4B0BA', use: 'Extra-shiny thin plating on white gold rings' },
+        { name: 'Mercury', rho: 13.53, cat: 'el', elNum: 80, col: '#9AA3AB', state: 'Liquid', use: 'Heavy liquid metal inside old glass thermometers' },
+        { name: 'Tantalum', rho: 16.69, cat: 'el', elNum: 73, col: '#6D798A', use: 'Tiny charge holders inside phones & laptops' },
+        { name: 'Uranium', rho: 19.05, cat: 'el', elNum: 92, col: '#6B7A6B', use: 'Fuel pellets inside nuclear power plants' },
+        { name: 'Tungsten', rho: 19.25, cat: 'el', elNum: 74, col: '#616973', use: 'Old light bulb wires, throwing darts & rings' },
+        { name: 'Gold', rho: 19.30, cat: 'el', elNum: 79, col: '#D4A63B', use: 'Pure 24K bars, jewelry & rust-free phone plugs' },
+        { name: 'Platinum', rho: 21.45, cat: 'el', elNum: 78, col: '#B5BCC2', use: 'Heavy luxury rings & car exhaust cleaners' },
+        { name: 'Iridium', rho: 22.56, cat: 'el', elNum: 77, col: '#8F9AA6', use: 'Long-lasting spark plug tips & fountain pen nibs' },
+        { name: 'Osmium', rho: 22.59, cat: 'el', elNum: 76, col: '#5A6F8C', use: 'Densest natural element on Earth; tough pen tips' },
+
+        // Steels, Irons & Magnets (24 entries)
+        { name: 'Ferrite ceramic magnet', rho: 4.90, cat: 'steel', col: '#52525B', use: 'Plain black fridge magnets & microwave rings' },
+        { name: 'Ductile cast iron', rho: 7.10, cat: 'steel', col: '#6B7280', use: 'Underground water mains & heavy truck gears' },
+        { name: 'Gray cast iron', rho: 7.20, cat: 'steel', col: '#5B626B', use: 'Heavy skillets, stove grates & manhole covers' },
+        { name: 'Alnico magnet', rho: 7.30, cat: 'steel', col: '#71717A', use: 'Red horseshoe magnets & electric guitar pickups' },
+        { name: 'Neodymium magnet', rho: 7.50, cat: 'steel', col: '#8A96A3', use: 'Super-strong magnets in earbuds & phone cases' },
+        { name: 'Silicon electrical steel', rho: 7.65, cat: 'steel', col: '#78828E', use: 'Cores of blender motors & power transformers' },
+        { name: 'White cast iron', rho: 7.70, cat: 'steel', col: '#8C949E', use: 'Hard liners inside rock crushers & cement mixers' },
+        { name: 'Tool steel (D2)', rho: 7.70, cat: 'steel', col: '#6C737D', use: 'Heavy-duty paper cutters, shears & metal punches' },
+        { name: 'Wrought iron', rho: 7.75, cat: 'steel', col: '#5D636B', use: 'Curly garden gates, porch rails & horseshoes' },
+        { name: 'Stainless steel 430', rho: 7.75, cat: 'steel', col: '#A8B1BA', use: 'Magnetic fridge doors & dishwasher tubs' },
+        { name: 'Stainless steel 440C', rho: 7.80, cat: 'steel', col: '#9EA8B3', use: 'Sharp pocket knives, razor blades & bearings' },
+        { name: 'Structural steel (A36)', rho: 7.85, cat: 'steel', col: '#6D7682', use: 'Skyscraper frames, bridges & warehouse beams' },
+        { name: 'Medium-carbon steel (1045)', rho: 7.85, cat: 'steel', col: '#737D87', use: 'Hammers, car axles & machine shafts' },
+        { name: 'High-carbon steel (1095)', rho: 7.85, cat: 'steel', col: '#616A73', use: 'Sharp kitchen knives, wood saws & piano wire' },
+        { name: 'Spring steel (5160)', rho: 7.85, cat: 'steel', col: '#69727C', use: 'Car suspension coils, clamps & tape measures' },
+        { name: 'Galvanized steel', rho: 7.85, cat: 'steel', col: '#94A3B0', use: 'Zinc-coated fences, buckets, nails & metal roofs' },
+        { name: 'Cor-Ten weathering steel', rho: 7.85, cat: 'steel', col: '#9C5E3E', use: 'Rust-orange outdoor art & shipping containers' },
+        { name: 'Chromoly steel (4130)', rho: 7.85, cat: 'steel', col: '#77818C', use: 'Tough bicycle frames & roll cages' },
+        { name: 'Carbon steel pan / wok', rho: 7.85, cat: 'steel', col: '#575E66', use: 'Fast-heating restaurant woks & baking sheets' },
+        { name: 'Folded Damascus steel', rho: 7.85, cat: 'steel', col: '#7C858F', use: 'Wavy-patterned collector & chef blades' },
+        { name: 'Mild steel (1018)', rho: 7.87, cat: 'steel', col: '#818A94', use: 'Everyday screws, bolts, wire & car body panels' },
+        { name: 'Stainless steel 304', rho: 8.00, cat: 'steel', col: '#B4BCC4', use: 'Kitchen sinks, forks, spoons & steel bottles' },
+        { name: 'Stainless steel 316', rho: 8.00, cat: 'steel', col: '#BAC2CA', use: 'Salt-safe boat rails, watches & hospital tools' },
+        { name: 'Invar (iron + 36% nickel)', rho: 8.05, cat: 'steel', col: '#8C959E', use: 'Clock pendulums — barely grows when warmed' },
+        { name: 'High-speed steel (M2)', rho: 8.16, cat: 'steel', col: '#676E78', use: 'Hard drill bits that cut through metal' },
+
+        // Copper, Brass & Bronze Mixes (16 entries)
+        { name: 'Aluminum bronze', rho: 7.58, cat: 'copper', col: '#C49A45', use: 'Boat gears & shiny gold-colored pocket coins' },
+        { name: 'Beryllium copper', rho: 8.25, cat: 'copper', col: '#C98A52', use: 'Spark-free safety hammers & sturdy spring clips' },
+        { name: 'Naval brass (60 Cu / 39 Zn)', rho: 8.41, cat: 'copper', col: '#C9A84C', use: 'Boat fittings, rudders & propeller shafts' },
+        { name: 'Yellow brass (65 Cu / 35 Zn)', rho: 8.47, cat: 'copper', col: '#D4B453', use: 'Padlocks, table lamps, screws & coat zippers' },
+        { name: 'Architectural bronze', rho: 8.47, cat: 'copper', col: '#A8844A', use: 'Heavy store doors, handrails & window trims' },
+        { name: 'Free-cut brass (360)', rho: 8.49, cat: 'copper', col: '#D0AF4E', use: 'Door keys, faucet valves & garden hose nozzles' },
+        { name: 'Nordic gold coin mix', rho: 8.50, cat: 'copper', col: '#D2AA4A', use: 'Euro 10, 20 & 50 cent coins (no real gold inside)' },
+        { name: 'Cartridge brass (70 Cu / 30 Zn)', rho: 8.53, cat: 'copper', col: '#D6B75A', use: 'Trumpets, saxophones, door hinges & bells' },
+        { name: 'Silicon bronze', rho: 8.53, cat: 'copper', col: '#B57B45', use: 'Wooden-boat nails & outdoor bronze statues' },
+        { name: 'Nickel silver (no real silver)', rho: 8.73, cat: 'copper', col: '#C4C2B8', use: 'Flutes, model train rails & fancy zippers' },
+        { name: 'Red brass (85 Cu / 15 Zn)', rho: 8.75, cat: 'copper', col: '#CC864F', use: 'Plumbing valves & reddish brass instrument parts' },
+        { name: 'Tombac (88 Cu / 12 Zn)', rho: 8.78, cat: 'copper', col: '#C97E4B', use: 'Award medals, badges & decorative clock dials' },
+        { name: 'Classic tin bronze (90/10)', rho: 8.80, cat: 'copper', col: '#B27C47', use: 'Park statues, church bells & heavy bushings' },
+        { name: 'Phosphor bronze', rho: 8.86, cat: 'copper', col: '#BC814B', use: 'Acoustic guitar strings & light switch springs' },
+        { name: 'Cupronickel (75 Cu / 25 Ni)', rho: 8.94, cat: 'copper', col: '#B9BAB5', use: 'Nickels, silver-look coins & boat hull plates' },
+        { name: 'Tellurium copper', rho: 8.94, cat: 'copper', col: '#C8764A', use: 'Welding torch tips & heavy plug pins' },
+
+        // Light Metal Mixes — Magnesium, Aluminum & Titanium (13 entries)
+        { name: 'Magnesium AZ31 mix', rho: 1.77, cat: 'light', col: '#B0BAC4', use: 'Feather-light laptops & sturdy camera frames' },
+        { name: 'Magnesium AZ91D mix', rho: 1.81, cat: 'light', col: '#A8B2BC', use: 'Car steering-wheel cores & power-tool shells' },
+        { name: 'Magnalium (80 Al / 20 Mg)', rho: 2.43, cat: 'light', col: '#B8C0C8', use: 'Ultra-light drone frames & specialty wheels' },
+        { name: 'Aluminum 5052', rho: 2.68, cat: 'light', col: '#B2BBC4', use: 'Small boat hulls, road signs & stove panels' },
+        { name: 'Cast aluminum (A356)', rho: 2.68, cat: 'light', col: '#A8B1BA', use: 'Car wheel rims, engine blocks & mower decks' },
+        { name: 'Aluminum 6061', rho: 2.70, cat: 'light', col: '#B5BEC7', use: 'Bicycle frames, phone cases & camera tripods' },
+        { name: 'Aluminum 1100 (99% pure)', rho: 2.71, cat: 'light', col: '#C2C9D0', use: 'Kitchen foil, pie tins & fridge cooling fins' },
+        { name: 'Aluminum 3004', rho: 2.72, cat: 'light', col: '#B9C1C9', use: 'Everyday soda & fizzy drink cans' },
+        { name: 'Aluminum 3003', rho: 2.73, cat: 'light', col: '#B6BFC7', use: 'Light cooking pots, house gutters & siding' },
+        { name: 'Duralumin (Aluminum 2024)', rho: 2.78, cat: 'light', col: '#ABB5BE', use: 'Airplane skins, wings & vintage luggage' },
+        { name: 'Aluminum 7075', rho: 2.81, cat: 'light', col: '#A2ACB6', use: 'Rock-climbing clips, tent poles & baseball bats' },
+        { name: 'Titanium Grade 5 (Ti-6Al-4V)', rho: 4.43, cat: 'light', col: '#8F9BA6', use: 'Artificial hip joints, jet fans & pro bikes' },
+        { name: 'Nitinol (nickel + titanium)', rho: 6.45, cat: 'light', col: '#929AA3', use: 'Bendy eyeglass frames & teeth braces wires' },
+
+        // Gold, Silver & Jewelry Mixes (15 entries)
+        { name: 'Coin silver (90% Ag)', rho: 10.31, cat: 'jewelry', col: '#C4C9CE', use: 'Old silver dollars & vintage heavy spoons' },
+        { name: 'Sterling silver (92.5% Ag)', rho: 10.36, cat: 'jewelry', col: '#CBD0D6', use: 'Most silver rings, necklaces & candlesticks' },
+        { name: 'Britannia silver (95.8% Ag)', rho: 10.42, cat: 'jewelry', col: '#D1D5DB', use: 'Extra-pure silver coins & heirloom dishes' },
+        { name: '9K yellow gold (37.5% Au)', rho: 11.20, cat: 'jewelry', col: '#D9BC6B', use: 'Hard-wearing everyday rings & small charms' },
+        { name: '10K yellow gold (41.7% Au)', rho: 11.57, cat: 'jewelry', col: '#DABA61', use: 'Sturdy affordable gold rings & chains' },
+        { name: '950 Palladium jewelry', rho: 11.90, cat: 'jewelry', col: '#C2C6CA', use: 'Lighter bright-white wedding bands' },
+        { name: '14K rose gold (58.3% Au)', rho: 12.90, cat: 'jewelry', col: '#CFA084', use: 'Blush-pink everyday rings & watch cases' },
+        { name: '14K yellow gold (58.3% Au)', rho: 13.07, cat: 'jewelry', col: '#D9B14E', use: 'Most common solid-gold jewelry & earrings' },
+        { name: '14K white gold (58.3% Au)', rho: 13.10, cat: 'jewelry', col: '#CACDD1', use: 'Popular sparkling engagement rings' },
+        { name: 'Electrum (natural Au + Ag)', rho: 15.00, cat: 'jewelry', col: '#DAC273', use: 'Ancient coins & classic museum crowns' },
+        { name: '18K rose gold (75% Au)', rho: 15.20, cat: 'jewelry', col: '#D49E7E', use: 'Rich warm-pink luxury bracelets & watches' },
+        { name: '18K yellow gold (75% Au)', rho: 15.58, cat: 'jewelry', col: '#DBB042', use: 'Fine high-purity gold rings & designer bands' },
+        { name: '18K white gold (75% Au)', rho: 15.60, cat: 'jewelry', col: '#C8CCD0', use: 'Fine diamond ring settings & necklaces' },
+        { name: '22K yellow gold (91.7% Au)', rho: 17.75, cat: 'jewelry', col: '#DBAC36', use: 'Traditional wedding bangles & heavy necklaces' },
+        { name: '950 Platinum jewelry', rho: 20.70, cat: 'jewelry', col: '#BEC4CA', use: 'Hefty luxury wedding & engagement bands' },
+
+        // Solders, Coins, Appliances & Other Everyday Mixes (18 entries)
+        { name: 'Galinstan (liquid mix)', rho: 6.44, cat: 'other_alloy', col: '#A8B1BA', state: 'Liquid', use: 'Safe silver liquid inside modern thermometers' },
+        { name: 'Zamak 3 (zinc + 4% Al)', rho: 6.60, cat: 'other_alloy', col: '#9BA5B0', use: 'Toy cars, cabinet pulls & coat hook hardware' },
+        { name: 'Kanthal (Fe + Cr + Al)', rho: 7.10, cat: 'other_alloy', col: '#848C94', use: 'Glowing heating coils in kilns & electric stoves' },
+        { name: 'Modern US penny (Cu-Zn)', rho: 7.18, cat: 'other_alloy', col: '#C47A52', use: 'Zinc core wrapped in a thin copper jacket' },
+        { name: 'Pewter (92 Sn / 6 Sb / 2 Cu)', rho: 7.28, cat: 'other_alloy', col: '#9DA3A8', use: 'Mugs, figurines, picture frames & candle holders' },
+        { name: 'Plumber lead-free solder', rho: 7.31, cat: 'other_alloy', col: '#A5ACB2', use: 'Seals joints in home copper water pipes' },
+        { name: 'Babbitt bearing metal', rho: 7.39, cat: 'other_alloy', col: '#98A0A8', use: 'Smooth low-wear pads inside car engines' },
+        { name: 'Lead-free gadget solder', rho: 7.40, cat: 'other_alloy', col: '#A2A8AE', use: 'Joins tiny parts inside modern phones & TVs' },
+        { name: 'Field’s metal (low-melt)', rho: 7.88, cat: 'other_alloy', col: '#9AA0A8', use: 'Safe low-melting metal for science kits' },
+        { name: 'Inconel 718 (Ni super-mix)', rho: 8.19, cat: 'other_alloy', col: '#7A828C', use: 'Hot turbochargers, jet & rocket parts' },
+        { name: 'Classic solder (63 Sn / 37 Pb)', rho: 8.40, cat: 'other_alloy', col: '#949AA2', use: 'Older electronics & stained-glass art seams' },
+        { name: 'Nichrome (80 Ni / 20 Cr)', rho: 8.40, cat: 'other_alloy', col: '#7E848C', use: 'Glowing orange wires in toasters & hair dryers' },
+        { name: 'Stellite 6 (Co + Cr + W)', rho: 8.44, cat: 'other_alloy', col: '#788088', use: 'Super-tough saw teeth & engine valve seats' },
+        { name: 'Monel 400 (Ni + Cu)', rho: 8.80, cat: 'other_alloy', col: '#929A9E', use: 'Salty ocean boat hardware & bass strings' },
+        { name: 'Hastelloy C-276', rho: 8.89, cat: 'other_alloy', col: '#7C848A', use: 'Strong chemical-safe pipes & factory tanks' },
+        { name: 'Wood’s metal (low-melt)', rho: 9.70, cat: 'other_alloy', col: '#8D8F94', use: 'Melts in hot tea — used in ceiling fire sprinklers' },
+        { name: 'Type metal (Pb + Sb + Sn)', rho: 10.60, cat: 'other_alloy', col: '#70747A', use: 'Classic old-fashioned printing press letters' },
+        { name: 'Car battery lead mix', rho: 11.10, cat: 'other_alloy', col: '#696F78', use: 'Lead mixed with antimony for sturdy battery grids' },
+        { name: 'Dental silver filling (mix)', rho: 11.50, cat: 'other_alloy', col: '#A0A5AC', use: 'Classic long-lasting silver-gray tooth fillings' },
+        { name: 'Tungsten carbide tool mix', rho: 14.95, cat: 'other_alloy', col: '#585F68', use: 'Concrete drill tips & scratch-proof wedding bands' },
+      ];
+
+      let dailyFilter = 'all';
+      let dailyQuery = '';
+      let dailySort = 'asc';
+
+      function fmtDailyDensity(v) {
+        if (v < 0.01) return v.toFixed(5);
+        return v.toFixed(2);
+      }
+
+      function renderDailyFilters() {
+        const box = document.getElementById('daily-filters');
+        if (!box) return;
+        box.innerHTML = DAILY_CATEGORIES.map((cat) => {
+          const count = cat.key === 'all'
+            ? DAILY_LIST.length
+            : DAILY_LIST.filter((item) => item.cat === cat.key).length;
+          const active = dailyFilter === cat.key;
+          return `
+            <button
+              type="button"
+              data-daily-cat="${cat.key}"
+              class="px-3 py-1.5 min-h-[36px] rounded-full text-xs font-medium border transition ${
+                active
+                  ? 'bg-stone-900 text-white border-stone-900'
+                  : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
+              }"
+            >
+              ${cat.label} <span class="${active ? 'text-stone-300' : 'text-stone-400'} ml-1 tabular-nums">${count}</span>
+            </button>
+          `;
+        }).join('');
+
+        box.querySelectorAll('button[data-daily-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            dailyFilter = btn.getAttribute('data-daily-cat');
+            renderDailyFilters();
+            renderDailyList();
+          });
+        });
+      }
+
+      function renderDailyList() {
+        const container = document.getElementById('daily-list');
+        const countEl = document.getElementById('daily-count');
+        if (!container || !countEl) return;
+
+        const q = dailyQuery.trim().toLowerCase();
+        const filtered = DAILY_LIST.filter((item) => {
+          if (dailyFilter !== 'all' && item.cat !== dailyFilter) return false;
+          if (!q) return true;
+          return item.name.toLowerCase().includes(q) ||
+            item.use.toLowerCase().includes(q) ||
+            (item.state && item.state.toLowerCase().includes(q)) ||
+            (item.elNum && String(item.elNum) === q);
+        });
+
+        filtered.sort((a, b) => {
+          if (dailySort === 'desc') return b.rho - a.rho;
+          if (dailySort === 'name') return a.name.localeCompare(b.name);
+          return a.rho - b.rho;
+        });
+
+        countEl.textContent = `Showing ${filtered.length} of ${DAILY_LIST.length} materials`;
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'py-10 text-center text-sm text-stone-400';
+          empty.textContent = `No element or metal mix matches “${dailyQuery.trim()}”.`;
+          container.innerHTML = '';
+          container.appendChild(empty);
+          return;
+        }
+
+        const maxRho = 23;
+        container.innerHTML = filtered.map((item) => {
+          const pct = Math.max(1.2, Math.min(100, (item.rho / maxRho) * 100)).toFixed(2);
+          const isCurrentEl = item.elNum && currentEl && item.elNum === currentEl.n;
+          const isClickable = Boolean(item.elNum);
+          const floats = item.rho < 1.0;
+
+          const badgeHtml = item.elNum
+            ? `<span class="px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 text-[10px] font-medium whitespace-nowrap">Pure #${item.elNum}</span>`
+            : `<span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 text-[10px] font-medium whitespace-nowrap">Mix</span>`;
+
+          const stateHtml = item.state
+            ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-medium whitespace-nowrap">${item.state}</span>`
+            : '';
+
+          const tag = isClickable ? 'button' : 'div';
+          const attrs = isClickable
+            ? `type="button" data-jump-el="${item.elNum}" title="Jump to step-by-step math for ${item.name}"`
+            : '';
+
+          return `
+            <${tag} ${attrs} class="w-full text-left px-2 sm:px-3 py-3 rounded-xl transition flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${
+              isCurrentEl ? 'bg-stone-50 ring-1 ring-inset ring-stone-200' : isClickable ? 'hover:bg-stone-50 cursor-pointer' : ''
+            }">
+              <!-- Swatch + Name + Everyday Use -->
+              <div class="flex items-start sm:items-center gap-3 flex-1 min-w-0">
+                <span
+                  class="w-4 h-4 mt-1 sm:mt-0 rounded-full border border-black/15 shrink-0"
+                  style="background:${item.col};"
+                  aria-hidden="true"
+                ></span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-semibold text-stone-900">${item.name}</span>
+                    ${badgeHtml}
+                    ${stateHtml}
+                    ${isCurrentEl ? '<span class="px-1.5 py-0.5 rounded-md bg-stone-900 text-white text-[10px] font-medium">Shown above</span>' : ''}
+                  </div>
+                  <p class="text-xs text-stone-500 leading-snug mt-0.5">${item.use}</p>
+                </div>
+              </div>
+
+              <!-- Mini visual bar + exact number + float/sink tag -->
+              <div class="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0 shrink-0">
+                <div class="w-24 sm:w-28 h-2 rounded-full bg-stone-100 overflow-hidden" aria-hidden="true">
+                  <div class="h-full rounded-full" style="width:${pct}%; background:${item.col};"></div>
+                </div>
+                <div class="flex items-center gap-2 min-w-[126px] justify-end">
+                  <span class="text-sm font-semibold text-stone-900 tabular-nums">${fmtDailyDensity(item.rho)} <span class="text-[11px] font-normal text-stone-400">g/cm³</span></span>
+                  <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md ${
+                    floats ? 'bg-sky-50 text-sky-700' : 'bg-stone-100 text-stone-500'
+                  }">${floats ? 'Floats' : 'Sinks'}</span>
+                </div>
+              </div>
+            </${tag}>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-jump-el]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectElement(Number(btn.getAttribute('data-jump-el')));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function setupDailyList() {
+        const search = document.getElementById('daily-search');
+        const sort = document.getElementById('daily-sort');
+        if (search) {
+          search.addEventListener('input', () => {
+            dailyQuery = search.value;
+            renderDailyList();
+          });
+        }
+        if (sort) {
+          sort.addEventListener('change', () => {
+            dailySort = sort.value;
+            renderDailyList();
+          });
+        }
+        renderDailyFilters();
+        renderDailyList();
+      }
+
+      function init() {
+        try {
+          document.getElementById('btn-prev').addEventListener('click', () => {
+            selectElement(currentEl.n <= 1 ? 118 : currentEl.n - 1);
+          });
+          document.getElementById('btn-next').addEventListener('click', () => {
+            selectElement(currentEl.n >= 118 ? 1 : currentEl.n + 1);
+          });
+          document.getElementById('btn-toggle-ptable').addEventListener('click', () => togglePeriodicTable());
+          document.getElementById('btn-mode-whole').addEventListener('click', () => {
+            viewMode = 'whole';
+            updateUI();
+          });
+          document.getElementById('btn-mode-slice').addEventListener('click', () => {
+            viewMode = 'slice';
+            updateUI();
+          });
+          document.getElementById('btn-reset-view').addEventListener('click', () => {
+            rotYaw = -0.62;
+            rotPitch = 0.42;
+            renderCrystalSVG();
+          });
+
+          setupSearch();
+          setupCrystalDrag();
+          setupDailyList();
+          updateUI();
+        } catch (err) {
+          console.error('Initialization error:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

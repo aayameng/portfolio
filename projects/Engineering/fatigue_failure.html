@@ -1,0 +1,1421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fatigue Failure Simulator</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#fff;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.app{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+#errBanner{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca;padding:4px 10px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;z-index:999}
+#errBanner[hidden]{display:none}
+.hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:7px 10px;border-bottom:1px solid #e5e7eb;background:#fff;flex-shrink:0}
+.hl{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+#materialSelect{min-width:120px;max-width:250px;width:100%;height:30px;padding:0 24px 0 9px;border:1px solid #d1d5db;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center;color:#111827;font-size:12px;font-weight:500;appearance:none;-webkit-appearance:none;cursor:pointer;outline:none}
+#materialSelect:focus{border-color:#111827}
+.stats-inline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#6b7280;font-variant-numeric:tabular-nums;min-width:0}
+.stat-txt{white-space:nowrap}
+.stat-txt strong{color:#111827;font-weight:700}
+.stat-se{background:none;border:0;padding:0;font:inherit;font-size:11.5px;color:#059669;cursor:pointer;white-space:nowrap}
+.stat-se:hover{text-decoration:underline}
+.stat-se strong{color:#059669;font-weight:700}
+.stat-se.none,.stat-se.none strong{color:#6b7280}
+#backBtn{flex-shrink:0;margin-left:auto}
+.seg{display:inline-flex;border:1px solid #e5e7eb;border-radius:7px;background:#f9fafb;padding:2px;gap:1px}
+.seg button{border:0;background:transparent;color:#6b7280;font-size:11px;font-weight:600;padding:4px 8px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.seg button.active{background:#fff;color:#111827;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{height:29px;padding:0 10px;border:1px solid #d1d5db;border-radius:7px;background:#fff;color:#111827;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn:hover{background:#f9fafb;border-color:#9ca3af}
+.btn-dark{background:#111827;border-color:#111827;color:#fff}
+.btn-dark:hover{background:#1f2937}
+.btn-ghost{border-color:transparent;background:transparent;color:#4b5563}
+.btn-ghost:hover{background:#f3f4f6;border-color:transparent;color:#111827}
+.dock{position:relative;z-index:40;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:7px 10px;border-top:1px solid #e5e7eb;background:#fff;flex-shrink:0}
+.dg{display:flex;align-items:center;gap:7px;min-width:0}
+.dg label{font-size:11px;font-weight:700;color:#374151;white-space:nowrap}
+#stressSlider{width:150px;max-width:44vw;height:18px;accent-color:#111827;cursor:pointer}
+#stressVal{font-size:11.5px;font-weight:700;min-width:58px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.menu-wrap{position:relative}
+.menu-pop{display:none;position:absolute;right:0;bottom:calc(100% + 8px);width:234px;max-width:calc(100vw - 16px);padding:10px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 12px 32px rgba(17,24,39,.14);flex-direction:column;gap:10px;z-index:60}
+.menu-pop.open{display:flex}
+.menu-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.menu-lbl{font-size:11px;font-weight:600;color:#6b7280;white-space:nowrap}
+.menu-sep{height:1px;background:#f3f4f6}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.03em;white-space:nowrap;border:1px solid}
+.pill-cyc{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.pill-safe{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.pill-fail{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.main{flex:1 1 auto;min-height:0;min-width:0;display:grid;gap:6px;padding:6px;overflow:hidden;grid-template-columns:minmax(0,47%) minmax(0,53%);grid-template-rows:minmax(0,58%) minmax(0,42%)}
+.panel{position:relative;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+#stagePanel{grid-column:1;grid-row:1 / 3}
+#snPanel{grid-column:2;grid-row:1}
+#sinePanel{grid-column:2;grid-row:2}
+.panel canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#specimenCanvas,#latticeCanvas{cursor:grab}
+#specimenCanvas:active,#latticeCanvas:active{cursor:grabbing}
+#snCanvas{cursor:ns-resize}
+.hud-tl,.hud-tr,.hud-bl{position:absolute;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.9);pointer-events:none;z-index:2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hud-tl{top:6px;left:8px;color:#374151}
+.hud-tr{top:6px;right:8px;color:#111827}
+.hud-bl{bottom:6px;left:8px;color:#9ca3af;font-size:9.5px;font-weight:500}
+.lat-ctrl{position:absolute;top:6px;right:8px;z-index:3;display:none;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.cbadge{font-size:9.5px;font-weight:700;padding:3px 6px;border-radius:6px;background:rgba(249,250,251,.95);border:1px solid #e5e7eb;color:#334155;white-space:nowrap}
+.frac-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(220,38,38,.94);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 12px;border-radius:999px;pointer-events:none;z-index:4;display:none;box-shadow:0 4px 12px rgba(220,38,38,.25)}
+@media (max-width:768px){
+  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,38fr) minmax(0,36fr) minmax(0,26fr)}
+  #stagePanel{grid-column:1;grid-row:1}
+  #snPanel{grid-column:1;grid-row:2}
+  #sinePanel{grid-column:1;grid-row:3}
+  .hdr{padding:6px 8px;gap:4px 8px}
+  .stats-inline{order:3;width:100%;gap:10px;font-size:10.5px}
+  .stat-se{font-size:10.5px}
+  .dock{padding:6px 8px;gap:6px}
+  .dock-left{width:100%;justify-content:space-between}
+  .dock-right{width:100%;justify-content:space-between}
+  #stressSlider{flex:1 1 auto;width:auto;max-width:none}
+  .btn,.seg button{font-size:10.5px;padding:0 8px}
+  .seg button{padding:4px 7px}
+}
+/* Modal */
+.modal-bg{display:none;position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:200;background:rgba(15,23,42,.42);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:12px}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:860px;max-height:92vh;max-height:92dvh;background:#fff;border:1px solid #e5e7eb;border-radius:14px;box-shadow:0 24px 64px rgba(15,23,42,.22);display:flex;flex-direction:column;overflow:hidden}
+.m-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid #e5e7eb;flex-shrink:0}
+.m-hdr h2{font-size:14px;font-weight:700;color:#111827}
+.m-body{padding:12px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;min-height:0}
+.m-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.m-sn-box{border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;background:#fff}
+.m-sn-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-size:11px;font-weight:700;color:#374151}
+.m-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font-size:10px;font-weight:600;color:#4b5563}
+.lg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.lg i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.lg i.dash{background:transparent;border-top:2px dashed #14b8a6;height:0}
+.m-sn-wrap{position:relative;width:100%;height:175px}
+.m-sn-wrap canvas,.m-c-wrap canvas{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;display:block}
+.c-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.c-card{border:1px solid #e5e7eb;border-radius:10px;padding:9px 10px;background:#fafafa;display:flex;flex-direction:column;gap:7px;min-width:0}
+.c-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.c-head h3{font-size:12px;font-weight:700;color:#111827}
+.tag{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap;border:1px solid}
+.t-bcc{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.t-fcc{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.t-hcp{background:#f0fdfa;color:#0f766e;border-color:#99f6e4}
+.m-c-wrap{position:relative;width:100%;height:122px;border:1px solid #e5e7eb;border-radius:7px;background:#fff;overflow:hidden}
+.c-card p{font-size:10.5px;line-height:1.42;color:#4b5563;flex:1 1 auto}
+.c-btns{display:flex;flex-wrap:wrap;gap:5px}
+.c-btns .btn{height:26px;font-size:10.5px;padding:0 8px}
+@media (max-width:768px){
+  .modal-bg{padding:6px}
+  .m-body{padding:10px}
+  .m-sn-wrap{height:150px}
+  .c-grid{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="errBanner" hidden></div>
+
+  <!-- Minimal top bar: only material selector, inline readouts, and Back button -->
+  <header class="hdr">
+    <div class="hl">
+      <select id="materialSelect" aria-label="Material"></select>
+    </div>
+    <div class="stats-inline">
+      <span class="stat-txt">N <strong id="readN">0</strong></span>
+      <span class="stat-txt">N<sub>f</sub> <strong id="readNf">—</strong></span>
+      <button type="button" id="sePill" class="stat-se" title="Compare BCC, FCC, and HCP endurance behavior">
+        <strong id="readSe">Sₑ = 290 MPa</strong>
+      </button>
+    </div>
+    <button type="button" id="backBtn" class="btn btn-ghost">← Back</button>
+  </header>
+
+  <main class="main">
+    <section id="stagePanel" class="panel">
+      <canvas id="specimenCanvas" width="400" height="360"></canvas>
+      <canvas id="latticeCanvas" width="400" height="360" style="display:none"></canvas>
+      <div id="stageHudTL" class="hud-tl">3D Specimen</div>
+      <div id="latCtrl" class="lat-ctrl">
+        <div class="seg">
+          <button type="button" id="packBallBtn" class="active">Ball &amp; Stick</button>
+          <button type="button" id="packFullBtn">Packed</button>
+        </div>
+        <span id="crystalBadge" class="cbadge">BCC · Z=2 · CN=8</span>
+      </div>
+      <div id="stageHudBL" class="hud-bl">Drag to orbit · Scroll to zoom</div>
+      <div id="fracBadge" class="frac-badge">FRACTURED</div>
+    </section>
+
+    <section id="snPanel" class="panel">
+      <canvas id="snCanvas" width="400" height="240"></canvas>
+      <div class="hud-tl">S–N Curve · σ<sub>max</sub> vs N</div>
+      <div id="snDragPill" class="hud-tr" style="color:#6b7280">Drag vertically</div>
+    </section>
+
+    <section id="sinePanel" class="panel">
+      <canvas id="sineCanvas" width="400" height="160"></canvas>
+      <div class="hud-tl">σ(t) = σ<sub>max</sub> sin(ωt)</div>
+      <div id="sineReadout" class="hud-tr" style="color:#dc2626">σ = +0 MPa</div>
+    </section>
+  </main>
+
+  <!-- Slim bottom dock with stress slider, playback actions, and collapsible controls popover -->
+  <footer class="dock">
+    <div class="dg dock-left">
+      <label for="stressSlider">σ<sub>max</sub></label>
+      <input type="range" id="stressSlider" min="25" max="600" step="1" value="385">
+      <span id="stressVal">385 MPa</span>
+      <span id="statusPill" class="pill pill-cyc">Cycling</span>
+    </div>
+    <div class="dg dock-right">
+      <div class="dg">
+        <button type="button" id="playBtn" class="btn btn-dark">Pause</button>
+        <button type="button" id="resetBtn" class="btn">Reset</button>
+      </div>
+      <div class="menu-wrap">
+        <button type="button" id="menuBtn" class="btn" aria-haspopup="true" aria-expanded="false" aria-controls="ctrlMenu">Controls ▴</button>
+        <div id="ctrlMenu" class="menu-pop" role="menu">
+          <div class="menu-row">
+            <span class="menu-lbl">View</span>
+            <div class="seg" role="group" aria-label="3D View Mode">
+              <button type="button" id="modeSpecBtn" class="active">Specimen</button>
+              <button type="button" id="modeLatBtn">Lattice</button>
+            </div>
+          </div>
+          <div class="menu-row">
+            <span class="menu-lbl">Speed</span>
+            <div class="seg" id="speedSeg" role="group" aria-label="Speed">
+              <button type="button" data-spd="0.5">0.5×</button>
+              <button type="button" data-spd="1" class="active">1×</button>
+              <button type="button" data-spd="2">2×</button>
+              <button type="button" data-spd="4">4×</button>
+            </div>
+          </div>
+          <div class="menu-sep"></div>
+          <button type="button" id="whyBtn" class="btn" style="width:100%">Why S<sub>e</sub>? (BCC · FCC · HCP)</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div id="whyModal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="whyTitle">
+  <div class="modal">
+    <div class="m-hdr">
+      <h2 id="whyTitle">Why S<sub>e</sub>? — BCC vs FCC vs HCP</h2>
+      <button type="button" id="modalCloseBtn" class="btn" aria-label="Close">×</button>
+    </div>
+    <div class="m-body">
+      <div class="m-top">
+        <span style="font-size:11px;color:#6b7280;font-weight:600">Normalized S–N curves (% UTS vs cycles N) &amp; live dislocation motion</span>
+        <div class="seg">
+          <button type="button" id="mLowBtn" class="active">Low Stress (38% UTS)</button>
+          <button type="button" id="mHighBtn">High Stress (66% UTS)</button>
+        </div>
+      </div>
+
+      <div class="m-sn-box">
+        <div class="m-sn-head">
+          <span>Comparative S–N Behavior</span>
+          <div class="m-leg">
+            <span class="lg"><i style="background:#334155"></i>BCC · AISI 1045</span>
+            <span class="lg"><i style="background:#0d9488"></i>HCP · Ti-6Al-4V</span>
+            <span class="lg"><i style="background:#4f46e5"></i>FCC · Al 6061-T6</span>
+            <span class="lg"><i class="dash"></i>HCP · Mg AZ31B</span>
+          </div>
+        </div>
+        <div class="m-sn-wrap"><canvas id="mSnCanvas" width="760" height="175"></canvas></div>
+      </div>
+
+      <div class="c-grid">
+        <div class="c-card">
+          <div class="c-head"><h3>BCC — Steel</h3><span class="tag t-bcc">Has S<sub>e</sub></span></div>
+          <div class="m-c-wrap"><canvas id="mBccCanvas" width="260" height="122"></canvas></div>
+          <p><strong>{110}&lt;111&gt;</strong> slip with asymmetric octahedral sites → strong <strong>Cottrell C/N pinning</strong> locks dislocations below S<sub>e</sub>, creating a sharp infinite-life shelf.</p>
+          <div class="c-btns"><button type="button" class="btn btn-dark" data-load="AISI 1045">Load AISI 1045</button></div>
+        </div>
+        <div class="c-card">
+          <div class="c-head"><h3>FCC — Aluminum</h3><span class="tag t-fcc">No true S<sub>e</sub></span></div>
+          <div class="m-c-wrap"><canvas id="mFccCanvas" width="260" height="122"></canvas></div>
+          <p>12 close-packed <strong>{111}&lt;110&gt;</strong> slip systems and symmetric sites → weak pinning, easy PSB extrusion/intrusion growth, so life keeps sloping down past 10<sup>6</sup>.</p>
+          <div class="c-btns"><button type="button" class="btn" data-load="6061-T6">Load Al 6061-T6</button></div>
+        </div>
+        <div class="c-card">
+          <div class="c-head"><h3>HCP — Ti vs Mg</h3><span class="tag t-hcp">Depends</span></div>
+          <div class="m-c-wrap"><canvas id="mHcpCanvas" width="260" height="122"></canvas></div>
+          <p>Limited slip (basal <strong>{0001}</strong> vs prismatic). <strong>Ti-6Al-4V</strong> (c/a &lt; 1.633, O/N pinning) forms a plateau; <strong>Mg AZ31B</strong> (c/a ≈ 1.624) slopes down without strong pinning.</p>
+          <div class="c-btns">
+            <button type="button" class="btn" data-load="Ti-6Al-4V Annealed">Load Ti-6Al-4V</button>
+            <button type="button" class="btn" data-load="Mg AZ31B">Load Mg AZ31B</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // Optional redirect URL for the top-right "← Back" button
+  const BACK_URL = "";
+
+  // Global error guard
+  const errBanner = document.getElementById("errBanner");
+  let errLock = false;
+  function showErr(msg) {
+    if (errLock || !errBanner) return;
+    errLock = true;
+    errBanner.textContent = "Error: " + String(msg || "Unknown runtime error");
+    errBanner.hidden = false;
+  }
+  window.onerror = (m) => { showErr(m); return false; };
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  // Color palettes for 3D dog-bone shading [light, mid, dark]
+  const PAL = {
+    st: [[226,232,240],[148,163,184],[71,85,105]],
+    as: [[203,213,225],[100,116,139],[30,41,59]],
+    ss: [[248,250,252],[192,202,214],[100,116,139]],
+    ci: [[176,183,192],[96,104,115],[39,44,51]],
+    al: [[255,255,255],[207,216,227],[122,135,151]],
+    ti: [[226,230,234],[145,155,165],[68,76,86]],
+    cu: [[252,224,200],[212,132,90],[124,56,24]],
+    br: [[254,243,199],[216,180,76],[122,92,20]],
+    bz: [[245,222,179],[184,132,76],[98,61,23]],
+    ni: [[241,243,239],[170,176,163],[82,87,77]],
+    mg: [[241,245,249],[182,192,204],[96,106,118]],
+    py: [[241,245,249],[198,208,220],[100,116,139]],
+    cf: [[148,163,184],[51,65,85],[15,23,42]],
+    gf: [[209,250,229],[100,143,123],[47,72,61]],
+    kv: [[254,249,195],[202,168,54],[113,90,18]]
+  };
+
+  const GROUPS = [
+    "Carbon & Structural Steels",
+    "Alloy & Tool Steels",
+    "Stainless Steels",
+    "Cast Irons",
+    "Aluminum Alloys",
+    "Titanium Alloys",
+    "Copper, Brass & Bronze",
+    "Nickel & Superalloys",
+    "Magnesium, Zinc & Other Metals",
+    "Polymers & Composites"
+  ];
+
+  // Compact tuple format: [name, groupIdx, lattice, utsMPa, seOrNull, basquinB, colorKey, hasEnduranceFlag]
+  const RAW_MATERIALS = [
+    // 0: Carbon & Structural Steels (15)
+    ["AISI 1018",0,"BCC",440,215,-0.088,"st",1],["AISI 1020",0,"BCC",420,205,-0.088,"st",1],
+    ["AISI 1030",0,"BCC",525,255,-0.089,"st",1],["AISI 1040",0,"BCC",560,275,-0.089,"st",1],
+    ["AISI 1045",0,"BCC",585,290,-0.085,"st",1],["AISI 1050",0,"BCC",690,340,-0.087,"st",1],
+    ["AISI 1060",0,"BCC",815,395,-0.089,"as",1],["AISI 1080",0,"BCC",965,465,-0.090,"as",1],
+    ["AISI 1095",0,"BCC",1090,520,-0.091,"as",1],["A36",0,"BCC",440,210,-0.090,"st",1],
+    ["A572 Gr50",0,"BCC",485,240,-0.087,"st",1],["A514",0,"BCC",800,390,-0.088,"as",1],
+    ["S235JR",0,"BCC",390,190,-0.089,"st",1],["S355JR",0,"BCC",520,255,-0.088,"st",1],
+    ["HSLA 345",0,"BCC",495,245,-0.087,"st",1],
+    // 1: Alloy & Tool Steels (14)
+    ["AISI 4130",1,"BCC",670,335,-0.085,"as",1],["AISI 4140 Q&T",1,"BCC",1020,505,-0.086,"as",1],
+    ["AISI 4340",1,"BCC",1240,610,-0.087,"as",1],["AISI 5160",1,"BCC",1180,575,-0.088,"as",1],
+    ["AISI 52100",1,"BCC",1580,710,-0.095,"as",1],["AISI 8620",1,"BCC",635,315,-0.086,"as",1],
+    ["AISI 9310",1,"BCC",960,470,-0.087,"as",1],["D2 Tool",1,"BCC",1650,690,-0.098,"as",1],
+    ["A2 Tool",1,"BCC",1450,630,-0.096,"as",1],["O1 Tool",1,"BCC",1380,600,-0.095,"as",1],
+    ["M2 HSS",1,"BCC",1850,740,-0.102,"as",1],["H13",1,"BCC",1500,660,-0.096,"as",1],
+    ["Maraging 250",1,"BCC",1820,760,-0.098,"as",1],["Maraging 300",1,"BCC",2050,830,-0.102,"as",1],
+    // 2: Stainless Steels (10)
+    ["304",2,"FCC",580,null,-0.098,"ss",0],["304L",2,"FCC",560,null,-0.099,"ss",0],
+    ["316",2,"FCC",580,null,-0.096,"ss",0],["316L",2,"FCC",560,null,-0.097,"ss",0],
+    ["321",2,"FCC",620,null,-0.096,"ss",0],["410",2,"BCC",825,390,-0.091,"ss",1],
+    ["420",2,"BCC",1100,500,-0.094,"ss",1],["430",2,"BCC",515,250,-0.089,"ss",1],
+    ["17-4 PH H900",2,"BCC",1310,610,-0.092,"ss",1],["2205 Duplex",2,"BCC",750,380,-0.083,"ss",1],
+    // 3: Cast Irons (6)
+    ["Gray Iron Gr25",3,"BCC",180,85,-0.092,"ci",1],["Gray Iron Gr40",3,"BCC",295,138,-0.094,"ci",1],
+    ["Ductile Iron 65-45-12",3,"BCC",450,210,-0.093,"ci",1],["Ductile Iron 80-55-06",3,"BCC",550,250,-0.095,"ci",1],
+    ["Malleable Iron 32510",3,"BCC",345,165,-0.092,"ci",1],["ADI Grade 2",3,"BCC",1050,430,-0.104,"ci",1],
+    // 4: Aluminum Alloys (13)
+    ["1100-O",4,"FCC",90,null,-0.105,"al",0],["2014-T6",4,"FCC",485,null,-0.118,"al",0],
+    ["2024-T3",4,"FCC",483,null,-0.112,"al",0],["2024-T4",4,"FCC",469,null,-0.113,"al",0],
+    ["3003-H14",4,"FCC",150,null,-0.104,"al",0],["5052-H32",4,"FCC",228,null,-0.085,"al",0],
+    ["5083-H116",4,"FCC",317,null,-0.092,"al",0],["6061-T6",4,"FCC",310,null,-0.104,"al",0],
+    ["6063-T6",4,"FCC",241,null,-0.106,"al",0],["7050-T7451",4,"FCC",524,null,-0.116,"al",0],
+    ["7075-T6",4,"FCC",572,null,-0.118,"al",0],["A356-T6",4,"FCC",262,null,-0.108,"al",0],
+    ["Mic-6 Cast",4,"FCC",124,null,-0.110,"al",0],
+    // 5: Titanium Alloys (7)
+    ["Ti Grade 1 CP",5,"HCP",240,130,-0.068,"ti",1],["Ti Grade 2 CP",5,"HCP",345,185,-0.069,"ti",1],
+    ["Ti Grade 4 CP",5,"HCP",550,295,-0.069,"ti",1],["Ti-6Al-4V Annealed",5,"HCP",950,505,-0.070,"ti",1],
+    ["Ti-6Al-4V Aged",5,"HCP",1100,560,-0.074,"ti",1],["Ti-6Al-2Sn-4Zr-2Mo",5,"HCP",1010,530,-0.071,"ti",1],
+    ["Ti-10V-2Fe-3Al",5,"HCP",1190,610,-0.073,"ti",1],
+    // 6: Copper, Brass & Bronze (11)
+    ["C11000 ETP Cu",6,"FCC",250,null,-0.102,"cu",0],["C10100 OFE Cu",6,"FCC",240,null,-0.104,"cu",0],
+    ["C17200 BeCu",6,"FCC",1280,null,-0.116,"bz",0],["C26000 Cartridge Brass",6,"FCC",435,null,-0.105,"br",0],
+    ["C36000 Free-Cut Brass",6,"FCC",400,null,-0.108,"br",0],["C46400 Naval Brass",6,"FCC",470,null,-0.102,"br",0],
+    ["C51000 Phosphor Bronze",6,"FCC",560,null,-0.095,"bz",0],["C63000 Ni-Al Bronze",6,"FCC",760,null,-0.096,"bz",0],
+    ["C65500 Si Bronze",6,"FCC",515,null,-0.098,"bz",0],["C70600 Cu-Ni 90/10",6,"FCC",380,null,-0.094,"ss",0],
+    ["C71500 Cu-Ni 70/30",6,"FCC",450,null,-0.092,"ss",0],
+    // 7: Nickel & Superalloys (8)
+    ["Inconel 600",7,"FCC",655,null,-0.088,"ni",0],["Inconel 625",7,"FCC",930,null,-0.086,"ni",0],
+    ["Inconel 718",7,"FCC",1375,null,-0.089,"ni",0],["Monel 400",7,"FCC",550,null,-0.090,"ni",0],
+    ["Monel K-500",7,"FCC",1100,null,-0.092,"ni",0],["Hastelloy C-276",7,"FCC",790,null,-0.089,"ni",0],
+    ["Waspaloy",7,"FCC",1280,null,-0.090,"ni",0],["Rene 41",7,"FCC",1420,null,-0.091,"ni",0],
+    // 8: Magnesium, Zinc & Other Metals (10)
+    ["Mg AZ31B",8,"HCP",260,null,-0.105,"mg",0],["Mg AZ91D",8,"HCP",230,null,-0.108,"mg",0],
+    ["Mg ZK60A",8,"HCP",365,null,-0.104,"mg",0],["Zn Zamak 3",8,"HCP",283,null,-0.118,"mg",0],
+    ["Zn Zamak 5",8,"HCP",331,null,-0.116,"mg",0],["Tungsten",8,"BCC",1510,690,-0.095,"as",1],
+    ["Molybdenum",8,"BCC",690,335,-0.088,"as",1],["Chromium",8,"BCC",460,220,-0.090,"ss",1],
+    ["Cobalt L-605",8,"FCC",960,null,-0.092,"ni",0],["Lead Sb Alloy",8,"FCC",48,null,-0.125,"ci",0],
+    // 9: Polymers & Composites (10)
+    ["ABS",9,"POLY",44,null,-0.112,"py",0],["Polycarbonate",9,"POLY",65,null,-0.115,"py",0],
+    ["Nylon 6/6",9,"POLY",82,null,-0.108,"py",0],["Delrin/POM",9,"POLY",69,null,-0.104,"py",0],
+    ["PEEK",9,"POLY",100,null,-0.086,"bz",0],["HDPE",9,"POLY",32,null,-0.115,"py",0],
+    ["PMMA/Acrylic",9,"POLY",70,null,-0.118,"py",0],["CFRP Quasi-Iso",9,"COMP",620,null,-0.072,"cf",0],
+    ["GFRP E-Glass",9,"COMP",310,null,-0.096,"gf",0],["Kevlar 49/Epoxy",9,"COMP",520,null,-0.080,"kv",0]
+  ];
+
+  // Map tuples -> full material objects
+  const MATERIALS = RAW_MATERIALS.map((t, idx) => {
+    const [name, gIdx, lattice, uts, se, b, ck, hasE] = t;
+    const isNonMetal = lattice === "POLY" || lattice === "COMP";
+    const s1000 = (isNonMetal ? 0.75 : 0.90) * uts;
+    const ne = hasE ? (gIdx === 5 ? 2e6 : 1e6) : 5e7;
+    const effB = hasE ? Math.log10(se / s1000) / Math.log10(ne / 1000) : b;
+    const a = s1000 / Math.pow(1000, effB);
+    const ref5e7 = hasE ? se : a * Math.pow(5e7, effB);
+    const rawMax = s1000 * 1.15;
+    const maxPlot = rawMax <= 60 ? Math.ceil(rawMax / 10) * 10 : rawMax <= 180 ? Math.ceil(rawMax / 20) * 20 : rawMax <= 500 ? Math.ceil(rawMax / 50) * 50 : Math.ceil(rawMax / 100) * 100;
+    const tickStep = maxPlot <= 60 ? 10 : maxPlot <= 150 ? 25 : maxPlot <= 300 ? 50 : maxPlot <= 700 ? 100 : maxPlot <= 1300 ? 200 : 400;
+    return {
+      idx, name, gIdx, lattice, uts, se: hasE ? se : null, ne, b: effB, a, s1000, ref5e7,
+      hasE: !!hasE, hasInt: hasE && (lattice === "BCC" || gIdx === 5),
+      pal: PAL[ck] || PAL.st, maxPlot, tickStep,
+      defStress: name === "AISI 1045" ? 385 : Math.round((hasE ? se : ref5e7) + (s1000 - (hasE ? se : ref5e7)) * 0.45)
+    };
+  });
+  const byName = (n) => MATERIALS.find(m => m.name === n) || MATERIALS[0];
+
+  // Basquin equations
+  function computeNf(m, s) {
+    if (!isFinite(s) || s <= 0) return Infinity;
+    if (m.hasE && s <= m.se) return Infinity;
+    if (s >= m.s1000) return 1000;
+    const nf = Math.pow(s / m.a, 1 / m.b);
+    return !isFinite(nf) ? Infinity : m.hasE ? Math.max(1000, Math.min(m.ne, nf)) : Math.max(1000, nf);
+  }
+  function stressAtN(m, n) {
+    const c = Math.max(1000, n);
+    if (m.hasE && c >= m.ne) return m.se;
+    return m.a * Math.pow(c, m.b);
+  }
+  function fmtN(n) {
+    if (!isFinite(n)) return "∞";
+    return n >= 1e4 ? n.toExponential(2) : Math.round(n).toLocaleString("en-US");
+  }
+
+  // DOM References (verified verbatim against HTML)
+  const elSel = document.getElementById("materialSelect");
+  const elReadN = document.getElementById("readN");
+  const elReadNf = document.getElementById("readNf");
+  const elSePill = document.getElementById("sePill");
+  const elReadSe = document.getElementById("readSe");
+  const elModeSpec = document.getElementById("modeSpecBtn");
+  const elModeLat = document.getElementById("modeLatBtn");
+  const elWhyBtn = document.getElementById("whyBtn");
+  const elPlayBtn = document.getElementById("playBtn");
+  const elResetBtn = document.getElementById("resetBtn");
+  const elBackBtn = document.getElementById("backBtn");
+  const elMenuBtn = document.getElementById("menuBtn");
+  const elCtrlMenu = document.getElementById("ctrlMenu");
+  const elSlider = document.getElementById("stressSlider");
+  const elStressVal = document.getElementById("stressVal");
+  const elSpeedSeg = document.getElementById("speedSeg");
+  const elStatus = document.getElementById("statusPill");
+  const elSpecCanvas = document.getElementById("specimenCanvas");
+  const elLatCanvas = document.getElementById("latticeCanvas");
+  const elSnCanvas = document.getElementById("snCanvas");
+  const elSineCanvas = document.getElementById("sineCanvas");
+  const elStageHudTL = document.getElementById("stageHudTL");
+  const elStageHudBL = document.getElementById("stageHudBL");
+  const elLatCtrl = document.getElementById("latCtrl");
+  const elPackBall = document.getElementById("packBallBtn");
+  const elPackFull = document.getElementById("packFullBtn");
+  const elCrystalBadge = document.getElementById("crystalBadge");
+  const elFracBadge = document.getElementById("fracBadge");
+  const elSnDragPill = document.getElementById("snDragPill");
+  const elSineReadout = document.getElementById("sineReadout");
+  const elModal = document.getElementById("whyModal");
+  const elModalClose = document.getElementById("modalCloseBtn");
+  const elMLow = document.getElementById("mLowBtn");
+  const elMHigh = document.getElementById("mHighBtn");
+  const elMSnCanvas = document.getElementById("mSnCanvas");
+  const elMBccCanvas = document.getElementById("mBccCanvas");
+  const elMFccCanvas = document.getElementById("mFccCanvas");
+  const elMHcpCanvas = document.getElementById("mHcpCanvas");
+
+  const ctxSpec = elSpecCanvas.getContext("2d");
+  const ctxLat = elLatCanvas.getContext("2d");
+  const ctxSn = elSnCanvas.getContext("2d");
+  const ctxSine = elSineCanvas.getContext("2d");
+  const ctxMSn = elMSnCanvas.getContext("2d");
+  const ctxMBcc = elMBccCanvas.getContext("2d");
+  const ctxMFcc = elMFccCanvas.getContext("2d");
+  const ctxMHcp = elMHcpCanvas.getContext("2d");
+
+  // Populate 10 optgroups / 104 materials
+  GROUPS.forEach((label, gIdx) => {
+    const og = document.createElement("optgroup");
+    og.label = label;
+    MATERIALS.forEach(m => {
+      if (m.gIdx !== gIdx) return;
+      const o = document.createElement("option");
+      o.value = String(m.idx);
+      o.textContent = m.name;
+      og.appendChild(o);
+    });
+    elSel.appendChild(og);
+  });
+
+  const DEFAULT_MAT = byName("AISI 1045");
+  elSel.value = String(DEFAULT_MAT.idx);
+
+  const WAVE_LEN = 220;
+  const state = {
+    mat: DEFAULT_MAT,
+    sigmaMax: 385,
+    sigmaInst: 0,
+    phase: 0.4,
+    playing: true,
+    speed: 1,
+    cycles: 0,
+    damage: 0,
+    fractured: false,
+    fracAnim: 0,
+    view: "specimen",
+    packed: false,
+    yaw: 0.36,
+    pitch: 0.24,
+    zoom: 1,
+    drag3D: false,
+    dragSN: false,
+    lx: 0,
+    ly: 0,
+    wave: new Array(WAVE_LEN).fill(0),
+    modalOpen: false,
+    mMode: "low",
+    mPhase: 0
+  };
+
+  const sz = { spec:{w:400,h:360}, lat:{w:400,h:360}, sn:{w:400,h:240}, sine:{w:400,h:160}, mSn:{w:760,h:175}, mBcc:{w:260,h:122}, mFcc:{w:260,h:122}, mHcp:{w:260,h:122} };
+
+  function fitCanvas(canvas, ctx, key) {
+    const rect = canvas.getBoundingClientRect();
+    const p = canvas.parentElement;
+    const w = Math.max(120, Math.floor(rect.width || (p && p.clientWidth) || 300));
+    const h = Math.max(90, Math.floor(rect.height || (p && p.clientHeight) || 200));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sz[key] = { w, h };
+  }
+
+  function resizeAll() {
+    fitCanvas(elSpecCanvas, ctxSpec, "spec");
+    fitCanvas(elLatCanvas, ctxLat, "lat");
+    fitCanvas(elSnCanvas, ctxSn, "sn");
+    fitCanvas(elSineCanvas, ctxSine, "sine");
+    if (state.modalOpen) {
+      fitCanvas(elMSnCanvas, ctxMSn, "mSn");
+      fitCanvas(elMBccCanvas, ctxMBcc, "mBcc");
+      fitCanvas(elMFccCanvas, ctxMFcc, "mFcc");
+      fitCanvas(elMHcpCanvas, ctxMHcp, "mHcp");
+    }
+  }
+
+  function prefillWave() {
+    const cycVis = 3.5;
+    for (let i = 0; i < WAVE_LEN; i++) {
+      const t = (i - (WAVE_LEN - 1)) / (WAVE_LEN - 1);
+      state.wave[i] = state.sigmaMax * Math.sin(state.phase + t * cycVis * Math.PI * 2);
+    }
+  }
+
+  function syncSlider() {
+    const m = state.mat;
+    const minS = m.maxPlot <= 100 ? 2 : m.maxPlot <= 250 ? 10 : 25;
+    const maxS = Math.round(m.s1000 * 1.05);
+    elSlider.min = String(minS);
+    elSlider.max = String(maxS);
+    elSlider.step = m.maxPlot <= 100 ? "0.5" : "1";
+    state.sigmaMax = Math.max(minS, Math.min(maxS, state.sigmaMax));
+    elSlider.value = String(state.sigmaMax);
+    elStressVal.textContent = (m.maxPlot <= 100 ? state.sigmaMax.toFixed(1) : Math.round(state.sigmaMax)) + " MPa";
+  }
+
+  function updateUI() {
+    const m = state.mat;
+    const nf = computeNf(m, state.sigmaMax);
+    elReadN.textContent = fmtN(state.cycles);
+    elReadNf.textContent = fmtN(nf);
+    if (m.hasE) {
+      elReadSe.textContent = "Sₑ = " + m.se + " MPa";
+      elSePill.className = "stat-se";
+    } else {
+      elReadSe.textContent = "Sₑ: None";
+      elSePill.className = "stat-se none";
+    }
+    if (state.fractured) {
+      elStatus.textContent = "Fractured";
+      elStatus.className = "pill pill-fail";
+      elPlayBtn.textContent = "Replay";
+      elFracBadge.style.display = state.view === "specimen" ? "block" : "none";
+    } else if (!isFinite(nf)) {
+      elStatus.textContent = "Infinite Life";
+      elStatus.className = "pill pill-safe";
+      elPlayBtn.textContent = state.playing ? "Pause" : "Play";
+      elFracBadge.style.display = "none";
+    } else {
+      elStatus.textContent = "Cycling";
+      elStatus.className = "pill pill-cyc";
+      elPlayBtn.textContent = state.playing ? "Pause" : "Play";
+      elFracBadge.style.display = "none";
+    }
+    const inst = state.fractured ? 0 : Math.round(state.sigmaInst);
+    const sgn = inst > 0 ? "+" : "";
+    elSineReadout.textContent = "σ = " + sgn + inst + " MPa";
+    elSineReadout.style.color = state.fractured ? "#6b7280" : inst >= 0 ? "#dc2626" : "#2563eb";
+    const isLat = state.view === "lattice";
+    elStageHudTL.textContent = isLat ? m.lattice + " Lattice · σ = " + sgn + inst + " MPa" : "3D Specimen · σ = " + sgn + inst + " MPa";
+    elLatCtrl.style.display = isLat ? "inline-flex" : "none";
+    elStageHudBL.style.display = isLat ? "none" : "block";
+    elCrystalBadge.textContent = m.lattice === "BCC" ? "BCC · Z=2 · CN=8" : m.lattice === "FCC" ? "FCC · Z=4 · CN=12" : m.lattice === "HCP" ? "HCP · Z=6 · CN=12 · c/a=1.633" : m.lattice;
+  }
+
+  function resetSim() {
+    state.phase = 0.4;
+    state.sigmaInst = state.sigmaMax * Math.sin(state.phase);
+    state.cycles = 0;
+    state.damage = 0;
+    state.fractured = false;
+    state.fracAnim = 0;
+    state.playing = true;
+    prefillWave();
+    updateUI();
+    renderAll();
+  }
+
+  // 3D Math Helpers
+  function rot3(x, y, z, yaw, pitch) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    return { x: x1, y: y * cp - z1 * sp, z: y * sp + z1 * cp };
+  }
+  function norm3(x, y, z) { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; }
+  const KL = norm3(0.45, 0.55, 0.70), FL = norm3(-0.6, -0.2, 0.52), HV = norm3(KL[0], KL[1], KL[2] + 1);
+  function shade(base, spec, nx, ny, nz, tint, ta) {
+    const dk = Math.max(0, nx * KL[0] + ny * KL[1] + nz * KL[2]);
+    const df = Math.max(0, nx * FL[0] + ny * FL[1] + nz * FL[2]);
+    const sp = Math.pow(Math.max(0, nx * HV[0] + ny * HV[1] + nz * HV[2]), 22) * 0.52;
+    const lit = 0.30 + dk * 0.62 + df * 0.20;
+    const r = Math.min(255, Math.round((base[0] * (1 - ta) + tint[0] * ta) * lit + spec[0] * sp));
+    const g = Math.min(255, Math.round((base[1] * (1 - ta) + tint[1] * ta) * lit + spec[1] * sp));
+    const b = Math.min(255, Math.round((base[2] * (1 - ta) + tint[2] * ta) * lit + spec[2] * sp));
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  function drawAtom(ctx, x, y, r, base, spec, rimA) {
+    const rad = Math.max(1.5, r);
+    const g = ctx.createRadialGradient(x - rad * 0.32, y - rad * 0.32, rad * 0.08, x, y, rad);
+    g.addColorStop(0, "rgb(" + spec[0] + "," + spec[1] + "," + spec[2] + ")");
+    g.addColorStop(0.58, "rgb(" + base[0] + "," + base[1] + "," + base[2] + ")");
+    g.addColorStop(1, "rgb(" + Math.max(0, base[0] - 58) + "," + Math.max(0, base[1] - 58) + "," + Math.max(0, base[2] - 58) + ")");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(15,23,42," + (rimA !== undefined ? rimA : 0.24) + ")";
+    ctx.lineWidth = Math.max(0.6, rad * 0.075);
+    ctx.stroke();
+  }
+
+  // =========================================================================
+  // PANEL 1A: 3D DOG-BONE SPECIMEN (Custom Canvas 3D, zero culling glitches)
+  // =========================================================================
+  const SEGS = 22;
+  const HALF_X = [0.00,0.08,0.16,0.24,0.32,0.40,0.48,0.58,0.68,0.78,0.86,0.96,1.08,1.20];
+  function profR(xa) {
+    if (xa <= 0.36) return 0.165;
+    if (xa <= 0.72) { const t = (xa - 0.36) / 0.36; return 0.165 + 0.145 * (0.5 - 0.5 * Math.cos(t * Math.PI)); }
+    if (xa <= 0.84) return 0.31;
+    if (xa <= 0.88) return 0.31 + 0.08 * ((xa - 0.84) / 0.04);
+    return 0.39;
+  }
+
+  function renderSpecimen() {
+    const w = sz.spec.w, h = sz.spec.h, ctx = ctxSpec, m = state.mat;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5, cy = h * 0.52;
+    const scale = Math.min(w, h) * 0.34 * state.zoom;
+    const camD = 5.2;
+    const sNorm = state.fractured ? 0 : Math.sin(state.phase);
+    const strain = sNorm * 0.085;
+    const sep = state.fractured ? Math.min(0.46, 0.12 + state.fracAnim * 0.32) : 0;
+    const tint = sNorm >= 0 ? [220, 38, 38] : [37, 99, 235];
+    const tintAmt = Math.abs(sNorm) * 0.16;
+    const quads = [];
+
+    function proj(x, y, z) {
+      const r = rot3(x, y, z, state.yaw, state.pitch);
+      const p = camD / (camD - r.z);
+      return { x: cx + r.x * scale * p, y: cy - r.y * scale * p, z: r.z };
+    }
+
+    function addHalf(side) {
+      const xs = HALF_X.map(v => v * side * (1 + strain) + side * sep);
+      for (let i = 0; i < xs.length - 1; i++) {
+        const x0 = xs[i], x1 = xs[i + 1];
+        const r0 = profR(HALF_X[i]) * (1 - strain * 0.35);
+        const r1 = profR(HALF_X[i + 1]) * (1 - strain * 0.35);
+        for (let j = 0; j < SEGS; j++) {
+          const a0 = (j / SEGS) * Math.PI * 2, a1 = ((j + 1) / SEGS) * Math.PI * 2;
+          const p00 = [x0, r0 * Math.cos(a0), r0 * Math.sin(a0)];
+          const p10 = [x1, r1 * Math.cos(a0), r1 * Math.sin(a0)];
+          const p11 = [x1, r1 * Math.cos(a1), r1 * Math.sin(a1)];
+          const p01 = [x0, r0 * Math.cos(a1), r0 * Math.sin(a1)];
+          const v00 = rot3(p00[0], p00[1], p00[2], state.yaw, state.pitch);
+          const v10 = rot3(p10[0], p10[1], p10[2], state.yaw, state.pitch);
+          const v11 = rot3(p11[0], p11[1], p11[2], state.yaw, state.pitch);
+          const v01 = rot3(p01[0], p01[1], p01[2], state.yaw, state.pitch);
+          // Outward radial normal blended with axial slope
+          const ma = (a0 + a1) * 0.5;
+          const dr = r1 - r0, dx = Math.abs(x1 - x0) || 1e-4;
+          const nr = rot3(-side * dr / dx, Math.cos(ma), Math.sin(ma), state.yaw, state.pitch);
+          const n = norm3(nr.x, nr.y, nr.z);
+          const zAvg = (v00.z + v10.z + v11.z + v01.z) * 0.25;
+          const q = [proj(...p00), proj(...p10), proj(...p11), proj(...p01)];
+          quads.push({ z: zAvg, q, fill: shade(m.pal[1], m.pal[0], n[0], n[1], n[2], tint, tintAmt) });
+        }
+      }
+      // End grip cap
+      const xCap = xs[xs.length - 1], rCap = profR(HALF_X[HALF_X.length - 1]) * (1 - strain * 0.35);
+      const capPts = [];
+      for (let j = 0; j < SEGS; j++) {
+        const a = (j / SEGS) * Math.PI * 2;
+        capPts.push(proj(xCap, rCap * Math.cos(a), rCap * Math.sin(a)));
+      }
+      const nc = rot3(side, 0, 0, state.yaw, state.pitch);
+      const vc = rot3(xCap, 0, 0, state.yaw, state.pitch);
+      quads.push({ z: vc.z, q: capPts, fill: shade(m.pal[2], m.pal[0], nc.x, nc.y, nc.z, tint, tintAmt * 0.5) });
+
+      // Inner fracture cross-section when separated
+      if (state.fractured) {
+        const xF = xs[0], rF = profR(0) * 0.99;
+        const fPts = [];
+        for (let j = 0; j < SEGS; j++) {
+          const a = (j / SEGS) * Math.PI * 2;
+          fPts.push(proj(xF, rF * Math.cos(a), rF * Math.sin(a)));
+        }
+        const nf = rot3(-side, 0, 0, state.yaw, state.pitch);
+        const vf = rot3(xF, 0, 0, state.yaw, state.pitch);
+        quads.push({ z: vf.z + 0.01, q: fPts, fill: shade([100,116,139], [226,232,240], nf.x, nf.y, nf.z, [220,38,38], 0.08), frac: true, cx: proj(xF,0,0) });
+      }
+    }
+
+    addHalf(-1);
+    addHalf(1);
+    quads.sort((a, b) => a.z - b.z);
+
+    for (let i = 0; i < quads.length; i++) {
+      const it = quads[i], q = it.q;
+      ctx.beginPath();
+      ctx.moveTo(q[0].x, q[0].y);
+      for (let k = 1; k < q.length; k++) ctx.lineTo(q[k].x, q[k].y);
+      ctx.closePath();
+      ctx.fillStyle = it.fill;
+      ctx.fill();
+      if (it.frac) {
+        ctx.strokeStyle = "rgba(15,23,42,0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = it.fill;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+
+    // Progressive crack line + glowing tip at center gauge section
+    if (!state.fractured && state.damage > 0.04) {
+      const ang = -0.35;
+      const rG = profR(0) * (1 - strain * 0.35) + 0.008;
+      const depth = Math.min(1, state.damage) * 1.15;
+      const cA = proj(0, rG * Math.cos(ang), rG * Math.sin(ang));
+      const cB = proj(0, rG * Math.cos(ang + depth), rG * Math.sin(ang + depth));
+      ctx.save();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.5 + state.damage * 3.0;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cA.x, cA.y); ctx.lineTo(cB.x, cB.y); ctx.stroke();
+      ctx.fillStyle = "rgba(220,38,38," + (0.25 + 0.5 * Math.max(0, sNorm)) + ")";
+      ctx.beginPath(); ctx.arc(cB.x, cB.y, 4 + state.damage * 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Dynamic Tension (red outward) / Compression (blue inward) force arrows
+    if (!state.fractured && Math.abs(sNorm) > 0.06) {
+      const isT = sNorm >= 0;
+      const col = isT ? "#dc2626" : "#2563eb";
+      const mag = Math.abs(sNorm);
+      const xEnd = 1.20 * (1 + strain);
+      [-1, 1].forEach(side => {
+        const startX = isT ? xEnd + 0.10 : xEnd + 0.10 + 0.42 * mag;
+        const endX = isT ? xEnd + 0.10 + 0.42 * mag : xEnd + 0.10;
+        const a = proj(side * startX, 0, 0), b = proj(side * endX, 0, 0);
+        const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
+        const ux = dx / l, uy = dy / l;
+        ctx.save();
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x - ux * 10 - uy * 5.5, b.y - uy * 10 + ux * 5.5);
+        ctx.lineTo(b.x - ux * 10 + uy * 5.5, b.y - uy * 10 - ux * 5.5);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+    }
+  }
+
+  // =========================================================================
+  // PANEL 1B: EXACT 3D CRYSTAL LATTICE + 2D ATOMIC SLIP PLANE
+  // =========================================================================
+  function drawBond(ctx, a, b, rA, rB, w, col, dashed) {
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
+    if (l < rA + rB + 0.5) return;
+    const ux = dx / l, uy = dy / l;
+    ctx.save();
+    if (dashed) ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(a.x + ux * rA * 0.72, a.y + uy * rA * 0.72);
+    ctx.lineTo(b.x - ux * rB * 0.72, b.y - uy * rB * 0.72);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawUnitCell(ctx, cx, cy, cs, m, yaw, pitch, strain, packed) {
+    const camD = 5.6, sx = 1 + strain * 1.6, syz = 1 - strain * 0.5;
+    const p3 = (x, y, z) => {
+      const r = rot3(x * sx, y * syz, z * syz, yaw, pitch);
+      const p = camD / (camD - r.z);
+      return { x: cx + r.x * cs * p, y: cy - r.y * cs * p, z: r.z, p };
+    };
+
+    if (m.lattice === "POLY" || m.lattice === "COMP") {
+      const dr = [];
+      for (let c = 0; c < 4; c++) {
+        const yo = (c - 1.5) * 0.28, zo = c % 2 ? 0.16 : -0.16, pts = [];
+        for (let i = 0; i <= 16; i++) {
+          const t = i / 16;
+          pts.push(p3(-0.78 + t * 1.56, yo + Math.sin(t * 9 + c) * 0.11, zo + Math.cos(t * 7 + c) * 0.11));
+        }
+        for (let i = 0; i < pts.length - 1; i++) dr.push({ k: "s", z: (pts[i].z + pts[i+1].z) * 0.5, a: pts[i], b: pts[i+1], w: 2.8, col: c % 2 ? "#475569" : "#64748b" });
+        for (let i = 0; i < pts.length; i += 2) dr.push({ k: "a", z: pts[i].z + 0.01, p: pts[i], r: packed ? 0.088 : 0.056, base: c % 2 ? [100,116,139] : [148,163,184], spec: [248,250,252] });
+      }
+      if (m.lattice === "COMP") {
+        [-0.38, 0.38].forEach(fy => {
+          const fa = p3(-0.82, fy, 0.05), fb = p3(0.82, fy, 0.05);
+          dr.push({ k: "s", z: (fa.z + fb.z) * 0.5 + 0.02, a: fa, b: fb, w: 6, col: "#0f172a" });
+        });
+      }
+      dr.sort((a, b) => a.z - b.z);
+      dr.forEach(d => {
+        if (d.k === "s") { ctx.strokeStyle = d.col; ctx.lineWidth = d.w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(d.a.x, d.a.y); ctx.lineTo(d.b.x, d.b.y); ctx.stroke(); }
+        else drawAtom(ctx, d.p.x, d.p.y, d.r * cs * d.p.p, d.base, d.spec, 0.25);
+      });
+      return;
+    }
+
+    const items = [], cage = [];
+    let slip = null, slipFill = "", slipStroke = "", layerTags = null;
+    const addA = (c, r, base, spec, role) => { const pt = p3(c[0], c[1], c[2]); items.push({ k: "a", z: pt.z, pt, r, base, spec, role: role || "" }); };
+    const addB = (a, b, rA, rB, w, col, dash, zb) => { const pa = p3(a[0], a[1], a[2]), pb = p3(b[0], b[1], b[2]); items.push({ k: "b", z: (pa.z + pb.z) * 0.5 + (zb || -0.02), pa, pb, rA, rB, w, col, dash }); };
+
+    if (m.lattice === "BCC") {
+      const rC = packed ? 0.415 : 0.14, rB = packed ? 0.415 : 0.155;
+      const corners = [];
+      for (let x = -0.5; x <= 0.5; x++) for (let y = -0.5; y <= 0.5; y++) for (let z = -0.5; z <= 0.5; z++) corners.push([x, y, z]);
+      [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]].forEach(([i, j]) => {
+        cage.push([p3(...corners[i]), p3(...corners[j])]);
+        if (!packed) addB(corners[i], corners[j], rC, rC, 1.2, "rgba(100,116,139,0.4)", false, -0.03);
+      });
+      if (!packed) corners.forEach(c => addB([0,0,0], c, rB, rC, 1.8, "rgba(51,65,85,0.45)", false, -0.02));
+      corners.forEach(c => addA(c, rC, [148,163,184], [248,250,252]));
+      addA([0,0,0], rB, [51,65,85], [226,232,240], "center");
+      // {110} plane x = y
+      slip = [p3(-0.5,-0.5,-0.5), p3(0.5,0.5,-0.5), p3(0.5,0.5,0.5), p3(-0.5,-0.5,0.5)];
+      slipFill = "rgba(51,65,85,0.12)"; slipStroke = "rgba(51,65,85,0.55)";
+      if (m.hasInt) {
+        [[0,0.5,0],[0.5,0,0],[0,0,0.5],[0.5,0.5,0]].forEach((s, i) => {
+          if (!packed || i < 2) addA(s, packed ? 0.10 : 0.056, [245,158,11], [254,243,199], "int");
+        });
+      }
+    } else if (m.lattice === "FCC") {
+      const rC = packed ? 0.34 : 0.13, rF = packed ? 0.34 : 0.13;
+      const corners = [];
+      for (let x = -0.5; x <= 0.5; x++) for (let y = -0.5; y <= 0.5; y++) for (let z = -0.5; z <= 0.5; z++) corners.push([x, y, z]);
+      [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]].forEach(([i, j]) => {
+        cage.push([p3(...corners[i]), p3(...corners[j])]);
+        if (!packed) addB(corners[i], corners[j], rC, rC, 1.15, "rgba(100,116,139,0.35)", false, -0.03);
+      });
+      const faces = [
+        [0.5,0,0], [-0.5,0,0], [0,0.5,0], [0,-0.5,0], [0,0,0.5], [0,0,-0.5]
+      ];
+      if (!packed) faces.forEach(fc => corners.forEach(cn => {
+        if (Math.hypot(fc[0]-cn[0], fc[1]-cn[1], fc[2]-cn[2]) < 0.72) addB(fc, cn, rF, rC, 1.4, "rgba(79,70,229,0.30)", false, -0.02);
+      }));
+      corners.forEach(c => {
+        const on111 = Math.abs(c[0] + c[1] + c[2] - 0.5) < 0.01;
+        addA(c, rC, on111 ? [99,102,241] : [148,163,184], [248,250,252], on111 ? "tri" : "");
+      });
+      faces.forEach(f => {
+        const on111 = Math.abs(f[0] + f[1] + f[2] - 0.5) < 0.01;
+        addA(f, rF, on111 ? [79,70,229] : [129,140,248], [238,242,255], on111 ? "tri" : "");
+      });
+      // Exact {111} plane x + y + z = +0.5
+      slip = [p3(-0.5,0.5,0.5), p3(0.5,-0.5,0.5), p3(0.5,0.5,-0.5)];
+      slipFill = "rgba(79,70,229,0.14)"; slipStroke = "rgba(79,70,229,0.65)";
+    } else {
+      // Exact HCP: c/a = sqrt(8/3) = 1.633, B-layer at r = a/sqrt(3) angles 30°, 150°, 270°
+      const a = 0.55, c = a * Math.sqrt(8 / 3), hy = c * 0.5, rB = a / Math.sqrt(3);
+      const rA = packed ? a * 0.48 : 0.118, rMid = packed ? a * 0.48 : 0.122;
+      const top = [], bot = [], mid = [];
+      for (let i = 0; i < 6; i++) { const ag = (i / 6) * Math.PI * 2; top.push([Math.cos(ag)*a, hy, Math.sin(ag)*a]); bot.push([Math.cos(ag)*a, -hy, Math.sin(ag)*a]); }
+      for (let i = 0; i < 3; i++) { const ag = (i / 3) * Math.PI * 2 + Math.PI / 6; mid.push([Math.cos(ag)*rB, 0, Math.sin(ag)*rB]); }
+      for (let i = 0; i < 6; i++) {
+        const j = (i + 1) % 6;
+        cage.push([p3(...top[i]), p3(...top[j])], [p3(...bot[i]), p3(...bot[j])], [p3(...top[i]), p3(...bot[i])]);
+        if (!packed) {
+          addB(top[i], top[j], rA, rA, 1.35, "rgba(100,116,139,0.44)");
+          addB(bot[i], bot[j], rA, rA, 1.35, "rgba(100,116,139,0.44)");
+          addB(top[i], bot[i], rA, rA, 1.15, "rgba(100,116,139,0.32)", true, -0.03);
+        }
+      }
+      if (!packed) mid.forEach((b, i) => {
+        addB(b, mid[(i+1)%3], rMid, rMid, 1.6, "rgba(13,148,136,0.52)", false, -0.015);
+        addB(b, [0, hy, 0], rMid, rA, 1.3, "rgba(20,184,166,0.35)");
+        addB(b, [0, -hy, 0], rMid, rA, 1.3, "rgba(20,184,166,0.35)");
+      });
+      top.forEach(p => addA(p, rA, [148,163,184], [248,250,252]));
+      bot.forEach(p => addA(p, rA, [148,163,184], [248,250,252]));
+      addA([0, hy, 0], rA, [94,178,172], [240,253,250]);
+      addA([0, -hy, 0], rA, [94,178,172], [240,253,250]);
+      mid.forEach(p => addA(p, rMid, [13,148,136], [204,251,241]));
+      // Titanium octahedral O/N interstitials
+      if (m.hasInt && !packed) {
+        [Math.PI*0.5, Math.PI*7/6, Math.PI*11/6].forEach((ag, i) => {
+          addA([Math.cos(ag)*rB, i % 2 === 0 ? hy*0.5 : -hy*0.5, Math.sin(ag)*rB], 0.052, [245,158,11], [254,243,199], "int");
+        });
+      }
+      slip = bot.map(p => p3(...p));
+      slipFill = "rgba(13,148,136,0.12)"; slipStroke = "rgba(13,148,136,0.56)";
+      layerTags = [{ t:"A", p:p3(a+0.13, hy, 0) }, { t:"B", p:p3(a+0.13, 0, 0) }, { t:"A", p:p3(a+0.13, -hy, 0) }];
+    }
+
+    const slipZ = slip ? slip.reduce((s, p) => s + p.z, 0) / slip.length : 0;
+    if (slip) items.push({ k: "p", z: slipZ - 0.04 });
+    items.sort((a, b) => a.z - b.z);
+
+    items.forEach(it => {
+      if (it.k === "p") {
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(slip[0].x, slip[0].y);
+        for (let k = 1; k < slip.length; k++) ctx.lineTo(slip[k].x, slip[k].y);
+        ctx.closePath();
+        ctx.fillStyle = slipFill; ctx.fill();
+        ctx.strokeStyle = slipStroke; ctx.lineWidth = 1.25; ctx.setLineDash([4, 3]); ctx.stroke();
+        ctx.restore();
+      } else if (it.k === "b") {
+        drawBond(ctx, it.pa, it.pb, it.rA * cs * it.pa.p, it.rB * cs * it.pb.p, it.w, it.col, it.dash);
+      } else {
+        const rad = it.r * cs * it.pt.p;
+        if (it.role === "int") {
+          ctx.fillStyle = "rgba(245,158,11,0.22)";
+          ctx.beginPath(); ctx.arc(it.pt.x, it.pt.y, rad * 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+        drawAtom(ctx, it.pt.x, it.pt.y, rad, it.base, it.spec, it.role === "tri" ? 0.55 : it.role === "int" ? 0.65 : 0.26);
+      }
+    });
+
+    if (packed && cage.length) {
+      ctx.save(); ctx.strokeStyle = "rgba(15,23,42,0.25)"; ctx.lineWidth = 0.9; ctx.setLineDash([3, 3]);
+      cage.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
+      ctx.restore();
+    }
+    if (layerTags) {
+      ctx.font = "700 9.5px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      layerTags.forEach(lt => { ctx.fillStyle = lt.t === "B" ? "#0d9488" : "#64748b"; ctx.fillText(lt.t, lt.p.x, lt.p.y); });
+    }
+  }
+
+  function drawSlipPlane(ctx, x, y, w, h, m, sNorm, pinned, dmg, failed) {
+    const cx = x + w * 0.48, my = y + h * 0.5;
+    const sp = Math.max(9, Math.min(21, Math.min((w - 28) / 10, (h - 20) / 4.6)));
+    const r = sp * 0.30;
+    const base = m.lattice === "BCC" ? [148,163,184] : m.lattice === "HCP" ? [118,176,170] : [129,140,248];
+    const spec = [248,250,252];
+    const dx = failed ? -1.3 * sp : pinned ? sNorm * sp * 0.14 : sNorm * sp * 1.35;
+    const ex = cx + dx;
+    const sep = failed ? sp * 0.38 : dmg > 0.25 && sNorm > 0 ? (dmg - 0.25) * 0.28 * sp * sNorm : 0;
+
+    ctx.fillStyle = pinned ? "rgba(5,150,105,0.10)" : dmg > 0.45 ? "rgba(220,38,38,0.13)" : "rgba(79,70,229,0.08)";
+    ctx.fillRect(cx - 4.5 * sp, my - sp * 0.42, 9 * sp, sp * 0.84);
+
+    for (let row = 0; row < 2; row++) {
+      const ry = my - (1.4 - row) * sp - sep * 0.5;
+      const stag = (m.lattice === "FCC" || m.lattice === "HCP") && row === 0 ? sp * 0.42 : 0;
+      drawAtom(ctx, ex, ry, r, [71,85,105], spec, 0.32);
+      for (let k = 1; k <= 4; k++) {
+        const lx = cx - k * sp + dx * 0.2 + stag, rx = cx + k * sp + dx * 0.2 + stag * 0.2;
+        if (lx < ex - sp * 0.5) drawAtom(ctx, lx, ry, r, base, spec, 0.24);
+        if (rx > ex + sp * 0.5) drawAtom(ctx, rx, ry, r, k === 4 && row === 1 && !pinned && dmg > 0.2 ? [220,38,38] : base, spec, 0.24);
+      }
+    }
+    for (let row = 2; row < 4; row++) {
+      const ry = my + (row - 1.4) * sp + sep * 0.5;
+      const stag = (m.lattice === "FCC" || m.lattice === "HCP") && row === 3 ? sp * 0.42 : 0;
+      for (let c = -4; c <= 4; c++) drawAtom(ctx, cx + c * sp + stag * 0.4, ry, r, base, spec, 0.24);
+    }
+    // ⊥ edge dislocation symbol
+    ctx.strokeStyle = pinned ? "#059669" : "#f59e0b"; ctx.lineWidth = Math.max(1.8, sp * 0.11);
+    ctx.beginPath(); ctx.moveTo(ex, my - sp * 0.34); ctx.lineTo(ex, my + sp * 0.04); ctx.moveTo(ex - sp * 0.25, my + sp * 0.04); ctx.lineTo(ex + sp * 0.25, my + sp * 0.04); ctx.stroke();
+
+    if (m.hasInt) {
+      const ax = pinned ? ex : cx;
+      [[-0.34, 0.28], [0, 0.38], [0.34, 0.28]].forEach(([ox, oy]) => drawAtom(ctx, ax + ox * sp, my + oy * sp + sep * 0.5, Math.max(2.4, sp * 0.15), [245,158,11], [254,243,199], 0.6));
+    }
+    if (!pinned && (dmg > 0.22 || failed)) {
+      const sx = cx + 4.35 * sp, len = (failed ? 7.8 : Math.min(7.2, (dmg - 0.22) * 9.5)) * sp;
+      const op = (failed ? 0.38 : 0.08 + 0.22 * Math.max(0, sNorm) * dmg) * sp;
+      ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.moveTo(sx + 2, my - op); ctx.lineTo(sx - len, my); ctx.lineTo(sx + 2, my + op); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  function renderLattice() {
+    const w = sz.lat.w, h = sz.lat.h, ctx = ctxLat, m = state.mat;
+    const sNorm = state.fractured ? 0 : Math.sin(state.phase);
+    const pinned = m.hasInt && m.hasE && state.sigmaMax <= m.se;
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+
+    const splitY = Math.floor(h * 0.67);
+    ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, splitY); ctx.lineTo(w - 8, splitY); ctx.stroke();
+
+    const cs = Math.min(w * 0.48, splitY - 30) * (state.packed ? 0.45 : 0.50) * state.zoom;
+    drawUnitCell(ctx, w * 0.5, 22 + (splitY - 26) * 0.5, cs, m, state.yaw, state.pitch, sNorm * 0.05, state.packed);
+
+    // Mini a,b,c axes triad
+    const ox = 26, oy = splitY - 22, al = 16;
+    [["a",[1,0,0],"#dc2626"], ["b",[0,1,0],"#059669"], ["c",[0,0,1],"#2563eb"]].forEach(([lbl, v, col]) => {
+      const r = rot3(v[0], v[1], v[2], state.yaw, state.pitch);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + r.x * al, oy - r.y * al); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = "700 8.5px system-ui,sans-serif"; ctx.fillText(lbl, ox + r.x * (al + 6) - 2, oy - r.y * (al + 6) + 3);
+    });
+
+    drawSlipPlane(ctx, 6, splitY + 4, w - 12, h - splitY - 22, m, sNorm, pinned, state.damage, state.fractured);
+    ctx.font = "600 9.5px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillStyle = state.fractured ? "#b91c1c" : pinned ? "#059669" : "#b45309";
+    ctx.fillText(state.fractured ? "Fractured micro-crack" : pinned ? "Pinned — Infinite Life (σ ≤ Sₑ)" : "Dislocation glide → PSB crack", 10, h - 6);
+  }
+
+  // =========================================================================
+  // PANEL 2: INTERACTIVE BASQUIN S–N CURVE (10³ to 10⁸)
+  // =========================================================================
+  function snBox() {
+    const w = sz.sn.w, h = sz.sn.h, sm = h < 175 || w < 290;
+    const pL = sm ? 38 : 48, pR = sm ? 12 : 18, pT = 26, pB = 26;
+    return { w, h, pL, pR, pT, pB, pw: Math.max(24, w - pL - pR), ph: Math.max(24, h - pT - pB) };
+  }
+  function renderSN() {
+    const L = snBox(), ctx = ctxSn, m = state.mat, lo = 3, hi = 8;
+    const xN = n => L.pL + ((Math.log10(Math.max(1e3, Math.min(1e8, n))) - lo) / (hi - lo)) * L.pw;
+    const yS = s => L.pT + (1 - Math.max(0, Math.min(m.maxPlot, s)) / m.maxPlot) * L.ph;
+    ctx.clearRect(0, 0, L.w, L.h); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, L.w, L.h);
+
+    const sup = { 3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸" };
+    for (let d = lo; d <= hi; d++) {
+      const x = L.pL + ((d - lo) / (hi - lo)) * L.pw;
+      ctx.strokeStyle = "#f3f4f6"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, L.pT); ctx.lineTo(x, L.pT + L.ph); ctx.stroke();
+      ctx.fillStyle = "#6b7280"; ctx.font = "9.5px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("10" + sup[d], x, L.pT + L.ph + 4);
+    }
+    for (let v = 0; v <= m.maxPlot; v += m.tickStep) {
+      const y = yS(v);
+      ctx.strokeStyle = v === 0 ? "#9ca3af" : "#f3f4f6"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L.pL, y); ctx.lineTo(L.pL + L.pw, y); ctx.stroke();
+      ctx.fillStyle = "#6b7280"; ctx.font = "9px system-ui,sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(String(v), L.pL - 5, y);
+    }
+
+    if (m.hasE) {
+      const ys = yS(m.se);
+      ctx.fillStyle = "rgba(5,150,105,0.08)"; ctx.fillRect(L.pL, ys, L.pw, L.pT + L.ph - ys);
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#059669"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(L.pL, ys); ctx.lineTo(L.pL + L.pw, ys); ctx.stroke(); ctx.restore();
+      const kx = xN(m.ne);
+      ctx.fillStyle = "#059669"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(kx, ys, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const lbl = "Se = " + m.se + " MPa (" + m.lattice + ")";
+      ctx.font = "600 9.5px system-ui,sans-serif";
+      const tw = ctx.measureText(lbl).width, lx = L.pL + L.pw - tw - 6, ly = Math.min(L.pT + L.ph - 5, ys + 13);
+      ctx.fillStyle = "rgba(255,255,255,.9)"; drawRoundRect(ctx, lx - 3, ly - 10, tw + 6, 13, 3); ctx.fill();
+      ctx.fillStyle = "#059669"; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(lbl, lx, ly);
+    } else {
+      const xr = xN(5e7), yr = yS(m.ref5e7);
+      ctx.fillStyle = "#4f46e5"; ctx.beginPath(); ctx.arc(xr, yr, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "600 9px system-ui,sans-serif"; ctx.fillStyle = "#6b7280"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText("No true Se (" + m.lattice + ")", L.pL + L.pw - 5, L.pT + L.ph - 4);
+    }
+
+    ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(L.pL, L.pT); ctx.lineTo(L.pL, L.pT + L.ph); ctx.lineTo(L.pL + L.pw, L.pT + L.ph); ctx.stroke();
+
+    // Curve
+    ctx.save(); ctx.beginPath(); ctx.rect(L.pL, L.pT, L.pw, L.ph); ctx.clip();
+    ctx.strokeStyle = "#111827"; ctx.lineWidth = 2.1; ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const n = Math.pow(10, lo + (i / 100) * (hi - lo));
+      const px = xN(n), py = yS(stressAtN(m, n));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+
+    // Active σmax tracking line & live marker
+    const yc = yS(state.sigmaMax), nf = computeNf(m, state.sigmaMax);
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = isFinite(nf) ? "rgba(17,24,39,.3)" : "rgba(5,150,105,.5)";
+    ctx.beginPath(); ctx.moveTo(L.pL, yc); ctx.lineTo(L.pL + L.pw, yc); ctx.stroke(); ctx.restore();
+
+    if (isFinite(nf)) {
+      const xNf = xN(nf), xLv = L.pL + (xNf - L.pL) * Math.min(1, state.damage);
+      const col = state.fractured || state.damage > 0.7 ? "#dc2626" : "#2563eb";
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(L.pL, yc); ctx.lineTo(xLv, yc); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(xNf, yc, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(xLv, yc, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      const xLv = xN(Math.max(1e3, Math.min(1e8, state.cycles)));
+      ctx.fillStyle = "#059669"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(xLv, yc, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // =========================================================================
+  // PANEL 3: LIVE SINUSOIDAL STRESS WAVEFORM σ(t)
+  // =========================================================================
+  function renderSine() {
+    const w = sz.sine.w, h = sz.sine.h, ctx = ctxSine, m = state.mat;
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+    const pL = 38, pR = 12, pT = 22, pB = 12, pw = Math.max(24, w - pL - pR), ph = Math.max(24, h - pT - pB);
+    const maxY = Math.max(state.sigmaMax, m.hasE ? m.se * 1.1 : 0, 10) * 1.15;
+    const midY = pT + ph * 0.5, yS = s => midY - (s / maxY) * (ph * 0.48);
+
+    // ±Se reference lines
+    if (m.hasE) {
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "rgba(5,150,105,0.45)"; ctx.lineWidth = 1;
+      [m.se, -m.se].forEach(sv => { const y = yS(sv); ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + pw, y); ctx.stroke(); });
+      ctx.restore();
+    }
+    // ±σmax dashed lines
+    ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = "rgba(156,163,175,0.5)"; ctx.lineWidth = 1;
+    [state.sigmaMax, -state.sigmaMax].forEach(sv => { const y = yS(sv); ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + pw, y); ctx.stroke(); });
+    ctx.restore();
+
+    ctx.strokeStyle = "#d1d5db"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pL, midY); ctx.lineTo(pL + pw, midY); ctx.stroke();
+
+    ctx.font = "9px system-ui,sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#dc2626"; ctx.fillText("+" + Math.round(state.sigmaMax), pL - 4, yS(state.sigmaMax));
+    ctx.fillStyle = "#9ca3af"; ctx.fillText("0", pL - 4, midY);
+    ctx.fillStyle = "#2563eb"; ctx.fillText("-" + Math.round(state.sigmaMax), pL - 4, yS(-state.sigmaMax));
+
+    const xI = i => pL + (i / (WAVE_LEN - 1)) * pw;
+    const drawHalf = (clipY, clipH, fill, stroke) => {
+      ctx.save(); ctx.beginPath(); ctx.rect(pL, clipY, pw, clipH); ctx.clip();
+      ctx.beginPath(); ctx.moveTo(xI(0), midY);
+      for (let i = 0; i < WAVE_LEN; i++) ctx.lineTo(xI(i), yS(state.wave[i]));
+      ctx.lineTo(xI(WAVE_LEN - 1), midY); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.beginPath();
+      for (let i = 0; i < WAVE_LEN; i++) { const px = xI(i), py = yS(state.wave[i]); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+      ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+    };
+    drawHalf(pT, midY - pT, "rgba(220,38,38,0.08)", "#dc2626");
+    drawHalf(midY, pT + ph - midY, "rgba(37,99,235,0.08)", "#2563eb");
+
+    const v = state.wave[WAVE_LEN - 1], lx = xI(WAVE_LEN - 1), ly = yS(v);
+    ctx.fillStyle = state.fractured ? "#6b7280" : v >= 0 ? "#dc2626" : "#2563eb";
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(lx, ly, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  // =========================================================================
+  // COMPARISON MODAL: BCC vs FCC vs HCP
+  // =========================================================================
+  const M_BCC = byName("AISI 1045"), M_FCC = byName("6061-T6"), M_HCP = byName("Ti-6Al-4V Annealed"), M_MG = byName("Mg AZ31B");
+  function renderModal() {
+    if (!state.modalOpen) return;
+    const w = sz.mSn.w, h = sz.mSn.h, ctx = ctxMSn;
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+    const pL = 40, pR = 14, pT = 14, pB = 24, pw = Math.max(40, w - pL - pR), ph = Math.max(40, h - pT - pB);
+    const lo = 3, hi = 8;
+    const xN = n => pL + ((Math.log10(Math.max(1e3, Math.min(1e8, n))) - lo) / (hi - lo)) * pw;
+    const yP = p => pT + (1 - p / 100) * ph;
+    const sup = { 3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸" };
+    for (let d = lo; d <= hi; d++) {
+      const x = pL + ((d - lo) / (hi - lo)) * pw;
+      ctx.strokeStyle = "#f3f4f6"; ctx.beginPath(); ctx.moveTo(x, pT); ctx.lineTo(x, pT + ph); ctx.stroke();
+      ctx.fillStyle = "#6b7280"; ctx.font = "9px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("10" + sup[d], x, pT + ph + 4);
+    }
+    for (let p = 0; p <= 100; p += 25) {
+      const y = yP(p);
+      ctx.strokeStyle = p === 0 ? "#9ca3af" : "#f3f4f6"; ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + pw, y); ctx.stroke();
+      ctx.fillStyle = "#6b7280"; ctx.font = "9px system-ui,sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(p + "%", pL - 5, y);
+    }
+    const drawC = (mat, col, dash) => {
+      ctx.save(); ctx.beginPath(); ctx.rect(pL, pT, pw, ph); ctx.clip();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.1; if (dash) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const n = Math.pow(10, lo + (i / 100) * (hi - lo));
+        const px = xN(n), py = yP((stressAtN(mat, n) / mat.uts) * 100);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke(); ctx.restore();
+    };
+    drawC(M_MG, "#14b8a6", true);
+    drawC(M_FCC, "#4f46e5", false);
+    drawC(M_HCP, "#0d9488", false);
+    drawC(M_BCC, "#334155", false);
+
+    const low = state.mMode === "low", pct = low ? 38 : 66, yt = yP(pct);
+    ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = low ? "#059669" : "#dc2626"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pL, yt); ctx.lineTo(pL + pw, yt); ctx.stroke(); ctx.restore();
+
+    [[M_BCC,"#334155"],[M_HCP,"#0d9488"],[M_FCC,"#4f46e5"],[M_MG,"#14b8a6"]].forEach(([mat, col]) => {
+      const nf = computeNf(mat, (pct / 100) * mat.uts);
+      if (isFinite(nf)) { ctx.fillStyle = col; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(xN(nf), yt, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    });
+
+    const sn = Math.sin(state.mPhase), dA = low ? 0 : (Math.sin(state.mPhase * 0.25) + 1) * 0.35;
+    const dF = (Math.sin(state.mPhase * 0.22) + 1) * (low ? 0.28 : 0.42);
+    const mini = (c, s, mat, pin, d, lbl, col) => {
+      c.clearRect(0, 0, s.w, s.h); c.fillStyle = "#fff"; c.fillRect(0, 0, s.w, s.h);
+      drawSlipPlane(c, 4, 2, s.w - 8, s.h - 16, mat, sn, pin, d, false);
+      c.font = "600 9px system-ui,sans-serif"; c.fillStyle = col; c.textAlign = "left"; c.textBaseline = "bottom"; c.fillText(lbl, 8, s.h - 3);
+    };
+    mini(ctxMBcc, sz.mBcc, M_BCC, low, dA, low ? "Cottrell C/N pinned · ∞" : "Unpinned slip → crack", low ? "#059669" : "#b45309");
+    mini(ctxMFcc, sz.mFcc, M_FCC, false, dF, low ? "Easy {111} glide → PSB" : "Rapid {111} slip → crack", "#4f46e5");
+    mini(ctxMHcp, sz.mHcp, M_HCP, low, dA, low ? "Ti O/N pinned · ∞" : "Basal slip → crack", low ? "#0d9488" : "#b45309");
+  }
+
+  function renderAll() {
+    if (state.view === "specimen") renderSpecimen(); else renderLattice();
+    renderSN();
+    renderSine();
+    if (state.modalOpen) renderModal();
+  }
+
+  // =========================================================================
+  // EVENTS
+  // =========================================================================
+  elSel.addEventListener("change", e => {
+    const idx = Number(e.target.value);
+    state.mat = MATERIALS[idx] || DEFAULT_MAT;
+    state.sigmaMax = state.mat.defStress;
+    syncSlider();
+    resetSim();
+  });
+
+  function setView(mode) {
+    state.view = mode === "lattice" ? "lattice" : "specimen";
+    const isLat = state.view === "lattice";
+    elSpecCanvas.style.display = isLat ? "none" : "block";
+    elLatCanvas.style.display = isLat ? "block" : "none";
+    elModeSpec.classList.toggle("active", !isLat);
+    elModeLat.classList.toggle("active", isLat);
+    resizeAll();
+    updateUI();
+    renderAll();
+  }
+
+  // Controls popover helpers
+  function closeMenu() {
+    elCtrlMenu.classList.remove("open");
+    elMenuBtn.setAttribute("aria-expanded", "false");
+  }
+  elMenuBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    const isOpen = elCtrlMenu.classList.toggle("open");
+    elMenuBtn.setAttribute("aria-expanded", String(isOpen));
+  });
+  document.addEventListener("click", e => {
+    if (elCtrlMenu.classList.contains("open") && !elCtrlMenu.contains(e.target) && e.target !== elMenuBtn) {
+      closeMenu();
+    }
+  });
+  elModeSpec.addEventListener("click", () => { setView("specimen"); closeMenu(); });
+  elModeLat.addEventListener("click", () => { setView("lattice"); closeMenu(); });
+  elPackBall.addEventListener("click", () => { state.packed = false; elPackBall.classList.add("active"); elPackFull.classList.remove("active"); renderLattice(); });
+  elPackFull.addEventListener("click", () => { state.packed = true; elPackFull.classList.add("active"); elPackBall.classList.remove("active"); renderLattice(); });
+
+  elPlayBtn.addEventListener("click", () => { if (state.fractured) resetSim(); else { state.playing = !state.playing; updateUI(); } });
+  elResetBtn.addEventListener("click", resetSim);
+  elBackBtn.addEventListener("click", () => { if (BACK_URL) location.href = BACK_URL; else if (history.length > 1) history.back(); });
+
+  elSlider.addEventListener("input", e => {
+    state.sigmaMax = Number(e.target.value);
+    elStressVal.textContent = (state.mat.maxPlot <= 100 ? state.sigmaMax.toFixed(1) : Math.round(state.sigmaMax)) + " MPa";
+    if (state.fractured) resetSim(); else { prefillWave(); updateUI(); renderSN(); renderSine(); }
+  });
+
+  elSpeedSeg.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-spd]");
+    if (!btn) return;
+    state.speed = Number(btn.dataset.spd) || 1;
+    elSpeedSeg.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+  });
+
+  // Orbit 3D canvases
+  function bindOrbit(cv) {
+    cv.addEventListener("pointerdown", e => { state.drag3D = true; state.lx = e.clientX; state.ly = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener("pointermove", e => {
+      if (!state.drag3D) return;
+      state.yaw += (e.clientX - state.lx) * 0.011;
+      state.pitch = Math.max(-1.05, Math.min(1.05, state.pitch + (e.clientY - state.ly) * 0.01));
+      state.lx = e.clientX; state.ly = e.clientY;
+      if (!state.playing || state.fractured) renderAll();
+    });
+    cv.addEventListener("pointerup", e => { state.drag3D = false; try { cv.releasePointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener("wheel", e => { e.preventDefault(); state.zoom = Math.max(0.7, Math.min(1.45, state.zoom - e.deltaY * 0.0008)); if (!state.playing || state.fractured) renderAll(); }, { passive: false });
+  }
+  bindOrbit(elSpecCanvas);
+  bindOrbit(elLatCanvas);
+
+  // Direct S-N vertical drag
+  function dragSN(e) {
+    const rect = elSnCanvas.getBoundingClientRect(), L = snBox();
+    const frac = 1 - Math.max(0, Math.min(1, (e.clientY - rect.top - L.pT) / L.ph));
+    const minS = Number(elSlider.min), maxS = Number(elSlider.max);
+    state.sigmaMax = Math.max(minS, Math.min(maxS, Math.round(frac * state.mat.maxPlot)));
+    elSlider.value = String(state.sigmaMax);
+    elStressVal.textContent = state.sigmaMax + " MPa";
+    elSnDragPill.textContent = "σmax = " + state.sigmaMax + " MPa";
+    if (state.fractured) resetSim(); else { prefillWave(); updateUI(); renderSN(); renderSine(); }
+  }
+  elSnCanvas.addEventListener("pointerdown", e => { state.dragSN = true; try { elSnCanvas.setPointerCapture(e.pointerId); } catch (_) {} dragSN(e); });
+  elSnCanvas.addEventListener("pointermove", e => { if (state.dragSN) dragSN(e); });
+  elSnCanvas.addEventListener("pointerup", e => { state.dragSN = false; elSnDragPill.textContent = "Drag vertically"; try { elSnCanvas.releasePointerCapture(e.pointerId); } catch (_) {} });
+
+  // Modal events
+  function openModal() {
+    state.modalOpen = true;
+    elModal.classList.add("open");
+    resizeAll();
+    renderModal();
+  }
+  function closeModal() {
+    state.modalOpen = false;
+    elModal.classList.remove("open");
+  }
+  elWhyBtn.addEventListener("click", () => { closeMenu(); openModal(); });
+  elSePill.addEventListener("click", openModal);
+  elModalClose.addEventListener("click", closeModal);
+  elModal.addEventListener("click", e => { if (e.target === elModal) closeModal(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      if (state.modalOpen) closeModal();
+      else closeMenu();
+    }
+  });
+  elMLow.addEventListener("click", () => { state.mMode = "low"; elMLow.classList.add("active"); elMHigh.classList.remove("active"); renderModal(); });
+  elMHigh.addEventListener("click", () => { state.mMode = "high"; elMHigh.classList.add("active"); elMLow.classList.remove("active"); renderModal(); });
+  elModal.querySelectorAll("button[data-load]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = byName(btn.dataset.load);
+      state.mat = m; elSel.value = String(m.idx);
+      state.sigmaMax = state.mMode === "low" ? Math.round(m.uts * 0.38) : Math.round(m.uts * 0.66);
+      syncSlider(); closeModal(); setView("lattice"); resetSim();
+    });
+  });
+
+  window.addEventListener("resize", () => { resizeAll(); renderAll(); });
+  window.addEventListener("orientationchange", () => setTimeout(() => { resizeAll(); renderAll(); }, 100));
+
+  // Initial synchronous frame-0 render
+  try {
+    syncSlider();
+    prefillWave();
+    resizeAll();
+    updateUI();
+    renderAll();
+  } catch (e) {
+    showErr(e && e.message);
+  }
+
+  // Main animation loop
+  let lastT = performance.now();
+  function loop(now) {
+    try {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+      lastT = now;
+      const hz = state.speed * 0.9;
+      if (state.playing && !state.fractured) {
+        state.phase += dt * hz * Math.PI * 2;
+        state.sigmaInst = state.sigmaMax * Math.sin(state.phase);
+        const nf = computeNf(state.mat, state.sigmaMax);
+        const rate = isFinite(nf) ? Math.max(1, nf / 14) * state.speed : 800 * state.speed;
+        state.cycles += dt * rate;
+        if (isFinite(nf)) {
+          state.damage = Math.min(1, state.cycles / nf);
+          if (state.damage >= 1) { state.fractured = true; state.playing = false; state.sigmaInst = 0; state.fracAnim = 0; }
+        } else {
+          state.damage = 0;
+        }
+        state.wave.shift();
+        state.wave.push(state.sigmaInst);
+        updateUI();
+        renderAll();
+      } else if (state.fractured && state.fracAnim < 2.2) {
+        state.fracAnim += dt;
+        if (state.view === "specimen") renderSpecimen(); else renderLattice();
+      }
+      if (state.modalOpen) {
+        state.mPhase += dt * 3.0;
+        renderModal();
+      }
+    } catch (e) {
+      showErr(e && e.message);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
